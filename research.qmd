@@ -11,7 +11,7 @@ body-classes: "page-inner page-folio page-research"
 <!-- Research page (styles in assets/pages.css, "Research page").
      The story of the research, not the project details: the path, then one question at three scales (Ph.D.), the
      turning point, firm low-carbon supply for AI data centers (ongoing), the carbon footprint of urban and regional
-     energy systems (current, Princeton; question and approach only until results are published), supporting
+     energy systems (current, Princeton; project name and a short general description only), supporting
      capabilities, methods, outlook.
      Follows the past-research part of the author's research statement; findings stay within the audited project-page
      text and the published boundary paper (Energy Conversion and Management 372, 2027). Upcoming work: broad question and status only. No
@@ -22,7 +22,7 @@ body-classes: "page-inner page-folio page-research"
 <div class="rs-intro">
   <div class="rs-lede">
     <p>I build optimization and techno-economic models for decisions about low-carbon energy systems: what to build, where, how to run it, and under which market and policy conditions it pays off.</p>
-    <p>My doctoral research asked one question at three scales: when does flexibility, from hydrogen or from demand, add value to a low-carbon energy system? The answer at the national scale raised the question behind my current work: what can carry the capital cost of new firm, low-carbon supply, now that AI data centers need hundreds of megawatts around the clock? At Princeton, my work turns to the carbon footprint of the energy that cities and regions use, and how to cut it.</p>
+    <p>My doctoral research asked one question at three scales: when does flexibility, from hydrogen or from demand, add value to a low-carbon energy system? The answer at the national scale raised the question behind my current work: what can carry the capital cost of new firm, low-carbon supply, now that AI data centers need hundreds of megawatts around the clock? At Princeton, my current project is urban and regional energy systems modeling, on the carbon footprint and emissions of energy systems.</p>
     <p>Each project page shows the problem, the hard parts, the design choices and the findings with their limits.</p>
   </div>
   <nav class="rs-index" aria-label="On this page">
@@ -170,28 +170,14 @@ body-classes: "page-inner page-folio page-research"
   </div>
 </section>
 
-<!-- ============ chapter 3: carbon footprint of urban and regional energy systems (current, Princeton) ============
-     Question and approach only; no project names, data, cases or results until they are published. -->
+<!-- ============ chapter 3: current project at Princeton ============
+     Project name, a short general description and status only: no data, code, frameworks, cases or results. -->
 <section class="chapter theme-carbon" id="carbon-footprint" aria-labelledby="h-cf">
   <div class="ch-head">
     <span class="ch-num">Chapter 3 · Postdoctoral Research Associate, Princeton University</span>
     <h2 id="h-cf" class="rs-h2">The carbon footprint of urban and regional energy systems</h2>
-    <p>Cities and regions make many of the decisions that shape the energy transition, yet the emissions of the energy they use reach well beyond their boundaries, into the power plants, fuels and infrastructure that serve them. In the <a href="https://ramaswami.princeton.edu/">Urban Nexus Lab</a>, I model urban and regional energy systems across spatial and system scales, to quantify the carbon footprint and emissions of their energy supply and to compare low-carbon pathways by cost, sustainability and resilience, in U.S. and international research projects.</p>
+    <p>Current project in the <a href="https://ramaswami.princeton.edu/">Urban Nexus Lab</a>: urban and regional energy systems modeling. It models the energy systems of cities and regions to estimate the carbon footprint and emissions of the energy they use, and to compare low-carbon options. <span class="status">In progress.</span></p>
   </div>
-  <ol class="steps">
-    <li class="step">
-      <span class="step-scale">Accounting</span>
-      <h3>Emissions that follow the energy, not the boundary</h3>
-      <p>A city's footprint includes the emissions of the electricity and fuels it imports. Hourly grid emission intensity, which I used to schedule demand in earlier work, shows that when energy is used also changes its footprint.</p>
-      <p class="step-links"><a href="projects/ghg.html">Carbon-aware demand</a></p>
-    </li>
-    <li class="step">
-      <span class="step-scale">Planning</span>
-      <h3>Low-carbon pathways a city or region can carry</h3>
-      <p>The optimization and techno-economic models I built for plants, a state grid and the national nuclear fleet carry over to a new scale, where the decision-makers are cities and regions and the options include renewables, storage, firm low-carbon supply and new large loads. <span class="status">Work in progress.</span></p>
-      <p class="step-links"><a href="#path">Research path</a></p>
-    </li>
-  </ol>
 </section>
 
 <!-- ============ supporting capabilities ============ -->

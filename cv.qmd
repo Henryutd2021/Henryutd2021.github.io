@@ -114,8 +114,7 @@ body-classes: "page-inner page-folio page-cv"
 [[**Postdoctoral Research Associate** · Department of Civil and Environmental Engineering]{.cv-r}]{.cv-role}
 :::
 
-- Model urban and regional energy systems across spatial and system scales in U.S. and international research projects of the Urban Nexus Lab (Prof. Anu Ramaswami).
-- Quantify the carbon footprint and emissions of the energy supply of cities and regions, and compare low-carbon pathways by cost, sustainability, and resilience.
+- Current project: urban and regional energy systems modeling, on the carbon footprint and emissions of the energy that cities and regions use; Urban Nexus Lab (Prof. Anu Ramaswami).
 :::
 :::
 
