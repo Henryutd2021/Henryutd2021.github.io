@@ -2,7 +2,7 @@
 // the first Modeler lesson).
 //
 // Data: assets/learn/data/m01-dispatch-to-lmp.json: lesson 0's real day (3 September 2025, Southwest Power Pool shapes
-// from EIA-930, scaled to Prairie Town exactly as grid-operator.js does), Prairie Town's five plants, three buses and
+// from EIA-930, scaled to Meridian Town exactly as grid-operator.js does), Meridian Town's five plants, three buses and
 // three lines. Plant sizes, costs, the network and the line limits are illustrative.
 //
 // The model (a linear program; the page solves it with HiGHS in a Web Worker through LX.solver):
@@ -219,9 +219,9 @@
     var noon = D.lesson.noon, h = day && day.hours[noon];
     if (h && !h.full[D.lesson.slider.line]) {
       var by = PLANTS.filter(function (k) { return D.fleet[k].cost === h.price.T; })[0];
-      return "At " + day.limit + " MW the line has room at noon: the town pays " + money(h.price.T) + (by ? ", the " + plantWords(D, by) + "'s offer" : "") + ". Lower the limit in step 8 until the line fills, or tap Prairie Town.";
+      return "At " + day.limit + " MW the line has room at noon: the town pays " + money(h.price.T) + (by ? ", the " + plantWords(D, by) + "'s offer" : "") + ". Lower the limit in step 8 until the line fills, or tap Meridian Town.";
     }
-    return "At noon the town pays " + (h ? money(h.price.T) : "its own price") + " per MWh, yet no plant offers that. Tap Prairie Town to see how the cheapest plan would serve one more MWh there.";
+    return "At noon the town pays " + (h ? money(h.price.T) : "its own price") + " per MWh, yet no plant offers that. Tap Meridian Town to see how the cheapest plan would serve one more MWh there.";
   }
 
   var model = { PLANTS: PLANTS, noonText: noonText, build: build, size: size, read: read, recipe: recipe, ptdf: ptdf, transfer: transfer, decompose: decompose,
@@ -325,7 +325,7 @@
   var POS = { R: [78, 62], G: [282, 62], T: [180, 238] };
   function Network(host, o) {
     var D = o.D;
-    return LX.Network(host, { label: "Three-bus network: Wind Ridge, Gas Hub and Prairie Town, joined by three lines.", onPick: o.onPick, money: money,
+    return LX.Network(host, { label: "Three-bus network: Wind Ridge, Gas Hub and Meridian Town, joined by three lines.", onPick: o.onPick, money: money,
       buses: D.buses.map(function (b) {
         return { id: b.id, name: b.name, short: b.short, color: b.color, reference: b.reference, at: POS[b.id],
                  note: b.reference ? "load + nuclear" : b.id === "R" ? "wind + solar" : "gas plants", desc: b.reference ? "all the demand and the nuclear plant" : null };

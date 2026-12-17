@@ -1,7 +1,7 @@
 // k07-spreadsheets.js — Toolbox K7, "Spreadsheets in practice" (step cards).
 //
 // Just-in-time skills for B2 (Python and data) and the Analyst tier. One interactive: a small working spreadsheet of
-// Prairie Town's real day (3 September 2025, the same hours as lesson 0) with a formula bar, cell addresses, fill-down,
+// Meridian Town's real day (3 September 2025, the same hours as lesson 0) with a formula bar, cell addresses, fill-down,
 // relative and absolute references, SUM, AVERAGE, MIN, MAX, ROUND, ABS and COUNT. Seven step cards walk from addresses to
 // a what-if; a practice sheet in the Check section has five tasks checked automatically.
 //
@@ -44,7 +44,7 @@
   function refsIn(raw) { return engine().refsIn(raw); }
   function isErr(v) { return engine().isErr(v); }
 
-  // ---------------------------------------------------------------- the sheet of Prairie Town's day
+  // ---------------------------------------------------------------- the sheet of Meridian Town's day
   var R0 = 5;   // first hour row
   function layout(D) {
     var cells = { A1: "Nuclear output, MW", E1: String(D.fleet.nuclear.mw), A2: "Gas cost, $/MWh", E2: "40",
@@ -125,7 +125,7 @@
   // the no-JS version: the whole day with its totals, and the five practice tasks with closed answers
   function staticSheet(D) {
     var f = function (v) { return Math.round(v).toLocaleString("en-US"); }, sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
-    var rows = ['<table class="k7-static" aria-label="Prairie Town\'s day, 3 September 2025, one row per hour">',
+    var rows = ['<table class="k7-static" aria-label="Meridian Town\'s day, 3 September 2025, one row per hour">',
       '<thead><tr><th scope="col">Row</th><th scope="col">Hour</th><th scope="col">Demand, MW</th><th scope="col">Wind, MW</th><th scope="col">Solar, MW</th><th scope="col">Gas needed, MW</th><th scope="col">Gas cost, $</th></tr></thead>', "<tbody>"];
     for (var t = 0; t < 24; t++) {
       var g = t === 0 ? " <small>=B5-C5-D5-$E$1</small>" : "", c = t === 0 ? " <small>=E5*$E$2</small>" : "";
@@ -163,7 +163,7 @@
   // the working sheet (LX.Sheet): formula bar, grid (roving focus, arrow keys), fill-down over the 24 hour rows of E and F
   function SheetView(host, sheet, o) {
     return LX.Sheet(host, sheet, { start: o.start || "B5", fillRows: [R0, R0 + 23], fillCols: "EF", prefix: { F: "$" }, wide: "F", headRow: 4, todo: o.todo,
-      label: "Spreadsheet of Prairie Town's day; use the arrow keys to move, Enter to edit", onSelect: o.onSelect, onChange: o.onChange,
+      label: "Spreadsheet of Meridian Town's day; use the arrow keys to move, Enter to edit", onSelect: o.onSelect, onChange: o.onChange,
       lockMsg: function (n) { return n === "E1" ? "E1 stays at lesson 0's 100 MW here; for a what-if, change the gas cost in E2." : n + " holds data; edit the yellow cells."; } });
   }
 
@@ -177,7 +177,7 @@
     function colOK(col, f) { for (var t = 0; t < 24; t++) { var v = value(S, col + (R0 + t)); if (typeof v !== "number" || Math.abs(v - f(t)) > 1e-9) return false; } return true; }
     function isFormula(n) { return /^=/.test(S.cells[n] || ""); }
 
-    steps.push({ text: "Every cell has an address: a column letter and a row number. Click the cell that holds Prairie Town's [[demand|demand]] at 19:00.",
+    steps.push({ text: "Every cell has an address: a column letter and a row number. Click the cell that holds Meridian Town's [[demand|demand]] at 19:00.",
       build: function (act, api) { mountSheet(act); checks[0] = function (sel) { if (sel === "B24") { api.done(); api.saw("B24: column B is demand, row 24 is 19:00, " + D.demand[19] + " MW. Formulas point at addresses like this, not at the numbers."); } }; } });
     steps.push({ text: "A formula starts with =. In E5, type =B5-C5-D5-E1 and press Enter: demand minus wind, solar and nuclear is what gas must cover at midnight.",
       build: function (act, api) { mountSheet(act, "E5"); checks[1] = function () {

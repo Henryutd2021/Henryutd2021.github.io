@@ -1,7 +1,7 @@
-// c4-prairieland-2050.js — C4, "Prairieland 2050: design and defend a nation's pathway" (capstone, Modeler–Researcher), on
+// c4-meridia-2050.js — C4, "Meridia 2050: design and defend a nation's pathway" (capstone, Modeler–Researcher), on
 // the Pathway Explorer's engine E4 (assets/learn/components/engine-e4.js, LX.E4, in the bundle). Data:
-// prairieland.json, e4-pathways.json, the precomputed library e4-library.json, a13-fairness-jobs.json (A13's coefficients
-// and Ridge County) and prairie-city.json (its five household groups, a stand-in for Prairieland's households).
+// meridia.json, e4-pathways.json, the precomputed library e4-library.json, a13-fairness-jobs.json (A13's coefficients
+// and Ridge County) and meridian-city.json (its five household groups, a stand-in for Meridia's households).
 //
 // The page: the brief; the plan (the engine's levers and C4's screening inputs; one run solves the pathway, re-plans it
 // after each of C4's four shocks and solves the "policies as in 2025" reference with the same costs); the results (what
@@ -10,8 +10,8 @@
 // (LX.ReportNote); the self-check (exemplars, rubric); the sources. The first view (the plan on load, when it is in the
 // library) is drawn from the library, labeled with its date; every run the reader starts (Run, a preset) solves in the
 // browser. The full-year checks stay precomputed and follow the plan's key. Every number comes from E4, the library or
-// LX.A13; _tests/learn/test_c4-prairieland-2050.js
-// checks them. Prairieland and Ridge County are fictional; their numbers are illustrative.
+// LX.A13; _tests/learn/test_c4-meridia-2050.js
+// checks them. Meridia and Ridge County are fictional; their numbers are illustrative.
 (function () {
   "use strict";
   // ---------------------------------------------------------------- pure (Node: the test reads it)
@@ -29,7 +29,7 @@
       { id: "rc", short: "rc", type: "enum", values: A.designs.map(function (d) { return d.key; }), names: (function () { var o = {}; A.designs.forEach(function (d) { o[d.key] = d.name; }); return o; })(), def: A.designs[0].key, label: "Households' share recovered" },
       { id: "jm", short: "jm", type: "num", label: "Jobs multiplier (direct to total)", unit: "×", min: J.multiplier.min, max: J.multiplier.max, step: J.multiplier.step, def: J.multiplier.start },
       { id: "jd", short: "jd", type: "num", label: "Displacement: new work that would have happened anyway", unit: "%", min: J.displacement.min, max: J.displacement.max, step: J.displacement.step, def: J.displacement.start }]);
-    return { key: "c4", version: 1, title: "Prairieland 2050 plan", fields: f, check: function () { return null; } };
+    return { key: "c4", version: 1, title: "Meridia 2050 plan", fields: f, check: function () { return null; } };
   }
   // the engine's plan (SB4's fields) behind a C4 plan; and the library's key for it
   function toE4(E4, P, st) { var S4 = E4.schema(P), o = {}; S4.fields.forEach(function (f) { o[f.id] = f.id === "sh" ? "none" : st[f.id]; }); return o; }
@@ -42,7 +42,7 @@
   // the reference: "policies as in 2025" (the first preset's levers) with the plan's own demand, costs and fuels
   function refState(E4, P, st) { var r = E4.withPreset(toE4(E4, P, st), E4.presetsOf(P)[0]); r.fs = "perfect"; return r; }
   // screening affordability (LX.A13.allocate): households pay hs% of the change in the nation's yearly energy-system cost
-  // in 2050 against the reference, spread over Prairie City's five household groups (a stand-in for Prairieland's)
+  // in 2050 against the reference, spread over Meridian City's five household groups (a stand-in for Meridia's)
   function afford(V, Vref, st, PL, pc, A13) {
     var L = V.Y.length - 1, dM = V.yearly[L].total - Vref.yearly[L].total, hhN = PL.nation.people / pc.city.personsPerHousehold;
     var perHH = dM * 1e6 * st.hs / 100 / hhN, rows = A13.groupsFrom(pc), H = sum(rows.map(function (r) { return r.households; }));
@@ -108,15 +108,15 @@
   }
   function assumptions(st, af, jb, V, full, E4) {
     var hh = A13split(af);
-    return ["Prairieland and Ridge County are fictional; their numbers are illustrative.", "2025 dollars; costs are fixed ranges the plan sets, the same in every period, whatever is built.",
+    return ["Meridia and Ridge County are fictional; their numbers are illustrative.", "2025 dollars; costs are fixed ranges the plan sets, the same in every period, whatever is built.",
       "The cost counts the existing wind, solar and batteries' fixed O&M while they are open.", "The data give no fixed O&M for existing hydro and the steady plants, so their upkeep is left out (the same in every pathway).",
       "An existing plant leaves the plan in the five-year period that contains its retirement year: a conservative simplification.",
       "Twelve time slices of 2025's weather stand for each model year; the peak net-load day and the scarce-wind week get their own average day and night, not their hourly sequence.",
       st.rm === "off" ? "No peak-hour rule: the stress hours were not tested." : "A peak-hour rule at two stress hours of 2025, each region's load plus " + { r0: "0%", r10: "10%", r20: "20%" }[st.rm] + ".",
-      "CO₂: fuels burned inside Prairieland at the IPCC's factors; " + ACC[st.acc] + ".",
+      "CO₂: fuels burned inside Meridia at the IPCC's factors; " + ACC[st.acc] + ".",
       "Electrification follows the plan; end-use equipment (heat pumps, cars, boilers) is left out of every cost.",
       "Operating shocks (the gas-price spike, the drought, the demand surprise) keep the plan's builds through their year, which runs what was built; later years re-plan.", "The mineral restriction raises a purchase price: decisions through the year before it are kept, and its year's batteries are bought again at its price.",
-      "Affordability: households pay " + pct(af.share) + " of the change in 2050's yearly cost against the 2025-policies pathway, " + { kwh: "per kWh", fixed: "as a fixed charge", income: "in proportion to income" }[af.design] + "; Prairie City's five groups stand in for Prairieland's households.",
+      "Affordability: households pay " + pct(af.share) + " of the change in 2050's yearly cost against the 2025-policies pathway, " + { kwh: "per kWh", fixed: "as a fixed charge", income: "in proportion to income" }[af.design] + "; Meridian City's five groups stand in for Meridia's households.",
       "That 2050 difference is laid on 2025's households: their income, spending and electricity use stay at 2025's, so the burden is a screening comparison, not a forecast for 2050."]
       .concat(hh).concat(["Ridge County: mine jobs scale with coal mined at A13's ratio (" + fix(jb.perPJ, 2) + " jobs per PJ).",
         "New jobs come from all the wind and solar built in the Ridge region, assumed to be in Ridge County: an upper bound for the county.", "Jobs use A13's coefficients, a multiplier of " + fix(st.jm, 1) + " and " + st.jd + "% displacement."]).concat(jb.assume)
@@ -129,7 +129,7 @@
   }
   var LIMITS = ["A teaching model: no power flow, outages or reserves within the hour; adequacy is not judged from slices (A5).", "No clean fuels for the oil and gas that stay: deep budgets are out of its reach.",
     "Perfect foresight is a benchmark; real decisions are made decade by decade by many actors.", "Affordability and jobs are screening estimates from an accounting layer, not outputs of the LP."];
-  var FIELDS = [{ key: "recommend", label: "Recommendation", hint: "Three or four sentences: the pathway Prairieland should take to 2050, and why.", rows: 4, need: true, at: "top", min: 15 },
+  var FIELDS = [{ key: "recommend", label: "Recommendation", hint: "Three or four sentences: the pathway Meridia should take to 2050, and why.", rows: 4, need: true, at: "top", min: 15 },
     { key: "evidence", label: "Cost, carbon and security", hint: "Two or three sentences: the cost, CO₂ against the budget, imports against the cap.", rows: 3, need: true, min: 12 },
     { key: "uncertainty", label: "Shocks and what would change the recommendation", hint: "Two or three sentences: what the four shocks did, and which result would make you choose differently.", rows: 3, need: true, min: 12 },
     { key: "fairness", label: "Who pays, and Ridge County", hint: "Two or three sentences: households (a screening estimate, with your share and design) and Ridge County's jobs, gross and net.", rows: 3, need: true, min: 12 },
@@ -137,11 +137,11 @@
     { key: "sources", label: "Sources and credit", hint: "One or two sentences: the data behind your numbers (EIA, IPCC, SPP through EIA-930; the course's teaching settings) and any conflict of interest.", rows: 2, need: true, min: 8 }];
   var TWO_PAGES = 1100;
   var APPENDIX = "Appendix: evidence from the run";   // the run's evidence comes after the learner's two pages, under this heading
-  var LINK_BASE = "c4-prairieland-2050.html#";   // this page, for the exemplar's plan link (relative, as the course's links are)
+  var LINK_BASE = "c4-meridia-2050.html#";   // this page, for the exemplar's plan link (relative, as the course's links are)
   // the two-page check counts the learner's own writing (the brief's fields); the plan, results, assumptions and limits
   // the page adds are not counted (about 1,000 words on their own)
   function ownWords(words, countWords) { var t = 0; FIELDS.forEach(function (f) { t += countWords((words || {})[f.key] || ""); }); return t; }
-  var RUBRIC = [{ id: "accounting", look: "Cost and CO₂ on one boundary (the nation, 2026–2050, 2025 dollars, fuels burned inside Prairieland); imports against the cap; affordability and jobs as screening estimates, gross and net kept apart." },
+  var RUBRIC = [{ id: "accounting", look: "Cost and CO₂ on one boundary (the nation, 2026–2050, 2025 dollars, fuels burned inside Meridia); imports against the cap; affordability and jobs as screening estimates, gross and net kept apart." },
     { id: "uncertainty", look: "All four shocks reported as ranges, with the rule for what was kept; the result that would change the recommendation named.",
       levels: { proficient: "the four shocks re-planned on this plan and reported (cost, budget, imports, the peak-hour rule), the range stated, and the shock or assumption that would flip the recommendation named" } },
     { id: "realism", look: "What the model leaves out: equipment costs, clean fuels, foresight, outages; whether the full-year check is known for this plan." },
@@ -156,8 +156,8 @@
     var sMiss = Vs.capOver.map(function (x, p) { return x > 0.5 ? V.Y[p] : null; }).filter(Boolean);
     var b = function (t) { return fix(sum(V.built[t]), 1); }, X2 = X[Object.keys(X).reduce(function (a, k) { return X[k].dPV > X[a].dPV ? k : a; })];
     var ok = full ? full.filter(function (c) { return E4.fullVerdict(c).ok; }).length : null, gap = full ? Math.max.apply(null, full.map(function (c) { return c.gap; })) : null;
-    return { title: "Two briefs on the same pathway", task: "Recommend Prairieland's pathway to 2050 and defend it against shocks, for a minister.", id: "c4-ex", lines: true,
-      answers: [{ key: "weak", label: "Weak brief", level: "Developing", parts: ["Prairieland ", { text: "should go renewable", note: "No sizes or years: what is built, where, and when?" }, ". ", { text: "It meets the climate goal", note: "Which budget, on what boundary, by how much?" }, " and ",
+    return { title: "Two briefs on the same pathway", task: "Recommend Meridia's pathway to 2050 and defend it against shocks, for a minister.", id: "c4-ex", lines: true,
+      answers: [{ key: "weak", label: "Weak brief", level: "Developing", parts: ["Meridia ", { text: "should go renewable", note: "No sizes or years: what is built, where, and when?" }, ". ", { text: "It meets the climate goal", note: "Which budget, on what boundary, by how much?" }, " and ",
           { text: "is secure", note: "Against what? Imports, the strait, the peak hours: name the measure and the shocks." }, ". ", { text: "Ridge County will be fine", note: "Jobs lost and gained, gross and net, with the coefficients stated." }, "."] },
         { key: "good", label: "Strong brief", level: "Proficient", parts: ["Recommendation: ", { text: "follow the central pathway: by 2050 build " + b("wind") + " GW of wind, " + b("solar") + " GW of solar, " + fix(sum(V.built.gasCC) + sum(V.built.gasCT), 1) + " GW of gas, " + b("battery") + " GW of batteries and " + b("firm") + " GW of the generic firm option, and widen links by " + fix(sum(V.txAdd), 1) + " GW", note: "Every lever with its size." }, ".\n",
           "Why this one: ", { text: "a security-first plan (imports at most " + pct(Vs.cap) + ") costs " + bn(Vs.pv.total - V.pv.total) + " more" + (sMiss.length ? " and still cannot meet its cap in " + sMiss.join(" and ") : ""), note: "A reason against another pathway, from a second run." }, ".\n",
@@ -181,7 +181,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E4 = LX.E4, U = E4.ui, A13 = LX.A13;
   LX.mount("c4", function (live, data, root) {
-    var P = E4.prepare(data.prairieland, data.e4_pathways), A = data.a13_fairness_jobs, PC = data.prairie_city, LIB = data.e4_library, PL = data.prairieland;
+    var P = E4.prepare(data.meridia, data.e4_pathways), A = data.a13_fairness_jobs, PC = data.meridian_city, LIB = data.e4_library, PL = data.meridia;
     var S = c4Schema(E4, P, A), stub = null, first = false;
     var rh = document.getElementById("c4-results"), fb = rh.querySelector(".lx-fallback"); if (fb) fb.hidden = true;
     H("p", { class: "lx-hint e4-line", text: P.line }, live);
@@ -194,7 +194,7 @@
         extra: function (fs) { E4.GAP.slice(0, 2).forEach(function (t) { H("p", { class: "lx-hint e4-ghint", html: LX.rich(t) }, fs); }); } },
       { title: "What the model may do", fields: ["fs", "fm", "tx", "rt"], color: "var(--lx-accent)", hint: "[[perfect-foresight|Perfect foresight]] or decade by decade; the generic firm clean option; new links; early retirement." },
       { title: "Who pays and Ridge County (screening)", fields: ["hs", "rc", "jm", "jd"], color: "var(--lx-tier-4)", hint: "Inputs to the accounting layer ([[lesson:a13-fairness-jobs|A13]]): they move the screening tables, never the pathway." },
-      { title: "Costs you set (2025 dollars)", fold: "Costs and fuel prices you set (open to change them)", fields: ["cw", "cs", "cb", "cc", "ct", "cf", "cx"], color: "var(--lx-ink-2)", hint: "Fixed ranges from prairieland.json, the same in every period." },
+      { title: "Costs you set (2025 dollars)", fold: "Costs and fuel prices you set (open to change them)", fields: ["cw", "cs", "cb", "cc", "ct", "cf", "cx"], color: "var(--lx-ink-2)", hint: "Fixed ranges from meridia.json, the same in every period." },
       { title: "Fuels and money", fold: "Fuel prices and the discount rate (open to change them)", fields: ["pg", "pl", "pc", "po", "dr"], color: "var(--lx-ink-2)", hint: "Per GJ on net calorific values; the [[discount-rate|discount rate]] is real." }];
     var C = U.controls(ctr, S, plan, groups, change);
     var pre = H("div", { class: "lx-sb-presets", role: "group", "aria-label": "Start from a preset (only the choices it names change)" }, side);
@@ -246,7 +246,7 @@
       U.keys(c2, [["Stocks", P.imports.oil.stocksDays + " days of 2025's net crude imports, held fixed (" + kilo(P.imports.oil.stocksPJ) + " PJ); the IEA's benchmark for its members is " + P.imports.oil.benchmarkDays + " days."], ["Minerals", "new batteries need refined minerals mostly from one country (lesson A21's concentration index); this plan builds " + fix(sum(V.built.battery), 1) + " GW of them."]]);
       var c3 = H("div", { class: "lx-sb-charts two" }, res);
       var c3a = H("div", { class: "lx-xcard lx-sb-chart" }, c3); H("h3", { text: "Who pays: a screening estimate" }, c3a);
-      U.table(c3a, ["Household group (Prairie City's, as a stand-in)", "Change, $ a household a year", "Energy burden in 2025 → with 2050's change on 2025's household"], af.rows.map(function (r) { return [r.label, (r.charge >= 0 ? "+$" : "−$") + kilo(Math.abs(r.charge)), pct(r.burden, 1) + " → " + pct(r.burdenAfter, 1)]; }), "c4-aff");
+      U.table(c3a, ["Household group (Meridian City's, as a stand-in)", "Change, $ a household a year", "Energy burden in 2025 → with 2050's change on 2025's household"], af.rows.map(function (r) { return [r.label, (r.charge >= 0 ? "+$" : "−$") + kilo(Math.abs(r.charge)), pct(r.burden, 1) + " → " + pct(r.burdenAfter, 1)]; }), "c4-aff");
       U.keys(c3a, [["The cost", "2050's yearly energy-system cost against the 2025-policies pathway in 2050: " + sbn(af.dM) + "; households pay " + pct(af.share) + "."], ["Held at 2025", "each group's income, spending and electricity use: the 2050 difference is laid on today's households, a screening comparison, not a 2050 forecast."], ["Left out", "heat pumps, cars and boilers the households buy."], ["Screening", af.screening]]);
       var c3b = H("div", { class: "lx-xcard lx-sb-chart" }, c3); H("h3", { text: "Ridge County's jobs: a screening estimate" }, c3b);
       var j = jb.j;
@@ -276,14 +276,14 @@
         if (!last) return null;
         var R = last.R, V = R.V, st = last.state, L = V.Y.length - 1;
         var rows = [{ label: "Cost to 2050", value: bn(V.pv.total), note: "present value in 2025; supply side and every fuel bought, with the existing wind, solar and batteries' upkeep; 2025 dollars" },
-          { label: "CO₂ 2026–2050", value: cumOf(V) + " of " + kilo(V.budget) + " Mt" + (missB(V) ? " (" + overOf(V) + " over)" : ""), note: "fuels burned inside Prairieland" },
+          { label: "CO₂ 2026–2050", value: cumOf(V) + " of " + kilo(V.budget) + " Mt" + (missB(V) ? " (" + overOf(V) + " over)" : ""), note: "fuels burned inside Meridia" },
           { label: "Imports, highest model year", value: pct(Math.max.apply(null, V.imp)) + " (cap " + pct(V.cap) + ")", note: "crude and LNG, share of primary energy" },
           { label: "Built 2026–2050", value: ["wind", "solar", "battery", "gasCC", "gasCT", "firm"].map(function (t) { return U.NAME[t].toLowerCase() + " " + fix(sum(V.built[t]), 1) + " GW"; }).join(", ") }]
           .concat(shockRows(V, R.X).map(function (r) { return { label: "Shock: " + r[0], value: r[1] + " cost; CO₂ " + r[2] + "; imports " + r[3] + "; peak hours " + r[4] }; }))
           .concat([{ label: "Who pays (screening)", value: "about $" + kilo(R.af.perHH) + " a household a year in " + R.af.year, note: "households pay " + pct(R.af.share) + " of the change against the 2025-policies pathway" },
             { label: "Ridge County jobs (screening)", value: kilo(R.jb.j.lostTotal) + " lost; " + kilo(R.jb.j.newPermGross) + " new ongoing gross, " + kilo(R.jb.j.newPermNet) + " net; " + kilo(R.jb.j.buildJobYears) + " construction job-years gross, " + kilo(R.jb.j.buildJobYearsNet) + " net", note: "new jobs: all the Ridge region's new wind and solar assumed in the county" },
             { label: "Full-year check", value: R.full ? R.full.filter(function (c) { return E4.fullVerdict(c).ok; }).length + " of " + R.full.length + " pass" : "not known for this plan", note: "demand served and CO₂ within 10% of the slices; not a test of the budget" }]);
-        return { heading: "Prairieland 2050: a pathway and its defense", made: "the Pathway Explorer's engine E4 (a linear program), on capstone C4", link: ss.url(),
+        return { heading: "Meridia 2050: a pathway and its defense", made: "the Pathway Explorer's engine E4 (a linear program), on capstone C4", link: ss.url(),
           run: { ok: true, stale: !LX.ShareState.same(S, last.state, plan), text: "2030–2050, twelve slices a year, four shocks re-planned" + (R.lib ? " (from the library, " + LIB.date + ")" : "") },
           plan: E4.planRows(toE4(E4, P, st), P).filter(function (r) { return r[0] !== "Shock"; }).map(function (r) { return { label: r[0], value: r[1] }; }).concat([{ label: "Households pay", value: st.hs + "%" }, { label: "Jobs multiplier, displacement", value: fix(st.jm, 1) + ", " + st.jd + "%" }]),
           results: rows, assumptions: assumptions(st, R.af, R.jb, V, R.full, E4), sensitivity: sensLine(V, R.X), limits: LIMITS };

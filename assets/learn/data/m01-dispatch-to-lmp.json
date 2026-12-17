@@ -1,6 +1,6 @@
 {
- "about": "M1 (From dispatch to locational prices). Prairie Town's fleet from lesson 0 (town.json) on lesson 0's real day, 3 September 2025 (Southwest Power Pool shapes from EIA-930 in town_year.json, cut and scaled exactly as lesson 0's page does, in assets/learn/grid-operator.js, prepare()). Part A solves the day on one bus; part B places the plants on three buses joined by three lines of equal reactance (DC power flow). Plant sizes, costs, the network and every line limit are illustrative. The reference block is a precomputed solve with HiGHS, the solver the page runs (the 110 MW case, labeled precomputed on the page).",
- "dataset": { "creator": "Honglin Li", "date": "2026-11-07", "status": "Illustrative: the plants, costs, network and line limits are invented; the day's demand, wind and solar are real SPP shapes from 3 September 2025 (EIA-930), scaled to Prairie Town.", "source": "Prepared by hand for lesson M1 from lesson 0's town data; the reference results are solved with HiGHS.", "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain." },
+ "about": "M1 (From dispatch to locational prices). Meridian Town's fleet from lesson 0 (town.json) on lesson 0's real day, 3 September 2025 (Southwest Power Pool shapes from EIA-930 in town_year.json, cut and scaled exactly as lesson 0's page does, in assets/learn/grid-operator.js, prepare()). Part A solves the day on one bus; part B places the plants on three buses joined by three lines of equal reactance (DC power flow). Plant sizes, costs, the network and every line limit are illustrative. The reference block is a precomputed solve with HiGHS, the solver the page runs (the 110 MW case, labeled precomputed on the page).",
+ "dataset": { "creator": "Honglin Li", "date": "2026-11-07", "status": "Illustrative: the plants, costs, network and line limits are invented; the day's demand, wind and solar are real SPP shapes from 3 September 2025 (EIA-930), scaled to Meridian Town.", "source": "Prepared by hand for lesson M1 from lesson 0's town data; the reference results are solved with HiGHS.", "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain." },
  "accessed": "2026-11-02",
  "day": {
   "date": "2025-09-03",
@@ -18,7 +18,7 @@
   "pk": { "label": "Gas peaker", "short": "Peaker", "mw": 100, "cost": 100, "bus": "G", "color": "var(--lx-pk)" }
  },
  "buses": [
-  { "id": "T", "name": "Prairie Town", "short": "Town", "color": "var(--lx-demand)", "reference": true },
+  { "id": "T", "name": "Meridian Town", "short": "Town", "color": "var(--lx-demand)", "reference": true },
   { "id": "R", "name": "Wind Ridge", "short": "Ridge", "color": "var(--lx-wind)" },
   { "id": "G", "name": "Gas Hub", "short": "Gas Hub", "color": "var(--lx-cc)" }
  ],

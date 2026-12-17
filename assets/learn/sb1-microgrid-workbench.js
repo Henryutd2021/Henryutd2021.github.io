@@ -1,5 +1,5 @@
 // sb1-microgrid-workbench.js — SB1, "Microgrid Workbench" (sandbox), on engine E1
-// (assets/learn/components/engine-e1.js, LX.E1, in the bundle; data assets/learn/data/e1-prairie-campus.json).
+// (assets/learn/components/engine-e1.js, LX.E1, in the bundle; data assets/learn/data/e1-meridian-campus.json).
 //
 // The page: the brief (static), the bench (E1.Bench: the one-line diagram with each load's priority, the sizes, the
 // outages, the feeder's limits, the tariff and the owner; Run the outages, Size it for me; readouts; the plan link), the
@@ -26,7 +26,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E1 = LX.E1;
   LX.mount("sb1", function (live, data, root) {
-    var P = E1.prepare(data.e1_prairie_campus), PATH = data.path, stub = null;
+    var P = E1.prepare(data.e1_meridian_campus), PATH = data.path, stub = null;
     var rh = document.getElementById("sb1-results"), fb = rh.querySelector(".lx-fallback");
     if (fb) fb.hidden = true;
     var resBox = H("div", { class: "sb1-res" }, rh);
@@ -89,7 +89,7 @@
     LX.Boundary(H("div", { class: "lx-xcard" }, x), { title: "Where the engine's answer holds",
       holds: ["the outages you choose are the ones that matter", "each load is flat and can be partly served", "12 average days stand in for the year (for the three larger plans checked below, a full year's bill came out 4% to 7% higher; other plans can differ more)", "the coming sun is known (perfect foresight), and the battery and the tank start full"],
       leaves: ["marginal prices of any kind from the model", "the wiring and protection inside the campus", "how a generator's fuel use changes below full output, battery wear and fuel deliveries during an outage", "outage diesel in the annual cost (shown per outage)", "outages you do not choose, and how often any outage happens"],
-      source: "Prairie Campus is lesson F7's and fictional; costs illustrative, 2025 dollars." });
+      source: "Meridian Campus is lesson F7's and fictional; costs illustrative, 2025 dollars." });
 
     // ---- the first run, once the bench is in view (the solver loads then: about 3.5 MB, once)
     var started = false;

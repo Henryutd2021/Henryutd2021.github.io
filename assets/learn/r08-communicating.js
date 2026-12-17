@@ -13,7 +13,7 @@
                                    2025's windiest hour; misleading version: the 14 days whose last day is the smallest
                                    share of the first (the steepest two-week fall of the year, a cherry-picker's rule;
                                    unique); fixed: the whole year with the two weeks marked
-     3 Prairie Town's average day each local hour's mean over the year's days (MW = shape × 450, lesson 0's scale);
+     3 Meridian Town's average day each local hour's mean over the year's days (MW = shape × 450, lesson 0's scale);
                                    fixed: P10–P90 across days at each hour (linear interpolation, K5's rule) and the
                                    year's highest hour
    Task (step cards): sort nine findings into holds as written, missing its conditions, claims more than shown (LX.CardSort);
@@ -138,7 +138,7 @@
             text: { head: ["Hour (Central local time)", "Average (MW)"].concat(fx.spread ? ["P10 (MW)", "P90 (MW)"] : []), rows: H.map(function (x) { return [hh(x.h), Math.round(x.mean)].concat(fx.spread ? [Math.round(x.p10), Math.round(x.p90)] : []).map(String); }) } };
       var topLine = "Highest hourly demand in 2025: " + F.yearPeak + " MW, at " + F.peakHour + " " + F.peakTZ + " on " + F.peakDay + ".";
       if (fx.max) s.text.note = topLine;
-      s.caption = title + (fx.title ? " (Prairie Town on SPP's 2025 pattern, Central local time" + (fx.spread ? "; band: [[percentile|P10–P90]] across days, the middle 8 days in 10" : "") + ")" : "");
+      s.caption = title + (fx.title ? " (Meridian Town on SPP's 2025 pattern, Central local time" + (fx.spread ? "; band: [[percentile|P10–P90]] across days, the middle 8 days in 10" : "") + ")" : "");
       s.aria = plain(s.caption) + ". Average day peaks at " + F.avgPeak + " MW at " + F.avgHour + (fx.spread ? "; 1 day in 10 the " + F.p90Hour + " hour is above " + F.p90Max + " MW" : "") + "." + (fx.max ? " " + topLine : "");
     }
     s.height = 250; s.heightN = 220;
@@ -169,7 +169,7 @@
     t = String(t || ""); var n = words(t);
     return [
       { id: "num", label: "a number with its unit", ok: /\d[\d,.]*\s*(?:%|MW|MWh|kWh|megawatts?|percent)/i.test(t) },
-      { id: "where", label: "where or what", ok: /(U\.S\.|\bUS\b|SPP|Southwest Power Pool|Prairie Town|Plains|national|nation|country|region|state|county|city|utility|fleet|grid|town|wind farms?|turbines?|plants?)/i.test(t) },
+      { id: "where", label: "where or what", ok: /(U\.S\.|\bUS\b|SPP|Southwest Power Pool|Meridian Town|Plains|national|nation|country|region|state|county|city|utility|fleet|grid|town|wind farms?|turbines?|plants?)/i.test(t) },
       { id: "when", label: "when", ok: /(20\d\d|year|annual|month|quarter|season|daily|day|hour|week|summer|winter|spring|autumn|fall\b|morning|afternoon|evening|night|noon|January|February|March|April|May|June|July|August|September|October|November|December)/i.test(t) },
       { id: "short", label: "one sentence, at most 35 words (" + n + ")", ok: n > 0 && n <= 35 && (t.trim().replace(/U\.S\./g, "US").match(/[.!?](?=\s|$)/g) || []).length <= 1 }];   // "U.S." ends no sentence
   }

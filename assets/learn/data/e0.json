@@ -1,5 +1,5 @@
 {
- "about": "Engine E0 (the Site Bench, SB0; capstone C0; lesson A8 next): one site behind one meter, sized and run hour by hour as a linear program. Two fictional sites: a Prairie Town home and the ridge wind farm. Hourly shapes are Prairie Town's real 2025 shapes from the Southwest Power Pool grid (town_year.json, EIA-930). The home's household use, its heating need and its temperature are illustrative. Every cost is in 2025 dollars: a value from a source in another dollar year is converted with EIA's GDP price index (deflator below), and the engine does the conversion so that the test can check it. Costs are constant over the whole horizon (no change over time). No tax credits, incentives, taxes or financing charges are counted.",
+ "about": "Engine E0 (the Site Bench, SB0; capstone C0; lesson A8 next): one site behind one meter, sized and run hour by hour as a linear program. Two fictional sites: a Meridian Town home and the ridge wind farm. Hourly shapes are Meridian Town's real 2025 shapes from the Southwest Power Pool grid (town_year.json, EIA-930). The home's household use, its heating need and its temperature are illustrative. Every cost is in 2025 dollars: a value from a source in another dollar year is converted with EIA's GDP price index (deflator below), and the engine does the conversion so that the test can check it. Costs are constant over the whole horizon (no change over time). No tax credits, incentives, taxes or financing charges are counted.",
  "accessed": "2026-11-03",
  "priceYear": 2025,
  "deflator": {
@@ -22,11 +22,11 @@
   ]
  },
  "home": {
-  "label": "Prairie Town home",
+  "label": "Meridian Town home",
   "short": "Home",
   "use": {
    "kWh": 9000,
-   "note": "Illustrative: 9,000 kWh a year of household use (lights, appliances, cooling), following Prairie Town's hourly demand shape (SPP 2025). A real home's use is spikier than a whole grid's."
+   "note": "Illustrative: 9,000 kWh a year of household use (lights, appliances, cooling), following Meridian Town's hourly demand shape (SPP 2025). A real home's use is spikier than a whole grid's."
   },
   "heat": {
    "kWh": 14000,

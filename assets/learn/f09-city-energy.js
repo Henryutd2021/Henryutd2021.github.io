@@ -1,12 +1,12 @@
 // f09-city-energy.js — Lesson F9, "What does a city run on, and who controls what?" (step cards, Foundations, D1, no
 // model). The data-center campus appears only as a load.
 //
-// Data: data/prairie-city.json (Prairie City's 2025 flows in GWh: flows, balance, supply; read, never retyped),
+// Data: data/meridian-city.json (Meridian City's 2025 flows in GWh: flows, balance, supply; read, never retyped),
 // data/f09-city-energy.json (how sectors group, colors, who typically decides what, each with a dated primary source,
 // the numbers to remember) and data/path.json (lesson links that appear once a lesson is live).
 //
 // No model beyond arithmetic on the flows:
-//   the Sankey      prairie-city.json's flows (sources -> carriers -> sectors -> useful, hydrogen, losses), every node
+//   the Sankey      meridian-city.json's flows (sources -> carriers -> sectors -> useful, hydrogen, losses), every node
 //                   balanced; "four sectors" merges the users into buildings, transport, industry and farms, and the
 //                   data-center campus kept apart (links summed, so every node still balances)
 //   shares          a carrier's energy = what flows into it; a sector's losses = its flows to losses / what flows in;
@@ -99,13 +99,13 @@
 
   // ---------------------------------------------------------------- the words the page shows (pure, tested)
   var STEPS = [
-    "Prairie City's year of energy, 2025, in [[gigawatt-hour|GWh]] (1 GWh is a million kWh): where it comes from and where it goes. Before the flows appear, which [[energy-carrier|carrier]] brings the city the most energy?",
+    "Meridian City's year of energy, 2025, in [[gigawatt-hour|GWh]] (1 GWh is a million kWh): where it comes from and where it goes. Before the flows appear, which [[energy-carrier|carrier]] brings the city the most energy?",
     "Now group the users into sectors: buildings, transport, industry with the farms, and the data-center campus kept apart as one large load. Tap the biggest sector.",
     "Not all of it becomes warmth, motion or light that people use: some leaves as waste heat. Which sector loses the largest share of what it takes in?",
-    "Where does the city's electricity come from? Guess how much of it Prairie City makes itself, from rooftop solar.",
-    "Who decides? For Prairie City, a Kansas city served by an [[investor-owned-utility|investor-owned utility]], sort each lever to the body that usually controls it; other states and utilities differ.",
-    "Now light up the flows each one touches. Compare at least three actors and see each one's part of Prairie City's year of energy.",
-    "Some U.S. cities own their electric utility, a [[public-power-utility|public power utility]]. If Prairie City did, which lever would move to its own local government?"
+    "Where does the city's electricity come from? Guess how much of it Meridian City makes itself, from rooftop solar.",
+    "Who decides? For Meridian City, a Kansas city served by an [[investor-owned-utility|investor-owned utility]], sort each lever to the body that usually controls it; other states and utilities differ.",
+    "Now light up the flows each one touches. Compare at least three actors and see each one's part of Meridian City's year of energy.",
+    "Some U.S. cities own their electric utility, a [[public-power-utility|public power utility]]. If Meridian City did, which lever would move to its own local government?"
   ];
   var Q_CARRIER = { options: [{ value: "el", label: "Electricity" }, { value: "gas", label: "Natural gas" }, { value: "gasoline", label: "Gasoline" }] };
   function carrierQ(C) {   // the answer and feedback follow the data
@@ -146,7 +146,7 @@
   }
   var POWER_SAW = "The power sector sits mostly outside the city: its plants are on the regional grid. The city's own accounting starts where electricity enters its wires.";
   // step 5: who the bins are, before the sort (their glossary terms open here, not only in the feedback)
-  var WHO_LINE = "Here the electric utility is [[vertically-integrated-utility|vertically integrated]], owning plants and wires; Prairie City's also runs the gas mains (set for teaching). The state regulator is a [[public-utility-commission|public utility commission]].";
+  var WHO_LINE = "Here the electric utility is [[vertically-integrated-utility|vertically integrated]], owning plants and wires; Meridian City's also runs the gas mains (set for teaching). The state regulator is a [[public-utility-commission|public utility commission]].";
   var SORT_NOTE = "Roles for a Kansas city served by an investor-owned utility, each from a dated primary source (listed under Sources); a city-owned utility or another state can differ.";
   function lensLine(F, key) { var a = F.actors.filter(function (x) { return x.key === key; })[0]; return "**" + a.label + "**: " + a.levers; }
   var LENS_SAW = "No one owns the whole picture: the city's levers sit on buildings and transport, while its electricity supply belongs to the utility, under the regulator and federal rules.";
@@ -165,7 +165,7 @@
   function lostCell(x) { return x.lost > 0 ? gwh(x.lost) + " (" + pct(x.lossShare) + ")" : "not estimated (its electricity counts as useful)"; }
   function staticFallback(C, F) {
     var cs = carriers(C), s = sectors(C, F), p = power(C);
-    return "<p class=\"lx-eyebrow\">Prairie City's year of energy, 2025, in GWh (1 GWh = 1 million kWh)</p><p class=\"lx-hint\">" + esc(C.about.line) + "</p>" +
+    return "<p class=\"lx-eyebrow\">Meridian City's year of energy, 2025, in GWh (1 GWh = 1 million kWh)</p><p class=\"lx-hint\">" + esc(C.about.line) + "</p>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table f9-fbt\"><thead><tr><th scope=\"col\">Sector</th><th scope=\"col\">Takes in</th><th scope=\"col\">Useful energy</th><th scope=\"col\">Counted as lost</th></tr></thead><tbody>" +
       s.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td>" + gwh(x.gwh) + "</td><td>" + gwh(x.useful) + (x.h2 ? " (and " + gwh(x.h2) + " of hydrogen)" : "") + "</td><td>" + lostCell(x) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
       "<p class=\"lx-hint\">" + esc(CONV) + "</p><p class=\"lx-hint\">" + esc(H2_LINE) + "</p>" +
@@ -182,7 +182,7 @@
       "<dt>Carriers to sectors</dt><dd>A city buys gas, fuels and electricity, and uses them in buildings, transport and industry; " + s[0].short.toLowerCase() + " take the most, " + gwh(s[0].gwh) + ".</dd>" +
       "<dt>Useful and lost</dt><dd>Engines lose most of their fuel as heat: transport turns " + pct(1 - t.lossShare) + " of what it takes in into motion.</dd>" +
       "<dt>A convention</dt><dd>" + esc(CONV.replace(/^Convention: f/, "F")) + "</dd>" +
-      "<dt>The power sector</dt><dd>Prairie City makes " + pct(p.own, 1) + " of its electricity; its accounting starts where the regional grid's power enters its wires.</dd>" +
+      "<dt>The power sector</dt><dd>Meridian City makes " + pct(p.own, 1) + " of its electricity; its accounting starts where the regional grid's power enters its wires.</dd>" +
       "<dt>Who decides</dt><dd>For a Kansas city served by an investor-owned utility, the state regulator approves rates; federal rules set equipment standards and govern interstate markets.</dd>" +
       "<dt>The city and owners</dt><dd>The city adopts its energy code and issues permits; owners choose their equipment.</dd>" +
       "<dt>Typical, not universal</dt><dd>A city that owns its utility sets its own rates; many states adopt one energy code for the whole state, and states organize their utilities differently.</dd></dl>";
@@ -198,15 +198,15 @@
     var qq = function (id, ans, text, opts, a) { return "<div class=\"lx-qq\" data-id=\"" + id + "\" data-answer=\"" + ans + "\"><p class=\"lx-qtext\">" + text + "</p><ul class=\"lx-choices\">" + opts.map(function (o) { return "<li data-value=\"" + o[0] + "\">" + o[1] + "</li>"; }).join("") + "</ul><details class=\"lx-answer\"><summary>Answer</summary><p>" + a + "</p></details></div>"; };
     var lost = Math.round(p.gridMeters * p.lossShare * 10) / 10;
     return "<div class=\"lx-myths\" data-quiz=\"f09-myth\">" +
-      q("gridmix", "myth", "Prairie City's council alone decides which power plants make its electricity.", "Myth. In Kansas the utility owns plants and signs supply contracts, the state regulator reviews their costs, and SPP's market decides which plants run across the region; the city shapes its own use and permits.") +
+      q("gridmix", "myth", "Meridian City's council alone decides which power plants make its electricity.", "Myth. In Kansas the utility owns plants and signs supply contracts, the state regulator reviews their costs, and SPP's market decides which plants run across the region; the city shapes its own use and permits.") +
       q("council", "myth", "The city council sets the electricity rate every home pays.", "Myth for an investor-owned utility: in Kansas, the state's commission approves the rates. Fact where the city owns its utility.") +
-      q("cars", "myth", "Most of the energy a car burns moves the car.", "Myth. Prairie City's transport takes in " + gwh(t.gwh) + " and turns " + gwh(t.useful) + " into motion; the rest leaves as heat.") +
+      q("cars", "myth", "Most of the energy a car burns moves the car.", "Myth. Meridian City's transport takes in " + gwh(t.gwh) + " and turns " + gwh(t.useful) + " into motion; the rest leaves as heat.") +
       "</div><div class=\"lx-quiz\" data-quiz=\"f09\">" +
-      qq("gasshare", "b", "Prairie City's homes buy " + gwh(h.el) + " of electricity, " + gwh(h.gas) + " of gas and " + gwh(h.propane) + " of propane. About what share of what they buy is gas?",
+      qq("gasshare", "b", "Meridian City's homes buy " + gwh(h.el) + " of electricity, " + gwh(h.gas) + " of gas and " + gwh(h.propane) + " of propane. About what share of what they buy is gas?",
         [["a", "A quarter"], ["b", "Half"], ["c", "Three quarters"]], "About half: " + fmtN(h.gas, 1) + " ÷ " + fmtN(X.bought, 1) + " = " + pct(X.gasBought) + ". Their heat pumps also draw " + gwh(h.air) + " of free outdoor-air heat; counting it, " + fmtN(h.gas, 1) + " ÷ " + fmtN(X.all, 1) + " = " + pct(X.gasAll) + ".") +
       qq("kcc", "c", "Who approves the rates of Kansas's investor-owned electric utilities?", [["a", "The city council"], ["b", "FERC"], ["c", "The Kansas Corporation Commission"]], "The Kansas Corporation Commission, the state regulator; FERC regulates interstate transmission and wholesale sales.") +
       qq("ferc", "a", "Which body regulates interstate transmission and wholesale power sales?", [["a", "FERC"], ["b", "The state regulator"], ["c", "The utility"]], "FERC, the Federal Energy Regulatory Commission.") +
-      qq("losses", "b", "Prairie City's meters take " + fmtN(p.gridMeters, 1) + " GWh of grid electricity a year (rooftop solar aside), and the wires lose " + pct(p.lossShare) + " as much again (set for teaching). How much is lost?",
+      qq("losses", "b", "Meridian City's meters take " + fmtN(p.gridMeters, 1) + " GWh of grid electricity a year (rooftop solar aside), and the wires lose " + pct(p.lossShare) + " as much again (set for teaching). How much is lost?",
         [["a", "About " + fmtN(Math.round(lost / 10)) + " GWh"], ["b", "About " + fmtN(Math.round(lost)) + " GWh"], ["c", "About " + fmtN(Math.round(lost * 10)) + " GWh"]], fmtN(p.gridMeters, 1) + " × " + fmtN(p.lossShare, 2) + " = " + fmtN(lost, 1) + " GWh, about the flow to distribution losses in the Sankey.") +
       "</div>";
   }
@@ -223,7 +223,7 @@
   }
   function sourcesHTML(C, F) {
     return "<p class=\"lx-hint\">Who decides what (typical U.S. practice):</p><ul>" + Object.keys(F.sources).map(function (k) { return srcItem(F.sources[k]); }).join("") + "</ul>" +
-      "<p class=\"lx-hint\">Prairie City's flows (the course's shared city data), the parts used here:</p><ul>" + CITY_SRC.map(function (k) { return srcItem(C.sources[k]); }).join("") + "</ul>";
+      "<p class=\"lx-hint\">Meridian City's flows (the course's shared city data), the parts used here:</p><ul>" + CITY_SRC.map(function (k) { return srcItem(C.sources[k]); }).join("") + "</ul>";
   }
 
   var model = { detailed: detailed, grouped: grouped, balance: balance, carriers: carriers, sectors: sectors, power: power, lens: lens, litParts: litParts, litLine: litLine, LENS_MIN: LENS_MIN, countLine: countLine, CONV: CONV, H2_LINE: H2_LINE, into: into, outOf: outOf,
@@ -239,7 +239,7 @@
   function fmtG(v) { return fmtN(v); }
 
   LX.mount("f09", function (live, data, root) {
-    var C = data.prairie_city, F = data[KEY], P = data.path, demo = [];
+    var C = data.meridian_city, F = data[KEY], P = data.path, demo = [];
     var last = { view: "grouped", actor: "city" };
     function fictional(host) { H("p", { class: "lx-hint f9-fict", text: C.about.line }, host); }
     function conv(host) { H("p", { class: "lx-hint f9-conv", text: CONV }, host); H("p", { class: "lx-hint f9-conv", text: H2_LINE }, host); }
@@ -250,13 +250,13 @@
           var Q = carrierQ(C), res = H("div", { class: "f9-res" }, act);
           var pr = LX.Predict(act, { id: "f9-carrier", q: "The biggest carrier", title: false, answer: Q.answer, options: Q_CARRIER.options, feedback: Q.feedback, onPick: function () { show(); } });
           act.appendChild(res);
-          function show() { pr.reveal(); res.innerHTML = ""; sankey(res, "Prairie City's energy in 2025, sources to carriers to users to useful energy, in GWh", 400).set(detailed(C, F)); conv(res); fictional(res); api.done(); }
+          function show() { pr.reveal(); res.innerHTML = ""; sankey(res, "Meridian City's energy in 2025, sources to carriers to users to useful energy, in GWh", 400).set(detailed(C, F)); conv(res); fictional(res); api.done(); }
           if (pr.picked()) show();
           demo[0] = function () { if (!pr.picked()) { var b = act.querySelector(".lx-choice"); if (b) b.click(); } };
         } },
       { text: STEPS[1], build: function (act, api) {
           var ln = H("p", { class: "lx-step-line", "aria-live": "polite" }, act), sk;
-          sk = LX.Sankey(act, { label: "Prairie City's energy in 2025 by sector, in GWh", unit: "GWh", fmt: fmtG, height: 300, heightN: 380, textHead: ["From", "To", "GWh in 2025"], colNames: ["Sources", "Carriers", "Sectors", "Becomes"],
+          sk = LX.Sankey(act, { label: "Meridian City's energy in 2025 by sector, in GWh", unit: "GWh", fmt: fmtG, height: 300, heightN: 380, textHead: ["From", "To", "GWh in 2025"], colNames: ["Sources", "Carriers", "Sectors", "Becomes"],
             onPick: function (id) { var t = id && sectorLine(C, F, id); if (t) { ln.innerHTML = bold(t); api.done(); api.saw(sectorSaw(C, F)); } } });
           sk.set(grouped(C, F)); act.insertBefore(ln, null); fictional(act);
           ln.textContent = "Tap a sector's bar in the third column.";
@@ -268,7 +268,7 @@
           act.appendChild(res);
           function show() {
             pr.reveal(); res.innerHTML = "";
-            var sk = sankey(res, "Prairie City's energy in 2025 by sector, in GWh"); sk.set(grouped(C, F)); sk.pick("transport");
+            var sk = sankey(res, "Meridian City's energy in 2025 by sector, in GWh"); sk.set(grouped(C, F)); sk.pick("transport");
             H("p", { class: "lx-step-line", html: bold(lossLine(C, F)) }, res); conv(res); fictional(res); api.done();
           }
           if (pr.picked()) show();
@@ -278,7 +278,7 @@
           var res = H("div", { class: "f9-res" }, act), ans = ownTick(power(C).own);
           function result() {
             res.innerHTML = "";
-            var sk = sankey(res, "Prairie City's energy in 2025 by sector, in GWh"); sk.set(grouped(C, F)); sk.pick("el");
+            var sk = sankey(res, "Meridian City's energy in 2025 by sector, in GWh"); sk.set(grouped(C, F)); sk.pick("el");
             H("p", { class: "lx-step-line", html: bold(powerLine(C)) }, res); fictional(res); api.done(); api.saw(POWER_SAW);
           }
           var g0 = LX.progress.guess("f9-own");
@@ -302,7 +302,7 @@
         } },
       { text: STEPS[5], build: function (act, api) {
           var seen = {}, seg = H("div", { class: "lx-seg f9-actors", role: "group", "aria-label": "Who" }, act), btn = {};
-          var sk = sankey(H("div", null, act), "Prairie City's energy in 2025, lit where the chosen actor has a main lever");
+          var sk = sankey(H("div", null, act), "Meridian City's energy in 2025, lit where the chosen actor has a main lever");
           var ln = H("p", { class: "lx-step-line", "aria-live": "polite" }, act);
           var lt = H("p", { class: "lx-hint", "aria-live": "polite" }, act), cnt = H("p", { class: "lx-hint", "aria-live": "polite" }, act);
           fictional(act);
@@ -338,8 +338,8 @@
       if (!xhost) return;
       xhost.innerHTML = ""; xhost.classList.add("is-live");
       var c1 = H("div", { class: "lx-xcard" }, xhost);
-      H("h3", { text: "Prairie City's year of energy, by sector" }, c1);
-      LX.Sankey(c1, { label: "Prairie City's energy in 2025 by sector, in GWh", unit: "GWh", fmt: fmtG, height: 300, heightN: 380, textHead: ["From", "To", "GWh in 2025"], colNames: ["Sources", "Carriers", "Sectors", "Becomes"],
+      H("h3", { text: "Meridian City's year of energy, by sector" }, c1);
+      LX.Sankey(c1, { label: "Meridian City's energy in 2025 by sector, in GWh", unit: "GWh", fmt: fmtG, height: 300, heightN: 380, textHead: ["From", "To", "GWh in 2025"], colNames: ["Sources", "Carriers", "Sectors", "Becomes"],
         caption: C.about.line }).set(grouped(C, F));
       H("p", { class: "lx-hint", text: C.about.line + " Tap a bar for its flows in and out." }, c1); conv(c1);
       var R = F.roles;

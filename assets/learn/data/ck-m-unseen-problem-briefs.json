@@ -3,13 +3,13 @@
  "dataset": {
   "creator": "Honglin Li",
   "date": "2026-11-08",
-  "status": "Illustrative: the water brief and every cost are invented for teaching; the three days are real 2025 SPP hourly shapes (EIA-930), scaled to Prairie Town.",
+  "status": "Illustrative: the water brief and every cost are invented for teaching; the three days are real 2025 SPP hourly shapes (EIA-930), scaled to Meridian Town.",
   "source": "Prepared for the Modeler checkpoint from the course's 2025 SPP hourly shapes (EIA-930) and EIA's 2025 capacity factors (Electric Power Monthly, Table 6.07.B); sources gives their dates.",
   "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. The EIA data it uses are U.S. government works in the public domain."
  },
  "version": "ck-m v2 (3 Nov 2026)",
  "brief": {
-  "text": "Prairie Town's water utility pumps groundwater into a water tower, and the town draws its water from the tower. Find tomorrow's pumping schedule that meets the town's water use at the least electricity cost for the day.",
+  "text": "Meridian Town's water utility pumps groundwater into a water tower, and the town draws its water from the tower. Find tomorrow's pumping schedule that meets the town's water use at the least electricity cost for the day.",
   "facts": [
    [
     "Water use",
@@ -93,7 +93,7 @@
   "demandCharge": 0.4
  },
  "empirical": {
-  "text": "How far can Prairie Town count on its wind and solar farms when it needs power most? Report what it can and cannot count on, and how far that depends on the dataset's scaling.",
+  "text": "How far can Meridian Town count on its wind and solar farms when it needs power most? Report what it can and cannot count on, and how far that depends on the dataset's scaling.",
   "facts": [
    [
     "Data",
@@ -124,7 +124,7 @@
   "eiaSolar": 0.24
  },
  "defect": {
-  "about": "The supplied model: what should Prairie Town build (wind, solar, a gas combined-cycle plant, a gas peaker) to meet demand on three representative days of 2025, each weighted by the days of the year it stands for? One planted defect.",
+  "about": "The supplied model: what should Meridian Town build (wind, solar, a gas combined-cycle plant, a gas peaker) to meet demand on three representative days of 2025, each weighted by the days of the year it stands for? One planted defect.",
   "V": 10000,
   "techs": {
    "wind": {

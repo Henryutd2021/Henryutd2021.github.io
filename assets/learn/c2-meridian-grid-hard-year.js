@@ -1,7 +1,7 @@
-// c2-plains-grid-hard-year.js — C2, "The Plains Grid in a hard year" (capstone), built on the Grid
-// Room's engine E2 (assets/learn/components/engine-e2.js, LX.E2; data assets/learn/data/e2-plains-grid.json).
+// c2-meridian-grid-hard-year.js — C2, "The Meridian Grid in a hard year" (capstone), built on the Grid
+// Room's engine E2 (assets/learn/components/engine-e2.js, LX.E2; data assets/learn/data/e2-meridian-grid.json).
 //
-// The capstone: a 300 MW data center (a load) asks to connect at Prairie Town. The reader chooses how much connects this
+// The capstone: a 300 MW data center (a load) asks to connect at Meridian Town. The reader chooses how much connects this
 // year, its flexibility, what to build (peakers, a battery, wind, solar), a Town–Metro uprate, the reserve and the share
 // of new costs the large load pays, within cost ranges the reader sets (no cost changes with how much is built). Three run boxes: the year (12
 // representative days plus the two hard weeks, each day committed by the MILP and priced by the dispatch LP with the
@@ -10,7 +10,7 @@
 // conditional prices and the stated allocation rules, against today's grid, precomputed with the same engine; the
 // 26-day estimate's error is carried from the full-year check of four plans). The note is
 // LX.ReportNote (two pages, with the sensitivity chart the reader downloads and a paragraph from M2's notebook); the
-// self-check LX.Exemplars and LX.Rubric. Every number is checked by _tests/learn/test_c2-plains-grid-hard-year.js.
+// self-check LX.Exemplars and LX.Rubric. Every number is checked by _tests/learn/test_c2-meridian-grid-hard-year.js.
 // Nothing is saved or sent: the reader copies the note and the link, and downloads the chart to their own device.
 (function () {
   "use strict";
@@ -152,7 +152,7 @@
           { text: "The grid will be reliable", note: "Reliable by what measure, against what criterion, with what uncertainty?" }, " and ", { text: "prices will stay low", note: "Which prices, where, in which hours? Prices here are conditional on the commitment." }, ", so ",
           { text: "nobody is hurt", note: "Who pays for the new plants and the link is the brief's question: name the parties and the amounts." }, "."] },
         { key: "good", label: "Strong note (excerpts)", level: "Proficient", parts: [
-          "Recommendation: connect ", { text: "the full " + kilo(st.conn) + " MW this year with " + st.pk + " new 50 MW peakers at Prairie Town and " + kilo(st.up) + " MW more on Town–Metro", note: "Sizes with units and places: a plan the planners can check and cost." }, ".\n",
+          "Recommendation: connect ", { text: "the full " + kilo(st.conn) + " MW this year with " + st.pk + " new 50 MW peakers at Meridian Town and " + kilo(st.up) + " MW more on Town–Metro", note: "Sizes with units and places: a plan the planners can check and cost." }, ".\n",
           "Adequacy: ", { text: lt(A.plan.lole) + " loss-of-load days a year (90% interval " + lt(A.plan.ci[0]) + " to " + lt(A.plan.ci[1]) + (A.plan.lole <= 0.1 && A.plan.ci[1] > 0.1 ? ": the point estimate meets the 0.1 criterion, the interval crosses it" : "") + "), against " + lt(A.today.lole) + " for today's grid and " + A.bare.lole.toFixed(1) + " if the load connects with nothing built", note: "The criterion's measure, its Monte Carlo interval with the warning it carries, and two baselines." }, ".\n",
           "Sensitivity (its chart goes with the note): ", { text: "with these builds held fixed, " + sw.map(function (x) { return lt(x.lole) + " days at " + kilo(x.mw) + " MW"; }).join(", ") + " connected", note: "One input moved, the plan held fixed: where the margin runs out." }, ".\n",
           "Hard weeks: ", { text: kilo(W.shed) + " MWh unserved in the 14 days; Town's price peaks at " + price(W.maxT) + "/MWh, conditional on the commitment", note: "The extreme periods kept, and the prices labeled for what they are." }, ".\n",
@@ -173,8 +173,8 @@
   }
   var page = { SWEEP: SWEEP, LIB_LIMIT: LIB_LIMIT, libEntry: libEntry, libStatus: libStatus, MONEY: MONEY, moneyOnly: moneyOnly, priceErr: priceErr, partsWords: partsWords, exemplars: exemplars, costsHTML: costsHTML, newCost: newCost, ledger: ledger, costRange: costRange, adequacyWords: adequacyWords, sensitivity: sensitivity, kilo: kilo, mil: mil, price: price,
     loleTxt: loleTxt, ledgerCheck: ledgerCheck, ledgerNotes: ledgerNotes, checkedFull: checkedFull, errWords: errWords, sgn: sgn, CHART_NAME: "c2-sensitivity",
-    GROUPS: [{ title: "The large load (a data center at Prairie Town)", fields: ["conn", "flex"], color: "var(--lx-demand)", hint: "It asks for 300 MW, flat, every hour: connect half or all of it this year, and let a fifth of it [[demand-response|curtail]] (cut its own use) when serving it would cost more than its bid." },
-      { title: "What to build", fields: ["pk", "bat", "up"], color: "var(--lx-cc)", hint: "New [[peaker|peakers]] (gas plants that start within minutes) and a 4-hour battery at Prairie Town, and an [[uprate|uprate]] of Town–Metro: a higher transfer limit." },
+    GROUPS: [{ title: "The large load (a data center at Meridian Town)", fields: ["conn", "flex"], color: "var(--lx-demand)", hint: "It asks for 300 MW, flat, every hour: connect half or all of it this year, and let a fifth of it [[demand-response|curtail]] (cut its own use) when serving it would cost more than its bid." },
+      { title: "What to build", fields: ["pk", "bat", "up"], color: "var(--lx-cc)", hint: "New [[peaker|peakers]] (gas plants that start within minutes) and a 4-hour battery at Meridian Town, and an [[uprate|uprate]] of Town–Metro: a higher transfer limit." },
       { title: "Operations and who pays", fields: ["res", "share"], color: "var(--lx-tier-4)", hint: "The [[reserves|operating reserve]] held every hour, and the large load's direct share of the new fixed costs; all customers, it included, share the rest by served energy." },
       { title: "Costs you set (fixed ranges, a year per kW)", fields: ["cpk", "cbat", "cup"], color: "var(--lx-ink-2)", hint: "Each cost stays the same however much is built. Defaults: EIA's and NREL's values, as yearly payments (sources below)." }],
     RUBRIC: [{ id: "accounting", look: "Who pays and who benefits: the large load and other customers on one boundary, a year, 2025 dollars; CO₂ on its own line." },
@@ -194,7 +194,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E2 = LX.E2, U = E2.ui;
   LX.mount("c2", function (live, data, root) {
-    var cfg = data.e2_plains_grid, LIB = data.e2_c2_library, P = E2.prepare(cfg, { y2025: data.town_year, y2024: data.m03_capacity_expansion_2024, targets: data.cf_targets }, LX.townProfile);
+    var cfg = data.e2_meridian_grid, LIB = data.e2_c2_library, P = E2.prepare(cfg, { y2025: data.town_year, y2024: data.m03_capacity_expansion_2024, targets: data.cf_targets }, LX.townProfile);
     var S = E2.c2Schema(cfg), stub = null, adeq = null, chartFor = null, byKey = {}, K = page.ledgerCheck(cfg), lt = function (v) { return page.loleTxt(v, cfg.c2.adequacy.criterion); };
     LIB.plans.forEach(function (e) { byKey[e.k] = e; });
     var dayList = E2.daysOf(LX.ShareState.defaults(S), P, "year");   // the library's 26 days, in its order
@@ -262,10 +262,10 @@
       v.forEach(function (x, i) { if (x > top && (i === 0 || v[i - 1] <= top)) marks.push({ x: i + 0.5, y: top, label: price(x), kind: "dot", pos: "below", color: "var(--lx-bad)" }); });
       var pl = LX.Plot(host, { caption: true, text: "Text version: Town's price in every hour", box: true });
       pl.render({ x: { min: 0, max: n, ticks: ticks, ticksN: ticks.filter(function (t, i) { return i % 2 === 0; }) }, y: { min: 0, max: top, step: step, fmt: function (x) { return "$" + x; }, unit: "$/MWh" },
-        caption: "Prairie Town's price, $/MWh, conditional on the commitment" + (cap > top ? " (the axis stops at $" + top + "; higher hours are marked)" : ""),
+        caption: "Meridian Town's price, $/MWh, conditional on the commitment" + (cap > top ? " (the axis stops at $" + top + "; higher hours are marked)" : ""),
         lines: [{ values: v.map(function (x) { return Math.min(top, x); }), x0: 0, step: 1, color: "var(--lx-demand)", width: 2.2 }], marks: marks, legend: false,
-        aria: "Prairie Town's hourly price over the two hard weeks; highest " + price(cap) + "/MWh.",
-        text: { head: ["Hour", "Prairie Town, $/MWh"], rows: v.map(function (x, i) { return [E2.dayLabel(dayList[12 + Math.floor(i / 24)].day) + " " + E2.hh(i % 24), price(x)]; }) } });
+        aria: "Meridian Town's hourly price over the two hard weeks; highest " + price(cap) + "/MWh.",
+        text: { head: ["Hour", "Meridian Town, $/MWh"], rows: v.map(function (x, i) { return [E2.dayLabel(dayList[12 + Math.floor(i / 24)].day) + " " + E2.hh(i % 24), price(x)]; }) } });
     }
 
     // ---- one day, solved live (10 s a solve, 30 s on Try again; a day that still stops at its limit is drawn as not
@@ -387,7 +387,7 @@
       get: function () {
         var st = plan, e = entry(st); if (!e) return null;
         var L = page.ledger(st, e.year, base(st), cfg), W = e.weeks, ls = page.libStatus(e);
-        var n = { heading: "The Plains Grid: " + kilo(st.conn) + " MW of the large load connected" + (st.pk ? ", " + st.pk * 50 + " MW of new peakers" : "") + (st.bat ? ", a " + kilo(st.bat) + " MW battery" : "") + (st.up ? ", " + kilo(st.up) + " MW more on Town–Metro" : ""),
+        var n = { heading: "The Meridian Grid: " + kilo(st.conn) + " MW of the large load connected" + (st.pk ? ", " + st.pk * 50 + " MW of new peakers" : "") + (st.bat ? ", a " + kilo(st.bat) + " MW battery" : "") + (st.up ? ", " + kilo(st.up) + " MW more on Town–Metro" : ""),
           made: "the Grid Room's engine E2 (unit commitment as a mixed-integer program, prices from the dispatch linear program), on capstone C2",
           link: ss.url(), run: { ok: ls.ok, stale: false, text: "precomputed with this engine on " + LIB.date + ": 12 representative days and the two hard weeks (365 days of weight), " + ls.text },
           plan: S.fields.map(function (f) { return { label: f.label, value: U.fmtOf(f)(st[f.id]) }; }),
@@ -397,7 +397,7 @@
             { label: "Hard weeks: unserved load", value: kilo(W.shed) + " MWh", note: "peak-demand week and low-wind winter week; highest price " + price(Math.max.apply(null, W.max)) + "/MWh, conditional on the commitment" },
             { label: "Town–Metro at its limit", value: kilo(e.year.cong) + " hours a year", note: "the 26-day estimate finds only part of these hours (see its check)" },
             { label: "CO₂", value: kilo(e.year.co2 / 1000) + " kt a year", note: "operating, from the fuel burned (EIA coefficients)" }],
-          assumptions: ["The Plains Grid, its plants, links and costs are fictional and illustrative; 2025 dollars", "Demand, wind and sun follow the Southwest Power Pool's 2025 shapes; the three zones share that weather",
+          assumptions: ["The Meridian Grid, its plants, links and costs are fictional and illustrative; 2025 dollars", "Demand, wind and sun follow the Southwest Power Pool's 2025 shapes; the three zones share that weather",
             "The year is 12 representative days and two hard weeks; each day is committed alone, knowing its load, wind and sun exactly",
             "Prices are conditional on the commitment; uplift and congestion rent are shared by energy", "A zone's unserved load is shared by its customers in proportion to their load",
             "The large load pays its chosen share of the new fixed costs directly; all customers, the large load included, share the rest by served energy",
@@ -423,7 +423,7 @@
       if (s === "done") {
         change(Object.assign(U.copy(plan), E2.c2presets[1].state, { share: 50 }));
         AD.run(plan);
-        rn.set({ recommend: "Connect the full 300 MW this year with six 50 MW peakers at Prairie Town and 300 MW more on Town–Metro. Without them the load cannot be carried through the hard weeks, and the grid falls far short of 0.1 loss-of-load days a year.",
+        rn.set({ recommend: "Connect the full 300 MW this year with six 50 MW peakers at Meridian Town and 300 MW more on Town–Metro. Without them the load cannot be carried through the hard weeks, and the grid falls far short of 0.1 loss-of-load days a year.",
           whopays: "The large load pays half of the new costs directly; the rest is spread by energy. Other customers still see a change, which the ledger shows against today's grid.",
           risks: "The study has two weather years, no power-flow physics and illustrative plants; a colder winter or a late peaker could change the answer." });
         return { view: "done" };

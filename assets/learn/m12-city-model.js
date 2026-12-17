@@ -1,6 +1,6 @@
 // m12-city-model.js — M12, "Model a city's energy system: an energy hub with grid limits and screening fairness outputs"
 // (Modeler, model-lab in the cards form), on engine E3 (assets/learn/components/engine-e3.js, LX.E3,
-// in the bundle; the City Planner SB3 and capstone C3 run the same model). Data: prairie-city.json and e3-city-hub.json.
+// in the bundle; the City Planner SB3 and capstone C3 run the same model). Data: meridian-city.json and e3-city-hub.json.
 //
 // Steps: predict where the limit bites; the formulation (the hub, building shares as decisions, the balance, the
 // substation's ceiling); run 2025; electrify and read the substation duals; add flexibility; let the LP choose under a
@@ -8,7 +8,7 @@
 // plans. Then the explain layer (the hub, the equation card, a comparison table) built from the reader's runs, and the
 // full-year check of the lesson's four plans (precomputed: data/e3-full-year.json; never solved on the page).
 // Every number comes from E3; _tests/learn/test_m12-city-model.js checks the words against the engine for each plan.
-// Prairie City is fictional; its numbers are illustrative.
+// Meridian City is fictional; its numbers are illustrative.
 (function () {
   "use strict";
   // ---------------------------------------------------------------- pure (Node: the test reads it)
@@ -81,7 +81,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E3 = LX.E3, U = E3.ui;
   LX.mount("m12", function (live, data, root) {
-    var P = E3.prepare(data.prairie_city, data.e3_city_hub), S = E3.sb3Schema(P.cfg), DEF = E3.defaults(S), FY = data.e3_full_year || null, FYc = data.prairie_city.fullYear;
+    var P = E3.prepare(data.meridian_city, data.e3_city_hub), S = E3.sb3Schema(P.cfg), DEF = E3.defaults(S), FY = data.e3_full_year || null, FYc = data.meridian_city.fullYear;
     var S0 = { runs: {}, choose: null, cap: CHOOSE.capDef, rule: "even", runners: {} }, stub = null;
     function planOf(id) { return Object.assign({}, DEF, PLANS[id].state); }
     function solver() { if (!stub) return null; stub = null; return function () { return Promise.resolve({ status: "error", ok: false, message: "solver stopped (demo)" }); }; }
@@ -112,7 +112,7 @@
     }
     var steps = [
       // 1 predict
-      { text: "Prairie City switches 80% of its furnaces and resistance heaters to [[heat-pump|heat pumps]] and half its cars to electric. Predict: when does the suburbs' [[substation|substation]] first pass its limit?",
+      { text: "Meridian City switches 80% of its furnaces and resistance heaters to [[heat-pump|heat pumps]] and half its cars to electric. Predict: when does the suburbs' [[substation|substation]] first pass its limit?",
         build: function (act, api) {
           LX.Predict(act, { id: "m12-when", q: "The suburbs pass their limit…", options: [{ value: "night", label: "on a cold winter night" }, { value: "summer", label: "on a hot summer afternoon" }, { value: "never", label: "never: yearly use rises only a little" }],
             answer: "night", onPick: function () { api.done(); api.saw("Kept. Step 4 runs it."); } });
@@ -253,7 +253,7 @@
           sig: { name: "σ", label: "sigma, heat a retrofit saves", unit: "share of the heat", words: "A retrofitted building (e = 1) needs (1 − σ) of its heat; one as built (e = 0) needs all of it. Set for teaching.", you: Math.round(DEF.save) + "% here.", code: "S.save" },
           pl: { name: "pl", label: "pl, the heat network's plant power", unit: "MW", words: "The core's network plant: a large heat pump at COP 3, through the core's substation. Zero in the other districts.", you: "None in steps 3 to 5 (no network).", code: '"dp" + k + "_" + h + " / 3"' },
           net: { name: "hp, boil, so, si", label: "the heat network's sources", unit: "MW of heat", words: "The plant's heat pump, the gas boiler (assumed to exist already: its fuel only), and the heat store's output less its input.", you: "Step 6 may choose a network, its plant and its store.", code: '"dp", "db", "to", "ti"' },
-          Q: { name: "Q", label: "Q, heat needed that hour", unit: "MW of heat", words: "A power: how far the hour's temperature is below 18.3 °C (°C) times the district's heat-loss rate (MW of heat per °C, prairie-city.json). Held for one hour, it is MWh of heat.", you: "Design day, 03:00: " + P.D.map(function (D) { return D.label + " " + kilo(D.Q[0][3]) + " MW"; }).join("; "), code: "P.D[d].Q[k][h]" },
+          Q: { name: "Q", label: "Q, heat needed that hour", unit: "MW of heat", words: "A power: how far the hour's temperature is below 18.3 °C (°C) times the district's heat-loss rate (MW of heat per °C, meridian-city.json). Held for one hour, it is MWh of heat.", you: "Design day, 03:00: " + P.D.map(function (D) { return D.label + " " + kilo(D.Q[0][3]) + " MW"; }).join("; "), code: "P.D[d].Q[k][h]" },
           y: { name: "y_e,s", label: "y e s, a building share", unit: "share of the district's heat", words: "The share of heat in envelope e with system s. Fixed in a run; a decision when the LP chooses. They add to 1.", you: ch ? "Step 6: heat pumps " + ch.R.acc.d.map(function (o) { return pct0(o.share.hp); }).join(", ") + "." : "Run step 6.", code: '"y" + d + e + s' },
           cop: { name: "COP_kh", label: "COP k h, the heat pump's coefficient of performance", unit: "MWh of heat per MWh", words: "Coefficient of performance (COP): heat out per unit of electricity in. Here an illustrative curve, 144 ÷ (45 − T), through DOE's challenge target of 2.4 at −15 °C, with resistance backup (1) assumed below −23 °C.", you: "Design day 03:00: " + P.cop[0][3].toFixed(2), code: "P.cop[k][h]" },
           kap: { name: "κ_s", label: "kappa s, electric power per unit of heat", unit: "MW per MW of heat", words: "Resistance 1; heat pump 1 ÷ COP, the hour's; furnace 0 (it burns fuel); district heat 0 in the district's balance (its plant's power is pl).", you: "Design day 03:00, heat pump: " + (1 / P.cop[0][3]).toFixed(2), code: "1, 1 / P.cop[k][h], 0" },

@@ -1,10 +1,10 @@
 /* a19-gis-siting.js — lesson A19 "Where should it go? Siting with maps, from layers to a suitability score" (Analyst,
-   step cards, spatial). Prairie City is fictional; its numbers are illustrative.
+   step cards, spatial). Meridian City is fictional; its numbers are illustrative.
    The map and its model are assets/learn/components/siting.js (LX.A19, LX.SiteMap, in learn.js). This file holds the
    lesson's own numbers and words (pure, exported for Node: _tests/learn/test_a19-gis-siting.js checks every one), the
    eight step cards, the demo states and the explain layer.
-   Data: data/a19-gis-siting.json, data/cf_targets.json (EIA's 2025 capacity factors) and data/prairie-city.json (the
-   shared Prairie City data: the data-center campus's contract MW, read through A19.withCity).
+   Data: data/a19-gis-siting.json, data/cf_targets.json (EIA's 2025 capacity factors) and data/meridian-city.json (the
+   shared Meridian City data: the data-center campus's contract MW, read through A19.withCity).
    Shared components: LX.StepCards, LX.Slider, LX.Toggle, LX.Flowchart, LX.CompareTable, LX.Boundary; lesson links through LX.rich. */
 (function () {
   "use strict";
@@ -88,7 +88,7 @@
       rules4: "This step keeps the default rules, all four exclusions at NREL's reference case, whatever you set in step 2.",
       wind: "Turbines go on the buildable cells; the farm's total area includes the farmland between them, as NREL's 34.5 ha per MW average does.",
       corridor: "Costs: NREL's 138 kV baseline, $" + comma(D.costs.lineUSDperMile) + " a mile in 2022 dollars ($" + comma(Math.round(A19.usd(D, D.costs.lineUSDperMile, D.costs.lineYear))) + " in 2025 dollars), times " + D.costs.mult.wet + " in flood zones, " + D.costs.mult.built + " through built-up land.",
-      dc: "A data center here is a load and a building: Prairie City's " + T.dc.mw + " MW campus (shared city data), with its water, land and road. Its cooling sets its water need, left out here.",
+      dc: "A data center here is a load and a building: Meridian City's " + T.dc.mw + " MW campus (shared city data), with its water, land and road. Its cooling sets its water need, left out here.",
       limits: "The 2 km check runs on the solar farm with your step 2 rules and default weights. The newer homes are acreages along the north county road."
     };
   }
@@ -253,7 +253,7 @@
   }
 
   function view(live, data, root) {
-    var D = A19.withCity(data.a19_gis_siting, data.prairie_city), M = model(D, data.cf_targets), TX = hints(M), T = D.types;
+    var D = A19.withCity(data.a19_gis_siting, data.meridian_city), M = model(D, data.cf_targets), TX = hints(M), T = D.types;
     var log = LX.store.get("a19-log", {}) || {}, refreshT = null;
     function keep(k, v) { log[k] = v; LX.store.set("a19-log", log); clearTimeout(refreshT); refreshT = setTimeout(buildExplain, 150); }
     function st() { return { ex: Object.assign({}, T.solar.exclusions, log.ex || {}), strict: !!log.strict, w: weightsOf(D, "solar", log.w), sb: log.sb || T.wind.setbackM }; }
@@ -268,9 +268,9 @@
 
     var steps = [
       // 1 the layers
-      { text: "Prairie City's region is a grid of 1 km cells, " + D.grid.W + " by " + D.grid.H + ": " + comma(D.grid.W * D.grid.H) + " km². A siting study stacks layers on that grid, one number or class per cell. Open three layers.",
+      { text: "Meridian City's region is a grid of 1 km cells, " + D.grid.W + " by " + D.grid.H + ": " + comma(D.grid.W * D.grid.H) + " km². A siting study stacks layers on that grid, one number or class per cell. Open three layers.",
         build: function (act, api) {
-          var map = mapIn(act, "Map of the region around Prairie City, one layer at a time"), seen = {};
+          var map = mapIn(act, "Map of the region around Meridian City, one layer at a time"), seen = {};
           (log.layers || []).forEach(function (k) { seen[k] = true; });
           var cur = "base";
           var sg = seg(H("div", { class: "a19-ctl" }, act), "Layer to show", LAYERS, cur, function (k) { show(k); });
@@ -514,7 +514,7 @@
         lede: "A suitability map is a screening tool: it finds places worth a closer look.",
         holds: ["the layers are current and finer than the rules they apply;", "the exclusions are real rules, and the weights are stated as choices;", "costs are first estimates: a straight new line along the cheapest path, land at a typical price, 2025 dollars."],
         leaves: ["the people who live there, and what they would accept;", "grid studies: whether the network can take the power or the load ([[lesson:a06-interconnection|A6]]);", "two projects sharing one substation's spare capacity, wildlife surveys, title and permits."],
-        source: "Prairie City is fictional; its numbers are illustrative. Land per MW, setbacks, slope rules and line costs: NREL and LBNL (Sources)." });
+        source: "Meridian City is fictional; its numbers are illustrative. Land per MW, setbacks, slope rules and line costs: NREL and LBNL (Sources)." });
     }
     buildExplain();
   }

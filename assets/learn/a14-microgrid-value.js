@@ -3,7 +3,7 @@
 //
 // Data: assets/learn/data/a14-microgrid-value.json. One price year, 2025 dollars. Real: a 2025 survey of rural co-op
 // members' outage costs (Berkeley Lab and partners), EIA's 2025 retail prices, FERC's 2024 Energy Primer. Illustrative:
-// Prairie Campus, its hospital's cost per hour, the outage pattern, every equipment cost, the borrowing rates and the
+// Meridian Campus, its hospital's cost per hour, the outage pattern, every equipment cost, the borrowing rates and the
 // village (round numbers, not quotes).
 //
 // The model, per year:
@@ -192,11 +192,11 @@
     var I = D.ice, F = facts(D), O = D.outages;
     var ice = "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table a14-tab\"><caption class=\"lx-hint\">What one outage is worth to rural co-op members, on average: what a household would pay to avoid it, what it costs a business (2025 survey, 2025 dollars)</caption><thead><tr><th scope=\"col\">Length</th><th scope=\"col\">A household would pay to avoid it</th><th scope=\"col\">A business's costs</th><th scope=\"col\">Household, per kWh not delivered</th></tr></thead><tbody>" +
       I.hours.map(function (h, i) { return "<tr><td>" + I.names[i] + "</td><td class=\"n\">" + usd2(I.household.event[i]) + "</td><td class=\"n\">" + usd(I.business.event[i]) + "</td><td class=\"n\">" + usd2(I.household.kwh[i]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
-    var out = "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table a14-tab\"><caption class=\"lx-hint\">A year of outages at Prairie Campus (illustrative), at " + usd(F.c) + " an hour for the hospital</caption><thead><tr><th scope=\"col\">Length</th><th scope=\"col\">Outages a year</th><th scope=\"col\">Hours a year</th><th scope=\"col\">Cost a year</th></tr></thead><tbody>" +
+    var out = "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table a14-tab\"><caption class=\"lx-hint\">A year of outages at Meridian Campus (illustrative), at " + usd(F.c) + " an hour for the hospital</caption><thead><tr><th scope=\"col\">Length</th><th scope=\"col\">Outages a year</th><th scope=\"col\">Hours a year</th><th scope=\"col\">Cost a year</th></tr></thead><tbody>" +
       contributions(O, F.c).map(function (x) { return "<tr><td>" + x.hours + " h</td><td class=\"n\">" + x.perYear + "</td><td class=\"n\">" + f2(x.expHours) + "</td><td class=\"n\">" + usd(x.cost) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     var dz = "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table a14-tab\"><caption class=\"lx-hint\">Three designs a year (illustrative), net without and with the campus's bill savings; with them, the battery is assumed full when each outage starts</caption><thead><tr><th scope=\"col\">Design</th><th scope=\"col\">Annual cost</th><th scope=\"col\">Net, outages only</th><th scope=\"col\">Net, with bill savings</th></tr></thead><tbody>" +
       F.designs.map(function (r) { return "<tr><td>" + r.d.label + "</td><td class=\"n\">" + usd(r.no.annual) + "</td><td class=\"n\">" + signed(r.no.net) + "</td><td class=\"n\">" + signed(r.yes.net) + "</td></tr>"; }).join("") + "</tbody></table></div>";
-    return "<p class=\"lx-eyebrow\">Price an outage, then size Prairie Campus's microgrid against it (2025 dollars)</p>" + ice + out +
+    return "<p class=\"lx-eyebrow\">Price an outage, then size Meridian Campus's microgrid against it (2025 dollars)</p>" + ice + out +
       "<ul><li>The hospital's expected outage cost: " + usd(F.cost) + " a year (illustrative: " + usd(F.c) + " an hour). Outages of 12 hours or more are " + pct0(F.longShare) + " of the outages but " + pct0(F.longHours / F.hours) + " of the hours.</li>" +
       "<li>A battery: its first hour saves " + usd(F.first.saves) + " a year and costs " + usd(F.first.costs) + ", so no battery pays from outages alone.</li>" +
       "<li>At " + usd(F.hi) + " an hour, hours up to " + F.m + " pass, but " + F.m + " hours cost " + usd(F.dm.annual) + " against " + usd(F.dm.avoided) + " avoided.</li>" +
@@ -316,7 +316,7 @@
           }
           paint();
         } },
-      { text: "Prairie Campus's [[feeder|feeder]] fails " + fmt1(outageCount(O)) + " times a year on average, from " + O.hours[0] + " to " + O.hours[O.hours.length - 1] + " hours (illustrative). Which outages cost the hospital most over a year?",
+      { text: "Meridian Campus's [[feeder|feeder]] fails " + fmt1(outageCount(O)) + " times a year on average, from " + O.hours[0] + " to " + O.hours[O.hours.length - 1] + " hours (illustrative). Which outages cost the hospital most over a year?",
         build: function (act, api) {
           var box = H("div", {}, act);
           var pr = LX.Predict(act, { id: "a14-which", q: "", title: false, fresh: true, answer: "long",

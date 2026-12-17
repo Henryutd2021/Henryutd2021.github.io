@@ -2,7 +2,7 @@
 // do planners prepare?" (step cards, simulation mode).
 //
 // Data (read through data-src): lesson A5's files (town_year.json, m03-capacity-expansion-2024.json, cf_targets.json,
-// a05-adequacy.json: the Plains Grid, its units, the 500 resampled years) and assets/learn/data/a09-hazards.json (four
+// a05-adequacy.json: the Meridian Grid, its units, the 500 resampled years) and assets/learn/data/a09-hazards.json (four
 // hazards, three pairs, five defenses with illustrative yearly costs, a budget, real events and preparation steps with
 // their primary sources, and a reference block written by the test).
 // The simulator is lesson A5's, shared (assets/learn/components/adequacy.js, in the learn.js
@@ -208,14 +208,14 @@
             onPick: function () { out.innerHTML = ""; facts(out, ev.facts.concat(ev.more || []), ev.source); pr.reveal(); api.done(); remember("uri", true); api.saw("Uri was a [[correlated-failure|correlated failure]]: cold raised demand while freezing and fuel problems took units of every kind out together. **Lesson A5 drew outages independently; here they are not.**"); } });
         } },
       // 3 one hazard
-      { text: "[[stress-test|Stress-test]] the Plains Grid: one hazard in every one of A5's 500 simulated years. Try at least two hazards.",
+      { text: "[[stress-test|Stress-test]] the Meridian Grid: one hazard in every one of A5's 500 simulated years. Try at least two hazards.",
         build: function (act, api) {
           var row = H_("div", { class: "a9-row", role: "group", "aria-label": "Hazard" }, act), busy = H_("p", { class: "a9-busy", "aria-live": "polite" }, act), out = H_("div", null, act), tried = {}, last = null;
           function show() {
             out.innerHTML = ""; var b = get([]);
             var rows = [["No hazard", d3(b.lole), int(b.eue), "0"]];
             H.hazards.forEach(function (hz) { if (!tried[hz.id]) return; var r = get([hz.id]); rows.push([chip(hz), d3(r.lole), int(r.eue), int(r.shut)]); });
-            table(out, ["Year with", "LOLE (days/yr)", "Unserved energy (MWh/yr)", "Switched off directly (MWh/yr)"], rows, "The Plains Grid with each hazard");
+            table(out, ["Year with", "LOLE (days/yr)", "Unserved energy (MWh/yr)", "Switched off directly (MWh/yr)"], rows, "The Meridian Grid with each hazard");
             if (last) { var hz = H.hazards.filter(function (h) { return h.id === last; })[0], ev = H.events.filter(function (e) { return e.hazard === last; })[0];
               H_("p", { class: "a9-note", text: hz.label + ", " + hz.when + ": " + hz.what }, out);
               if (ev) { H_("p", { class: "a9-note", html: "<b>Real case: " + LX.esc(ev.label) + ".</b>" }, out); facts(out, ev.facts.slice(0, 1), ev.source); } }

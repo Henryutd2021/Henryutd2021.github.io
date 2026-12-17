@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -120,7 +121,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/f09-city-energy.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -143,6 +144,7 @@ ul.task-list li input[type="checkbox"] {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -172,13 +174,19 @@ ul.task-list li input[type="checkbox"] {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -272,6 +280,7 @@ ul.task-list li input[type="checkbox"] {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -286,15 +295,14 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -355,8 +363,9 @@ ul.task-list li input[type="checkbox"] {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -366,14 +375,14 @@ ul.task-list li input[type="checkbox"] {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">What does a city run on, and who controls what?</h1>
-<p class="subtitle lead">Follow Prairie City’s year of energy from its sources to its sectors, then see who decides each part</p>
+<p class="subtitle lead">Follow Meridian City’s year of energy from its sources to its sectors, then see who decides each part</p>
 </div>
 
 <div>
@@ -397,8 +406,8 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/f09-city-energy.html#learningresource", "name": "What does a city run on, and who controls what? Follow Prairie City's year of energy from its sources to its sectors, then see who decides each part", "description": "F9 of Energy Systems, Step by Step: follow a fictional U.S. city's year of energy from gas, fuels, the regional grid and rooftop solar to its homes, shops, transport, industry and a data-center campus; then sort who typically decides each lever, from utility rates to building codes and equipment standards.", "learningResourceType": "Interactive lesson", "educationalLevel": "Beginner", "timeRequired": "PT25M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["a city's energy flows by carrier and sector, final and useful energy at city scale, the city's accounting boundary", "who decides what in U.S. energy", "typical against universal roles"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/f09-city-energy.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#final-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#useful-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#public-utility-commission"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#building-code"}], "keywords": ["Final energy", "Useful energy", "Public utility commission", "Building code"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"f09-city-energy","starter":null,"total":14,"code":"F9","title":"What does a city run on, and who controls what?","subtitle":"Follow Prairie City's year of energy from its sources to its sectors, then see who decides each part","short":"A city's energy","tier":"foundations","tier2":null,"tierLabel":"Foundations · L1","level":"L1","slot":1,"slot2":null,"minutes":15,"does":"Follow Prairie City's 2025 energy from the gas grid, fuels, the SPP grid and rooftop solar to homes, shops, transport, industry and a data-center campus; group it by sector; then sort who usually decides each lever (the city, the utility, the state regulator, owners or federal rules) and light up each one's part of the flows.","outcome":"Read a city's energy flows by carrier and sector, say where its accounting starts and how little of its electricity it makes, and name who typically decides rates, codes, standards, wires and equipment, knowing that the roles differ by state and utility.","icon":"city","form":"cards","scales":["S3"],"teaches":["a city's energy flows by carrier and sector, final and useful energy at city scale, the city's accounting boundary","who decides what in U.S. energy","typical against universal roles"],"lab":null,"href":"f09-city-energy.html","ready":true,"after":[{"id":"f03-energy-services","code":"F3","title":"What do people actually want from energy?","short":"Energy services","does":"A Prairie Town home's year of energy by service and by carrier, the gap between energy bought and useful energy delivered, and a heat pump whose COP falls on a cold day.","href":"f03-energy-services.html","ready":true},{"id":"f06-grid-and-outages","code":"F6","title":"How does power reach your plug, and why does it sometimes fail?","short":"Grid and outages","does":"Power followed from plant to lamp through each voltage step; then a storm: tap the failed parts, see which homes go dark, and why many outages start on local wires.","href":"f06-grid-and-outages.html","ready":true}],"prev":null,"next":null,"practice":10}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/f09-city-energy.html#learningresource", "name": "What does a city run on, and who controls what? Follow Meridian City's year of energy from its sources to its sectors, then see who decides each part", "description": "F9 of Energy Systems, Step by Step: follow a fictional U.S. city's year of energy from gas, fuels, the regional grid and rooftop solar to its homes, shops, transport, industry and a data-center campus; then sort who typically decides each lever, from utility rates to building codes and equipment standards.", "learningResourceType": "Interactive lesson", "educationalLevel": "Beginner", "timeRequired": "PT25M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["a city's energy flows by carrier and sector, final and useful energy at city scale, the city's accounting boundary", "who decides what in U.S. energy", "typical against universal roles"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/f09-city-energy.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#final-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#useful-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#public-utility-commission"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#building-code"}], "keywords": ["Final energy", "Useful energy", "Public utility commission", "Building code"]}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"f09-city-energy","starter":null,"total":14,"code":"F9","title":"What does a city run on, and who controls what?","subtitle":"Follow Meridian City's year of energy from its sources to its sectors, then see who decides each part","short":"A city's energy","tier":"foundations","tier2":null,"tierLabel":"Foundations · L1","level":"L1","slot":1,"slot2":null,"minutes":15,"does":"Follow Meridian City's 2025 energy from the gas grid, fuels, the SPP grid and rooftop solar to homes, shops, transport, industry and a data-center campus; group it by sector; then sort who usually decides each lever (the city, the utility, the state regulator, owners or federal rules) and light up each one's part of the flows.","outcome":"Read a city's energy flows by carrier and sector, say where its accounting starts and how little of its electricity it makes, and name who typically decides rates, codes, standards, wires and equipment, knowing that the roles differ by state and utility.","icon":"city","form":"cards","scales":["S3"],"teaches":["a city's energy flows by carrier and sector, final and useful energy at city scale, the city's accounting boundary","who decides what in U.S. energy","typical against universal roles"],"lab":null,"href":"f09-city-energy.html","ready":true,"after":[{"id":"f03-energy-services","code":"F3","title":"What do people actually want from energy?","short":"Energy services","does":"A Meridian Town home's year of energy by service and by carrier, the gap between energy bought and useful energy delivered, and a heat pump whose COP falls on a cold day.","href":"f03-energy-services.html","ready":true},{"id":"f06-grid-and-outages","code":"F6","title":"How does power reach your plug, and why does it sometimes fail?","short":"Grid and outages","does":"Power followed from plant to lamp through each voltage step; then a storm: tap the failed parts, see which homes go dark, and why many outages start on local wires.","href":"f06-grid-and-outages.html","ready":true}],"prev":null,"next":null,"practice":10}</script>
 <div class="lx-head" data-lesson-id="f09-city-energy" data-total="14" data-tier="foundations" data-level="L1" data-minutes="15" data-form="cards">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">F9</li></ol></nav>
@@ -422,10 +431,10 @@ ul.task-list li input[type="checkbox"] {
 .page-learn .f9-note ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 2px; } .page-learn .f9-note li { margin: 0; }
 </style>
 <div id="steps" class="lx-sec">
-<div class="lx-interactive lx-cards" data-learn="f09" data-src="../assets/learn/data/prairie-city.json ../assets/learn/data/f09-city-energy.json ../assets/learn/data/path.json">
+<div class="lx-interactive lx-cards" data-learn="f09" data-src="../assets/learn/data/meridian-city.json ../assets/learn/data/f09-city-energy.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
 
-<p class="lx-eyebrow">Prairie City's year of energy, 2025, in GWh (1 GWh = 1 million kWh)</p><p class="lx-hint">Prairie City is fictional; its numbers are illustrative.</p><div class="lx-scroll-x">
+<p class="lx-eyebrow">Meridian City's year of energy, 2025, in GWh (1 GWh = 1 million kWh)</p><p class="lx-hint">Meridian City is fictional; its numbers are illustrative.</p><div class="lx-scroll-x">
 <table class="lx-mini-table f9-fbt caption-top table">
 <thead>
 <tr class="header">
@@ -496,7 +505,7 @@ ul.task-list li input[type="checkbox"] {
 <td>Federal rules</td>
 </tr>
 <tr class="odd">
-<td>The minimum energy rules new buildings in Prairie City must meet (the energy code)</td>
+<td>The minimum energy rules new buildings in Meridian City must meet (the energy code)</td>
 <td>The city</td>
 </tr>
 <tr class="even">
@@ -514,7 +523,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="lx-datanote f9-note"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><ul>
-<li><b>Illustrative.</b> Prairie City is fictional; its numbers are illustrative, and its flows are built bottom-up from its homes, vehicles, industrial park and data-center campus in the course's shared city data.</li>
+<li><b>Illustrative.</b> Meridian City is fictional; its numbers are illustrative, and its flows are built bottom-up from its homes, vehicles, industrial park and data-center campus in the course's shared city data.</li>
 <li><b>Anchored.</b> Fuels at their energy content (<a href="https://www.eia.gov/energyexplained/units-and-calculators/british-thermal-units.php">EIA</a>); engine and EV efficiencies from DOE; the grid's hourly shapes from SPP's 2025 data.</li>
 <li><b>Who decides.</b> Roles for a Kansas city served by an investor-owned utility: typical, not universal, each from a dated primary source listed under Sources.</li>
 </ul></div>
@@ -527,7 +536,7 @@ ul.task-list li input[type="checkbox"] {
 <div id="f09-explain" class="lx-xgrid">
 <div class="lx-fallback">
 
-<dl class="lx-ideas"><dt>Carriers to sectors</dt><dd>A city buys gas, fuels and electricity, and uses them in buildings, transport and industry; buildings take the most, 3,994 GWh.</dd><dt>Useful and lost</dt><dd>Engines lose most of their fuel as heat: transport turns 30% of what it takes in into motion.</dd><dt>A convention</dt><dd>For computers, appliances and lights, the electricity delivered counts as useful; their own losses are not estimated, so a sector's loss share is not its efficiency.</dd><dt>The power sector</dt><dd>Prairie City makes 0.9% of its electricity; its accounting starts where the regional grid's power enters its wires.</dd><dt>Who decides</dt><dd>For a Kansas city served by an investor-owned utility, the state regulator approves rates; federal rules set equipment standards and govern interstate markets.</dd><dt>The city and owners</dt><dd>The city adopts its energy code and issues permits; owners choose their equipment.</dd><dt>Typical, not universal</dt><dd>A city that owns its utility sets its own rates; many states adopt one energy code for the whole state, and states organize their utilities differently.</dd></dl>
+<dl class="lx-ideas"><dt>Carriers to sectors</dt><dd>A city buys gas, fuels and electricity, and uses them in buildings, transport and industry; buildings take the most, 3,994 GWh.</dd><dt>Useful and lost</dt><dd>Engines lose most of their fuel as heat: transport turns 30% of what it takes in into motion.</dd><dt>A convention</dt><dd>For computers, appliances and lights, the electricity delivered counts as useful; their own losses are not estimated, so a sector's loss share is not its efficiency.</dd><dt>The power sector</dt><dd>Meridian City makes 0.9% of its electricity; its accounting starts where the regional grid's power enters its wires.</dd><dt>Who decides</dt><dd>For a Kansas city served by an investor-owned utility, the state regulator approves rates; federal rules set equipment standards and govern interstate markets.</dd><dt>The city and owners</dt><dd>The city adopts its energy code and issues permits; owners choose their equipment.</dd><dt>Typical, not universal</dt><dd>A city that owns its utility sets its own rates; many states adopt one energy code for the whole state, and states organize their utilities differently.</dd></dl>
 
 </div>
 </div>
@@ -572,7 +581,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <p class="lx-lede">Practice, about 10 minutes: three myths, then four questions.</p>
 
-<div class="lx-myths" data-quiz="f09-myth"><div class="lx-qq" data-id="gridmix" data-answer="myth"><p class="lx-qtext">Myth or fact? “Prairie City's council alone decides which power plants make its electricity.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. In Kansas the utility owns plants and signs supply contracts, the state regulator reviews their costs, and SPP's market decides which plants run across the region; the city shapes its own use and permits.</p></details></div><div class="lx-qq" data-id="council" data-answer="myth"><p class="lx-qtext">Myth or fact? “The city council sets the electricity rate every home pays.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth for an investor-owned utility: in Kansas, the state's commission approves the rates. Fact where the city owns its utility.</p></details></div><div class="lx-qq" data-id="cars" data-answer="myth"><p class="lx-qtext">Myth or fact? “Most of the energy a car burns moves the car.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. Prairie City's transport takes in 3,517 GWh and turns 1,059 GWh into motion; the rest leaves as heat.</p></details></div></div><div class="lx-quiz" data-quiz="f09"><div class="lx-qq" data-id="gasshare" data-answer="b"><p class="lx-qtext">Prairie City's homes buy 1,155 GWh of electricity, 1,376 GWh of gas and 99 GWh of propane. About what share of what they buy is gas?</p><ul class="lx-choices"><li data-value="a">A quarter</li><li data-value="b">Half</li><li data-value="c">Three quarters</li></ul><details class="lx-answer"><summary>Answer</summary><p>About half: 1,376.2 ÷ 2,630.0 = 52%. Their heat pumps also draw 138 GWh of free outdoor-air heat; counting it, 1,376.2 ÷ 2,767.7 = 50%.</p></details></div><div class="lx-qq" data-id="kcc" data-answer="c"><p class="lx-qtext">Who approves the rates of Kansas's investor-owned electric utilities?</p><ul class="lx-choices"><li data-value="a">The city council</li><li data-value="b">FERC</li><li data-value="c">The Kansas Corporation Commission</li></ul><details class="lx-answer"><summary>Answer</summary><p>The Kansas Corporation Commission, the state regulator; FERC regulates interstate transmission and wholesale sales.</p></details></div><div class="lx-qq" data-id="ferc" data-answer="a"><p class="lx-qtext">Which body regulates interstate transmission and wholesale power sales?</p><ul class="lx-choices"><li data-value="a">FERC</li><li data-value="b">The state regulator</li><li data-value="c">The utility</li></ul><details class="lx-answer"><summary>Answer</summary><p>FERC, the Federal Energy Regulatory Commission.</p></details></div><div class="lx-qq" data-id="losses" data-answer="b"><p class="lx-qtext">Prairie City's meters take 3,280.7 GWh of grid electricity a year (rooftop solar aside), and the wires lose 5% as much again (set for teaching). How much is lost?</p><ul class="lx-choices"><li data-value="a">About 16 GWh</li><li data-value="b">About 164 GWh</li><li data-value="c">About 1,640 GWh</li></ul><details class="lx-answer"><summary>Answer</summary><p>3,280.7 × 0.05 = 164.0 GWh, about the flow to distribution losses in the Sankey.</p></details></div></div>
+<div class="lx-myths" data-quiz="f09-myth"><div class="lx-qq" data-id="gridmix" data-answer="myth"><p class="lx-qtext">Myth or fact? “Meridian City's council alone decides which power plants make its electricity.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. In Kansas the utility owns plants and signs supply contracts, the state regulator reviews their costs, and SPP's market decides which plants run across the region; the city shapes its own use and permits.</p></details></div><div class="lx-qq" data-id="council" data-answer="myth"><p class="lx-qtext">Myth or fact? “The city council sets the electricity rate every home pays.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth for an investor-owned utility: in Kansas, the state's commission approves the rates. Fact where the city owns its utility.</p></details></div><div class="lx-qq" data-id="cars" data-answer="myth"><p class="lx-qtext">Myth or fact? “Most of the energy a car burns moves the car.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. Meridian City's transport takes in 3,517 GWh and turns 1,059 GWh into motion; the rest leaves as heat.</p></details></div></div><div class="lx-quiz" data-quiz="f09"><div class="lx-qq" data-id="gasshare" data-answer="b"><p class="lx-qtext">Meridian City's homes buy 1,155 GWh of electricity, 1,376 GWh of gas and 99 GWh of propane. About what share of what they buy is gas?</p><ul class="lx-choices"><li data-value="a">A quarter</li><li data-value="b">Half</li><li data-value="c">Three quarters</li></ul><details class="lx-answer"><summary>Answer</summary><p>About half: 1,376.2 ÷ 2,630.0 = 52%. Their heat pumps also draw 138 GWh of free outdoor-air heat; counting it, 1,376.2 ÷ 2,767.7 = 50%.</p></details></div><div class="lx-qq" data-id="kcc" data-answer="c"><p class="lx-qtext">Who approves the rates of Kansas's investor-owned electric utilities?</p><ul class="lx-choices"><li data-value="a">The city council</li><li data-value="b">FERC</li><li data-value="c">The Kansas Corporation Commission</li></ul><details class="lx-answer"><summary>Answer</summary><p>The Kansas Corporation Commission, the state regulator; FERC regulates interstate transmission and wholesale sales.</p></details></div><div class="lx-qq" data-id="ferc" data-answer="a"><p class="lx-qtext">Which body regulates interstate transmission and wholesale power sales?</p><ul class="lx-choices"><li data-value="a">FERC</li><li data-value="b">The state regulator</li><li data-value="c">The utility</li></ul><details class="lx-answer"><summary>Answer</summary><p>FERC, the Federal Energy Regulatory Commission.</p></details></div><div class="lx-qq" data-id="losses" data-answer="b"><p class="lx-qtext">Meridian City's meters take 3,280.7 GWh of grid electricity a year (rooftop solar aside), and the wires lose 5% as much again (set for teaching). How much is lost?</p><ul class="lx-choices"><li data-value="a">About 16 GWh</li><li data-value="b">About 164 GWh</li><li data-value="c">About 1,640 GWh</li></ul><details class="lx-answer"><summary>Answer</summary><p>3,280.7 × 0.05 = 164.0 GWh, about the flow to distribution losses in the Sankey.</p></details></div></div>
 
 </div>
 <div id="sources" class="lx-sec">
@@ -629,14 +638,14 @@ ul.task-list li input[type="checkbox"] {
 <div class="lx-card lx-sources">
 <p class="lx-eyebrow">Sources and further reading</p>
 
-<p class="lx-hint">Who decides what (typical U.S. practice):</p><ul><li>U.S. Department of Energy, Office of Electricity Delivery and Energy Reliability. <a href="https://www.energy.gov/sites/prod/files/2015/12/f28/united-states-electricity-industry-primer.pdf">United States Electricity Industry Primer (DOE/OE-0017)</a>. July 2015. §4.5, p. 27: state commissions regulate what are fair and reasonable rates; §4.6, p. 27: public power is generally regulated by its own local government; §4.8, p. 30: where utilities are vertically integrated, they may construct, own and operate power plants.</li><li>Kansas Corporation Commission. <a href="https://www.kcc.ks.gov/about-us/the-commissions-s-role">The Commission's Role</a>. Undated; read 6 November 2026. The Utilities Division establishes and regulates rates for public utilities; the KCC does not regulate most electric cooperatives or municipalities.</li><li>Kansas Corporation Commission staff. <a href="https://www.kcc.ks.gov/images/PDFs/electric/Rate-Study-Final-1-13-2018.pdf">Rate Study of Kansas City Power &amp; Light and Westar Energy for the years 2008 to 2018</a>. December 2018; read 6 November 2026. P. 2: each electric utility builds an integrated system to generate, transmit and distribute electricity in its service territory.</li><li>U.S. Energy Information Administration, Today in Energy. <a href="https://www.eia.gov/todayinenergy/detail.php?id=40913">Investor-owned utilities served 72% of U.S. electricity customers in 2017</a>. 15 August 2019; data for 2017. Three out of every four utility customers; 1,958 publicly owned utilities averaging 12,100 customers; 812 co-ops averaging 24,500.</li><li>U.S. Energy Information Administration, Electricity explained. <a href="https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php">How electricity is delivered to consumers</a>. Undated; read 6 November 2026. Local electric utilities operate the distribution system that connects homes and businesses to the grid; utilities plan for future power needs.</li><li>Federal Energy Regulatory Commission. <a href="https://www.ferc.gov/what-ferc-does">What FERC Does</a>. Updated 18 June 2025. Regulates the transmission and wholesale sale of electricity in interstate commerce, and interstate natural gas pipelines; does not regulate retail sales to consumers.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/cmei/buildings/appliance-and-equipment-standards-program">Appliance and Equipment Standards Program</a>. Undated; read 6 November 2026. More than 70 products, about 90% of home energy use.</li><li>U.S. Department of Transportation, Pipeline and Hazardous Materials Safety Administration. <a href="https://www.phmsa.dot.gov/pipeline/effort-allocation/state-effort">State Effort</a>. Updated 15 May 2026. PHMSA develops pipeline safety regulations; certified state agencies inspect intrastate pipelines, including most gas distribution systems.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/cmei/buildings/articles/energy-codes-101-what-are-they-and-what-does-role">Energy Codes 101: What Are They and What is DOE's Role?</a>. 31 May 2016. No national energy code; states or local governments adopt codes; enforcement is almost always by local permit offices.</li><li>U.S. Department of Energy, Building Energy Codes Program. <a href="https://www.energycodes.gov/status/states/kansas">Kansas: current energy code status</a>. Undated; read 6 November 2026. Residential and commercial: home rule, enforced by local jurisdictions.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/cmei/systems/articles/160-communities-now-automating-solar-permitting-solarapp">160 Communities Now Automating Solar Permitting with SolarAPP+</a>. 20 December 2023. Jurisdictions issue permits for residential rooftop solar.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/sites/default/files/2022-08/energy-saver-guide-2022.pdf">Energy Saver: Tips on Saving Money and Energy in Your Home</a>. 2022. Heating and cooling choices for homeowners, heat pumps on p. 16.</li><li>U.S. Department of Transportation. Corporate Average Fuel Economy (CAFE) Standards (no link). Updated 11 August 2014. NHTSA sets and enforces the CAFE standards.</li><li>Southwest Power Pool. <a href="https://www.spp.org/about-us/">About Us</a>. Undated; read 6 November 2026. A regional transmission organization mandated by FERC to ensure reliable supplies of power, adequate transmission and competitive wholesale prices.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/energyexplained/use-of-energy/industry.php">Use of energy explained: Energy use in industry</a>. Undated; read 6 November 2026. Industry's activities include manufacturing, agriculture (farming, fishing and forestry), mining and construction.</li></ul><p class="lx-hint">Prairie City's flows (the course's shared city data), the parts used here:</p><ul><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/energyexplained/units-and-calculators/british-thermal-units.php">Energy explained: British thermal units (Btu), sample conversion factors</a>. Read 6 Nov 2026. Gallon of motor gasoline 120,214 Btu; diesel 137,381; propane 91,452; cubic foot of natural gas 1,036; kWh 3,412.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/analysis/studies/buildings/dg_storage_chp/pdf/dg_storage_chp.pdf">Distributed Generation, Battery Storage, and Combined Heat and Power System Characteristics and Costs in the Buildings and Industrial Sectors, Table 2-2</a>. March 2024. Residential solar capacity factor 17.6%.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/consumption/residential/data/2020/index.php?view=consumption">2020 RECS, Table CE4.6: Annual household site end-use consumption by fuel, averages</a>. 2020 data; released June 2023, revised March 2024. West North Central, MMBtu per household using the fuel and end use: gas water heating 17.4, other gas 3.8; electricity air conditioning 5.9, refrigerators 3.0, other 18.5.</li><li>U.S. Department of Energy, Vehicle Technologies (Fact of the Week #1360). <a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional">A Typical EV is 87%–91% Efficient Compared to 30% for a Conventional Gasoline Vehicle</a>. 16 Sep 2024. EVs 87-91% efficient; gasoline vehicles about 30%.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor (Form EIA-930), Southwest Power Pool, 2025</a>. Accessed 2 Nov 2026. Hourly demand, wind and solar shapes, each normalized to its own 2025 maximum.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/HMM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Hydrogen Market Module, Table 2</a>. April 2026. About 0.18 MMBtu of natural gas per kg of hydrogen from gas reformers, feedstock and firing together.</li><li>National Institute of Standards and Technology (NIST). Chemistry WebBook: Water, standard enthalpy of formation of the liquid (no link). Page read 8 Nov 2026. -285.830 kJ per mol (CODATA key value) over hydrogen's 2.016 g per mol: 141.8 MJ per kg, 39.4 kWh per kg (higher heating value), for the hydrogen energy in the Sankey; ammonia's hydrogen content, 3 x 1.008 / 17.031 (standard atomic weights).</li></ul>
+<p class="lx-hint">Who decides what (typical U.S. practice):</p><ul><li>U.S. Department of Energy, Office of Electricity Delivery and Energy Reliability. <a href="https://www.energy.gov/sites/prod/files/2015/12/f28/united-states-electricity-industry-primer.pdf">United States Electricity Industry Primer (DOE/OE-0017)</a>. July 2015. §4.5, p. 27: state commissions regulate what are fair and reasonable rates; §4.6, p. 27: public power is generally regulated by its own local government; §4.8, p. 30: where utilities are vertically integrated, they may construct, own and operate power plants.</li><li>Kansas Corporation Commission. <a href="https://www.kcc.ks.gov/about-us/the-commissions-s-role">The Commission's Role</a>. Undated; read 6 November 2026. The Utilities Division establishes and regulates rates for public utilities; the KCC does not regulate most electric cooperatives or municipalities.</li><li>Kansas Corporation Commission staff. <a href="https://www.kcc.ks.gov/images/PDFs/electric/Rate-Study-Final-1-13-2018.pdf">Rate Study of Kansas City Power &amp; Light and Westar Energy for the years 2008 to 2018</a>. December 2018; read 6 November 2026. P. 2: each electric utility builds an integrated system to generate, transmit and distribute electricity in its service territory.</li><li>U.S. Energy Information Administration, Today in Energy. <a href="https://www.eia.gov/todayinenergy/detail.php?id=40913">Investor-owned utilities served 72% of U.S. electricity customers in 2017</a>. 15 August 2019; data for 2017. Three out of every four utility customers; 1,958 publicly owned utilities averaging 12,100 customers; 812 co-ops averaging 24,500.</li><li>U.S. Energy Information Administration, Electricity explained. <a href="https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php">How electricity is delivered to consumers</a>. Undated; read 6 November 2026. Local electric utilities operate the distribution system that connects homes and businesses to the grid; utilities plan for future power needs.</li><li>Federal Energy Regulatory Commission. <a href="https://www.ferc.gov/what-ferc-does">What FERC Does</a>. Updated 18 June 2025. Regulates the transmission and wholesale sale of electricity in interstate commerce, and interstate natural gas pipelines; does not regulate retail sales to consumers.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/cmei/buildings/appliance-and-equipment-standards-program">Appliance and Equipment Standards Program</a>. Undated; read 6 November 2026. More than 70 products, about 90% of home energy use.</li><li>U.S. Department of Transportation, Pipeline and Hazardous Materials Safety Administration. <a href="https://www.phmsa.dot.gov/pipeline/effort-allocation/state-effort">State Effort</a>. Updated 15 May 2026. PHMSA develops pipeline safety regulations; certified state agencies inspect intrastate pipelines, including most gas distribution systems.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/cmei/buildings/articles/energy-codes-101-what-are-they-and-what-does-role">Energy Codes 101: What Are They and What is DOE's Role?</a>. 31 May 2016. No national energy code; states or local governments adopt codes; enforcement is almost always by local permit offices.</li><li>U.S. Department of Energy, Building Energy Codes Program. <a href="https://www.energycodes.gov/status/states/kansas">Kansas: current energy code status</a>. Undated; read 6 November 2026. Residential and commercial: home rule, enforced by local jurisdictions.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/cmei/systems/articles/160-communities-now-automating-solar-permitting-solarapp">160 Communities Now Automating Solar Permitting with SolarAPP+</a>. 20 December 2023. Jurisdictions issue permits for residential rooftop solar.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/sites/default/files/2022-08/energy-saver-guide-2022.pdf">Energy Saver: Tips on Saving Money and Energy in Your Home</a>. 2022. Heating and cooling choices for homeowners, heat pumps on p. 16.</li><li>U.S. Department of Transportation. Corporate Average Fuel Economy (CAFE) Standards (no link). Updated 11 August 2014. NHTSA sets and enforces the CAFE standards.</li><li>Southwest Power Pool. <a href="https://www.spp.org/about-us/">About Us</a>. Undated; read 6 November 2026. A regional transmission organization mandated by FERC to ensure reliable supplies of power, adequate transmission and competitive wholesale prices.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/energyexplained/use-of-energy/industry.php">Use of energy explained: Energy use in industry</a>. Undated; read 6 November 2026. Industry's activities include manufacturing, agriculture (farming, fishing and forestry), mining and construction.</li></ul><p class="lx-hint">Meridian City's flows (the course's shared city data), the parts used here:</p><ul><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/energyexplained/units-and-calculators/british-thermal-units.php">Energy explained: British thermal units (Btu), sample conversion factors</a>. Read 6 Nov 2026. Gallon of motor gasoline 120,214 Btu; diesel 137,381; propane 91,452; cubic foot of natural gas 1,036; kWh 3,412.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/analysis/studies/buildings/dg_storage_chp/pdf/dg_storage_chp.pdf">Distributed Generation, Battery Storage, and Combined Heat and Power System Characteristics and Costs in the Buildings and Industrial Sectors, Table 2-2</a>. March 2024. Residential solar capacity factor 17.6%.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/consumption/residential/data/2020/index.php?view=consumption">2020 RECS, Table CE4.6: Annual household site end-use consumption by fuel, averages</a>. 2020 data; released June 2023, revised March 2024. West North Central, MMBtu per household using the fuel and end use: gas water heating 17.4, other gas 3.8; electricity air conditioning 5.9, refrigerators 3.0, other 18.5.</li><li>U.S. Department of Energy, Vehicle Technologies (Fact of the Week #1360). <a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional">A Typical EV is 87%–91% Efficient Compared to 30% for a Conventional Gasoline Vehicle</a>. 16 Sep 2024. EVs 87-91% efficient; gasoline vehicles about 30%.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor (Form EIA-930), Southwest Power Pool, 2025</a>. Accessed 2 Nov 2026. Hourly demand, wind and solar shapes, each normalized to its own 2025 maximum.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/HMM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Hydrogen Market Module, Table 2</a>. April 2026. About 0.18 MMBtu of natural gas per kg of hydrogen from gas reformers, feedstock and firing together.</li><li>National Institute of Standards and Technology (NIST). Chemistry WebBook: Water, standard enthalpy of formation of the liquid (no link). Page read 8 Nov 2026. -285.830 kJ per mol (CODATA key value) over hydrogen's 2.016 g per mol: 141.8 MJ per kg, 39.4 kWh per kg (higher heating value), for the hydrogen energy in the Sankey; ammonia's hydrogen content, 3 x 1.008 / 17.031 (standard atomic weights).</li></ul>
 
 </div>
 </div>
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20What%20does%20a%20city%20run%20on%2C%20and%20who%20controls%20what?">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20What%20does%20a%20city%20run%20on%2C%20and%20who%20controls%20what?">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1223,15 +1232,50 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1310,7 +1354,8 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1319,8 +1364,69 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1334,6 +1440,7 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1496,44 +1603,54 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1632,11 +1749,14 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

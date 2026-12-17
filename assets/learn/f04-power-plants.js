@@ -1,7 +1,7 @@
 // f04-power-plants.js — F4, "How do power plants turn heat, water, wind and sunlight into electricity?" (step cards).
 //
 // Data: assets/learn/data/f04-power-plants.json (sources, plants, scenes, toy settings; every real number with its source
-// and date), town.json (Prairie Town's fleet, illustrative), town_year.json (the Southwest Power Pool's 2025 hourly shapes,
+// and date), town.json (Meridian Town's fleet, illustrative), town_year.json (the Southwest Power Pool's 2025 hourly shapes,
 // EIA-930) and path.json (lesson links). LX.Sankey, the Sankey F3 and F4 share, is in the bundle (components/sankey.js).
 //
 // Closed-form model (pure, exported for Node):
@@ -27,7 +27,7 @@
 //                         head and efficiency) = hydroMW x reservoirHours at any flow
 //   plantNote, predictText, compareText, dayText, rampText, rampFeedback   the feedback sentences, pure so the test can
 //                         read each one's numbers against the model and its length against the text budget
-// Units: one hour per step, so MW held for an hour = MWh. Prairie Town, its plants' sizes and ramp, the hydro plant and
+// Units: one hour per step, so MW held for an hour = MWh. Meridian Town, its plants' sizes and ramp, the hydro plant and
 // its reservoir are illustrative; the solar shapes and the plant data are real (see the data file). Thermal shares are
 // full-load test values (EIA Table 8.2), not a year's measured fuel use; the solar share is DC at the module.
 //
@@ -142,7 +142,7 @@
   function rampText(st, x, D, town) {
     var ct = plantByKey(D, "ct"), cc = plantByKey(D, "cc"), more = Math.round((ct.heatRate / cc.heatRate - 1) * 100);
     if (st.pk && x.tot.pk > 0) return "Every hour matched: the peaker filled **" + x.tot.pk + " MWh**. Fast but thirsty: at full load it burns about " + more + "% more gas per kWh than the combined cycle (EIA's tested heat rates).";
-    return "Every hour matched: at " + st.r + " MW per hour the combined-cycle plant keeps up on its own. Prairie Town's own plant manages " + town.fleet.cc.ramp + " MW per hour (illustrative).";
+    return "Every hour matched: at " + st.r + " MW per hour the combined-cycle plant keeps up on its own. Meridian Town's own plant manages " + town.fleet.cc.ramp + " MW per hour (illustrative).";
   }
   function rampFeedback(st, x) {
     var t = x.tot;
@@ -375,7 +375,7 @@
           } });
           hooks.na = na; if (log.hr) api.done();
         } },
-      { text: "Prairie Town's fictional 200 MW solar farm follows the regional solar fleet's output on three real days of September 2025, scaled to its size. Compare them, and open the low-output one.",
+      { text: "Meridian Town's fictional 200 MW solar farm follows the regional solar fleet's output on three real days of September 2025, scaled to its size. Compare them, and open the low-output one.",
         build: function (act, api) {
           var sel = log.day || "clear", seenD = log.days || [];
           var seg = Seg(act, days.map(function (d) { return { key: d.key, label: d.label }; }), "Day", function (k) { draw(k); }, sel);
@@ -439,7 +439,7 @@
           function upd() {
             keep("ramp", st);
             var x = rampRun(need, Object.assign({ ramp: st.r, peaker: st.pk }, rampBase)), hh = x.hours;
-            card.title.textContent = "Gas needed and gas made, 3 September 2025 (Prairie Town, illustrative)";
+            card.title.textContent = "Gas needed and gas made, 3 September 2025 (Meridian Town, illustrative)";
             card.clear();
             card.chip("Energy short", int(x.tot.short) + " MWh", x.tot.short > 0 ? "bad" : null);
             card.chip("Energy over", int(x.tot.over) + " MWh", x.tot.over > 0 ? "warn" : null);

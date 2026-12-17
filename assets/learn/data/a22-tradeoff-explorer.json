@@ -1,5 +1,5 @@
 {
- "about": "A22 (Cheap, clean, reliable, fair, secure): nine hand-made plans for Prairie Town, each run hour by hour through all 8,760 hours of 2025 with lesson 13's planning model (13-capstone.json costs, EIA and NREL, dated; town_year.json shapes from EIA-930). 'm' holds each plan's measures, solved in advance with HiGHS 1.15.1 so the nine plans show at once, and checked against fresh solves. Plans, tariffs, priority weights and radar scales are illustrative choices, not recommendations. Prairie Town is fictional.",
+ "about": "A22 (Cheap, clean, reliable, fair, secure): nine hand-made plans for Meridian Town, each run hour by hour through all 8,760 hours of 2025 with lesson 13's planning model (13-capstone.json costs, EIA and NREL, dated; town_year.json shapes from EIA-930). 'm' holds each plan's measures, solved in advance with HiGHS 1.15.1 so the nine plans show at once, and checked against fresh solves. Plans, tariffs, priority weights and radar scales are illustrative choices, not recommendations. Meridian Town is fictional.",
  "accessed": "2026-11-03",
  "groups": {
   "incomeLimit": 40000,
@@ -7,7 +7,7 @@
   "totalHomesM": 123.53,
   "kwhB": 386,
   "totalKwhB": 1305,
-  "note": "Low-income homes: household income under $40,000 in 2020 (four RECS brackets: under $5,000 to $39,999). U.S. 2020: 42.81 of 123.53 million homes (34.7%) and 386 of 1,305 billion kWh of home electricity (29.6%). Prairie Town's homes are assumed to split the same way.",
+  "note": "Low-income homes: household income under $40,000 in 2020 (four RECS brackets: under $5,000 to $39,999). U.S. 2020: 42.81 of 123.53 million homes (34.7%) and 386 of 1,305 billion kWh of home electricity (29.6%). Meridian Town's homes are assumed to split the same way.",
   "src": "eia-recs-ce21"
  },
  "graded": 0.5,

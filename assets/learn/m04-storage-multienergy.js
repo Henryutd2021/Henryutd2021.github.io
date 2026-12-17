@@ -2,11 +2,11 @@
 // together" (model-lab: step cards with solver runs).
 //
 // Data: assets/learn/data/m04-storage-multienergy.json (the plant, its devices, the customers, two weeks, the four
-// configurations, and a reference block written by the test), town.json (Prairie Town's fleet, for its grid price),
+// configurations, and a reference block written by the test), town.json (Meridian Town's fleet, for its grid price),
 // town_year.json (SPP 2025 hourly shapes, EIA-930) and cf_targets.json (EIA's wind capacity factor).
 //
 // The model: one linear program for a week (t = 0..167, one hour each, so MW over the hour is MWh). Decisions each hour:
-//   exp, imp      sold to and bought from the grid at Prairie Town's price p_t (MW, each at most 50)
+//   exp, imp      sold to and bought from the grid at Meridian Town's price p_t (MW, each at most 50)
 //   cur           curtailed wind (MW)
 //   bc, bd, s     battery charge, discharge (MW) and its state of charge (MWh)
 //   ez            electrolyzer power (MW); it makes 1,000 / 57 kg of hydrogen per MWh
@@ -194,7 +194,7 @@
 
     var steps = [
       // 1 the plant
-      { text: "The plant: 100 MW of wind behind a 50 MW grid connection, selling at Prairie Town's price each hour (lesson 9). Solve its winter week with no storage.",
+      { text: "The plant: 100 MW of wind behind a 50 MW grid connection, selling at Meridian Town's price each hour (lesson 9). Solve its winter week with no storage.",
         build: function (act, api) {
           solveStep(act, api, "Solve: power only, no battery", function () { return [["winter", "nobat"]]; }, function (out) {
             var x = res[keyOf("winter", "nobat")]; out.innerHTML = ""; var k = H("div", { class: "m4-kpis" }, out);
@@ -351,7 +351,7 @@
         { html: "400 ≤ <var>L</var> ≤ 4,000, &nbsp; <var>rec</var> ≤ 0.2 <var>ez</var>, &nbsp; 0 ≤ <var>ez</var> ≤ 20", tag: "limits", say: "The tank stays between 400 and 4,000 kilograms; recovered heat is at most a fifth of the electrolyzer's power; the electrolyzer runs between 0 and 20 megawatts (the LP relaxation; 3 to 20 when it must stay on)." }
       ],
       symbols: {
-        p: { name: "p_t", label: "p t, the grid price", unit: "$/MWh", words: "Prairie Town's cost of one more MWh in hour t (lesson 8): $0, $40 or $100.", you: "Winter week: " + R.priceHours.zero + " hours at $0, " + R.priceHours.cc + " at $40, " + R.priceHours.pk + " at $100.", code: "W.price[t]" },
+        p: { name: "p_t", label: "p t, the grid price", unit: "$/MWh", words: "Meridian Town's cost of one more MWh in hour t (lesson 8): $0, $40 or $100.", you: "Winter week: " + R.priceHours.zero + " hours at $0, " + R.priceHours.cc + " at $40, " + R.priceHours.pk + " at $100.", code: "W.price[t]" },
         exp: { name: "exp_t", label: "exp t, power sold", unit: "MW", words: "Power sold to the grid in hour t, through the 50 MW connection.", you: fm.mwh(R.flows.exp) + " this winter week (one best plan).", code: '"exp" + t' },
         imp: { name: "imp_t", label: "imp t, power bought", unit: "MW", words: "Power bought from the grid in hour t, at most 50 MW.", you: fm.mwh(R.flows.imp) + " this winter week (one best plan).", code: '"imp" + t' },
         cur: { name: "cur_t", label: "cur t, wind curtailed", unit: "MW", words: "Wind the plant lets go in hour t.", you: "At most the hour's wind.", code: '"cur" + t' },

@@ -1,7 +1,7 @@
 // m06-carbon-in-models.js — Modeler lesson M6, "Putting carbon in the model: caps, prices, frontiers and procurement rules"
 // (model lab: step cards with solver runs).
 //
-// The model is the Plains Grid's planning LP, LX.plainsPlan (assets/learn/components/plainsplan.js, in the learn.js bundle),
+// The model is the Meridian Grid's planning LP, LX.meridianPlan (assets/learn/components/meridianplan.js, in the learn.js bundle),
 // which A12 ("How do governments steer energy?") uses too;
 // its data, decisions, rules, options and tie rule are described there. This file is M6's page; in Node it exports the
 // model, as before. Every number the page states is checked by _tests/learn/test_m06-carbon-in-models.js.
@@ -10,7 +10,7 @@
 // reference). A solve that ends after the reader has left its step paints nothing (stepGen).
 (function () {
   "use strict";
-  var model = (typeof window !== "undefined" && window.LX && window.LX.plainsPlan) || require("./components/plainsplan.js");
+  var model = (typeof window !== "undefined" && window.LX && window.LX.meridianPlan) || require("./components/meridianplan.js");
   var build = model.build, faceModel = model.faceModel, fm = model.fm, gas = model.gas, prepare = model.prepare, read = model.read, sum = model.sum;
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof window === "undefined" || !window.LX || !window.LX.H) return;
@@ -71,7 +71,7 @@
         height: 280, heightN: 240, lines: [], marks: [], spans: [], legend: [] };
       for (var xt = XA[0]; xt <= XA[1]; xt++) spec.x.ticks.push([xt, xt === XA[1] ? xt + " Mt" : String(xt)]);
       if (!base) {
-        title.textContent = "The Plains Grid's planning LP: not solved yet"; status.textContent = "Solve the plan to start; the solver loads on the first solve (about 3.5 MB, once).";
+        title.textContent = "The Meridian Grid's planning LP: not solved yet"; status.textContent = "Solve the plan to start; the solver loads on the first solve (about 3.5 MB, once).";
         spec.aria = "An empty chart of cost against CO₂: nothing solved yet."; spec.text = { head: ["Plan", "CO₂", "Cost"], rows: [] }; plot.render(spec); buildExplain(); return;
       }
       if (!carbon) { paintBuy(spec); buildExplain(); return; }
@@ -94,7 +94,7 @@
       spec.text = { head: ["Plan", "CO₂", "Cost", "Dual, $ per t"], rows: fr.map(function (p) { return [p.label, mt(p.co2), musd(p.cost), p.dual != null ? f2(p.dual) : "–"]; }),
         note: pr && pr.ok ? "At " + f2(pr.tau) + " per t the best plans emit " + tieText(pr) + "." : "" };
       plot.render(spec);
-      title.textContent = "The Plains Grid's year" + (Rc && Rc.ok ? " · cap at " + view.cap + "% of " + mt(E0) : "") + (pr && pr.ok ? " · price " + f2(pr.tau) + " per t" : "");
+      title.textContent = "The Meridian Grid's year" + (Rc && Rc.ok ? " · cap at " + view.cap + "% of " + mt(E0) : "") + (pr && pr.ok ? " · price " + f2(pr.tau) + " per t" : "");
       chip("No carbon rule", mt(base.co2) + " · " + musd(base.resource));
       if (Rc && Rc.ok) { chip("Your cap", mt(Rc.co2) + " · " + musd(Rc.resource)); chip("The cap's dual, rounded", f2(Rc.capPrice) + " per t"); }
       if (pr && pr.ok) chip("At " + f2(pr.tau) + " per t", tieText(pr));
@@ -111,7 +111,7 @@
       spec.aria = "Cost a year against CO₂ a year: the grid without the data center and, with it, each solved purchase.";
       spec.text = { head: ["Case", "CO₂", "Cost", "Built for it"], rows: rows.map(function (r) { var R = r[1]; return [r[0], mt(R.co2), musd(R.resource), r[2] ? builtText(R) : "nothing"]; }) };
       plot.render(spec);
-      title.textContent = "The Plains Grid's year with the 300 MW data center" + (view.buy ? " · " + BUY[view.buy].toLowerCase() : "");
+      title.textContent = "The Meridian Grid's year with the 300 MW data center" + (view.buy ? " · " + BUY[view.buy].toLowerCase() : "");
       chip("Without the data center", mt(base.co2) + " · " + musd(base.resource));
       if (none && none.ok) chip("With it, no rule", mt(none.co2) + " · " + musd(none.resource));
       var Rb = view.buy && cache[JSON.stringify(caseOf(view.buy))];
@@ -171,7 +171,7 @@
       return "**" + SHORT[k] + ":** may claim 0 t on the six days; on all of 2025, " + yearText(k) + ". System cost " + dm(R.resource - noRule.resource) + " against no rule; the plants emit " + dmt(R.co2 - base.co2) + " against the grid without the data center.";
     }
     var steps = [
-      { text: "One linear program plans the Plains Grid's year at least cost: what to build and how to run it, on six real days of 2025 that stand for the year. Solve it with no carbon rule.",
+      { text: "One linear program plans the Meridian Grid's year at least cost: what to build and how to run it, on six real days of 2025 that stand for the year. Solve it with no carbon rule.",
         build: function (act, api) {
           enter("carbon"); view.cap = null; view.price = null; paint();
           LX.FormulateBox(H("div", { class: "m6-form" }, act), { title: "The planning LP in words",
@@ -285,7 +285,7 @@
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where these answers hold",
         holds: ["six real days of 2025 stand for the year, two of them extreme;", "[[perfect-foresight|perfect foresight]], one year, fixed demand, no lines inside the grid;", "costs in 2025 dollars at a 4% [[real-rate|real]] rate; existing gas plants stay."],
         leaves: ["the full year: the Go deeper box checks two plans on every hour;", "other years' weather, and plants retiring;", "CO₂ beyond the stack, and the cost of the existing fleet."],
-        source: "The Plains Grid is fictional; demand, wind and sun follow the Southwest Power Pool's 2025 hours (EIA-930)." });
+        source: "The Meridian Grid is fictional; demand, wind and sun follow the Southwest Power Pool's 2025 hours (EIA-930)." });
     }
     paint();
     LX.demo(root, function (state) {

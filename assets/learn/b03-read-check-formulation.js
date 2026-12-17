@@ -7,7 +7,7 @@
 // see its symptom; checking a solved model (the energy balance hour by hour, the signs of the duals); and verification
 // against validation. The explain layer adds the formulation as linked symbols and an eight-point checklist.
 //
-// The model: Prairie Town's dispatch for 17:00-20:00 on 3 September 2025 (four hours of lesson 0's day, cut and scaled the
+// The model: Meridian Town's dispatch for 17:00-20:00 on 3 September 2025 (four hours of lesson 0's day, cut and scaled the
 // same way; town.json, town_year.json). Nuclear runs flat; wind and solar are capped by the weather; the combined-cycle
 // plant starts from the 45 MW that lesson 0's cheapest-first rule gives it at 16:00 and ramps at most 40 MW an hour; the
 // peaker is fast and dear; unserved energy is priced at V = $10,000/MWh (illustrative). buildModel(inst, bug) writes the
@@ -357,7 +357,7 @@
 
     // 1 reading order
     steps.push({
-      text: "This is Prairie Town's [[dispatch|dispatch]] for four hours, as a paper would write it. Read it in a fixed sequence: sets, [[parameter|parameters]], variables, objective, constraints. Open each block.",
+      text: "This is Meridian Town's [[dispatch|dispatch]] for four hours, as a paper would write it. Read it in a fixed sequence: sets, [[parameter|parameters]], variables, objective, constraints. Open each block.",
       build: function (act, api) {
         var seen = {}, box = H("div", { class: "b3-blocks" }, act);
         J.blocks.forEach(function (b, i) {
@@ -545,7 +545,7 @@
           var mark = H("span", { class: "k4-mark", "aria-live": "polite" }, row);
           seg(row, ["Verification", "Validation"], -1, function (k) {
             right[i] = k === v.answer; mark.textContent = right[i] ? "Right" : "Not quite"; mark.className = "k4-mark " + (right[i] ? "good" : "bad");
-            if (J.vv.every(function (x, j) { return right[j]; })) { api.done(); api.saw("Three checks look inside the model: verification. Three compare it with the world or with experts: validation, which needs the same fleet, demand, dates and boundary. Prairie Town is fictional: experts can judge only its plausibility."); }
+            if (J.vv.every(function (x, j) { return right[j]; })) { api.done(); api.saw("Three checks look inside the model: verification. Three compare it with the world or with experts: validation, which needs the same fleet, demand, dates and boundary. Meridian Town is fictional: experts can judge only its plausibility."); }
           }, "Verification or validation: " + v.text);
         });
       }

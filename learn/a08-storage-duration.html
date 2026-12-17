@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -148,7 +149,7 @@ window.Quarto = {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/a08-storage-duration.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -171,6 +172,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -200,13 +202,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -300,6 +308,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -314,15 +323,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -383,8 +391,9 @@ window.Quarto = {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -394,7 +403,7 @@ window.Quarto = {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
@@ -406,7 +415,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Analyst lesson A8 of Energy Systems, Step by Step: shelve storage technologies on a duration ladder from seconds to seasons, run a battery, pumped hydro, a heat store and hydrogen through a calm winter week on the Plains Grid with a linear program, and price each MWh a store delivers against how often it cycles.
+    Analyst lesson A8 of Energy Systems, Step by Step: shelve storage technologies on a duration ladder from seconds to seasons, run a battery, pumped hydro, a heat store and hydrogen through a calm winter week on the Meridian Grid with a linear program, and price each MWh a store delivers against how often it cycles.
   </div>
 </div>
 
@@ -425,8 +434,8 @@ window.Quarto = {
 
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a08-storage-duration.html#learningresource", "name": "How long should storage last? From batteries to seasonal stores Put four stores through a calm winter week, then see what each MWh it delivers costs", "description": "Analyst lesson A8 of Energy Systems, Step by Step: shelve storage technologies on a duration ladder from seconds to seasons, run a battery, pumped hydro, a heat store and hydrogen through a calm winter week on the Plains Grid with a linear program, and price each MWh a store delivers against how often it cycles.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT60M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["storage duration", "round-trip efficiency", "standing losses", "endurance against adequacy", "cost per MWh delivered"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a08-storage-duration.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#long-duration-storage"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#battery-duration"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#standing-loss"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#full-cycle"}], "keywords": ["Long-duration storage", "Battery duration", "Standing loss", "Full cycle"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"a08-storage-duration","starter":null,"total":14,"code":"A8","title":"How long should storage last? From batteries to seasonal stores","subtitle":"Put four stores through a calm winter week, then see what each MWh it delivers costs","short":"Storage duration","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":30,"does":"Shelve stores on DOE's duration ladder; run a battery, pumped hydro, a heat store and hydrogen through a calm winter week on the Plains Grid; see power cap the worst hours; price each MWh delivered against how often a store cycles.","outcome":"Choose a store's duration for a stated job, and say what a one-week run shows (endurance) and what it cannot (adequacy, seasonal value).","icon":"stairs","form":"cards","scales":["S2","S4"],"teaches":["storage duration","round-trip efficiency","standing losses","endurance against adequacy","cost per MWh delivered"],"lab":null,"href":"a08-storage-duration.html","ready":true,"after":[{"id":"09-storage","starter":9,"title":"How does storage move energy through time?","short":"Storage","does":"A battery with power and energy ratings and losses: charge cheap, sell dear, then compare with the best schedule.","href":"09-storage.html","ready":true},{"id":"13-capstone","starter":13,"title":"What should Prairie Town build? Plan its power system","short":"Capstone: plan the town","does":"Choose how much wind, solar, gas, nuclear and battery to build, then ask the optimizer for the cheapest plan under a CO₂ cap.","href":"13-capstone.html","ready":true}],"prev":null,"next":{"id":"a16-hydrogen-ptx","code":"A16","title":"Where does hydrogen make sense? From renewables to electrolysis, storage and use","short":"Hydrogen and power-to-X","does":"Follow 1 MWh of wind through an electrolyzer and back; size an electrolyzer on a wind farm's real 2025 hours with part-load limits; compare cost per kilogram with the system's net cost and curtailment; size the tank for steady delivery; apply hourly and annual matching; sort eight uses against their alternatives.","href":"a16-hydrogen-ptx.html","ready":true},"practice":30}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a08-storage-duration.html#learningresource", "name": "How long should storage last? From batteries to seasonal stores Put four stores through a calm winter week, then see what each MWh it delivers costs", "description": "Analyst lesson A8 of Energy Systems, Step by Step: shelve storage technologies on a duration ladder from seconds to seasons, run a battery, pumped hydro, a heat store and hydrogen through a calm winter week on the Meridian Grid with a linear program, and price each MWh a store delivers against how often it cycles.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT60M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["storage duration", "round-trip efficiency", "standing losses", "endurance against adequacy", "cost per MWh delivered"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a08-storage-duration.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#long-duration-storage"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#battery-duration"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#standing-loss"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#full-cycle"}], "keywords": ["Long-duration storage", "Battery duration", "Standing loss", "Full cycle"]}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"a08-storage-duration","starter":null,"total":14,"code":"A8","title":"How long should storage last? From batteries to seasonal stores","subtitle":"Put four stores through a calm winter week, then see what each MWh it delivers costs","short":"Storage duration","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":30,"does":"Shelve stores on DOE's duration ladder; run a battery, pumped hydro, a heat store and hydrogen through a calm winter week on the Meridian Grid; see power cap the worst hours; price each MWh delivered against how often a store cycles.","outcome":"Choose a store's duration for a stated job, and say what a one-week run shows (endurance) and what it cannot (adequacy, seasonal value).","icon":"stairs","form":"cards","scales":["S2","S4"],"teaches":["storage duration","round-trip efficiency","standing losses","endurance against adequacy","cost per MWh delivered"],"lab":null,"href":"a08-storage-duration.html","ready":true,"after":[{"id":"09-storage","starter":9,"title":"How does storage move energy through time?","short":"Storage","does":"A battery with power and energy ratings and losses: charge cheap, sell dear, then compare with the best schedule.","href":"09-storage.html","ready":true},{"id":"13-capstone","starter":13,"title":"What should Meridian Town build? Plan its power system","short":"Capstone: plan the town","does":"Choose how much wind, solar, gas, nuclear and battery to build, then ask the optimizer for the cheapest plan under a CO₂ cap.","href":"13-capstone.html","ready":true}],"prev":null,"next":{"id":"a16-hydrogen-ptx","code":"A16","title":"Where does hydrogen make sense? From renewables to electrolysis, storage and use","short":"Hydrogen and power-to-X","does":"Follow 1 MWh of wind through an electrolyzer and back; size an electrolyzer on a wind farm's real 2025 hours with part-load limits; compare cost per kilogram with the system's net cost and curtailment; size the tank for steady delivery; apply hourly and annual matching; sort eight uses against their alternatives.","href":"a16-hydrogen-ptx.html","ready":true},"practice":30}</script>
 <div class="lx-head" data-lesson-id="a08-storage-duration" data-total="14" data-tier="analyst" data-level="L2" data-minutes="30" data-form="cards" data-next-href="a16-hydrogen-ptx.html">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">A8</li></ol></nav>
@@ -443,7 +452,7 @@ window.Quarto = {
 <div id="steps" class="lx-sec">
 <div class="lx-interactive lx-cards" data-learn="a08-storage-duration" data-src="../assets/learn/data/a08-storage-duration.json ../assets/learn/data/town_year.json ../assets/learn/data/cf_targets.json">
 <div class="lx-fallback">
-<p class="lx-eyebrow">2–8 January 2025 on the Plains Grid: four stores of 1,000 MW, each full at the start</p>
+<p class="lx-eyebrow">2–8 January 2025 on the Meridian Grid: four stores of 1,000 MW, each full at the start</p>
 
 <table class="lx-facts a8-fb caption-top table">
 <thead>
@@ -491,7 +500,7 @@ window.Quarto = {
 <p class="lx-hint">With JavaScript on, you place stores on a duration ladder, run each through the week with a solver, and price what each MWh delivered costs.</p>
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Illustrative grid.</b> The Plains Grid (a 4,000 MW peak, as in <a href="03-balancing.html">lesson 3</a>) with 5,000 MW of wind, 2,000 MW of solar and 1,000 MW of firm gas: a calm week leaves a gap.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Illustrative grid.</b> The Meridian Grid (a 4,000 MW peak, as in <a href="03-balancing.html">lesson 3</a>) with 5,000 MW of wind, 2,000 MW of solar and 1,000 MW of firm gas: a calm week leaves a gap.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Real shapes.</b> Demand, wind and sun follow the Southwest Power Pool's hours of 2–8 January 2025 (<a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a>). Wind and solar are scaled to EIA's 2025 U.S. national monthly <span class="lx-term" data-term="capacity-factor">capacity factors</span>, not SPP's own.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Stores and costs.</b> Round trips and 2021 installed costs from DOE's <a href="https://www.energy.gov/sites/default/files/2022-09/2022%20Grid%20Energy%20Storage%20Technology%20Cost%20and%20Performance%20Assessment.pdf">2022 storage assessment</a>. The heat store's 2% a day is an illustrative assumption, borrowed from a 2020 NREL tank design target.</span></p>
 <p class="lx-hint" style="margin-top:.6rem">About 30 guided minutes in eight steps. Solver: <a href="https://ergo-code.github.io/HiGHS/">HiGHS</a> (open source), loaded on your first solve (about 3.5 MB, once).</p>
@@ -741,14 +750,14 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
 <li>EIA (2022). <a href="https://www.eia.gov/todayinenergy/detail.php?id=51798">Duration of utility-scale batteries depends on how they're used</a>. Today in Energy, 25 March 2022.</li>
 <li>EIA (2021). <a href="https://www.eia.gov/todayinenergy/detail.php?id=46756">Utility-scale batteries and pumped storage return about 80% of the electricity they store</a>. Today in Energy.</li>
 <li>EIA. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> (Form EIA-930): the Southwest Power Pool data behind the week.</li>
-<li>Earlier lessons: <a href="09-storage.html">lesson 9</a> (state of charge), <a href="13-capstone.html">lesson 13</a> (a plan with a battery), <a href="03-balancing.html">lesson 3</a> (the Plains Grid).</li>
+<li>Earlier lessons: <a href="09-storage.html">lesson 9</a> (state of charge), <a href="13-capstone.html">lesson 13</a> (a plan with a battery), <a href="03-balancing.html">lesson 3</a> (the Meridian Grid).</li>
 </ul>
 </div>
 </div>
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20How%20long%20should%20storage%20last?%20From%20batteries%20to%20seasonal%20stores">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20How%20long%20should%20storage%20last?%20From%20batteries%20to%20seasonal%20stores">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1335,15 +1344,50 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1422,7 +1466,8 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1431,8 +1476,69 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1446,6 +1552,7 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1608,44 +1715,54 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1744,11 +1861,14 @@ e_t = (1-\lambda)\,e_{t-1} + \eta\,c_t - d_t, \quad e_{-1} &amp;= E &amp;&amp; \
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

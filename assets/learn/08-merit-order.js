@@ -1,7 +1,7 @@
 // 08-merit-order.js — Lesson 8, "Who runs, and what sets the price?" (step cards, Analyst tier).
 //
 // Data: assets/learn/data/08-merit-order.json (the hour, gas-price settings, heat rates, the illustrative credit and
-// inflexible offer, sources), assets/learn/data/town.json (Prairie Town's fleet) and town_year.json (real 2025 SPP shapes).
+// inflexible offer, sources), assets/learn/data/town.json (Meridian Town's fleet) and town_year.json (real 2025 SPP shapes).
 //
 // Model (closed form; one hour of lesson 0's day, cut and rounded exactly as lesson 0 does):
 //   offers ($/MWh)   wind 0 (or -credit), solar 0, nuclear 10 (or the inflexible offer), combined-cycle and peaker =
@@ -194,7 +194,7 @@
         build: function (act, api) {
           var chart = stackChart(act, {}), tl = tiles(act, [["cc", "Gas CC offers"], ["pk", "Peaker offers"], ["p", "Clearing price"]]);
           var sl = LX.Slider(act, { label: "Gas price", color: "var(--lx-cc)", min: D.gas.min, max: D.gas.max, step: D.gas.step, value: S_.st.gas, fmt: function (v) { return "$" + v.toFixed(2) + "/MMBtu"; },
-            hint: function (lo, hi, max, v) { return v === D.gas.ref ? "Prairie Town's reference, behind lesson 0's $40 and $100 (illustrative)." : "Combined-cycle: " + D.plants.cc.heatRate + " MMBtu per MWh × gas + $" + D.plants.cc.other + "."; },
+            hint: function (lo, hi, max, v) { return v === D.gas.ref ? "Meridian Town's reference, behind lesson 0's $40 and $100 (illustrative)." : "Combined-cycle: " + D.plants.cc.heatRate + " MMBtu per MWh × gas + $" + D.plants.cc.other + "."; },
             onChange: function (v) { S_.st.gas = v; draw(true); } });
           var marks = H("div", { class: "lx8-marks" }, act);
           D.gas.marks.forEach(function (mk) { H("button", { type: "button", class: "lx-btn ghost small", text: "$" + mk.value.toFixed(2) + ": " + mk.label, onclick: function () { sl.set(mk.value, true); } }, marks); });
@@ -280,7 +280,7 @@
       function node(cls, t, a, b) { var n = H("div", { class: "lx8-node " + cls, "aria-hidden": "true" }, tz); H("b", { text: t }, n); H("span", { text: a }, n); H("span", { text: b }, n); }
       node("w", "Wind farm", L.windAvail + " MW available", "price $0");
       var ln = H("div", { class: "lx8-wire", "aria-hidden": "true" }, tz); H("b", { text: "line full: " + L.windToTown + " MW" }, ln); H("i", null, ln); H("span", { text: L.stranded + " MW stuck at the farm" }, ln);
-      node("t", "Prairie Town", "needs " + h.demand + " MW", "price " + usd(L.town.price));
+      node("t", "Meridian Town", "needs " + h.demand + " MW", "price " + usd(L.town.price));
       H("p", { class: "lx-lede", text: "The line is full, so the town's own plants fill the rest at " + usd(L.town.price) + "/MWh, while the extra wind at the farm is worth $0." }, act);
       H("p", { class: "lx-hint", html: "<a href=\"m01-dispatch-to-lmp.html\">M1</a> (Modeler tier) adds the network and finds a price for each place." }, act);
       H("a", { class: "lx-btn small", style: "justify-self:start", href: "#explain", html: "Formulate it, as diagrams" + LX.icon("arrow") }, act);

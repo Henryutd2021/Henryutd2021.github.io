@@ -1,5 +1,5 @@
 // sb3-city-planner.js — SB3, "City Planner" (sandbox), on engine E3 (assets/learn/components/
-// engine-e3.js, LX.E3, in the bundle; data assets/learn/data/prairie-city.json and e3-city-hub.json).
+// engine-e3.js, LX.E3, in the bundle; data assets/learn/data/meridian-city.json and e3-city-hub.json).
 //
 // The page: the brief (static), the bench (buildings, district heat, cars, local supply, the grid, assumptions; Run the
 // hub; readouts; the plan link), the results (what the run says, one district's day against its substation limit, what
@@ -7,7 +7,7 @@
 // data/e3-full-year.json; a year of hours is too large to solve on a click), and the screening household table from the
 // accounting layer), then how the engine works (the hub diagram, LX.Boundary) and the sources. Every number the page
 // states comes from E3 and is checked by _tests/learn/test_sb3-city-planner.js (with the engine's test_e3-engine.js).
-// Prairie City is fictional; its numbers are illustrative.
+// Meridian City is fictional; its numbers are illustrative.
 (function () {
   "use strict";
   // ---------------------------------------------------------------- pure words (Node: the test reads them)
@@ -56,7 +56,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E3 = LX.E3, U = E3.ui, KEEP = page.KEEP, UNITS = page.UNITS;
   LX.mount("sb3", function (live, data, root) {
-    var P = E3.prepare(data.prairie_city, data.e3_city_hub), S = E3.sb3Schema(P.cfg), stub = null, FY = data.e3_full_year || null, FYc = data.prairie_city.fullYear;
+    var P = E3.prepare(data.meridian_city, data.e3_city_hub), S = E3.sb3Schema(P.cfg), stub = null, FY = data.e3_full_year || null, FYc = data.meridian_city.fullYear;
     var rh = document.getElementById("sb3-results"), fb = rh.querySelector(".lx-fallback"); if (fb) fb.hidden = true;
     H("p", { class: "lx-hint e3-line", text: P.line }, live);
     var wrap = H("div", { class: "lx-sb e3-sb" }, live);
@@ -139,7 +139,7 @@
         "synthetic weather: NOAA's 1991–2020 normals for Wichita on SPP's 2025 days, with a cold design day and a heat wave set for teaching",
         "the base load follows SPP's whole-grid shape, which carries the region's own electric heating, so winter peaks can come out a little high"],
       leaves: ["a full year of hours for your own plan (the presets are checked) and any other weather year: the annual numbers are representative-day estimates", "power flow inside a district: voltage and each feeder's own limit (A17)", "outages and cold snaps colder than the design day", "how fast the plan could be built, and who decides it", "how bills are really set: the household table is a screening estimate"],
-      source: "Prairie City is fictional; its numbers are illustrative. Prices: EIA, Kansas 2025; 2025 dollars." });
+      source: "Meridian City is fictional; its numbers are illustrative. Prices: EIA, Kansas 2025; 2025 dollars." });
 
     // ---- the first run, once the bench is in view (the solver loads then: about 3.5 MB, once)
     var started = false;

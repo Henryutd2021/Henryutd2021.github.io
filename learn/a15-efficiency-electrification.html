@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -148,7 +149,7 @@ window.Quarto = {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/a15-efficiency-electrification.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -171,6 +172,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -200,13 +202,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -300,6 +308,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -314,15 +323,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -383,8 +391,9 @@ window.Quarto = {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -394,14 +403,14 @@ window.Quarto = {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">How much can efficiency and electrification change demand? Buildings, heat, transport and industry</h1>
-<p class="subtitle lead">Price saved energy for Prairie City’s buildings, electrify its districts on the coldest day, and sort industry’s heat by temperature</p>
+<p class="subtitle lead">Price saved energy for Meridian City’s buildings, electrify its districts on the coldest day, and sort industry’s heat by temperature</p>
 </div>
 
 <div>
@@ -425,8 +434,8 @@ window.Quarto = {
 
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a15-efficiency-electrification.html#learningresource", "name": "How much can efficiency and electrification change demand? Buildings, heat, transport and industry Price saved energy for Prairie City's buildings, electrify its districts on the coldest day, and sort industry's heat by temperature", "description": "A15 of Energy Systems, Step by Step: build a cost-of-saved-energy curve for a fictional city's buildings with a rebound check, electrify heat and cars district by district against each substation's limit on a cold design day, try a heat network with a store, and sort industrial heat by temperature.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT65M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["cost of saved energy", "capital recovery factor for savings", "efficiency supply curves", "rebound", "interactions between measures", "electrification and the design-day peak", "coincident peaks against substation limits", "managed EV charging", "district heat with thermal storage", "process heat by temperature"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a15-efficiency-electrification.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#cost-of-saved-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#electrification"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#coincident-peak"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#design-day"}], "keywords": ["Cost of saved energy", "Electrification", "Coincident peak", "Design day"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"a15-efficiency-electrification","starter":null,"total":14,"code":"A15","title":"How much can efficiency and electrification change demand? Buildings, heat, transport and industry","subtitle":"Price saved energy for Prairie City's buildings, electrify its districts on the coldest day, and sort industry's heat by temperature","short":"Efficiency and electrification","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":35,"does":"Build a cost-of-saved-energy curve for Prairie City's buildings (water heaters, heat pumps, envelopes, LED tubes, condensing furnaces) with a rebound check; electrify heat and cars district by district on the cold design day against each substation; try three charging rules and a heat network with a store; sort the industrial park's heat by temperature.","outcome":"Price a saved MWh with the capital recovery factor and judge it against what it saves, show how rebound and the order of measures change the curve, and explain why electrifying heat raises the cold-day peak more than the year's energy, and what envelopes, stores and charging rules do about it.","icon":"bulb","form":"cards","scales":["S3"],"teaches":["cost of saved energy","capital recovery factor for savings","efficiency supply curves","rebound","interactions between measures","electrification and the design-day peak","coincident peaks against substation limits","managed EV charging","district heat with thermal storage","process heat by temperature"],"lab":null,"href":"a15-efficiency-electrification.html","ready":true,"after":[{"id":"f03-energy-services","code":"F3","title":"What do people actually want from energy?","short":"Energy services","does":"A Prairie Town home's year of energy by service and by carrier, the gap between energy bought and useful energy delivered, and a heat pump whose COP falls on a cold day.","href":"f03-energy-services.html","ready":true},{"id":"f09-city-energy","code":"F9","title":"What does a city run on, and who controls what?","short":"A city's energy","does":"Follow Prairie City's 2025 energy from the gas grid, fuels, the SPP grid and rooftop solar to homes, shops, transport, industry and a data-center campus; group it by sector; then sort who usually decides each lever (the city, the utility, the state regulator, owners or federal rules) and light up each one's part of the flows.","href":"f09-city-energy.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a15-efficiency-electrification.html#learningresource", "name": "How much can efficiency and electrification change demand? Buildings, heat, transport and industry Price saved energy for Meridian City's buildings, electrify its districts on the coldest day, and sort industry's heat by temperature", "description": "A15 of Energy Systems, Step by Step: build a cost-of-saved-energy curve for a fictional city's buildings with a rebound check, electrify heat and cars district by district against each substation's limit on a cold design day, try a heat network with a store, and sort industrial heat by temperature.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT65M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["cost of saved energy", "capital recovery factor for savings", "efficiency supply curves", "rebound", "interactions between measures", "electrification and the design-day peak", "coincident peaks against substation limits", "managed EV charging", "district heat with thermal storage", "process heat by temperature"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a15-efficiency-electrification.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#cost-of-saved-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#electrification"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#coincident-peak"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#design-day"}], "keywords": ["Cost of saved energy", "Electrification", "Coincident peak", "Design day"]}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"a15-efficiency-electrification","starter":null,"total":14,"code":"A15","title":"How much can efficiency and electrification change demand? Buildings, heat, transport and industry","subtitle":"Price saved energy for Meridian City's buildings, electrify its districts on the coldest day, and sort industry's heat by temperature","short":"Efficiency and electrification","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":35,"does":"Build a cost-of-saved-energy curve for Meridian City's buildings (water heaters, heat pumps, envelopes, LED tubes, condensing furnaces) with a rebound check; electrify heat and cars district by district on the cold design day against each substation; try three charging rules and a heat network with a store; sort the industrial park's heat by temperature.","outcome":"Price a saved MWh with the capital recovery factor and judge it against what it saves, show how rebound and the order of measures change the curve, and explain why electrifying heat raises the cold-day peak more than the year's energy, and what envelopes, stores and charging rules do about it.","icon":"bulb","form":"cards","scales":["S3"],"teaches":["cost of saved energy","capital recovery factor for savings","efficiency supply curves","rebound","interactions between measures","electrification and the design-day peak","coincident peaks against substation limits","managed EV charging","district heat with thermal storage","process heat by temperature"],"lab":null,"href":"a15-efficiency-electrification.html","ready":true,"after":[{"id":"f03-energy-services","code":"F3","title":"What do people actually want from energy?","short":"Energy services","does":"A Meridian Town home's year of energy by service and by carrier, the gap between energy bought and useful energy delivered, and a heat pump whose COP falls on a cold day.","href":"f03-energy-services.html","ready":true},{"id":"f09-city-energy","code":"F9","title":"What does a city run on, and who controls what?","short":"A city's energy","does":"Follow Meridian City's 2025 energy from the gas grid, fuels, the SPP grid and rooftop solar to homes, shops, transport, industry and a data-center campus; group it by sector; then sort who usually decides each lever (the city, the utility, the state regulator, owners or federal rules) and light up each one's part of the flows.","href":"f09-city-energy.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
 <div class="lx-head" data-lesson-id="a15-efficiency-electrification" data-total="14" data-tier="analyst" data-level="L2" data-minutes="35" data-form="cards">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">A15</li></ol></nav>
@@ -462,10 +471,10 @@ window.Quarto = {
 @media (max-width: 480px) { .a15-dbar { grid-template-columns: 5.4em minmax(0, 1fr); } .a15-dbar-n { grid-column: 1 / -1; text-align: left; } }
 </style>
 <div id="steps" class="lx-sec">
-<div class="lx-interactive lx-cards" data-learn="a15" data-src="../assets/learn/data/prairie-city.json ../assets/learn/data/a15-efficiency-electrification.json ../assets/learn/data/e0.json ../assets/learn/data/path.json">
+<div class="lx-interactive lx-cards" data-learn="a15" data-src="../assets/learn/data/meridian-city.json ../assets/learn/data/a15-efficiency-electrification.json ../assets/learn/data/e0.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
 
-<p class="lx-eyebrow">Prairie City's buildings: the cost of saved energy at a 6% discount rate (2025 dollars)</p><p class="lx-hint">Prairie City is fictional; its numbers are illustrative.</p><div class="lx-scroll-x">
+<p class="lx-eyebrow">Meridian City's buildings: the cost of saved energy at a 6% discount rate (2025 dollars)</p><p class="lx-hint">Meridian City is fictional; its numbers are illustrative.</p><div class="lx-scroll-x">
 <table class="lx-mini-table a15-fbt caption-top table">
 <thead>
 <tr class="header">
@@ -633,7 +642,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-</div><p class="lx-hint">The three districts together peak at 729.0 MW at 05:00, almost the sum of their own peaks (729.1 MW): one cold night hits every district at once. Over their limits: dense core, suburbs, rural fringe.</p><p class="lx-hint">Not in the bars: the industrial park (22.3 MW, flat) and the data-center campus (114.2 MW), each a load on its own substation; with them, Prairie City peaks at 865.5 MW at 05:00.</p><p class="lx-eyebrow">The industrial park's heat, sorted by temperature</p><div class="lx-scroll-x">
+</div><p class="lx-hint">The three districts together peak at 729.0 MW at 05:00, almost the sum of their own peaks (729.1 MW): one cold night hits every district at once. Over their limits: dense core, suburbs, rural fringe.</p><p class="lx-hint">Not in the bars: the industrial park (22.3 MW, flat) and the data-center campus (114.2 MW), each a load on its own substation; with them, Meridian City peaks at 865.5 MW at 05:00.</p><p class="lx-eyebrow">The industrial park's heat, sorted by temperature</p><div class="lx-scroll-x">
 <table class="lx-mini-table a15-fbt caption-top table">
 <thead>
 <tr class="header">
@@ -670,7 +679,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="lx-datanote a15-note"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><ul>
-<li><b>Illustrative.</b> Prairie City is fictional; its numbers are illustrative, and its homes, heat, days, substations and prices come from the course's shared city data.</li>
+<li><b>Illustrative.</b> Meridian City is fictional; its numbers are illustrative, and its homes, heat, days, substations and prices come from the course's shared city data.</li>
 <li><b>Measures.</b> Costs and lives from <a href="https://www.eia.gov/analysis/studies/buildings/equipcosts/">EIA</a> (2023 and 2026, 2022 dollars) and DOE's weatherization evaluation (ORNL, 2014), the same values as A18; all in 2025 dollars with BEA's GDP deflator.</li>
 <li><b>Prices.</b> Kansas's 2025 average retail prices of electricity and gas (EIA), taken as a flat price per MWh; a customer's own tariff, with fixed, demand or time-of-use charges, can differ.</li>
 <li><b>Heat pumps.</b> <a href="f03-energy-services.html">F3</a>'s cold-climate COP curve at each hour's temperature; the design day's temperatures are set for teaching.</li>
@@ -684,7 +693,7 @@ window.Quarto = {
 <div id="a15-explain" class="lx-xgrid">
 <div class="lx-fallback">
 
-<dl class="lx-ideas"><dt>Efficiency as a resource</dt><dd>A saved MWh has a cost: the extra cost spread over the life with the capital recovery factor, plus any extra yearly cost, divided by the MWh saved a year.</dd><dt>The curve</dt><dd>Cheapest first, each block counting what it saves after those to its left, 3 of 4 electricity measures for Prairie City's buildings cost less than Kansas's average price (6%, no rebound).</dd><dt>Rebound</dt><dd>Part of a saving comes back as more comfort; it raises the cost per MWh actually saved.</dd><dt>Peaks, not MWh</dt><dd>All the core's gas heat on heat pumps adds 14% to its year's electricity but 53% to its peak on a design day whose minimum is −18 °C.</dd><dt>Industry by temperature</dt><dd>Heat below about 165 °C suits heat pumps, some low-pressure steam included; hotter steam, ovens and hydrogen need boilers, resistance heating or electrolysis.</dd></dl>
+<dl class="lx-ideas"><dt>Efficiency as a resource</dt><dd>A saved MWh has a cost: the extra cost spread over the life with the capital recovery factor, plus any extra yearly cost, divided by the MWh saved a year.</dd><dt>The curve</dt><dd>Cheapest first, each block counting what it saves after those to its left, 3 of 4 electricity measures for Meridian City's buildings cost less than Kansas's average price (6%, no rebound).</dd><dt>Rebound</dt><dd>Part of a saving comes back as more comfort; it raises the cost per MWh actually saved.</dd><dt>Peaks, not MWh</dt><dd>All the core's gas heat on heat pumps adds 14% to its year's electricity but 53% to its peak on a design day whose minimum is −18 °C.</dd><dt>Industry by temperature</dt><dd>Heat below about 165 °C suits heat pumps, some low-pressure steam included; hotter steam, ovens and hydrogen need boilers, resistance heating or electrolysis.</dd></dl>
 
 </div>
 </div>
@@ -961,14 +970,14 @@ window.Quarto = {
 <div class="lx-card lx-sources">
 <p class="lx-eyebrow">Sources and further reading</p>
 
-<p class="lx-hint">This lesson's measures and settings:</p><ul><li>ENERGY STAR (U.S. Environmental Protection Agency and Department of Energy). <a href="https://www.energystar.gov/products/air_source_heat_pumps/key-product-criteria">Air Source Heat Pumps: Key Product Criteria (cold climate)</a>. Read 8 November 2026; link checked 12 November 2026. Cold climate: a COP of at least 1.75 at 5 F (Appendix M1 H42 test), and heating capacity at 5 F at least 70% of that at 47 F.</li><li>U.S. Energy Information Administration (prepared by Guidehouse and Leidos). <a href="https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-a.pdf">Updated Buildings Sector Appliance and Equipment Costs and Efficiencies, Appendix A (reference case)</a>. Released 23 March 2023; 2022 dollars. P. 10 (gas furnaces, North: 80% $3,690, 99% $4,320, upkeep $120 and $130 a year, fan 386 and 725 kWh a year, life 22.5 years); p. 23 (electric resistance furnace $1,480, upkeep $50 a year); pp. 39-40 (air-source heat pumps: the most efficient $8,620, upkeep $150 a year, life 15.3 years; ENERGY STAR's cold-climate criteria, a COP of at least 1.75 at 5 F); pp. 62 and 65 (water heaters, life 15.1 years); p. 117 (commercial electric boilers, 98%).</li><li>U.S. Energy Information Administration (prepared by Guidehouse and Leidos). <a href="https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-c.pdf">Updated Buildings Sector Appliance and Equipment Costs and Efficiencies, Appendix C (lighting)</a>. Released 23 March 2023; 2022 dollars. P. 59 (commercial 4-ft T8 F32, 2-lamp system: 63.1 W, 5,082 lm); p. 62 (4-ft linear LED replacement lamps in a 2-lamp system, 2022 typical: 27.4 W, 3,686 lm, 54,000 h, 3,541 h a year, $22.22 installed, 0.4 hours of labor at $66 an hour).</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/RDM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Residential Demand Module</a>. April 2026; 2022 dollars. Table 2: electric storage water heater (UEF 0.92) $905, heat-pump water heater (UEF 3.73) $1,715; gas furnaces 80% $3,690 and 99% $4,320 (as A18 reads it).</li><li>Oak Ridge National Laboratory (Tonn, Carroll, Pigg, Blasnik and others), published by the U.S. Department of Energy. <a href="https://www.energy.gov/sites/prod/files/2015/09/f26/weatherization-works-retrospective-evaluation.pdf">Weatherization Works: Summary of Findings from the Retrospective Evaluation of the U.S. Department of Energy's Weatherization Assistance Program (ORNL/TM-2014/338)</a>. September 2014; program year 2008. Executive summary: average cost of a weatherized home $4,695 in program year 2008 (as A18 reads it).</li><li>Lawrence Berkeley National Laboratory (Hoffman, Goldman, Murphy, Mims Frick, Leventis and Schwartz). <a href="https://eta-publications.lbl.gov/publications/cost-saving-electricity-through">The Cost of Saving Electricity Through Energy Efficiency Programs Funded by Utility Customers: 2009-2015</a>. June 2018; 2016 dollars. Section 2.4, p. 10: a 6% real discount rate; Table 6-1: total cost of saved electricity $0.049 per kWh (full portfolio), $0.039 (residential); program administrator $0.025 (executive summary).</li><li>Sorrell, S., Dimitropoulos, J. and Sommerville, M., Energy Policy 37(4), 1356-1371. <a href="https://doi.org/10.1016/j.enpol.2008.11.026">Empirical estimates of the direct rebound effect: A review</a>. 2009. Abstract: for household energy services in the OECD, the direct rebound effect should generally be less than 30%.</li><li>Lawrence Berkeley National Laboratory (Zuberi, Hasanbeigi and Morrow). <a href="https://eta-publications.lbl.gov/sites/default/files/us_industrial_heat_pump-final.pdf">Electrification of U.S. Manufacturing With Industrial Heat Pumps (LBNL-2001478)</a>. October 2022. P. 4: heat-sink temperatures up to 165 C commercially available at scale; COP from 1.6 to 5.8 at temperature lifts of 130 to 40 K.</li><li>U.S. Department of Energy and Lawrence Berkeley National Laboratory. <a href="https://industrialapplications.lbl.gov/sites/default/files/pdf-embeds/IAC%20Decarb%20Tipsheet%202.pdf">Industrial Assessment Center Decarbonization Tip Sheet 2: Install Heat Pumps for Process Heating and Cooling</a>. 11 January 2024. Heat pumps deliver up to about 175 C; worked example from 40 C to 100 C, COP about 2.92.</li><li>U.S. Bureau of Economic Analysis. <a href="https://apps.bea.gov/iTable/?reqid=19&amp;step=3&amp;isuri=1&amp;1921=survey&amp;1903=13&amp;1904=2022&amp;1905=2026&amp;1906=a&amp;1911=0">NIPA Table 1.1.9, Implicit Price Deflators for Gross Domestic Product, line 1, annual (2017 = 100)</a>. Data published 29 October 2026; read 6 November 2026. 2008 88.013; 2016 98.241; 2022 118.026; 2024 125.587; 2025 128.893.</li></ul><p class="lx-hint">Prairie City's data (shared by the city lessons), the parts used here:</p><ul><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/electricity/annual/html/epa_02_10.html">Electric Power Annual, Table 2.10: Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, 2025 and 2024</a>. 2025 data; read 6 Nov 2026. Kansas 2025, cents per kWh: residential 14.44, commercial 11.19, industrial 8.04.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/dnav/ng/ng_pri_sum_dcu_sks_a.htm">Natural Gas Prices, Kansas (annual)</a>. Released 30 Oct 2026; read 6 Nov 2026. 2025, $ per thousand cubic feet: residential 14.81, commercial 11.90, citygate 5.52, industrial not available; 2024 industrial 4.29, citygate 5.23.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/sites/default/files/2021-10/bto-cchp-tech-challenge-spec-102521.pdf">Residential Cold-Climate Heat Pump Technology Challenge Specification, Version 1.2</a>. 24 Sep 2021. COP 2.4 at 5 F (-15 C); compressor cut-out no higher than -10 F (-23 C): lesson F3's COP curve.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/consumption/residential/data/2020/index.php?view=consumption">2020 RECS, Table CE4.6: Annual household site end-use consumption by fuel, averages</a>. 2020 data; released June 2023, revised March 2024. West North Central, MMBtu per household using the fuel and end use: gas water heating 17.4, other gas 3.8; electricity air conditioning 5.9, refrigerators 3.0, other 18.5.</li><li>U.S. Department of Energy, Building America. <a href="https://www1.eere.energy.gov/buildings/publications/pdfs/building_america/highefficiency_gas_furnaces.pdf">Measure Guideline: High Efficiency Natural Gas Furnaces; Strategy Guideline: Proper Water Heater Selection</a>. 2012 and 2015. Furnaces 80% AFUE (mid-efficiency); gas storage water heaters about 0.60, electric about 0.90.</li><li>NOAA National Centers for Environmental Information. <a href="https://www.ncei.noaa.gov/products/us-climate-normals">U.S. Climate Normals 1991-2020, Wichita Eisenhower National Airport (USW00003928), monthly and annual</a>. 1991-2020 normals; read 6 Nov 2026. Monthly normal maximum and minimum; heating degree days 4,413.6 and cooling degree days 1,773.6 (base 65 F); annual mean 57.7 F.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor (Form EIA-930), Southwest Power Pool, 2025</a>. Accessed 2 Nov 2026. Hourly demand, wind and solar shapes, each normalized to its own 2025 maximum.</li><li>U.S. Department of Energy, Alternative Fuels Data Center. <a href="https://afdc.energy.gov/states/ks">Kansas Transportation Data for Alternative Fuels and Vehicles</a>. Vehicles registered in 2025; read 6 Nov 2026. Electric (EV) 18,700; plug-in hybrid 7,800 (TransAtlas, data from Experian).</li><li>U.S. Department of Energy. <a href="https://www.hydrogen.energy.gov/docs/hydrogenprogramlibraries/pdfs/24005-clean-hydrogen-production-cost-pem-electrolyzer.pdf">DOE Hydrogen Program Record 24005, Clean Hydrogen Production Cost Scenarios with PEM Electrolyzer Technology</a>. 20 May 2024. 57.5 kWh of electricity per kg of hydrogen.</li></ul>
+<p class="lx-hint">This lesson's measures and settings:</p><ul><li>ENERGY STAR (U.S. Environmental Protection Agency and Department of Energy). <a href="https://www.energystar.gov/products/air_source_heat_pumps/key-product-criteria">Air Source Heat Pumps: Key Product Criteria (cold climate)</a>. Read 8 November 2026; link checked 12 November 2026. Cold climate: a COP of at least 1.75 at 5 F (Appendix M1 H42 test), and heating capacity at 5 F at least 70% of that at 47 F.</li><li>U.S. Energy Information Administration (prepared by Guidehouse and Leidos). <a href="https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-a.pdf">Updated Buildings Sector Appliance and Equipment Costs and Efficiencies, Appendix A (reference case)</a>. Released 23 March 2023; 2022 dollars. P. 10 (gas furnaces, North: 80% $3,690, 99% $4,320, upkeep $120 and $130 a year, fan 386 and 725 kWh a year, life 22.5 years); p. 23 (electric resistance furnace $1,480, upkeep $50 a year); pp. 39-40 (air-source heat pumps: the most efficient $8,620, upkeep $150 a year, life 15.3 years; ENERGY STAR's cold-climate criteria, a COP of at least 1.75 at 5 F); pp. 62 and 65 (water heaters, life 15.1 years); p. 117 (commercial electric boilers, 98%).</li><li>U.S. Energy Information Administration (prepared by Guidehouse and Leidos). <a href="https://www.eia.gov/analysis/studies/buildings/equipcosts/pdf/appendix-c.pdf">Updated Buildings Sector Appliance and Equipment Costs and Efficiencies, Appendix C (lighting)</a>. Released 23 March 2023; 2022 dollars. P. 59 (commercial 4-ft T8 F32, 2-lamp system: 63.1 W, 5,082 lm); p. 62 (4-ft linear LED replacement lamps in a 2-lamp system, 2022 typical: 27.4 W, 3,686 lm, 54,000 h, 3,541 h a year, $22.22 installed, 0.4 hours of labor at $66 an hour).</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/RDM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Residential Demand Module</a>. April 2026; 2022 dollars. Table 2: electric storage water heater (UEF 0.92) $905, heat-pump water heater (UEF 3.73) $1,715; gas furnaces 80% $3,690 and 99% $4,320 (as A18 reads it).</li><li>Oak Ridge National Laboratory (Tonn, Carroll, Pigg, Blasnik and others), published by the U.S. Department of Energy. <a href="https://www.energy.gov/sites/prod/files/2015/09/f26/weatherization-works-retrospective-evaluation.pdf">Weatherization Works: Summary of Findings from the Retrospective Evaluation of the U.S. Department of Energy's Weatherization Assistance Program (ORNL/TM-2014/338)</a>. September 2014; program year 2008. Executive summary: average cost of a weatherized home $4,695 in program year 2008 (as A18 reads it).</li><li>Lawrence Berkeley National Laboratory (Hoffman, Goldman, Murphy, Mims Frick, Leventis and Schwartz). <a href="https://eta-publications.lbl.gov/publications/cost-saving-electricity-through">The Cost of Saving Electricity Through Energy Efficiency Programs Funded by Utility Customers: 2009-2015</a>. June 2018; 2016 dollars. Section 2.4, p. 10: a 6% real discount rate; Table 6-1: total cost of saved electricity $0.049 per kWh (full portfolio), $0.039 (residential); program administrator $0.025 (executive summary).</li><li>Sorrell, S., Dimitropoulos, J. and Sommerville, M., Energy Policy 37(4), 1356-1371. <a href="https://doi.org/10.1016/j.enpol.2008.11.026">Empirical estimates of the direct rebound effect: A review</a>. 2009. Abstract: for household energy services in the OECD, the direct rebound effect should generally be less than 30%.</li><li>Lawrence Berkeley National Laboratory (Zuberi, Hasanbeigi and Morrow). <a href="https://eta-publications.lbl.gov/sites/default/files/us_industrial_heat_pump-final.pdf">Electrification of U.S. Manufacturing With Industrial Heat Pumps (LBNL-2001478)</a>. October 2022. P. 4: heat-sink temperatures up to 165 C commercially available at scale; COP from 1.6 to 5.8 at temperature lifts of 130 to 40 K.</li><li>U.S. Department of Energy and Lawrence Berkeley National Laboratory. <a href="https://industrialapplications.lbl.gov/sites/default/files/pdf-embeds/IAC%20Decarb%20Tipsheet%202.pdf">Industrial Assessment Center Decarbonization Tip Sheet 2: Install Heat Pumps for Process Heating and Cooling</a>. 11 January 2024. Heat pumps deliver up to about 175 C; worked example from 40 C to 100 C, COP about 2.92.</li><li>U.S. Bureau of Economic Analysis. <a href="https://apps.bea.gov/iTable/?reqid=19&amp;step=3&amp;isuri=1&amp;1921=survey&amp;1903=13&amp;1904=2022&amp;1905=2026&amp;1906=a&amp;1911=0">NIPA Table 1.1.9, Implicit Price Deflators for Gross Domestic Product, line 1, annual (2017 = 100)</a>. Data published 29 October 2026; read 6 November 2026. 2008 88.013; 2016 98.241; 2022 118.026; 2024 125.587; 2025 128.893.</li></ul><p class="lx-hint">Meridian City's data (shared by the city lessons), the parts used here:</p><ul><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/electricity/annual/html/epa_02_10.html">Electric Power Annual, Table 2.10: Average Price of Electricity to Ultimate Customers by End-Use Sector, by State, 2025 and 2024</a>. 2025 data; read 6 Nov 2026. Kansas 2025, cents per kWh: residential 14.44, commercial 11.19, industrial 8.04.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/dnav/ng/ng_pri_sum_dcu_sks_a.htm">Natural Gas Prices, Kansas (annual)</a>. Released 30 Oct 2026; read 6 Nov 2026. 2025, $ per thousand cubic feet: residential 14.81, commercial 11.90, citygate 5.52, industrial not available; 2024 industrial 4.29, citygate 5.23.</li><li>U.S. Department of Energy. <a href="https://www.energy.gov/sites/default/files/2021-10/bto-cchp-tech-challenge-spec-102521.pdf">Residential Cold-Climate Heat Pump Technology Challenge Specification, Version 1.2</a>. 24 Sep 2021. COP 2.4 at 5 F (-15 C); compressor cut-out no higher than -10 F (-23 C): lesson F3's COP curve.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/consumption/residential/data/2020/index.php?view=consumption">2020 RECS, Table CE4.6: Annual household site end-use consumption by fuel, averages</a>. 2020 data; released June 2023, revised March 2024. West North Central, MMBtu per household using the fuel and end use: gas water heating 17.4, other gas 3.8; electricity air conditioning 5.9, refrigerators 3.0, other 18.5.</li><li>U.S. Department of Energy, Building America. <a href="https://www1.eere.energy.gov/buildings/publications/pdfs/building_america/highefficiency_gas_furnaces.pdf">Measure Guideline: High Efficiency Natural Gas Furnaces; Strategy Guideline: Proper Water Heater Selection</a>. 2012 and 2015. Furnaces 80% AFUE (mid-efficiency); gas storage water heaters about 0.60, electric about 0.90.</li><li>NOAA National Centers for Environmental Information. <a href="https://www.ncei.noaa.gov/products/us-climate-normals">U.S. Climate Normals 1991-2020, Wichita Eisenhower National Airport (USW00003928), monthly and annual</a>. 1991-2020 normals; read 6 Nov 2026. Monthly normal maximum and minimum; heating degree days 4,413.6 and cooling degree days 1,773.6 (base 65 F); annual mean 57.7 F.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor (Form EIA-930), Southwest Power Pool, 2025</a>. Accessed 2 Nov 2026. Hourly demand, wind and solar shapes, each normalized to its own 2025 maximum.</li><li>U.S. Department of Energy, Alternative Fuels Data Center. <a href="https://afdc.energy.gov/states/ks">Kansas Transportation Data for Alternative Fuels and Vehicles</a>. Vehicles registered in 2025; read 6 Nov 2026. Electric (EV) 18,700; plug-in hybrid 7,800 (TransAtlas, data from Experian).</li><li>U.S. Department of Energy. <a href="https://www.hydrogen.energy.gov/docs/hydrogenprogramlibraries/pdfs/24005-clean-hydrogen-production-cost-pem-electrolyzer.pdf">DOE Hydrogen Program Record 24005, Clean Hydrogen Production Cost Scenarios with PEM Electrolyzer Technology</a>. 20 May 2024. 57.5 kWh of electricity per kg of hydrogen.</li></ul>
 
 </div>
 </div>
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20How%20much%20can%20efficiency%20and%20electrification%20change%20demand?%20Buildings%2C%20heat%2C%20transport%20and%20industry">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20How%20much%20can%20efficiency%20and%20electrification%20change%20demand?%20Buildings%2C%20heat%2C%20transport%20and%20industry">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1555,15 +1564,50 @@ window.Quarto = {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1642,7 +1686,8 @@ window.Quarto = {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1651,8 +1696,69 @@ window.Quarto = {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1666,6 +1772,7 @@ window.Quarto = {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1828,44 +1935,54 @@ window.Quarto = {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1964,11 +2081,14 @@ window.Quarto = {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

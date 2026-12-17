@@ -1,7 +1,7 @@
 {
   "meta": {
     "lesson": "CR, the research capstone, 7 November 2026",
-    "note": "The hours are the course's planning ranges (20 to 40 hours for the study, CK-R's four among them), not measurements. The exemplar studies (a co-op feeder, Prairie City's weatherization program, a co-op's community solar, the Plains Grid in a heat wave) and their numbers are fictional and illustrative: assumed, not computed, except the cost and CO₂ fragment, whose arithmetic the page shows and the test redoes. Method families: the ids of R3's data file (r03-system-and-method.json), whose labels the page reads. The page reads this file; its no-JS text is made from the same file."
+    "note": "The hours are the course's planning ranges (20 to 40 hours for the study, CK-R's four among them), not measurements. The exemplar studies (a co-op feeder, Meridian City's weatherization program, a co-op's community solar, the Meridian Grid in a heat wave) and their numbers are fictional and illustrative: assumed, not computed, except the cost and CO₂ fragment, whose arithmetic the page shows and the test redoes. Method families: the ids of R3's data file (r03-system-and-method.json), whose labels the page reads. The page reads this file; its no-JS text is made from the same file."
   },
   "version": "cr v1 (7 Nov 2026)",
   "families": ["opt", "sim", "stat", "ml", "sd", "abm", "eq", "qual", "mixed"],
@@ -83,14 +83,14 @@
   ],
   "studies": {
     "feeder": "A co-op's farm [[feeder|feeder]]: how much battery, and which tariff, keep the summer evening peak under the feeder's limit at least cost (model-based, prescriptive, S1)",
-    "weather": "Prairie City's 2023 [[weatherization|weatherization]] program: did weatherized homes use less gas than homes on its waiting list (empirical, evaluative, S3)",
+    "weather": "Meridian City's 2023 [[weatherization|weatherization]] program: did weatherized homes use less gas than homes on its waiting list (empirical, evaluative, S3)",
     "solar": "A co-op's community solar: why some farms joined and others did not, from sign-up records and 12 interviews (mixed, explanatory, S1)",
-    "heat": "The Plains Grid in a five-day heat wave: how often the reserve falls short with more air conditioning (model-based, predictive, S2)"
+    "heat": "The Meridian Grid in a five-day heat wave: how often the reserve falls short with more air conditioning (model-based, predictive, S2)"
   },
   "exemplars": [
     { "comp": "framing", "stage": "question", "study": "weather", "title": "Framing: the question", "task": "Write the study's question as a card.", "lines": true,
       "answers": [
-        { "key": "weak", "label": "Weak", "level": "Developing", "parts": ["Question: ", { "text": "Is weatherization good for Prairie City?", "note": "No type, no audience, no metric, no comparison: nobody could say when it is answered." }] },
+        { "key": "weak", "label": "Weak", "level": "Developing", "parts": ["Question: ", { "text": "Is weatherization good for Meridian City?", "note": "No type, no audience, no metric, no comparison: nobody could say when it is answered." }] },
         { "key": "good", "label": "Strong", "level": "Strong", "parts": [
           "Question: Did homes weatherized in 2023 ", { "text": "cut their gas use", "note": "A metric; its units follow." }, " over the next two winters by more than ",
           { "text": "similar homes still on the waiting list?", "note": "A candidate comparison group: homes that applied too, assumed alike apart from the work. It stands in for the counterfactual." },
@@ -102,7 +102,7 @@
       ] },
     { "comp": "positioning", "stage": "literature", "study": "weather", "title": "Positioning: the gap", "task": "State what is known and the gap.", "lines": true,
       "answers": [
-        { "key": "weak", "label": "Weak", "level": "Developing", "parts": ["Gap: ", { "text": "few studies look at weatherization in Prairie City, so this study is novel.", "note": "Few studies is not evidence of a gap, or of novelty: the topic may be unimportant, or the search poor." }] },
+        { "key": "weak", "label": "Weak", "level": "Developing", "parts": ["Gap: ", { "text": "few studies look at weatherization in Meridian City, so this study is novel.", "note": "Few studies is not evidence of a gap, or of novelty: the topic may be unimportant, or the search poor." }] },
         { "key": "good", "label": "Strong", "level": "Strong", "parts": [
           "Known: ", { "text": "of the 14 studies in my concept matrix, 9 use billing data and 3 compare with a waiting list;", "note": "The map behind the claim: a matrix of more than 12 sources." },
           " ", { "text": "none of the 3 is in a city with winters this cold.", "note": "The empty cell, stated precisely." },

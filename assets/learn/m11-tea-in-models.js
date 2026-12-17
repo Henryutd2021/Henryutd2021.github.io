@@ -5,7 +5,7 @@
 // counting rules, the boundaries, the tie rule, a reference block written by the test, and a "lesson13" block the test
 // copies from 13-capstone.json and checks on every run: the wind farm's costs, the rate and the life, as lesson 13 shows
 // them, so this page and its notebook need only that subset), a16-hydrogen-ptx.json (57 kWh per kg, as A16 shows it), town.json
-// (Prairie Town's fleet, for its price and CO2), town_year.json (SPP 2025 hourly shapes, EIA-930), cf_targets.json (EIA's
+// (Meridian Town's fleet, for its price and CO2), town_year.json (SPP 2025 hourly shapes, EIA-930), cf_targets.json (EIA's
 // wind capacity factor), path.json (step 8 names case file CF5 and step 9 case file CF4 through LX.lessonRefHTML).
 //
 // The model: one linear program for a plant's whole life, on 36 representative days (three per month, each weighted by
@@ -15,7 +15,7 @@
 //   per period p, day d, hour t:
 //     ez   electrolyzer power (MW over the hour = MWh); it makes k = 1000 / 57 kg per MWh
 //     dw   wind taken directly by the electrolyzer (behind the plant's meter; 0 across the grid)
-//     exp  wind sold to the grid at Prairie Town's price p_t (at most the 50 MW connection)
+//     exp  wind sold to the grid at Meridian Town's price p_t (at most the 50 MW connection)
 //     cur  wind curtailed
 //     imp  power bought from the grid at p_t plus a delivery charge c (at most 50 MW; across the grid, all of ez)
 //     u    bought MWh not matched by a certificate from the same hour (hourly matching across the grid only: behind
@@ -61,7 +61,7 @@
 
   // ---------------------------------------------------------------- the year and its representative days
   function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
-  // Prairie Town's price and CO2 each hour of 2025 (lesson 9's merit order), and the plant's wind
+  // Meridian Town's price and CO2 each hour of 2025 (lesson 9's merit order), and the plant's wind
   function prepare(D, town, year, targets, profile) {
     var f = town.fleet, n = year.demand.length, pw = profile("wind", D.plant.windMW, { year: year, targets: targets, method: D.plant.profileMethod });
     var Y = { n: n, w: new Array(n), p: new Array(n), co2: 0, use: 0, short: 0 };
@@ -450,7 +450,7 @@
       if (b === "plant") { part(box, "wind", "Wind farm", windTxt); part(box, "grid", "50 MW connection", a ? "sold " + fm.mwh(a.exp) + " · bought " + fm.mwh(a.imp) : "sells and buys"); part(box, "ez", "Electrolyzer", ezTxt); }
       else if (b === "increment") { part(box, "ez", "Electrolyzer", ezTxt); part(out, "wind ghost", "Wind farm and connection", "counted as with minus without"); }
       else { part(box, "ez", "Electrolyzer, at the buyer", ezTxt); part(out, "wind", "Wind farm", "sells alone; its certificates go to the electrolyzer"); }
-      part(out, "grid", "Prairie Town's grid", b === "grid" ? "every MWh pays the charge" : "prices $0, $40, $100");
+      part(out, "grid", "Meridian Town's grid", b === "grid" ? "every MWh pays the charge" : "prices $0, $40, $100");
       part(out, "buyer", "Hydrogen buyer", "$" + st.h.toFixed(2) + " per kg");
       if (R) {
         var ul = H("ul", { class: "m11-cross", "aria-label": "Money crossing the boundary, a year" }, scene);
@@ -489,7 +489,7 @@
           function moved() { if (sn) stale(sn, [out, ph], api, !!(last && last.R)); }
           LX.Slider(c, { label: "Hydrogen price", min: D.hydrogen.price.min, max: D.hydrogen.price.max, step: D.hydrogen.price.step, value: st.h, color: "var(--lx-good)", fmt: function (q) { return "$" + q.toFixed(2) + " per kg"; }, onChange: function (q) { st.h = q; moved(); } });
           LX.Slider(c, { label: "Electrolyzer size (given)", min: D.fixedSize.min, max: D.fixedSize.max, step: D.fixedSize.step, value: st.size, color: "var(--lx-good)", fmt: function (q) { return q + " MW"; }, onChange: function (q) { st.size = q; moved(); } });
-          H("p", { class: "m11-note", html: LX.rich("The year: 36 real 2025 days, three per month (calm, middle and windy thirds), each weighted by the days it stands for. Power bought pays Prairie Town's price plus a $" + st.c + " per MWh delivery charge (illustrative).") }, act);
+          H("p", { class: "m11-note", html: LX.rich("The year: 36 real 2025 days, three per month (calm, middle and windy thirds), each weighted by the days it stands for. Power bought pays Meridian Town's price plus a $" + st.c + " per MWh delivery charge (illustrative).") }, act);
           var row = H("div", { class: "m11-row" }, act), go = H("button", { type: "button", class: "lx-btn small", html: LX.icon("play") + "Solve the year" }, row), stt = LX.SolverStatus(row);
           sn = staleNote(act); out = H("div", { "aria-live": "polite" }, act); ph = H("div", null, act);
           go.addEventListener("click", LX.SolveStep.action({ api: api, st: stt, host: act, go: go, cls: "m11-fail", job: function () { var o = base({ boundary: "plant", size: st.size }); return solve1(o).then(function (x) { last = x; return x.R ? null : x.r; }); },
@@ -719,7 +719,7 @@
     var d = R.defaults;
     LX.Boundary(H("div", { class: "lx-xcard" }, x), {
       title: "Where this answer holds", lede: "Scope, assumptions, jurisdiction and date of the lesson's plant.",
-      holds: ["Prairie Town's prices ($0, $40, $100 per MWh) and the plant takes them without moving them;", "36 real 2025 days stand for the year: the test re-runs the default plans on all 8,760 hours (hydrogen within " + R.fullYear.maxKgGapPct + "%, NPV within $" + R.fullYear.maxNpvGapM + "M);", "every dollar is a real 2025 dollar, at one real rate, for one life;", "the U.S. federal credit (section 45V) as the IRS states it for 2025, read 6 November 2026; one counting rule for all ten credit years;", "perfect foresight of every hour and price."],
+      holds: ["Meridian Town's prices ($0, $40, $100 per MWh) and the plant takes them without moving them;", "36 real 2025 days stand for the year: the test re-runs the default plans on all 8,760 hours (hydrogen within " + R.fullYear.maxKgGapPct + "%, NPV within $" + R.fullYear.maxNpvGapM + "M);", "every dollar is a real 2025 dollar, at one real rate, for one life;", "the U.S. federal credit (section 45V) as the IRS states it for 2025, read 6 November 2026; one counting rule for all ten credit years;", "perfect foresight of every hour and price."],
       leaves: ["taxes, depreciation, debt and how the credit is claimed (elective pay, transfers);", "compression, storage and delivery of the hydrogen, and water;", "the region's life-cycle grid rate from 45VH2-GREET (here: operating CO₂ only);", "stack wear by hours at any load (here: per MWh), and output that falls with age;", "uncertainty in prices, wind and the rules (M7, M8)."],
       source: "Costs: DOE Hydrogen Program Record 24005 (electrolyzer, 2022 dollars, converted with BEA's GDP deflator) and lesson 13 (wind farm, rate, life). Credit: IRS, Instructions for Form 7210 (2025); T.D. 10023."
     });
@@ -741,7 +741,7 @@
         S: { name: "S", label: "S, the electrolyzer's size", unit: "MW", words: "A decision: chosen with the hours, up to 100 MW.", you: "Top tier, one plant: " + d.t1.S.toFixed(1) + " MW.", code: '"S"' },
         phi: { name: "φ_p", label: "phi p, a period's weight", unit: "share", words: "The share of the life's discounted years: AF(r, 10) ÷ AF(r, N) for the credit years, the rest after.", you: d.phi.toFixed(3) + " and " + (1 - d.phi).toFixed(3) + ".", code: "periods(K, o)" },
         wd: { name: "n_d", label: "n d, a day's weight", unit: "days", words: "The days of its month's third that a representative day stands for; 365 in all.", you: weightWords(Y.days) + " days each, " + Y.days.length + " days.", code: "dy.weight" },
-        p: { name: "p_t", label: "p t, the grid price", unit: "$/MWh", words: "Prairie Town's cost of one more MWh in hour t: $0, $40 or $100.", you: R.priceShare.zero + " of 2025's hours at $0.", code: "dy.p[t]" },
+        p: { name: "p_t", label: "p t, the grid price", unit: "$/MWh", words: "Meridian Town's cost of one more MWh in hour t: $0, $40 or $100.", you: R.priceShare.zero + " of 2025's hours at $0.", code: "dy.p[t]" },
         ch: { name: "q", label: "q, the delivery charge", unit: "$/MWh", words: "A transmission and delivery charge on power bought (illustrative).", you: "$" + D.charge.def + ".", code: "o.c" },
         imp: { name: "imp", label: "imp, power bought", unit: "MW", words: "Bought from the grid in an hour: at most 50 MW behind the plant's meter; across the grid, all the electrolyzer's power, up to its size.", you: "Top tier: " + Math.round(d.t1.imp).toLocaleString("en-US") + " MWh a year.", code: '"imp" + s' },
         exp: { name: "exp", label: "exp, wind sold", unit: "MW", words: "Wind sold through the 50 MW connection at the hour's price.", you: "Its certificates count only under annual or hourly matching.", code: '"exp" + s' },
@@ -752,14 +752,14 @@
         ez: { name: "ez", label: "ez, power into the electrolyzer", unit: "MW", words: "Shorthand for dw + imp, never above S.", you: "Top tier: capacity utilization " + Math.round(d.t1.util * 100) + "%, its MWh ÷ (S × 8,760 h).", code: "dw + imp" },
         dw: { name: "dw", label: "dw, wind taken directly", unit: "MW", words: "Wind the electrolyzer takes behind the plant's meter (none across the grid).", you: "Counts as zero CO2 here.", code: '"dw" + s' },
         w: { name: "w_t", label: "w t, the plant's wind", unit: "MW", words: "100 MW following SPP's 2025 shape at EIA's 33.8% capacity factor.", you: "Representative days: " + (R.repCF * 100).toFixed(1) + "% against the year's 33.8%.", code: "dy.w[t]" },
-        e: { name: "e", label: "e, the grid's CO2 rate", unit: "t/MWh", words: "The rate counted for power bought (operating CO2 only; simplified).", you: "Prairie Town's 2025 average, " + R.townRate.toFixed(3) + ".", code: "o.e" },
+        e: { name: "e", label: "e, the grid's CO2 rate", unit: "t/MWh", words: "The rate counted for power bought (operating CO2 only; simplified).", you: "Meridian Town's 2025 average, " + R.townRate.toFixed(3) + ".", code: "o.e" },
         u: { name: "u", label: "u, unmatched power", unit: "MW", words: "Bought power not covered by certificates from the same hour (hourly matching); never below 0.", you: "No certificates: u = imp; annual matching: the year's bought minus sold, in one row.", code: '"u" + s' },
         x: { name: "x_t", label: "x t, the hour's certificates", unit: "MW", words: "Wind sold in the same hour that matching may count: the plant's own sales behind its meter; across the grid, the wind farm's sales, min(w t, 50).", you: "Counted only under annual or hourly matching.", code: 'grid ? Math.min(K.C, w) : "exp" + s' },
         L: { name: "L", label: "L, the tier's limit", unit: "kg CO2e per kg", words: "0.45, 1.5, 2.5 or 4.0 kg per kg; the LP uses 0.001 below each 'less than' and counts operating CO2 against it (simplified).", you: "Top tier: 0.449.", code: "o.tier.max" }
       }
     });
     LX.CompareTable(H("div", { class: "lx-xcard" }, x), {
-      title: "One wind farm and one buyer, three boundaries", lede: "The lesson's defaults ($" + D.hydrogen.price.def.toFixed(2) + " per kg, $" + D.charge.def + " charge, Prairie Town's grid rate, hourly matching), with the credit's tier chosen by the five LPs.",
+      title: "One wind farm and one buyer, three boundaries", lede: "The lesson's defaults ($" + D.hydrogen.price.def.toFixed(2) + " per kg, $" + D.charge.def + " charge, Meridian Town's grid rate, hourly matching), with the credit's tier chosen by the five LPs.",
       columns: [{ key: "name", label: "Boundary", main: true }, { key: "size", label: "Size", num: true, phone: "MW" }, { key: "npv", label: "NPV", num: true }, { key: "lcoh", label: "Cost per kg", num: true, phone: "$/kg" }, { key: "none", label: "NPV with no credit", num: true, phoneHide: true }],
       rows: R.boundaries.map(function (b) { return { key: b.id, color: "var(--lx-good)", name: b.label, size: { text: b.S.toFixed(1) + " MW", value: b.S }, npv: { text: fm.musd(b.npv), value: b.npv }, lcoh: { text: b.lcoh == null ? "–" : fm.kg(b.lcoh), value: b.lcoh || 0 }, none: { text: fm.musd(b.npvNone), value: b.npvNone } }; }),
       sorts: [{ label: "As listed", order: R.boundaries.map(function (b) { return b.id; }), note: "One plant and the increment are the same plan, counted two ways. Across the grid moves the electrolyzer to the buyer, so its plan changes." },

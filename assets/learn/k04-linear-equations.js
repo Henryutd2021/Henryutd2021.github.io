@@ -4,9 +4,9 @@
 // where each rule a1·x + a2·y (≤ | = | ≥) b is a line plus a side, the plans that pass every rule are shaded, and a
 // test plan (two sliders, or a tap on the plane) is checked against each rule. Six step cards, then a practice drill.
 //
-// Data: assets/learn/data/town.json and town_year.json (Prairie Town, as in lesson 0). townDay() cuts and scales the day
+// Data: assets/learn/data/town.json and town_year.json (Meridian Town, as in lesson 0). townDay() cuts and scales the day
 // exactly as lesson 0's prepare() does (grid-operator.js; the Node test checks they agree), so 19:00 on 3 September 2025
-// reads demand 331 MW, wind 72 MW, solar 14 MW and a gas need of 145 MW. Plant limits in the rules are Prairie Town's
+// reads demand 331 MW, wind 72 MW, solar 14 MW and a gas need of 145 MW. Plant limits in the rules are Meridian Town's
 // (combined-cycle 150 MW, ramp 40 MW/h; peaker 100 MW); the 90 MW the combined-cycle made at 18:00 is a stated
 // assumption of the story (illustrative), so this hour it can reach at most 130 MW. The ramp limits only the climb (the
 // drop is left out, and the page says so); gas above the 145 MW need is matched by spilling wind or sun, and the test
@@ -153,7 +153,7 @@
 
     // ---- step 1: an equation is a balance
     steps.push({
-      text: "Prairie Town at " + hh + " on " + D.dateLabel + ": demand " + s.demand + " [[megawatt|MW]]. Nuclear makes " + s.nuclear + " MW, wind " + s.wind + " and solar " + s.solar + ". Gas covers the rest. Solve for g.",
+      text: "Meridian Town at " + hh + " on " + D.dateLabel + ": demand " + s.demand + " [[megawatt|MW]]. Nuclear makes " + s.nuclear + " MW, wind " + s.wind + " and solar " + s.solar + ". Gas covers the rest. Solve for g.",
       build: function (act, api) {
         H("p", { class: "k4-eq", html: s.nuclear + " + " + s.wind + " + " + s.solar + " + <i>g</i> = " + s.demand }, act);
         var tries = 0;

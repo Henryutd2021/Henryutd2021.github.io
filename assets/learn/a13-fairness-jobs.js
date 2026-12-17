@@ -3,7 +3,7 @@
 //
 // Data: assets/learn/data/a13-fairness-jobs.json (the plan's yearly cost as a learner input, the three designs, the
 // groupings, Ridge County with its note, the job and tax coefficients as learner inputs, the sources),
-// prairie-city.json (Prairie City's five household groups: households, incomes, electricity use and home energy spending;
+// meridian-city.json (Meridian City's five household groups: households, incomes, electricity use and home energy spending;
 // never retyped) and path.json.
 // Accounting: assets/learn/components/whopays.js (LX.A13, in the learn.js bundle), a shared pure model that SB3 and C3 use; this file
 // holds only the lesson's words and view. Every output is a screening estimate with its assumptions beside it.
@@ -108,7 +108,7 @@
     return fmtN(P.staff) + " plant jobs and " + fmtN(P.mineJobs) + " mine jobs end: " + fmtN(j.lostDirect) + " on site, about **" + fmtN(Math.round(j.lostTotal)) + "** with suppliers and spending, at a multiplier of " + fmtN(S.m, 1) + ".";
   }
   function lostSaw(D, PC, S) {
-    var R = D.ridgeCounty, j = A13.jobs(jobInputs(D, PC, S)), wf = R.prairielandWorkforce * R.workforceShare;
+    var R = D.ridgeCounty, j = A13.jobs(jobInputs(D, PC, S)), wf = R.meridiaWorkforce * R.workforceShare;
     return "About " + fmtN(Math.round(j.lostTotal)) + " jobs is " + pct(j.lostTotal / wf, 2) + " of Ridge County's " + fmtN(wf) + " workers: permanent jobs, lost for as long as the plant would have run.";
   }
   function buildLine(D, PC, S) {
@@ -152,7 +152,7 @@
     var t = A13.taxBase(taxInputs(D, S)), sh = (t.ifMinesCloseShare < 0 ? "−" : "+") + fmtN(Math.abs(100 * t.ifMinesCloseShare), 1) + "%";
     return "The mines' " + moneyM(D.ridgeCounty.mineCoalTaxM, 0) + " a year of coal taxes is held fixed, as if they sold their coal elsewhere; if it ended too, revenue would change by " + signed0(t.ifMinesCloseM, 1) + " (" + sh + ").";
   }
-  var FICTION_PC = "Prairie City is fictional; its numbers are illustrative.";
+  var FICTION_PC = "Meridian City is fictional; its numbers are illustrative.";
   var POINTS = "Burden changes are in percentage points: from 15% to 17% of income is +2 points.";
   // who pays what, in words, for the explain layer's stakeholder map: the lower-income groups (below 80% of AMI) against
   // the higher-income ones, under the reader's design and cost (the test checks the words for every design and cost)
@@ -191,11 +191,11 @@
     var E = a.rows.reduce(function (s, r) { return s + r.households * r.kWh; }, 0), j = A13.jobs(jobInputs(D, PC, S)), t = A13.taxBase(taxInputs(D, S));
     var two = A13.regroup(A13.allocate(rows(PC), 0, "kwh"), D.bands.two.groups, D.bands.two.labels);
     var items = [
-      ["The per-kWh rate by hand.", "Prairie City's households use " + fmtN(E) + " kWh a year. What rate recovers " + moneyM(c, 0) + "?",
+      ["The per-kWh rate by hand.", "Meridian City's households use " + fmtN(E) + " kWh a year. What rate recovers " + moneyM(c, 0) + "?",
        moneyM(c, 0) + " ÷ " + fmtN(E) + " kWh = $" + fmtN(a.rate.perKWh, 4) + ", about " + cents(a.rate.perKWh) + " a kWh."],
       ["A fixed charge against income.", "Split " + moneyM(c, 0) + " equally over " + fmtN(f.rows.reduce(function (s, r) { return s + r.households; }, 0)) + " households. How much does it add to the burden of a household earning " + money(f.rows[0].income) + "?",
        money(f.rate.perHousehold) + " a year each; " + fmtN(f.rate.perHousehold, 2) + " ÷ " + fmtN(f.rows[0].income) + " = " + pct(f.rows[0].delta, 2) + ", so " + pts(f.rows[0].delta) + "."],
-      ["The same share of income.", "Prairie City's households earn " + moneyM(inc.rows.reduce(function (s, r) { return s + r.households * r.income; }, 0) / 1e6, 0) + " a year in all. Charged by income, what share of its income does every household pay?",
+      ["The same share of income.", "Meridian City's households earn " + moneyM(inc.rows.reduce(function (s, r) { return s + r.households * r.income; }, 0) / 1e6, 0) + " a year in all. Charged by income, what share of its income does every household pay?",
        moneyM(c, 0) + " ÷ total household income " + moneyM(inc.rows.reduce(function (s, r) { return s + r.households * r.income; }, 0) / 1e6, 0) + " = " + pct(inc.rate.shareOfIncome, 3) + "; " + pts(inc.rows[0].delta) + " for every group."],
       ["Group, then read.", "Households below 80% of area median income: how does their merged burden compare with the poorest group's, before the plan?",
        "Merged: total spending ÷ total income = " + pct(two[0].burden) + "; the 0–30% group alone: " + pct(a.rows[0].burden) + ". The merged average hides the tail."],
@@ -223,7 +223,7 @@
 
   LX.mount("fairness-jobs", function (live, data, root) {
     if (!A13) throw new Error("A13 needs LX.A13 (components/whopays.js, in learn.js)");
-    var D = data[KEY], PC = data.prairie_city, P = data.path, SH = shortOf(PC), S = defaults(D);
+    var D = data[KEY], PC = data.meridian_city, P = data.path, SH = shortOf(PC), S = defaults(D);
     var saved = LX.store.get("a13");
     function inRange(v, r) { return typeof v === "number" && v >= r.min - 1e-9 && v <= r.max + 1e-9; }
     if (saved) {
@@ -284,7 +284,7 @@
     }
 
     var steps = [
-      { text: "Prairie City's plan recovers a yearly cost through its households' electricity bills, charged per kWh. Its households fall in five income groups, by their share of [[area-median-income|area median income]] (AMI).",
+      { text: "Meridian City's plan recovers a yearly cost through its households' electricity bills, charged per kWh. Its households fall in five income groups, by their share of [[area-median-income|area median income]] (AMI).",
         build: function (act, api) {
           var pr = LX.Predict(act, { id: "a13-rise", q: RISE.q, answer: RISE.answer, options: PC.groups.map(function (g, i) { return { value: g.key, label: SH[i] }; }), feedback: RISE.feedback, onPick: function () { show(); } });
           var res = H("div", { class: "a13-res" }, act); res.hidden = true;
@@ -343,7 +343,7 @@
           pick("five");
           demo[3] = function () { pick("two"); };
         } },
-      { text: "Ridge County, Prairieland's coal county, is losing its coal plant. Count the jobs that end: the plant's staff, the mine jobs that supply it, and the jobs their spending supports ([[employment-multiplier|multiplier]]).",
+      { text: "Ridge County, Meridia's coal county, is losing its coal plant. Count the jobs that end: the plant's staff, the mine jobs that supply it, and the jobs their spending supports ([[employment-multiplier|multiplier]]).",
         build: function (act, api) {
           var ro = H("div", { class: "lx-readouts", "aria-live": "polite" }, act), line = H("p", { class: "lx-step-line", "aria-live": "polite" }, act);
           slider(act, "Multiplier: all jobs per direct (on-site) job (illustrative)", D.jobs.multiplier, "m", function (v) { return fmtN(v, 1) + "×"; }, "var(--lx-tier-4)", function () { paint(); api.done(); api.saw(lostSaw(D, PC, S)); });
@@ -416,8 +416,8 @@
             var a = split(D, PC, S.costM, S.design), j = A13.jobs(jobInputs(D, PC, S)), t = A13.taxBase(taxInputs(D, S));
             box.innerHTML = "";
             LX.Ledger(box, { caption: "Who pays and who gains, a year, with your inputs. Screening estimate. The jobs count the supplying mines closing; the budget row holds their taxes fixed, with the case where they end beside it.", columns: ["Who", "Pays or gains", "Kind"],
-              rows: [{ head: "Prairie City, poorest group", sub: SH[0] + " of area median income", cells: ["pays " + money(a.rows[0].charge) + " a household (" + pts(a.rows[0].delta) + ")", "a share of a real cost"] },
-                     { head: "Prairie City, top group", sub: SH[SH.length - 1] + " of area median income", cells: ["pays " + money(a.rows[a.rows.length - 1].charge) + " a household (" + pts(a.rows[a.rows.length - 1].delta) + ")", "a share of a real cost"] },
+              rows: [{ head: "Meridian City, poorest group", sub: SH[0] + " of area median income", cells: ["pays " + money(a.rows[0].charge) + " a household (" + pts(a.rows[0].delta) + ")", "a share of a real cost"] },
+                     { head: "Meridian City, top group", sub: SH[SH.length - 1] + " of area median income", cells: ["pays " + money(a.rows[a.rows.length - 1].charge) + " a household (" + pts(a.rows[a.rows.length - 1].delta) + ")", "a share of a real cost"] },
                      { head: "Ridge County's workers", sub: "the plant and its supplying mines close", cells: [sgn(j.netPerm) + " permanent jobs, net", "employment, in jobs; earnings and labor costs not valued here"] },
                      { head: "Construction workers", sub: "for " + D.jobs.buildYears + " years", cells: [fmtN(Math.round(j.buildJobYears)) + " job-years gross, " + fmtN(Math.round(j.buildJobYearsNet)) + " net", "temporary"] },
                      { head: "Ridge County's budget", sub: "plant tax only; the mines' held fixed", cells: [signed0(t.changeM, 1) + " a year; " + signed0(t.ifMinesCloseM, 1) + " if the mines' taxes end too", "a transfer"] }], cls: "a13-led" });
@@ -459,7 +459,7 @@
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where these estimates hold",
         holds: ["The coefficients you set are right for the place and the year.", "Each group's average stands for its households.", "Lost jobs are not refilled elsewhere in the county.", "The mines' coal taxes stay as they are."],
         leaves: ["Responses to prices, moves, retraining and new firms.", "Health, emissions and what the plan delivers to each group.", "What a smaller county budget does to its services.", "Who gets a say: procedure, not only money."],
-        source: "Accounting: this page's screening model. Prairie City from the course's shared city data; Ridge County fictional." });
+        source: "Accounting: this page's screening model. Meridian City from the course's shared city data; Ridge County fictional." });
     }
     paintExplain();
 

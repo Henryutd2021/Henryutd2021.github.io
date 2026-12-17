@@ -13,7 +13,7 @@
 //     from 13-capstone.json         the battery's cost per kW and per kWh (2025 dollars) and its fixed upkeep share
 //     from a02-contracts-risk.json  A2's battery: 50 MW, 4 hours, one discharge a day, and its margin's distribution
 //     from a01-project-tea.json     A1's contract price for the wind farm's output ($/MWh, illustrative)
-//     from town.json                Prairie Town's wind farm size (MW)
+//     from town.json                Meridian Town's wind farm size (MW)
 //   data/path.json                  lesson links that appear once a lesson is live
 //
 // Model (closed form, one typical year in 2025 dollars):
@@ -100,7 +100,7 @@
   // ---------------------------------------------------------------- the words the page shows (pure, tested)
   function steps(P, L) {
     return [
-      "Prairie Town's " + P.windMW + " MW wind farm and a " + P.batMW + " MW, " + P.batH + "-hour battery cost about $" + fmtN(P.capex / 1e6) + " million to build, in 2025 dollars. Who usually puts in most of that money?",
+      "Meridian Town's " + P.windMW + " MW wind farm and a " + P.batMW + " MW, " + P.batH + "-hour battery cost about $" + fmtN(P.capex / 1e6) + " million to build, in 2025 dollars. Who usually puts in most of that money?",
       "That money comes in layers, a [[capital-stack|capital stack]]: lenders and investors are repaid in a set order; a grant is not repaid. Tap each of the four layers to see who provides it.",
       "Lenders size the loan from the [[cash-flow-available-for-debt-service|cash available for debt service]]: revenue minus operating costs. Slide the loan; find the largest one whose [[debt-service-coverage-ratio|coverage ratio]] stays at " + x2(L.dscrContract) + " or above.",
       "Now sell less output under contract: the project earns the same on average, but the lender asks a stricter " + x2(L.dscrMerchant) + " from market cash. Slide the share to " + pct(LOW) + " or less, then switch on a bad year.",
@@ -240,7 +240,7 @@
     var X = I.X, own = Object.keys(X.sources).map(function (k) { return srcLi(X.sources[k]); }).join("");
     var lent = BORROWED.map(function (b) { var s = I[b[0] === "07_cost" ? "C7" : "C13"].sources[b[1]]; return srcLi({ cite: s.text.split(" (")[0], used: [cap(b[2])], url: s.url, asOf: s.asOf }); }).join("");
     return "<p class=\"lx-hint\">Finance:</p><ul>" + own + "</ul><p class=\"lx-hint\">The project's costs and output, read from other lessons' data:</p><ul>" + lent +
-      "<li>Battery size, daily cycle and margin: lesson A2's illustrative plant and simulation. Contract price: lesson A1's illustrative $" + I.A1.price + "/MWh. Wind farm size: Prairie Town (fictional, illustrative).</li></ul>";
+      "<li>Battery size, daily cycle and margin: lesson A2's illustrative plant and simulation. Contract price: lesson A1's illustrative $" + I.A1.price + "/MWh. Wind farm size: Meridian Town (fictional, illustrative).</li></ul>";
   }
 
   var model = { inputs: inputs, projectInputs: projectInputs, PROJ: PROJ, ledgerRows: ledgerRows, ledgerHTML: ledgerHTML, explainLede: explainLede, SCALED_CAP: SCALED_CAP, project: project, payRate: payRate, payment: payment, debtMax: debtMax, yearCF: yearCF, dscr: dscr, largestLoanM: largestLoanM, stack: stack, deflate: deflate,

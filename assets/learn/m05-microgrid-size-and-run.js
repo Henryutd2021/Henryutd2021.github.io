@@ -1,5 +1,5 @@
 // m05-microgrid-size-and-run.js — M5, "Size and run a microgrid that survives an outage" (model lab), on
-// engine E1 (assets/learn/components/engine-e1.js, LX.E1; data assets/learn/data/e1-prairie-campus.json).
+// engine E1 (assets/learn/components/engine-e1.js, LX.E1; data assets/learn/data/e1-meridian-campus.json).
 //
 // Steps: (1) the campus islanded for the storm; (2) the model written down and counted; (3) the sizing MILP solved
 // (status, gap, no duals); (4) branch and bound on the whole generator sets (E1.bb; M2's rules; a node whose LP fails
@@ -106,7 +106,7 @@
   }
 
   LX.mount("m5", function (live, data, root) {
-    var P = E1.prepare(data.e1_prairie_campus), PATH = data.path;
+    var P = E1.prepare(data.e1_meridian_campus), PATH = data.path;
     var S0 = { sized: {}, last: null, T: null, check: null, roll: {}, failAt: 0, nodeSolves: 0 };
     var stubNext = null;   // demo states: the next solve of a run box fails ("fail") or stops at its time limit ("tl")
     function solver() {
@@ -137,7 +137,7 @@
     var cards;
     var steps = [
       // 1 the campus and the storm
-      { text: "Prairie Campus from F7: 1,200 kW of loads, a hospital first. A winter storm takes the grid down for 72 hours from 00:00 on 20 January 2025. Open the switch: the campus is an [[islanding|island]].",
+      { text: "Meridian Campus from F7: 1,200 kW of loads, a hospital first. A winter storm takes the grid down for 72 hours from 00:00 on 20 January 2025. Open the switch: the campus is an [[islanding|island]].",
         build: function (act, api) {
           var plan = JSON.parse(JSON.stringify(BASE)), line = E1.Line(act, { P: P, plan: plan, editable: false });
           var b = H("button", { type: "button", class: "lx-btn small", text: "Open the switch" }, act);
@@ -366,7 +366,7 @@
     LX.Boundary(H("div", { class: "lx-xcard" }, x), { title: "Where this model holds",
       holds: ["flat loads and a known year of average days", "the storms you size for and test on", "a 4-hour battery that starts full, and diesel that does not arrive during the storm"],
       leaves: ["marginal prices: a MILP gives none, and a resource's value here is a difference of two solved plans", "storm diesel and refilling the tank, in the annual cost", "part-load fuel use, battery wear, the campus's wiring", "how often outages happen, and outages longer than those tested"],
-      source: "Prairie Campus is fictional (F7's); costs illustrative, 2025 dollars; sun SPP 2025 (EIA-930)." });
+      source: "Meridian Campus is fictional (F7's); costs illustrative, 2025 dollars; sun SPP 2025 (EIA-930)." });
 
     // ---- demo states: mid (step 3 solved), step-N, tree, tree-fail, fail (a failing size), tl (a time-limited size), roll
     function clickRun(label) { var b = [].slice.call(root.querySelectorAll(".lx-br button")).filter(function (x) { return x.textContent === label; })[0]; if (b) b.click(); }

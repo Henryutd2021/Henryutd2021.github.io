@@ -1,5 +1,5 @@
 {
- "about": "Lesson 12 (Cheap or clean?): six hand-made plans for Prairie Town, each with a yearly cost and CO2 estimated by lesson 13's model from seven representative weeks of 2025 (EIA and NREL costs, default scenario; a full-year check is separate). 'result' is precomputed with that model; _tests/learn/test_12-trade-offs.js re-solves each plan and checks every number the page states. Plans are illustrative choices, not recommendations.",
+ "about": "Lesson 12 (Cheap or clean?): six hand-made plans for Meridian Town, each with a yearly cost and CO2 estimated by lesson 13's model from seven representative weeks of 2025 (EIA and NREL costs, default scenario; a full-year check is separate). 'result' is precomputed with that model; _tests/learn/test_12-trade-offs.js re-solves each plan and checks every number the page states. Plans are illustrative choices, not recommendations.",
  "accessed": "2026-11-02",
  "plans": [
   {

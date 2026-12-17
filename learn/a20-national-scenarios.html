@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -148,7 +149,7 @@ window.Quarto = {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/a20-national-scenarios.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -171,6 +172,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -200,13 +202,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -300,6 +308,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -314,15 +323,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -383,8 +391,9 @@ window.Quarto = {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -394,7 +403,7 @@ window.Quarto = {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
@@ -406,7 +415,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    A20 of Energy Systems, Step by Step: compare four scenarios for a fictional nation built on one data set; trace each gap in CO₂, electricity and imports to demand, fuel prices, policy and fixed technology costs, one at a time and in order; sort scenarios, Prairieland’s and real outlooks, as exploratory or target-seeking; and see that a target-seeking scenario fixes its goal and finds its carbon price.
+    A20 of Energy Systems, Step by Step: compare four scenarios for a fictional nation built on one data set; trace each gap in CO₂, electricity and imports to demand, fuel prices, policy and fixed technology costs, one at a time and in order; sort scenarios, Meridia’s and real outlooks, as exploratory or target-seeking; and see that a target-seeking scenario fixes its goal and finds its carbon price.
   </div>
 </div>
 
@@ -425,8 +434,8 @@ window.Quarto = {
 
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a20-national-scenarios.html#learningresource", "name": "Why do national energy scenarios disagree? Line up four scenarios for a fictional nation, trace each gap to its assumptions, and sort them as exploratory or target-seeking", "description": "A20 of Energy Systems, Step by Step: compare four scenarios for a fictional nation built on one data set; trace each gap in CO₂, electricity and imports to demand, fuel prices, policy and fixed technology costs, one at a time and in order; sort scenarios, Prairieland's and real outlooks, as exploratory or target-seeking; and see that a target-seeking scenario fixes its goal and finds its carbon price.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT55M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["exploratory and target-seeking scenarios", "scenario assumptions (demand, fuel prices, policy, technology costs)", "one-at-a-time against ordered swaps", "interactions between assumptions", "the average over every order", "an implied carbon price", "reading outlooks as their authors describe them"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a20-national-scenarios.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#exploratory-scenario"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#target-seeking-scenario"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#implied-carbon-price"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#scenario"}], "keywords": ["Exploratory scenario", "Target-seeking scenario", "Implied carbon price", "Scenario"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"a20-national-scenarios","starter":null,"total":14,"code":"A20","title":"Why do national energy scenarios disagree?","subtitle":"Line up four scenarios for a fictional nation, trace each gap to its assumptions, and sort them as exploratory or target-seeking","short":"Why scenarios disagree","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":25,"does":"Line up four scenarios for Prairieland built on one data set; read each one's question and assumptions; sort them and four real outlooks as exploratory or target-seeking; trace the gaps in CO₂, electricity and imports to demand, fuel prices, policy and fixed technology costs, one at a time and in order; then move a budget and watch the carbon price it needs.","outcome":"Tell an exploratory scenario from a target-seeking one, trace a gap between two scenarios to their assumptions in a stated order, explain why the parts depend on that order, and say why, once the budget and the other assumptions are fixed, the target-seeking pathway's carbon price is an output.","icon":"curve","form":"cards","scales":["S4"],"teaches":["exploratory and target-seeking scenarios","scenario assumptions (demand, fuel prices, policy, technology costs)","one-at-a-time against ordered swaps","interactions between assumptions","the average over every order","an implied carbon price","reading outlooks as their authors describe them"],"lab":null,"href":"a20-national-scenarios.html","ready":true,"after":[{"id":"a01-project-tea","code":"A1","title":"Is this project worth building? Cash flows, discounting and the cost of capital","short":"Is it worth building?","does":"Build a wind farm's cash flows year by year; discount them at the cost of capital; move the loan share, the rate, the life and the price; read NPV, IRR and payback; a tornado chart ranks what matters.","href":"a01-project-tea.html","ready":true},{"id":"13-capstone","starter":13,"title":"What should Prairie Town build? Plan its power system","short":"Capstone: plan the town","does":"Choose how much wind, solar, gas, nuclear and battery to build, then ask the optimizer for the cheapest plan under a CO₂ cap.","href":"13-capstone.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a20-national-scenarios.html#learningresource", "name": "Why do national energy scenarios disagree? Line up four scenarios for a fictional nation, trace each gap to its assumptions, and sort them as exploratory or target-seeking", "description": "A20 of Energy Systems, Step by Step: compare four scenarios for a fictional nation built on one data set; trace each gap in CO₂, electricity and imports to demand, fuel prices, policy and fixed technology costs, one at a time and in order; sort scenarios, Meridia's and real outlooks, as exploratory or target-seeking; and see that a target-seeking scenario fixes its goal and finds its carbon price.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT55M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["exploratory and target-seeking scenarios", "scenario assumptions (demand, fuel prices, policy, technology costs)", "one-at-a-time against ordered swaps", "interactions between assumptions", "the average over every order", "an implied carbon price", "reading outlooks as their authors describe them"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a20-national-scenarios.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#exploratory-scenario"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#target-seeking-scenario"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#implied-carbon-price"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#scenario"}], "keywords": ["Exploratory scenario", "Target-seeking scenario", "Implied carbon price", "Scenario"]}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"a20-national-scenarios","starter":null,"total":14,"code":"A20","title":"Why do national energy scenarios disagree?","subtitle":"Line up four scenarios for a fictional nation, trace each gap to its assumptions, and sort them as exploratory or target-seeking","short":"Why scenarios disagree","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":25,"does":"Line up four scenarios for Meridia built on one data set; read each one's question and assumptions; sort them and four real outlooks as exploratory or target-seeking; trace the gaps in CO₂, electricity and imports to demand, fuel prices, policy and fixed technology costs, one at a time and in order; then move a budget and watch the carbon price it needs.","outcome":"Tell an exploratory scenario from a target-seeking one, trace a gap between two scenarios to their assumptions in a stated order, explain why the parts depend on that order, and say why, once the budget and the other assumptions are fixed, the target-seeking pathway's carbon price is an output.","icon":"curve","form":"cards","scales":["S4"],"teaches":["exploratory and target-seeking scenarios","scenario assumptions (demand, fuel prices, policy, technology costs)","one-at-a-time against ordered swaps","interactions between assumptions","the average over every order","an implied carbon price","reading outlooks as their authors describe them"],"lab":null,"href":"a20-national-scenarios.html","ready":true,"after":[{"id":"a01-project-tea","code":"A1","title":"Is this project worth building? Cash flows, discounting and the cost of capital","short":"Is it worth building?","does":"Build a wind farm's cash flows year by year; discount them at the cost of capital; move the loan share, the rate, the life and the price; read NPV, IRR and payback; a tornado chart ranks what matters.","href":"a01-project-tea.html","ready":true},{"id":"13-capstone","starter":13,"title":"What should Meridian Town build? Plan its power system","short":"Capstone: plan the town","does":"Choose how much wind, solar, gas, nuclear and battery to build, then ask the optimizer for the cheapest plan under a CO₂ cap.","href":"13-capstone.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
 <div class="lx-head" data-lesson-id="a20-national-scenarios" data-total="14" data-tier="analyst" data-level="L2" data-minutes="25" data-form="cards">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">A20</li></ol></nav>
@@ -452,12 +461,12 @@ window.Quarto = {
 .page-learn details.a20-gap { margin-top: 10px; } .page-learn details.a20-gap p { margin: 6px 0 0; }
 </style>
 <div id="steps" class="lx-sec">
-<div class="lx-interactive lx-cards" data-learn="national-scenarios" data-src="../assets/learn/data/a20-national-scenarios.json ../assets/learn/data/prairieland.json ../assets/learn/data/path.json">
+<div class="lx-interactive lx-cards" data-learn="national-scenarios" data-src="../assets/learn/data/a20-national-scenarios.json ../assets/learn/data/meridia.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
 
-<p class="lx-eyebrow">The idea in two tables: four scenarios for Prairieland, one accounting</p><p class="lx-hint">Units: Mt is a million tonnes of CO₂; TWh and PJ measure energy (1 TWh = 3.6 PJ); fuel prices are in $ per GJ (1 PJ = a million GJ). LNG is liquefied natural gas, shipped in.</p><div class="lx-scroll-x">
+<p class="lx-eyebrow">The idea in two tables: four scenarios for Meridia, one accounting</p><p class="lx-hint">Units: Mt is a million tonnes of CO₂; TWh and PJ measure energy (1 TWh = 3.6 PJ); fuel prices are in $ per GJ (1 PJ = a million GJ). LNG is liquefied natural gas, shipped in.</p><div class="lx-scroll-x">
 <table class="lx-mini-table a20-fbt caption-top table">
-<caption>The assumptions, in four groups. Prairieland is fictional; its numbers are illustrative.</caption>
+<caption>The assumptions, in four groups. Meridia is fictional; its numbers are illustrative.</caption>
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th" scope="col">Scenario</th>
@@ -550,7 +559,7 @@ window.Quarto = {
 
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Prairieland is fictional; its numbers are illustrative.</b> Its balance, plants, demand cases, fuel and cost ranges (EIA's AEO2026 assumptions, 2025 dollars) and CO₂ factors (IPCC 2006) come from the course's shared national data.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Meridia is fictional; its numbers are illustrative.</b> Its balance, plants, demand cases, fuel and cost ranges (EIA's AEO2026 assumptions, 2025 dollars) and CO₂ factors (IPCC 2006) come from the course's shared national data.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Set for teaching.</b> The four scenarios, the clean mix and the sharing rule.</span></p>
 <p class="lx-hint" style="margin-top:.6rem">About 25 guided minutes in eight steps. Helpful first: <a href="a01-project-tea.html">A1</a>, cash flows and the cost of capital, and <a href="13-capstone.html">lesson 13</a>, planning a power system.</p>
 </div>
@@ -561,7 +570,7 @@ window.Quarto = {
 <div id="a20-explain" class="lx-xgrid">
 <div class="lx-fallback">
 
-<dl class="lx-ideas"><dt>Two kinds of question</dt><dd>Exploratory scenarios ask what happens if their assumptions hold; a target-seeking one asks what it would take to meet a goal.</dd><dt>The spread is information</dt><dd>Prairieland's four end 2050 between 65.9 Mt and 290.1 Mt of CO₂; none of them is a forecast.</dd><dt>Gaps have causes</dt><dd>From Announced plans to Gas boom, the four groups alone add up to +170.3 Mt against a real gap of +123.2 Mt.</dd><dt>Order matters</dt><dd>Swapping technology costs adds 0.0 Mt to +56.3 Mt, depending on the order; its average over the 24 orders is +23.2 Mt.</dd><dt>The carbon price is an output</dt><dd>The Budget pathway fixes its 2,600 Mt budget and assumes the fastest electrification allowed; the page then searches for the lowest carbon price that meets the budget: $84 a tonne.</dd></dl>
+<dl class="lx-ideas"><dt>Two kinds of question</dt><dd>Exploratory scenarios ask what happens if their assumptions hold; a target-seeking one asks what it would take to meet a goal.</dd><dt>The spread is information</dt><dd>Meridia's four end 2050 between 65.9 Mt and 290.1 Mt of CO₂; none of them is a forecast.</dd><dt>Gaps have causes</dt><dd>From Announced plans to Gas boom, the four groups alone add up to +170.3 Mt against a real gap of +123.2 Mt.</dd><dt>Order matters</dt><dd>Swapping technology costs adds 0.0 Mt to +56.3 Mt, depending on the order; its average over the 24 orders is +23.2 Mt.</dd><dt>The carbon price is an output</dt><dd>The Budget pathway fixes its 2,600 Mt budget and assumes the fastest electrification allowed; the page then searches for the lowest carbon price that meets the budget: $84 a tonne.</dd></dl>
 
 </div>
 </div>
@@ -570,7 +579,7 @@ window.Quarto = {
 <summary><span class="k">Go deeper · Analyst</span>The accounting behind the four scenarios</summary>
 <div class="lx-deeper-body">
 <ul>
-<li><strong>Demand.</strong> Each sector’s <span class="lx-term" data-term="useful-energy">useful energy</span> grows at its demand case’s rate; a share of it switches to electricity at the policy’s pace, up to Prairieland’s limits.</li>
+<li><strong>Demand.</strong> Each sector’s <span class="lx-term" data-term="useful-energy">useful energy</span> grows at its demand case’s rate; a share of it switches to electricity at the policy’s pace, up to Meridia’s limits.</li>
 <li><strong>Existing plants</strong> run as in 2025 until their retirement year; from 2030, a coal or combined-cycle plant closes early when its fuel and carbon cost per MWh is above the clean mix’s full cost.</li>
 <li><strong>New power.</strong> The rest is shared between new gas plants and a clean mix (wind, solar, the generic firm clean plant, batteries) by their full costs per MWh:</li>
 </ul>
@@ -642,7 +651,7 @@ window.Quarto = {
 </table>
 </div>
 <ul>
-<li><strong>Fixed costs.</strong> Every capital cost is a fixed value inside Prairieland’s range, the same in 2030 and 2050; none changes with how much is built.</li>
+<li><strong>Fixed costs.</strong> Every capital cost is a fixed value inside Meridia’s range, the same in 2030 and 2050; none changes with how much is built.</li>
 <li><strong>Imports.</strong> Domestic oil and gas meet demand up to their 2025 output, and imports cover the rest; when demand falls below that output, domestic production falls with it (no exports).</li>
 <li><strong>CO₂</strong> uses the IPCC’s default factors for fuel burned.</li>
 </ul>
@@ -667,7 +676,7 @@ window.Quarto = {
 <ul>
 <li><strong>A target is chosen.</strong> A target-seeking scenario needs a target first; a national carbon budget is one, and choosing it is a value judgment, not a model output.</li>
 <li><strong>Sharing a global budget.</strong> Common rules give each country a share by population, by today’s emissions, by capability to pay or by historical responsibility; each rule gives a very different national budget.</li>
-<li><strong>Prairieland’s reference budgets.</strong> Step 7 lists three, arithmetic on 2025’s emissions (no change, or a straight line to zero by 2050 or 2040), not a fair share under any rule.</li>
+<li><strong>Meridia’s reference budgets.</strong> Step 7 lists three, arithmetic on 2025’s emissions (no change, or a straight line to zero by 2050 or 2040), not a fair share under any rule.</li>
 <li><strong>Report the rule.</strong> A study that cites a national budget should say which sharing rule, which global budget and which start year it used.</li>
 </ul>
 </div>
@@ -680,7 +689,7 @@ window.Quarto = {
 <li><strong>Its price.</strong> In a planning model written as a <span class="lx-term" data-term="linear-program">linear program</span> (no whole-number choices), the budget’s <span class="lx-term" data-term="shadow-price">shadow price</span> is the cost saved per tonne by slightly relaxing the budget; the model finds both together.</li>
 <li><strong>This page’s price.</strong> Its <span class="lx-term" data-term="implied-carbon-price">implied carbon price</span> is the lowest whole-dollar price that meets the budget under the sharing rule, found by trying prices; it need not equal a model’s shadow price.</li>
 <li><strong>Foresight.</strong> A model that sees every period at once plans differently from one that plans decade by decade; that choice is one more assumption to report.</li>
-<li><strong>Next.</strong> Modeler lesson <a href="m13-national-pathway.html">M13</a> builds Prairieland’s multi-region, multi-decade model; the <a href="sb4-pathway-explorer.html">Pathway Explorer (SB4)</a> lets you run it.</li>
+<li><strong>Next.</strong> Modeler lesson <a href="m13-national-pathway.html">M13</a> builds Meridia’s multi-region, multi-decade model; the <a href="sb4-pathway-explorer.html">Pathway Explorer (SB4)</a> lets you run it.</li>
 </ul>
 </div>
 </details>
@@ -835,7 +844,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<details class="lx-answer"><summary>Answer</summary><p>Demand first, fuel adds 290.1 − 262.1 = +28.0 Mt; fuel first, 244.6 − 222.9 = +21.7 Mt. Averaged over the two orders: (28.0 + 21.7) ÷ 2 = 24.85 Mt.</p></details></li><li><p><b>Sort a description.</b> An outlook “assumes laws and regulations in force on 31 December and reports what follows to 2050.” Exploratory or target-seeking?</p><details class="lx-answer"><summary>Answer</summary><p>Exploratory: it fixes its assumptions and asks what follows; nothing forces a result. EIA describes its Counterfactual Baseline case this way.</p></details></li></ol><p class="lx-hint">Prairieland is fictional; its numbers are illustrative. Every number here comes from the page's screening accounting.</p>
+<details class="lx-answer"><summary>Answer</summary><p>Demand first, fuel adds 290.1 − 262.1 = +28.0 Mt; fuel first, 244.6 − 222.9 = +21.7 Mt. Averaged over the two orders: (28.0 + 21.7) ÷ 2 = 24.85 Mt.</p></details></li><li><p><b>Sort a description.</b> An outlook “assumes laws and regulations in force on 31 December and reports what follows to 2050.” Exploratory or target-seeking?</p><details class="lx-answer"><summary>Answer</summary><p>Exploratory: it fixes its assumptions and asks what follows; nothing forces a result. EIA describes its Counterfactual Baseline case this way.</p></details></li></ol><p class="lx-hint">Meridia is fictional; its numbers are illustrative. Every number here comes from the page's screening accounting.</p>
 
 </div>
 </div>
@@ -894,19 +903,19 @@ window.Quarto = {
 <ul>
 <li>International Energy Agency. <a href="https://www.iea.org/commentaries/scenarios-in-the-world-energy-outlook-2025">Scenarios in the World Energy Outlook 2025</a> (commentary): which scenarios are exploratory and which normative (read 2 November 2026).</li>
 <li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/narrative/index.php">Annual Energy Outlook 2026, narrative</a>: foreword and introduction, the Counterfactual Baseline case and the side cases. Released 8 April 2026.</li>
-<li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/EMM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Electricity Market Module</a>, Tables 3 and 4: the capital costs behind Prairieland's ranges (2025 dollars).</li>
+<li>U.S. Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/EMM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Electricity Market Module</a>, Tables 3 and 4: the capital costs behind Meridia's ranges (2025 dollars).</li>
 <li>IPCC (2006). <a href="https://www.ipcc.ch/report/2006-ipcc-guidelines-for-national-greenhouse-gas-inventories/">2006 IPCC Guidelines for National Greenhouse Gas Inventories</a>, Volume 2, Energy: default CO₂ factors.</li>
 <li>Trutnevyte, E. (2016). <a href="https://doi.org/10.1016/j.energy.2016.03.038">Does cost optimization approximate the real-world energy transition?</a> Energy 106, 182–193.</li>
 <li>DeCarolis, J. F., et al. (2017). <a href="https://doi.org/10.1016/j.apenergy.2017.03.001">Formalizing best practice for energy system optimization modelling</a>. Applied Energy 194, 184–198.</li>
 <li>Ang, B. W. (2015). <a href="https://doi.org/10.1016/j.enpol.2015.07.007">LMDI decomposition approach: A guide for implementation</a>. Energy Policy 86, 233–238.</li>
-<li>Prairieland: the course's shared national data (prairieland.json), with the sources listed there. The four scenarios and the sharing rule: set for teaching.</li>
+<li>Meridia: the course's shared national data (meridia.json), with the sources listed there. The four scenarios and the sharing rule: set for teaching.</li>
 </ul>
 </div>
 </div>
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20Why%20do%20national%20energy%20scenarios%20disagree?">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20Why%20do%20national%20energy%20scenarios%20disagree?">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1493,15 +1502,50 @@ window.Quarto = {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1580,7 +1624,8 @@ window.Quarto = {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1589,8 +1634,69 @@ window.Quarto = {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1604,6 +1710,7 @@ window.Quarto = {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1766,44 +1873,54 @@ window.Quarto = {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1902,11 +2019,14 @@ window.Quarto = {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

@@ -1,7 +1,7 @@
 // 01-power-energy.js — Lesson 1, "Power or energy? What is the difference between kW and kWh?" (step-card form).
 //
 // Data: assets/learn/data/01-power-energy.json (appliance powers, illustrative; sourced real-world anchors with URLs and
-// dates; the ladder and the wind-farm claim), assets/learn/data/town.json and town_year.json (Prairie Town's lesson-0 day:
+// dates; the ladder and the wind-farm claim), assets/learn/data/town.json and town_year.json (Meridian Town's lesson-0 day:
 // the SPP shape of 3 September 2025 scaled to the town's 450 MW peak and rounded hour by hour exactly as in lesson 0, so
 // the day adds up to 6,957 MWh as in lesson 0, K1, K4 and K7), and town_days.json (`stats`: the Southwest Power Pool's
 // 2025 energy and peak from EIA-930).
@@ -60,7 +60,7 @@
     if (min < 60) return Math.round(min) + " min";
     return h + " h" + (m ? " " + m + " min" : "");
   }
-  // Prairie Town's lesson-0 day: the same slice, scale and rounding as grid-operator.js prepare() (wind and solar to whole
+  // Meridian Town's lesson-0 day: the same slice, scale and rounding as grid-operator.js prepare() (wind and solar to whole
   // MW, the gas need to the 5 MW step, demand = need + the flat plant + wind + solar; the test checks they agree), so the
   // day is the 24 hourly MW values lesson 0 plays, which add up to 6,957 MWh (the unrounded shape is 0.9 MWh less)
   function townDay(town, year, key) {
@@ -567,8 +567,8 @@
     var strip = H("ol", { class: "t1-strip" }, c3);
     [["S0", "Device and plant", "W to MW", "A phone charge: " + fmtE(W.wh.phone) + ". A home's year: " + fmtE(W.wh.homeyear) + ".", true],
      ["S1", "Microgrid and community", "kW to MW", "A campus or village keeping its lights on", false, ["f07-microgrids.html", "F7"]],
-     ["S2", "Regional grid", "MW to GW", "Prairie Town peaks at " + num(W.town.scalePeakMW, 0) + " MW; the Southwest Power Pool peaked at " + num(W.spp.peakGW, 1) + " GW in 2025.", false],
-     ["S3", "City and region", "hundreds of MW", "Prairie City's buildings, transport and industry", false, ["f09-city-energy.html", "F9"]],
+     ["S2", "Regional grid", "MW to GW", "Meridian Town peaks at " + num(W.town.scalePeakMW, 0) + " MW; the Southwest Power Pool peaked at " + num(W.spp.peakGW, 1) + " GW in 2025.", false],
+     ["S3", "City and region", "hundreds of MW", "Meridian City's buildings, transport and industry", false, ["f09-city-energy.html", "F9"]],
      ["S4", "Nation", "hundreds of GW", "The U.S. used " + num(Math.round(W.wh.us / 1e12), 0) + " TWh in 2025; the Lower 48's record hour needed " + num(W.fermi.peakGW, 0) + " GW.", false]]
       .forEach(function (s) {
         var li = H("li", { class: s[4] ? "here" : "" }, strip);

@@ -1,5 +1,5 @@
 {
-  "about": "Lesson F9's own inputs: how the Sankey's sectors group, the colors of its nodes, who typically decides what in U.S. energy (each claim with a dated primary source), and the numbers to remember. Prairie City's flows are read from prairie-city.json (flows, balance, supply), never copied here.",
+  "about": "Lesson F9's own inputs: how the Sankey's sectors group, the colors of its nodes, who typically decides what in U.S. energy (each claim with a dated primary source), and the numbers to remember. Meridian City's flows are read from meridian-city.json (flows, balance, supply), never copied here.",
   "groups": [
     {
       "key": "buildings",
@@ -189,7 +189,7 @@
     },
     {
       "id": "code",
-      "text": "The minimum energy rules new buildings in Prairie City must meet (the energy code)",
+      "text": "The minimum energy rules new buildings in Meridian City must meet (the energy code)",
       "bin": "city",
       "why": "Kansas leaves the [[building-code|energy code]] to each city or county (home rule), and local permit offices enforce it; in many states the state adopts one code.",
       "src": [
@@ -356,7 +356,7 @@
     "note": "Roles for a Kansas city served by an investor-owned utility. Typical U.S. roles, not universal: they differ by state, and a city that owns its utility answers to its own local government."
   },
   "muni": {
-    "q": "Some U.S. cities own their electric utility. If Prairie City did, which lever would move to its own local government?",
+    "q": "Some U.S. cities own their electric utility. If Meridian City did, which lever would move to its own local government?",
     "options": [
       {
         "value": "rates",

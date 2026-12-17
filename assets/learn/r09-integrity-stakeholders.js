@@ -2,7 +2,7 @@
 // about".
 //
 // Data: assets/learn/data/r09-integrity-stakeholders.json — the five norms and ten practices for the sort, six fictional
-// dilemmas set around Prairie Town (each with three options, a verdict, the norm and its primary source and section),
+// dilemmas set around Meridian Town (each with three options, a verdict, the norm and its primary source and section),
 // the stakeholder rings, the integrity-statement fields, the exemplars, a Steelman card, the rubric line and the sources.
 // No real person or organization appears; numbers in the cases are illustrative.
 //
@@ -211,7 +211,7 @@
     LX.Flowchart(H("div", { class: "lx-xcard" }, x), FLOW);
     var sm = H("div", { class: "lx-xcard" }, x), hd = H("header", { class: "lx-x-head" }, sm);
     H("h3", { text: "Who your study owes what" }, hd);
-    H("p", { class: "lx-lede", html: LX.rich("Three rings of [[stakeholder|stakeholders]] around a Prairie Town study. The fairness questions are who pays and who benefits, who decides, and whose concerns are recognized.") }, sm);
+    H("p", { class: "lx-lede", html: LX.rich("Three rings of [[stakeholder|stakeholders]] around a Meridian Town study. The fairness questions are who pays and who benefits, who decides, and whose concerns are recognized.") }, sm);
     LX.StakeholderMap(sm, { rings: mapRings(D) });
     LX.Steelman(H("div", { class: "lx-xcard" }, x), D.steelman);
   }

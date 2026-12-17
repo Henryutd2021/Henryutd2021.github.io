@@ -122,7 +122,7 @@
             pad("energy_mwh = sum(solar_day_mw)") + "  # each hour: MW x 1 h; " + Math.round(W.dayEnergy).toLocaleString("en-US") + " MWh",
             pad("solar_day_cf = energy_mwh / (" + D.plantMW + " * 24)") + "  # size " + D.plantMW + " MW, 24 h: " + W.dayCF.toFixed(3),
             "",
-            pad("wind_mw = " + D.apply.mw) + "  # Prairie Town's wind farm",
+            pad("wind_mw = " + D.apply.mw) + "  # Meridian Town's wind farm",
             pad("wind_cf = " + W.T.wind) + "  # a fraction: " + (W.T.wind * 100).toFixed(1) + "% = " + W.T.wind,
             pad("wind_year_mwh = wind_mw * 8760 * wind_cf") + "  # about " + Math.round(W.applyMWh).toLocaleString("en-US") + " MWh"].join("\n");
   }
@@ -289,7 +289,7 @@
     var totals = KEYS.map(function (k) { return TECH[k].label.toLowerCase() + " " + F.int(W[k].energy) + " MWh"; });
 
     var steps = [
-      { text: "Prairie Town is adding three plants of the same size: 100 MW of nuclear, 100 MW of wind and 100 MW of solar. Commit to a guess before you see a year of their output.",
+      { text: "Meridian Town is adding three plants of the same size: 100 MW of nuclear, 100 MW of wind and 100 MW of solar. Commit to a guess before you see a year of their output.",
         build: function (act, api) {
           LX.Predict(act, { id: predQ.id, q: predQ.q, options: predQ.options, answer: predQ.answer, fresh: true, lockText: "Locked in. The next step shows the year.",
             onPick: function (p) { pred = p; keep("pred", p); api.done(); } });
@@ -375,7 +375,7 @@
             }
           });
         } },
-      { text: "Your turn. Prairie Town's " + D.apply.mw + " MW wind farm runs at the 2025 U.S. wind average, " + pct(T.wind) + ". How much energy does it make in a year?",
+      { text: "Your turn. Meridian Town's " + D.apply.mw + " MW wind farm runs at the 2025 U.S. wind average, " + pct(T.wind) + ". How much energy does it make in a year?",
         build: function (act, api) {
           var right = F.int(W.applyMWh) + " MWh";
           var opts = [{ v: "a", t: right }, { v: "b", t: F.int(D.apply.mw * HOURS) + " MWh" }, { v: "c", t: (D.apply.mw * T.wind).toFixed(1) + " MWh" }, { v: "d", t: F.int(D.apply.mw * HOURS * T.wind / 1000) + " MWh" }];
@@ -462,7 +462,7 @@
         E: { sym: "E", name: "Energy made", unit: "MWh", color: "var(--lx-solar)", text: "The sum of the hourly outputs: each hour's MW × 1 h.",
              you: function () { var L = log(); return "The solar day: " + F.int(W.dayEnergy) + " MWh" + (L.level != null ? "; your flat line, " + L.level + " MW × 24 h = " + F.int(L.level * 24) + " MWh" : "") + "."; } },
         P: { sym: "P", name: "Size (nameplate capacity)", unit: "MW", color: "var(--lx-nuc)", text: "The most power the plant can make at once: its [[capacity|capacity]].",
-             you: "100 MW for each of the three plants; " + D.apply.mw + " MW for Prairie Town's wind farm." },
+             you: "100 MW for each of the three plants; " + D.apply.mw + " MW for Meridian Town's wind farm." },
         T: { sym: "T", name: "Hours in the period", unit: "h", color: "var(--lx-ink-3)", text: "Every hour counts, including nights and calm days.", you: "24 h for one day; 8,760 h for 2025." }
       },
       sel: "cf", aside: true, eyebrow: "Symbol", fields: [{ key: "you", label: "In this lesson" }], codeLabel: "The same equation in code (Python)",

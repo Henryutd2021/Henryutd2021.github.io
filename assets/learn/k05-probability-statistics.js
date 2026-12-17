@@ -7,7 +7,7 @@
 // the Southwest Power Pool grid (EIA-930), each as e = (actual demand - day-ahead forecast) / forecast, stored sorted in
 // tenths of a percent (so every value is a multiple of 0.1 percentage point). May-December is left out, as in lesson 4:
 // from May the forecast SPP reports runs 8-15% above its reported demand in every month (monthly_forecast_ratio), cause
-// unverified. assets/learn/data/town.json gives the sizes of Prairie Town's two gas plants (illustrative), called gas plants A
+// unverified. assets/learn/data/town.json gives the sizes of Meridian Town's two gas plants (illustrative), called gas plants A
 // (150 MW) and B (100 MW) in cards 7 and 8, where their technology plays no part.
 //
 // Model (statistical, no solver; every number the page states comes from these functions and is checked by
@@ -61,7 +61,7 @@
   }
   function stdErr(p, n) { return Math.sqrt(p * (1 - p) / n); }
   function joint(p1, p2) { return { both: p1 * p2, one: p1 * (1 - p2) + p2 * (1 - p1), none: (1 - p1) * (1 - p2), any: 1 - (1 - p1) * (1 - p2) }; }
-  // gas plants A and B (the sizes of Prairie Town's combined-cycle plant and peaker) out independently with chance p each
+  // gas plants A and B (the sizes of Meridian Town's combined-cycle plant and peaker) out independently with chance p each
   function plantCases(town, p) {
     var a = town.fleet.cc.mw, b = town.fleet.peaker.mw;
     return [{ key: "none", label: "Neither out", mw: 0, p: (1 - p) * (1 - p) },
@@ -408,7 +408,7 @@
       }
     });
 
-    // ---- 7 independence (gas plants A and B: Prairie Town's two gas plant sizes; the outage chances are illustrative)
+    // ---- 7 independence (gas plants A and B: Meridian Town's two gas plant sizes; the outage chances are illustrative)
     var PL = S.plants;
     function caseRows(showEv) {
       return PL.cases.map(function (c) { var hrs = Math.round(c.p * 10000); return [c.label, int(c.mw) + " MW", int(hrs)].concat(showEv ? [(c.mw * c.p).toFixed(2) + " MW"] : []); });

@@ -1,7 +1,7 @@
 // 09-storage.js — Lesson 9, "How does storage move energy through time?" (step cards, Analyst tier).
 //
 // Data: assets/learn/data/09-storage.json (the day, the battery, sizes to compare, real-world numbers with sources and a
-// precomputed answer used only if the solver cannot load), town.json (Prairie Town's fleet; illustrative) and
+// precomputed answer used only if the solver cannot load), town.json (Meridian Town's fleet; illustrative) and
 // town_year.json (every hour of 2025 on the Southwest Power Pool grid, from EIA-930, as shapes).
 //
 // The day: 9 June 2025, cut from the year by local date (Central daylight time, UTC-5) as lesson 0 does, and scaled the
@@ -183,7 +183,7 @@
     // ---------- stage: chips, the 24 hours, state of charge
     var stage = H("div", { class: "w9-stage" }, live);
     var w9h = H("div", { class: "w9-head" }, stage);   // the scene's title: an h2 when the stage sits right under the page title
-    H(LX.hTag(3, w9h), { text: W.dateLabel + " in Prairie Town · battery " + B.P + " MW / " + B.E + " MWh, " + Math.round(B.eta * 100) + "% round trip" }, w9h);
+    H(LX.hTag(3, w9h), { text: W.dateLabel + " in Meridian Town · battery " + B.P + " MW / " + B.E + " MWh, " + Math.round(B.eta * 100) + "% round trip" }, w9h);
     var chips = H("div", { class: "w9-chips", "aria-live": "polite" }, stage);
     var tiles = H("div", { class: "w9-tiles", role: "group", "aria-label": "The day's 24 hours: price and the battery's action" }, stage);
     var lg = H("div", { class: "w9-legend", "aria-hidden": "true" }, stage);
@@ -278,7 +278,7 @@
 
     // ---------- step cards
     var steps = [
-      { text: "Prairie Town is adding a battery rated " + B.P + " MW and " + B.E + " MWh. The MW say how fast it charges or discharges; the MWh say how much it holds. Flat out, how long can it discharge?",
+      { text: "Meridian Town is adding a battery rated " + B.P + " MW and " + B.E + " MWh. The MW say how fast it charges or discharges; the MWh say how much it holds. Flat out, how long can it discharge?",
         build: function (act, api) {
           mode = "look"; hook = null; stage.hidden = true;
           var hq = hoursQuiz(B);

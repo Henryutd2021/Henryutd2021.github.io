@@ -1,5 +1,5 @@
 {
- "about": "Data of Learn lesson M4, Storage and coupled carriers. The plant, its customers and every price are fictional and illustrative; wind and Prairie Town's demand follow the real hourly shapes of the Southwest Power Pool grid in 2025 (town_year.json, EIA-930). Conversion efficiencies carry their sources. The reference block holds the lesson's results, solved with this model in HiGHS; the lab notebook checks its answers against them.",
+ "about": "Data of Learn lesson M4, Storage and coupled carriers. The plant, its customers and every price are fictional and illustrative; wind and Meridian Town's demand follow the real hourly shapes of the Southwest Power Pool grid in 2025 (town_year.json, EIA-930). Conversion efficiencies carry their sources. The reference block holds the lesson's results, solved with this model in HiGHS; the lab notebook checks its answers against them.",
  "dataset": {
   "creator": "Honglin Li",
   "date": "2026-11-07",
@@ -12,11 +12,11 @@
   "profileMethod": "power",
   "exportMW": 50,
   "importMW": 50,
-  "note": "Illustrative: a 100 MW wind plant whose grid connection takes or gives at most 50 MW, selling and buying at Prairie Town's cost of one more MWh."
+  "note": "Illustrative: a 100 MW wind plant whose grid connection takes or gives at most 50 MW, selling and buying at Meridian Town's cost of one more MWh."
  },
  "town": {
   "demandPeakMW": 450,
-  "note": "Prairie Town's grid price each hour, as in lesson 9: $0 while wind and sun are spilled, $40 when the combined-cycle is the last plant needed, $100 for the peaker (lesson 8's marginal cost)."
+  "note": "Meridian Town's grid price each hour, as in lesson 9: $0 while wind and sun are spilled, $40 when the combined-cycle is the last plant needed, $100 for the peaker (lesson 8's marginal cost)."
  },
  "weeks": [
   {

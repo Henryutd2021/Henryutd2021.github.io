@@ -1,6 +1,6 @@
 {
   "about": {
-    "what": "Lesson A21's own settings: the levers' ranges, the assumptions of each stress test, the thresholds named on the page, the lever sort and the real-world context added to Prairieland's. Every Prairieland number (imports, stocks, minerals, the battery factory, the shocks, fuel prices, GDP, primary energy) is read from prairieland.json at run time, never copied here.",
+    "what": "Lesson A21's own settings: the levers' ranges, the assumptions of each stress test, the thresholds named on the page, the lever sort and the real-world context added to Meridia's. Every Meridia number (imports, stocks, minerals, the battery factory, the shocks, fuel prices, GDP, primary energy) is read from meridia.json at run time, never copied here.",
     "built": "2026-11-07",
     "tests": "_tests/learn/test_a21-security-minerals.js",
     "dollarYear": 2025
@@ -98,7 +98,7 @@
     { "key": "middle", "label": "In the middle" },
     { "key": "end", "label": "In the last months" }
   ],
-  "fireTimingWhat": "When the fire starts inside the restriction: its first month, its middle, or its last months (computed from the two shocks' lengths in prairieland.json).",
+  "fireTimingWhat": "When the fire starts inside the restriction: its first month, its middle, or its last months (computed from the two shocks' lengths in meridia.json).",
   "sort": {
     "bins": [
       {
@@ -272,7 +272,7 @@
       "iea-gcmo-2025": "Leading refiner of strategic minerals, IEA report of 2025 (latest year available for each mineral; years vary)"
     },
     "whatWhy": "The page's label for this shared fact: the IEA's figures use the latest year available for each mineral, not one observation year.",
-    "prairieland": [
+    "meridia": [
       "eurostat-id",
       "iea-gcmo-2025",
       "eia-steo-security",

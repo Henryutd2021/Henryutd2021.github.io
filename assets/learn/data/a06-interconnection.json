@@ -1,5 +1,5 @@
 {
-  "about": "Lesson A6 (a06-interconnection). Data centers appear only as loads. Real numbers carry their source and date in 'facts' and 'sources'. Illustrative: Prairie Town's cluster of four generator requests, the line headroom, the upgrade and its cost, each project's impact factor and the most it would pay, the 150-day length of every restudy round, the east substation's two lines, the east side's peak and the proposed 300 MW data center campus. The money ledger uses case file CF7's toy unchanged (cf7-cost-of-waiting.json, 'idea': a 100 MW load, invented round numbers, not the study's inputs, equations or results); this file adds only the starting wait and the staged-service extension.",
+  "about": "Lesson A6 (a06-interconnection). Data centers appear only as loads. Real numbers carry their source and date in 'facts' and 'sources'. Illustrative: Meridian Town's cluster of four generator requests, the line headroom, the upgrade and its cost, each project's impact factor and the most it would pay, the 150-day length of every restudy round, the east substation's two lines, the east side's peak and the proposed 300 MW data center campus. The money ledger uses case file CF7's toy unchanged (cf7-cost-of-waiting.json, 'idea': a 100 MW load, invented round numbers, not the study's inputs, equations or results); this file adds only the starting wait and the staged-service extension.",
   "built": "2026-11-05",
   "guess": {
     "ticks": ["6 months", "1 year", "2 years", "3 years", "Over 5 years"],
@@ -24,7 +24,7 @@
           { "key": "on", "name": "Operation", "who": "The grid operator", "time": "",
             "what": "Starts commercial operation. For projects built in 2025, the median wait from request to here was over five years." }
         ] },
-      { "key": "load", "name": "Data center campus, 300 MW", "short": "Data center", "note": "A large load: rules differ by utility and state; Prairie Town's steps are illustrative.",
+      { "key": "load", "name": "Data center campus, 300 MW", "short": "Data center", "note": "A large load: rules differ by utility and state; Meridian Town's steps are illustrative.",
         "stages": [
           { "key": "req", "name": "Request", "who": "The developer", "time": "",
             "what": "Asks the utility for 300 MW of service. In [[ercot|ERCOT]]'s 2026 Batch Zero study, a large load holds [[financial-security|financial security]] of $50,000 per MW." },
@@ -44,7 +44,7 @@
     ]
   },
   "cluster": {
-    "line": "the 345 kV line from Wind Ridge into Prairie Town",
+    "line": "the 345 kV line from Wind Ridge into Meridian Town",
     "headroomMW": 160,
     "upgradeUSD": 120000000,
     "upgrade": "rebuild that line",

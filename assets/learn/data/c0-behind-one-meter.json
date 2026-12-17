@@ -1,5 +1,5 @@
 {
- "about": "Capstone C0, Behind one meter: the note's fields, the exemplars and the rubric's look-for lines. The plan runs on engine E0, the Site Bench's engine (its data: e0.json). The exemplars are illustrative notes about the default plan (the Prairie Town home with 6 kW of rooftop solar); every number in them is the engine's, checked against a fresh run.",
+ "about": "Capstone C0, Behind one meter: the note's fields, the exemplars and the rubric's look-for lines. The plan runs on engine E0, the Site Bench's engine (its data: e0.json). The exemplars are illustrative notes about the default plan (the Meridian Town home with 6 kW of rooftop solar); every number in them is the engine's, checked against a fresh run.",
  "note": {
   "title": "Your one-page note",
   "lede": "Write three short parts in your own words; the plan, its results, the assumptions, the sensitivity (a row of numbers for each bar of the chart) and the limits fill in from your last run.",
@@ -11,8 +11,8 @@
  },
  "exemplars": {
   "title": "Two notes on the same plan",
-  "lede": "Both recommend about the default plan: the Prairie Town home with 6 kW of rooftop solar. Tap a numbered phrase.",
-  "task": "The owner wants panels that pay for themselves over 25 years. Should the Prairie Town home install 6 kW of rooftop solar?",
+  "lede": "Both recommend about the default plan: the Meridian Town home with 6 kW of rooftop solar. Tap a numbered phrase.",
+  "task": "The owner wants panels that pay for themselves over 25 years. Should the Meridian Town home install 6 kW of rooftop solar?",
   "lines": true,
   "answers": [
    { "key": "weak", "label": "Weak note", "level": "misses the Look for lines",

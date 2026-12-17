@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -148,7 +149,7 @@ window.Quarto = {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/a18-city-plan.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -171,6 +172,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -200,13 +202,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -300,6 +308,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -314,15 +323,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -383,8 +391,9 @@ window.Quarto = {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -394,14 +403,14 @@ window.Quarto = {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">How is a city or regional energy plan made?</h1>
-<p class="subtitle lead">Count Prairie City’s emissions, pick measures from a cost curve, test the plan against budget, winter peaks and who benefits, and see where the curve misleads</p>
+<p class="subtitle lead">Count Meridian City’s emissions, pick measures from a cost curve, test the plan against budget, winter peaks and who benefits, and see where the curve misleads</p>
 </div>
 
 <div>
@@ -425,8 +434,8 @@ window.Quarto = {
 
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a18-city-plan.html#learningresource", "name": "How is a city or regional energy plan made? Count Prairie City's emissions, pick measures from a cost curve, test the plan against budget, winter peaks and who benefits, and see where the curve misleads", "description": "Analyst lesson A18 of Energy Systems, Step by Step: build a city's emissions inventory by scope, set a target, pick measures from a marginal abatement cost curve, test the plan against an up-front budget, substation limits on the coldest morning and who benefits, and see where the curve misleads: interactions, order and lock-in, the baseline, static costs and measures that save money but do not happen by themselves.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT60M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["city emissions inventories by scope (GPC)", "targets", "marginal abatement cost curves", "cost per tonne avoided", "budget", "peak and distribution tests", "interactions and lock-in", "baselines", "who decides in a city plan"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a18-city-plan.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#gpc"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#marginal-abatement-cost-curve"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#abatement-cost"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#scope-1"}], "keywords": ["GPC", "Marginal abatement cost curve", "Cost per tonne avoided", "Scope 1 emissions"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"a18-city-plan","starter":null,"total":14,"code":"A18","title":"How is a city or regional energy plan made?","subtitle":"Count Prairie City's emissions, pick measures from a cost curve, test the plan against budget, winter peaks and who benefits, and see where the curve misleads","short":"A city's energy plan","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":30,"does":"Sort Prairie City's emissions into the GPC's scopes, set a 2035 target, build a plan from a cost curve of six measures, test it against an up-front budget, each district's substation on the coldest morning and who benefits, then see the curve mislead through overlaps, order, the baseline, prices and hidden costs.","outcome":"Build a city's inventory by scope, read and use a marginal abatement cost curve, test a plan against money, peaks and fairness, and name five ways the curve misleads and who decides each step of a U.S. city plan.","icon":"blueprint","form":"cards","scales":["S3"],"teaches":["city emissions inventories by scope (GPC)","targets","marginal abatement cost curves","cost per tonne avoided","budget","peak and distribution tests","interactions and lock-in","baselines","who decides in a city plan"],"lab":null,"href":"a18-city-plan.html","ready":true,"after":[{"id":"f09-city-energy","code":"F9","title":"What does a city run on, and who controls what?","short":"A city's energy","does":"Follow Prairie City's 2025 energy from the gas grid, fuels, the SPP grid and rooftop solar to homes, shops, transport, industry and a data-center campus; group it by sector; then sort who usually decides each lever (the city, the utility, the state regulator, owners or federal rules) and light up each one's part of the flows.","href":"f09-city-energy.html","ready":true},{"id":"a01-project-tea","code":"A1","title":"Is this project worth building? Cash flows, discounting and the cost of capital","short":"Is it worth building?","does":"Build a wind farm's cash flows year by year; discount them at the cost of capital; move the loan share, the rate, the life and the price; read NPV, IRR and payback; a tornado chart ranks what matters.","href":"a01-project-tea.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a18-city-plan.html#learningresource", "name": "How is a city or regional energy plan made? Count Meridian City's emissions, pick measures from a cost curve, test the plan against budget, winter peaks and who benefits, and see where the curve misleads", "description": "Analyst lesson A18 of Energy Systems, Step by Step: build a city's emissions inventory by scope, set a target, pick measures from a marginal abatement cost curve, test the plan against an up-front budget, substation limits on the coldest morning and who benefits, and see where the curve misleads: interactions, order and lock-in, the baseline, static costs and measures that save money but do not happen by themselves.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT60M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["city emissions inventories by scope (GPC)", "targets", "marginal abatement cost curves", "cost per tonne avoided", "budget", "peak and distribution tests", "interactions and lock-in", "baselines", "who decides in a city plan"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a18-city-plan.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#gpc"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#marginal-abatement-cost-curve"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#abatement-cost"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#scope-1"}], "keywords": ["GPC", "Marginal abatement cost curve", "Cost per tonne avoided", "Scope 1 emissions"]}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"a18-city-plan","starter":null,"total":14,"code":"A18","title":"How is a city or regional energy plan made?","subtitle":"Count Meridian City's emissions, pick measures from a cost curve, test the plan against budget, winter peaks and who benefits, and see where the curve misleads","short":"A city's energy plan","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":30,"does":"Sort Meridian City's emissions into the GPC's scopes, set a 2035 target, build a plan from a cost curve of six measures, test it against an up-front budget, each district's substation on the coldest morning and who benefits, then see the curve mislead through overlaps, order, the baseline, prices and hidden costs.","outcome":"Build a city's inventory by scope, read and use a marginal abatement cost curve, test a plan against money, peaks and fairness, and name five ways the curve misleads and who decides each step of a U.S. city plan.","icon":"blueprint","form":"cards","scales":["S3"],"teaches":["city emissions inventories by scope (GPC)","targets","marginal abatement cost curves","cost per tonne avoided","budget","peak and distribution tests","interactions and lock-in","baselines","who decides in a city plan"],"lab":null,"href":"a18-city-plan.html","ready":true,"after":[{"id":"f09-city-energy","code":"F9","title":"What does a city run on, and who controls what?","short":"A city's energy","does":"Follow Meridian City's 2025 energy from the gas grid, fuels, the SPP grid and rooftop solar to homes, shops, transport, industry and a data-center campus; group it by sector; then sort who usually decides each lever (the city, the utility, the state regulator, owners or federal rules) and light up each one's part of the flows.","href":"f09-city-energy.html","ready":true},{"id":"a01-project-tea","code":"A1","title":"Is this project worth building? Cash flows, discounting and the cost of capital","short":"Is it worth building?","does":"Build a wind farm's cash flows year by year; discount them at the cost of capital; move the loan share, the rate, the life and the price; read NPV, IRR and payback; a tornado chart ranks what matters.","href":"a01-project-tea.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
 <div class="lx-head" data-lesson-id="a18-city-plan" data-total="14" data-tier="analyst" data-level="L2" data-minutes="30" data-form="cards">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">A18</li></ol></nav>
@@ -441,9 +450,9 @@ window.Quarto = {
 </div>
 
 <div id="steps" class="lx-sec">
-<div class="lx-interactive lx-cards" data-learn="a18-city-plan" data-src="../assets/learn/data/a18-city-plan.json ../assets/learn/data/prairie-city.json ../assets/learn/data/e0.json ../assets/learn/data/path.json">
+<div class="lx-interactive lx-cards" data-learn="a18-city-plan" data-src="../assets/learn/data/a18-city-plan.json ../assets/learn/data/meridian-city.json ../assets/learn/data/e0.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
-<p class="lx-eyebrow">Prairie City's cost curve, 2026 to 2035: six measures, each alone, cheapest first</p>
+<p class="lx-eyebrow">Meridian City's cost curve, 2026 to 2035: six measures, each alone, cheapest first</p>
 
 <table class="lx-facts a18-fb caption-top table">
 <thead>
@@ -500,7 +509,7 @@ window.Quarto = {
 <p class="lx-hint">With JavaScript on, you sort the inventory, set a target, build the plan from the curve and test it.</p>
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Prairie City is fictional; its numbers are illustrative.</b> Its inventory, districts, days, prices and household groups are the course's shared Prairie City data, anchored to Wichita and Kansas.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Meridian City is fictional; its numbers are illustrative.</b> Its inventory, districts, days, prices and household groups are the course's shared Meridian City data, anchored to Wichita and Kansas.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Real costs, one price year.</b> Equipment from <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/RDM_Assumptions.pdf">EIA</a> (2022 dollars), shops and offices from LBNL (2012), weatherization from ORNL (2008). All are in 2025 dollars, converted with BEA's <span class="lx-term" data-term="gdp-deflator">GDP deflator</span> (<a href="https://apps.bea.gov/iTable/?reqid=19&amp;step=3&amp;isuri=1&amp;1921=survey&amp;1903=13&amp;1904=2022&amp;1905=2026&amp;1906=a&amp;1911=0">NIPA Table 1.1.9</a>).</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Money and CO₂.</b> A 4% real rate, as in lessons 7 and 13; energy at Kansas's 2025 retail prices. Grid electricity at eGRID2023's SPP North rate plus 5% wire losses; rooftop solar used on site has none.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Set for teaching.</b> Each measure's potential by 2035, two lives (weatherization 20 years, shops 12), the two cleaner grids, the program's 40% share and who takes part.</span></p>
@@ -536,9 +545,9 @@ window.Quarto = {
 <ul>
 <li><strong>The standard.</strong> The Global Protocol for Community-Scale Greenhouse Gas Emission Inventories (GPC), by WRI, C40 Cities and ICLEI, final version December 2014.</li>
 <li><strong>Scopes</strong> (Table 3.2, p.&nbsp;31). Scope 1: sources inside the city boundary. Scope 2: grid-supplied electricity, heat, steam or cooling used inside it. Scope 3: other emissions outside the boundary caused by activities inside it.</li>
-<li><strong>Rooftop solar.</strong> Power from panels used where they stand is not grid-supplied, so Prairie City’s scope 2 leaves it out: the homes’ and businesses’ electricity less their rooftop share.</li>
+<li><strong>Rooftop solar.</strong> Power from panels used where they stand is not grid-supplied, so Meridian City’s scope 2 leaves it out: the homes’ and businesses’ electricity less their rooftop share.</li>
 <li><strong>Two reporting levels</strong> (Box 4.1, p.&nbsp;36). BASIC: scopes 1 and 2 of stationary energy and transport, and waste. BASIC+ adds industrial processes (IPPU), agriculture and land, trips across the boundary, and losses on the wires.</li>
-<li><strong>Prairie City’s subtotals.</strong> Scopes 1 and 2: 2,701,349 t. With the losses (scope 3): 2,765,472 t, the inventory the targets use.</li>
+<li><strong>Meridian City’s subtotals.</strong> Scopes 1 and 2: 2,701,349 t. With the losses (scope 3): 2,765,472 t, the inventory the targets use.</li>
 <li><strong>Not BASIC or BASIC+.</strong> They count CO₂ only (the GPC asks for seven gases, p.&nbsp;30), leave out waste and do not split out the fertilizer plant’s feedstock: teaching subtotals, not GPC reporting totals.</li>
 <li><strong>Farm machinery.</strong> Tractors and other farm machinery go under stationary energy, agriculture (Table 6.5, p.&nbsp;62), not transport.</li>
 <li><strong>Feedstock.</strong> Fossil fuel used as a feedstock, like the gas the fertilizer plant turns into hydrogen, goes under IPPU (p.&nbsp;56). This data does not split it from the gas the plant burns.</li>
@@ -566,7 +575,7 @@ window.Quarto = {
 <li><strong>Rules a curve cannot hold.</strong> The heat balance links weatherization and heat pumps; each district’s highest hour must stay under its substation limit; the up-front money must fit a budget; the cut must reach the target.</li>
 <li><strong>The goal.</strong> The least net annual cost that meets every rule.</li>
 <li><strong>Overlaps.</strong> A heat pump in a weatherized home saves less. A planning model must represent such overlaps explicitly; <span class="a18-ref" data-code="M12"><a href="m12-city-model.html">M12</a></span> introduces suitable formulations.</li>
-<li><strong>Next.</strong> <span class="a18-ref" data-code="M12"><a href="m12-city-model.html">M12</a></span> builds such a city energy hub, <span class="a18-ref" data-code="SB3"><a href="sb3-city-planner.html">SB3</a></span> lets you run one, and <span class="a18-ref" data-code="C3"><a href="c3-prairie-city-2040.html">C3</a></span> asks for Prairie City’s 2040 plan.</li>
+<li><strong>Next.</strong> <span class="a18-ref" data-code="M12"><a href="m12-city-model.html">M12</a></span> builds such a city energy hub, <span class="a18-ref" data-code="SB3"><a href="sb3-city-planner.html">SB3</a></span> lets you run one, and <span class="a18-ref" data-code="C3"><a href="c3-meridian-city-2040.html">C3</a></span> asks for Meridian City’s 2040 plan.</li>
 </ul>
 </div>
 </details>
@@ -593,7 +602,7 @@ window.Quarto = {
 <div class="lx-qq" data-id="grid" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “A city decides its own electricity emissions.”</p>
 <ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul>
-<details class="lx-answer"><summary>Answer</summary><p>Myth. Prairie City's 1,282,744 t of scope 2 follow the regional grid's rate. In step 8 the much cleaner grid alone cuts 830,161 t a year of scope 2 and the losses' scope 3.</p><p>Cities influence demand, and some run their own utility, as Los Angeles does; the regional supply's emissions involve utilities, markets and public policy.</p></details>
+<details class="lx-answer"><summary>Answer</summary><p>Myth. Meridian City's 1,282,744 t of scope 2 follow the regional grid's rate. In step 8 the much cleaner grid alone cuts 830,161 t a year of scope 2 and the losses' scope 3.</p><p>Cities influence demand, and some run their own utility, as Los Angeles does; the regional supply's emissions involve utilities, markets and public policy.</p></details>
 </div>
 <div class="lx-qq" data-id="negative" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “A measure below zero on the curve will happen by itself, because it saves money.”</p>
@@ -606,7 +615,7 @@ window.Quarto = {
 <details class="lx-answer"><summary>Answer</summary><p>Myth. With the starting settings, the six bars add to 164,692 t alone; together they cut 150,854 t. Heat pumps and condensing furnaces compete for the same furnaces, and weatherized homes need less heat.</p></details>
 </div>
 <div class="lx-qq" data-id="solar" data-answer="myth">
-<p class="lx-qtext">Myth or fact? “New rooftop solar substantially lowers Prairie City's highest hour.”</p>
+<p class="lx-qtext">Myth or fact? “New rooftop solar substantially lowers Meridian City's highest hour.”</p>
 <ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul>
 <details class="lx-answer"><summary>Answer</summary><p>Myth, here. On the eight representative days, each district's highest hour is 07:00 on the cold design day, before the sun is up enough: 60 MW of new panels lower it by under 0.1 MW.</p></details>
 </div>
@@ -684,7 +693,7 @@ window.Quarto = {
 <li>Cochran, J., Denholm, P. and others (2021). <a href="https://docs.nlr.gov/docs/fy21osti/79444-ES.pdf">LA100: The Los Angeles 100% Renewable Energy Study, Executive Summary</a>. NREL/TP-6A20-79444-ES, March 2021, pp. 1 and 20.</li>
 <li>NYC Department of Buildings (2026). Local Law 97: 2024 Compliance and Reporting Rates, pp. 1-4 (nyc.gov; no link).</li>
 <li>BEA. <a href="https://apps.bea.gov/iTable/?reqid=19&amp;step=3&amp;isuri=1&amp;1921=survey&amp;1903=13&amp;1904=2022&amp;1905=2026&amp;1906=a&amp;1911=0">NIPA Table 1.1.9, Implicit Price Deflators for GDP</a>: 2008 88.013, 2012 93.185, 2022 118.026, 2025 128.893 (read through FRED series A191RD3A086NBEA, last updated 30 September 2026).</li>
-<li>Prairie City's data: Census QuickFacts, NOAA normals, EIA prices and CO₂ coefficients, EPA eGRID2023, RECS 2020 and DOE's LEAD tool, as listed in the course's Prairie City file.</li>
+<li>Meridian City's data: Census QuickFacts, NOAA normals, EIA prices and CO₂ coefficients, EPA eGRID2023, RECS 2020 and DOE's LEAD tool, as listed in the course's Meridian City file.</li>
 <li>Earlier lessons: <a href="a01-project-tea.html">A1</a> (a project's cash flows and the capital recovery factor), <a href="a10-emissions-questions.html">A10</a> (inventories against consequences), <a href="12-trade-offs.html">lesson 12</a> (cost against CO₂).</li>
 </ul>
 </div>
@@ -692,7 +701,7 @@ window.Quarto = {
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20How%20is%20a%20city%20or%20regional%20energy%20plan%20made?">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20How%20is%20a%20city%20or%20regional%20energy%20plan%20made?">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1279,15 +1288,50 @@ window.Quarto = {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1366,7 +1410,8 @@ window.Quarto = {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1375,8 +1420,69 @@ window.Quarto = {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1390,6 +1496,7 @@ window.Quarto = {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1552,44 +1659,54 @@ window.Quarto = {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1688,11 +1805,14 @@ window.Quarto = {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

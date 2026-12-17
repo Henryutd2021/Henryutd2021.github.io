@@ -1,6 +1,6 @@
 // grid-operator.js — Lesson 0, "Be the grid operator for a day" (play-first form).
 //
-// Data: assets/learn/data/town.json (Prairie Town's fleet and the lesson's scenario; illustrative) and
+// Data: assets/learn/data/town.json (Meridian Town's fleet and the lesson's scenario; illustrative) and
 // assets/learn/data/town_year.json (every hour of 2025 on the Southwest Power Pool grid, from EIA-930, as shapes).
 // prepare() cuts the scenario's local day out of the year (index i = the hour ending at start_utc + i; local time =
 // UTC + utcOffsetHours) and scales it to the town: demand = shape x demandPeakMW, wind and solar = shape x farm size,
@@ -8,7 +8,7 @@
 // controls' step, so a careful player can balance exactly. Hours where solar dips well below both neighbors (a real
 // passing cloud) get a cloud shade for the scene.
 //
-// Toy model (Prairie Town is fictional). One day in 24 hourly steps. The nuclear plant runs flat. The reader sets two
+// Toy model (Meridian Town is fictional). One day in 24 hourly steps. The nuclear plant runs flat. The reader sets two
 // gas plants: a combined-cycle plant (may change at most `ramp` MW from one hour to the next) and a peaker (no ramp
 // limit). Settling an hour:
 //   available A = nuclear + wind + solar + cc + peaker
@@ -161,7 +161,7 @@
   // 06:00: demand climbs (237 -> 253 MW, from the day's data; the test checks it). Where must the extra power come from?
   var MORNING = {
     options: [{ value: "saved", label: "Power saved overnight" }, { value: "wires", label: "Power held in the wires" }, { value: "plants", label: "Plants, this same hour" }],
-    feedback: { saved: "Prairie Town has no [[energy-storage|storage]], so nothing was saved. Real grids store some, in batteries for example (lesson 9).",
+    feedback: { saved: "Meridian Town has no [[energy-storage|storage]], so nothing was saved. Real grids store some, in batteries for example (lesson 9).",
                 wires: "Wires carry power but hold almost none of it.",
                 plants: "With no storage, plants must make the extra power in the same hour it is used." }
   };
@@ -407,11 +407,11 @@
       title: "The ideas, and how they connect", lede: "Tap an idea to see what it means and where it appeared in your shift.", groups: GROUPS,
       cols: 4, rows: 4, colsN: 3, rowsN: 5, sel: "balance",
       nodes: [
-        { id: "power", g: "units", label: "Power (MW)", lines: ["Power", "(MW)"], at: [0, 0], atN: [0, 0], text: "How fast electricity is made or used, right now. On this day Prairie Town peaks at " + maxD + " MW, at " + F2.hh(peakH) + ".", game: "Every MW label in the scene." },
+        { id: "power", g: "units", label: "Power (MW)", lines: ["Power", "(MW)"], at: [0, 0], atN: [0, 0], text: "How fast electricity is made or used, right now. On this day Meridian Town peaks at " + maxD + " MW, at " + F2.hh(peakH) + ".", game: "Every MW label in the scene." },
         { id: "frequency", g: "bal", label: "Frequency (Hz)", lines: ["Frequency", "(Hz)"], at: [1.6, 0], atN: [1, 0], text: "The alternating voltage completes 60 cycles each second, and generators turn in step with it. Too little power slows them; too much speeds them up.", game: "The dial next to the beam, an illustrative indicator." },
         { id: "rules", g: "choice", label: "Rules", at: [2.95, 0], atN: [2, 0], text: "What can't be broken: supply equals demand, plant sizes, ramp limits.", game: "Blackouts, the ends of each slider, the shaded band.", later: later },
         { id: "energy", g: "units", label: "Energy (MWh)", lines: ["Energy", "(MWh)"], at: [0, 1], atN: [0, 1], text: "Power kept up over time: " + f.nuclear.mw + " MW for one hour is " + f.nuclear.mw + " MWh.", game: "Your cost tally adds up MWh × $/MWh, hour by hour." },
-        { id: "balance", g: "bal", label: "Balance", at: [1.6, 1], atN: [1, 1], text: "Supply must equal demand at every moment. Prairie Town has no storage; real grids also use some, such as batteries (lesson 9).", game: "The level beam, and the 06:00 question." },
+        { id: "balance", g: "bal", label: "Balance", at: [1.6, 1], atN: [1, 1], text: "Supply must equal demand at every moment. Meridian Town has no storage; real grids also use some, such as batteries (lesson 9).", game: "The level beam, and the 06:00 question." },
         { id: "demand", g: "bal", label: "Demand", at: [2.95, 1], atN: [2, 1], text: "The power everyone in town uses this hour. On a hot day it peaks in the late afternoon.", game: "The lit windows, and the dark bar on the right of the beam." },
         { id: "goal", g: "choice", label: "Goal", at: [0, 2], atN: [0, 2], text: "What the operator keeps as low as possible: running cost, and here also CO₂.", game: "The cost and CO₂ stars.", later: later },
         { id: "decisions", g: "choice", label: "Decisions", at: [0.78, 2], atN: [1, 4], text: "What the operator chooses: each gas plant's output, every hour.", game: "48 numbers: two sliders times 24 hours.", later: later },

@@ -4,7 +4,7 @@
 //
 // Data (data-src): a17-physical-feasibility.json (this lesson's illustrative line, feeder, ramp and inertia settings, the
 // voltage band with its source, the real-world anchors), m01-dispatch-to-lmp.json (M1's day and its precomputed 12:00
-// dispatch with the Ridge–Town limit at 110 MW), 03-balancing.json (lesson 3's Plains Grid) and path.json (lesson links).
+// dispatch with the Ridge–Town limit at 110 MW), 03-balancing.json (lesson 3's Meridian Grid) and path.json (lesson links).
 //
 // Closed-form first estimates only; no power flow is solved beyond M1's DC flows on three buses:
 //   apparent power   S = sqrt(P^2 + Q^2) (MVA); current in each wire of a three-phase line I = S / (sqrt(3) V) (A,
@@ -203,7 +203,7 @@
       estimate: "The gauge shows a first estimate. Within " + B.margin.toFixed(2) + " per unit of a limit only an [[ac-power-flow|AC check]], a calculation of voltages and reactive power as well as MW, can decide.",
       ac: "The AC check solves this feeder's alternating-current equations exactly for one load at its far end, the substation held at " + F.vSub.toFixed(2) + " per unit: still a model, with its own assumptions.",
       noon: "Same feeder: the substation holds " + F.vSub.toFixed(2) + " per unit, set for the evening peak. Load at noon: " + fmtN(F.noonLoadMW, 1) + " MW at a power factor of " + F.loadPF.toFixed(2) + " (illustrative).",
-      ramp: "The gas plant can change its output by at most " + A.ramp.limitMWh + " MW from one hour to the next (lesson 0's town, illustrative). Day: " + M1.day.label + ", Southwest Power Pool shapes scaled to Prairie Town.",
+      ramp: "The gas plant can change its output by at most " + A.ramp.limitMWh + " MW from one hour to the next (lesson 0's town, illustrative). Day: " + M1.day.label + ", Southwest Power Pool shapes scaled to Meridian Town.",
       sketch: "A sketch of the first second: the starting slope held, before load relief and governors bend the line (lesson 3).",
       inverters: "Assumed responses, not guarantees: a real inverter's help depends on its controls, its spare power and its current limits.",
       stored: function (E) { return "Stored energy: " + E + " GW·s, from the last step."; }
@@ -252,7 +252,7 @@
       ["Voltage drop", "A " + F.kV + " kV feeder, " + F.km + " km long (illustrative): a first estimate puts its far end below " + B.lo.toFixed(2) + " per unit (" + B.volts[0] + " V of " + B.nominalV + " V) above " + fmtN(evL, 1) + " MW of evening load. An AC check puts that limit near " + fmtN(acEveningLimit(F, B.lo), 1) + " MW."],
       ["Hosting capacity", "At noon (" + fmtN(F.noonLoadMW, 1) + " MW of load), a first estimate puts the far end over " + B.hi.toFixed(2) + " per unit (" + B.volts[1] + " V) above " + fmtN(h0, 1) + " MW of rooftop solar; inverters absorbing reactive power (power factor " + F.pvAbsorbPF.toFixed(2) + ") raise that to " + fmtN(h1, 1) + " MW."],
       ["A ramp", "Without M1's ramp rule the gas plant is asked to change by " + ov.map(function (c) { return signed(c.d) + " MW into " + hh(c.to); }).join(", ") + "; it can change by " + A.ramp.limitMWh + " MW an hour (illustrative)."],
-      ["Inertia", "After a " + G.tripMW + " MW trip on lesson 3's Plains Grid, frequency starts falling at " + fmtN(rocof(G, hi), 2) + " Hz per second with " + hi + " GW·s of stored rotational energy, and at " + fmtN(rocof(G, lo), 2) + " with " + lo + " GW·s."],
+      ["Inertia", "After a " + G.tripMW + " MW trip on lesson 3's Meridian Grid, frequency starts falling at " + fmtN(rocof(G, hi), 2) + " Hz per second with " + hi + " GW·s of stored rotational energy, and at " + fmtN(rocof(G, lo), 2) + " with " + lo + " GW·s."],
       ["Inertia: inverters' help", "A battery assumed to give " + G.ffrMW + " MW at once (grid-forming) halves that starting fall; one assumed to wait " + A.inertia.delayS + " s (grid-following) helps only after that. Real responses depend on controls, spare power and current limits."]
     ];
     return "<p class=\"lx-eyebrow\">Five checks a plan that balances every hour can still fail (illustrative network)</p><div class=\"lx-scroll-x\"><table class=\"lx-facts a17-fb\"><thead><tr><th scope=\"col\">Limit</th><th scope=\"col\">In this lesson</th></tr></thead><tbody>" +
@@ -375,7 +375,7 @@
     function volts(v) { return fmtN(v * B.nominalV, 1) + " V"; }
 
     function network(host, full) {
-      var net = LX.Network(host, { label: "M1's three buses at 12:00: Wind Ridge, Gas Hub and Prairie Town, joined by three lines, with each line's flow.",
+      var net = LX.Network(host, { label: "M1's three buses at 12:00: Wind Ridge, Gas Hub and Meridian Town, joined by three lines, with each line's flow.",
         buses: M1.buses.map(function (b) {
           return { id: b.id, name: b.name, short: b.short, color: b.color, at: POS[b.id],
             note: b.id === "R" ? "sends " + inj.ridge + " MW" : b.id === "G" ? "sends " + inj.gas + " MW" : "uses " + inj.demand + " MW", desc: b.id === "T" ? "uses " + inj.demand + " MW and makes " + inj.flat : null };
@@ -439,7 +439,7 @@
           paint(sl.val(), false);
           act.lxSet = function (v) { sl.set(v); paint(v, true); };
         } },
-      { text: "Down on a [[feeder|feeder]], [[voltage|voltage]] sags with distance: power drawn through the wires' resistance and [[reactance|reactance]] pulls the far end down. Raise the evening load at the far end of Prairie Town's north feeder.",
+      { text: "Down on a [[feeder|feeder]], [[voltage|voltage]] sags with distance: power drawn through the wires' resistance and [[reactance|reactance]] pulls the far end down. Raise the evening load at the far end of Meridian Town's north feeder.",
         build: function (act, api) {
           var tried = {}, box = H("div", { class: "a17-box" }, act);
           var z = ohms(F);
@@ -467,7 +467,7 @@
         build: function (act, api) { noonStep(act, api, true); } },
       { text: "Now M1's whole day on one bus, with no [[ramp-rate|ramp]] rule: the gas plant takes whatever wind, sun and the town's flat " + inj.flat + " MW plant leave. Pick an hour: what change must it make?",
         build: function (act, api) { rampStep(act, api); } },
-      { text: "A " + G.tripMW + " MW plant trips on lesson 3's Plains Grid. [[inertia|Inertia]], energy stored in spinning machines, sets how fast frequency starts to fall. Cut it, as when inverter-based plants replace spinning ones.",
+      { text: "A " + G.tripMW + " MW plant trips on lesson 3's Meridian Grid. [[inertia|Inertia]], energy stored in spinning machines, sets how fast frequency starts to fall. Cut it, as when inverter-based plants replace spinning ones.",
         build: function (act, api) { inertiaStep(act, api, false); } },
       { text: "A battery with " + G.ffrMW + " MW to spare can help. A [[grid-following|grid-following]] inverter acts on the change it measures; a [[grid-forming|grid-forming]] one holds its own voltage and can answer at once. Compare two assumed responses.",
         build: function (act, api) { inertiaStep(act, api, true); } },
@@ -610,7 +610,7 @@
       var c1 = H("div", { class: "lx-xcard" }, host);
       H("header", { class: "lx-x-head", html: "<h3>Five limits on one map</h3>" }, c1);
       H("p", { class: "lx-lede", text: "Tap a number for what each limit is, when it binds here and what the plan assumed. Your settings where you made them." }, c1);
-      map = LimitMap(c1, { items: mapItems(A, M1, G, s), sel: sel, aria: "One-line diagram: Wind Ridge and the Gas Hub feed Prairie Town over three lines; the town's substation feeds a feeder whose far end has homes and rooftop solar; a frequency dial for the whole grid. Five numbered limits sit on the line, the feeder, its far end, the gas plant and the dial." });
+      map = LimitMap(c1, { items: mapItems(A, M1, G, s), sel: sel, aria: "One-line diagram: Wind Ridge and the Gas Hub feed Meridian Town over three lines; the town's substation feeds a feeder whose far end has homes and rooftop solar; a frequency dial for the whole grid. Five numbered limits sit on the line, the feeder, its far end, the gas plant and the dial." });
       var c2 = H("div", { class: "lx-xcard" }, host), ch = solarChain(A, s);
       LX.CausalChain(c2, { title: "Cause and effect: rooftop solar at noon", links: ch.links, note: ch.note });
       var c3 = H("div", { class: "lx-xcard" }, host);

@@ -93,7 +93,7 @@
   var LX = window.LX, H = LX.H, E1 = LX.E1;
   var S = E1.makeSchema({ key: "c1", title: "C1 plan", defaults: { pd: "must", out: ["jan3"] } });
   LX.mount("c1", function (live, data, root) {
-    var P = E1.prepare(data.e1_prairie_campus), stub = null, owners = null, lastR = null;
+    var P = E1.prepare(data.e1_meridian_campus), stub = null, owners = null, lastR = null;
     var rh = document.getElementById("c1-results"), fb = rh.querySelector(".lx-fallback"); if (fb) fb.hidden = true;
     var resBox = H("div", { class: "c1-res" }, rh);
     function stubSolver() { if (!stub) return null; stub = null; return function () { return Promise.resolve({ status: "error", ok: false, message: "solver stopped (demo)" }); }; }

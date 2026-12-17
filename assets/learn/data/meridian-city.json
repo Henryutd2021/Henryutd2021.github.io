@@ -1,8 +1,8 @@
 {
  "about": {
-  "line": "Prairie City is fictional; its numbers are illustrative.",
-  "what": "Shared data of Prairie City, Learn's city-and-region scale (S3): three districts, household groups, transport, the industrial park, the data-center campus, annual energy flows by sector and carrier, representative days for hourly models, 2025 prices and emission factors. Read by F9, F11, A13, A15, A18, SB3 (engine E3), M12, C3 and CK-A; pages read these numbers and never retype them.",
-  "fictional": "Prairie City is fictional. It is anchored to the U.S. Plains (Kansas, the Southwest Power Pool), as Prairie Town and the Plains Grid are: its income and household size are close to Wichita's, its weather is Wichita's 1991-2020 normals, its prices are Kansas's (or the Midwest's) 2025 averages, and its hourly shapes are SPP's 2025 grid. Everything else is set for teaching.",
+  "line": "Meridian City is fictional; its numbers are illustrative.",
+  "what": "Shared data of Meridian City, Learn's city-and-region scale (S3): three districts, household groups, transport, the industrial park, the data-center campus, annual energy flows by sector and carrier, representative days for hourly models, 2025 prices and emission factors. Read by F9, F11, A13, A15, A18, SB3 (engine E3), M12, C3 and CK-A; pages read these numbers and never retype them.",
+  "fictional": "Meridian City is fictional. It is anchored to the U.S. Plains (Kansas, the Southwest Power Pool), as Meridian Town and the Meridian Grid are: its income and household size are close to Wichita's, its weather is Wichita's 1991-2020 normals, its prices are Kansas's (or the Midwest's) 2025 averages, and its hourly shapes are SPP's 2025 grid. Everything else is set for teaching.",
   "dollarYear": 2025,
   "built": "2026-11-07",
   "method": "Bottom-up: homes from dwellings, floor area, envelope vintage and heating fuel (RECS 2020 West North Central end uses; DOE efficiencies), commercial floor area by intensity, vehicles by household, the industrial park and the data-center campus from their sizes. Hourly: eight representative days of 2025 (weights sum to 365), temperatures from NOAA normals (two extreme days set for teaching), heat each hour as the temperature deficit below 18.3 C times each district's heat-loss rate (MW per C), heat-pump COP from lesson F3's curve, the base load spread by SPP's 2025 demand shape, wind and solar per unit of capacity from SPP's 2025 shapes scaled to EIA's 2025 monthly capacity factors. Annual flows close: every node of the Sankey balances.",
@@ -17,7 +17,7 @@
  "dataset": {
   "creator": "Honglin Li",
   "date": "2026-11-07",
-  "status": "Illustrative: Prairie City is fictional. Its prices are Kansas's (or the Midwest's) 2025 averages (EIA), its weather Wichita's 1991-2020 normals (NOAA), its hourly shapes SPP's 2025 grid (EIA-930); everything else is set for teaching.",
+  "status": "Illustrative: Meridian City is fictional. Its prices are Kansas's (or the Midwest's) 2025 averages (EIA), its weather Wichita's 1991-2020 normals (NOAA), its hourly shapes SPP's 2025 grid (EIA-930); everything else is set for teaching.",
   "source": "Built bottom-up for the course from the public sources listed in `sources`, by the method in `about.method`; the representative days and the full year follow the rules stated in `daysNote` and `fullYear`.",
   "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA and DOE data are U.S. government works in the public domain, and NOAA's 1991-2020 climate normals are listed as CC0 in NOAA's catalog record."
  },
@@ -42,7 +42,7 @@
   "households": 101410,
   "personsPerHousehold": 2.465,
   "medianIncome": 66321,
-  "medianIncomeNote": "Wichita's median household income, $64,620 in 2024 dollars (Census QuickFacts, 2020-2024), in 2025 dollars with BEA's GDP deflator (x 128.893 / 125.587). Prairie City's own bands give a median near it (groups).",
+  "medianIncomeNote": "Wichita's median household income, $64,620 in 2024 dollars (Census QuickFacts, 2020-2024), in 2025 dollars with BEA's GDP deflator (x 128.893 / 125.587). Meridian City's own bands give a median near it (groups).",
   "ami": 82000,
   "amiNote": "Set for teaching: an area median family income of $82,000 (2025 dollars), above the median household income, as HUD's area medians are. The household groups are bands of it.",
   "anchors": {
@@ -539,7 +539,7 @@
    "ksAutos2023": 766581,
    "ksTrucks2023": 1618645
   },
-  "evShareNote": "Kansas plug-in vehicles registered in 2025 (AFDC: 18,700 EVs and 7,800 plug-in hybrids) over Kansas's 2023 automobiles and trucks (FHWA, 2,385,226; heavy trucks included, so the share is a little low): about 1.1%. Prairie City counts every one as a battery EV.",
+  "evShareNote": "Kansas plug-in vehicles registered in 2025 (AFDC: 18,700 EVs and 7,800 plug-in hybrids) over Kansas's 2023 automobiles and trucks (FHWA, 2,385,226; heavy trucks included, so the share is a little low): about 1.1%. Meridian City counts every one as a battery EV.",
   "milesPerVehicle": 10917,
   "mpg": 22.8,
   "evKWhPerMile": 0.3,
@@ -631,7 +631,7 @@
   "averagePUE": 1.204,
   "cooling": "Cooling towers release heat by evaporating water, with outside air doing more of the work in cold hours; dry cooling releases heat to the outdoor air, uses little water and may need more electricity (lesson F8's two options).",
   "connection": "Its own substation on the transmission grid, not a district's.",
-  "sizeReason": "Lesson F8's Prairie Town campus is a 300 MW contract drawing a steady 240 MW. Prairie City's campus is a different, fictional place: a 150 MW contract with 120 MW of IT, large against the city (at its hottest hour it draws more than the rural fringe's peak, less than the core's or the suburbs') without dwarfing the three districts together.",
+  "sizeReason": "Lesson F8's Meridian Town campus is a 300 MW contract drawing a steady 240 MW. Meridian City's campus is a different, fictional place: a 150 MW contract with 120 MW of IT, large against the city (at its hottest hour it draws more than the rural fringe's peak, less than the core's or the suburbs') without dwarfing the three districts together.",
   "shape": "IT draws 85% of its capacity every hour; facility power = IT x PUE, PUE = 1.12 + 0.008 per C above 5 C, so hot afternoons draw the most.",
   "set": "teaching",
   "src": [
@@ -1123,7 +1123,7 @@
   "gridTPerMWh": 0.391,
   "kansasInStateLbPerMWh": 680,
   "kansasYear": 2024,
-  "gridNote": "Prairie City uses eGRID2023's SPP North rate (861.999 lb, 0.391 t of CO2 per MWh), an annual average of the subregion's plants (location-based, operating only). Lesson SB0 uses Kansas's in-state rate (680 lb per MWh generated in Kansas, 2024, EIA): a different boundary and year, not a contradiction. Hourly or marginal factors differ (case file CF6).",
+  "gridNote": "Meridian City uses eGRID2023's SPP North rate (861.999 lb, 0.391 t of CO2 per MWh), an annual average of the subregion's plants (location-based, operating only). Lesson SB0 uses Kansas's in-state rate (680 lb per MWh generated in Kansas, 2024, EIA): a different boundary and year, not a contradiction. Hourly or marginal factors differ (case file CF6).",
   "kgCO2": {
    "gasPerMMBtu": 52.91,
    "propanePerGal": 5.75,
@@ -1573,7 +1573,7 @@
   "bea-deflator": {
    "title": "NIPA Table 1.1.9, Implicit Price Deflators for Gross Domestic Product",
    "publisher": "U.S. Bureau of Economic Analysis",
-   "date": "last revised 29 Oct 2026 (via e2-plains-grid.json)",
+   "date": "last revised 29 Oct 2026 (via e2-meridian-grid.json)",
    "url": "https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&1921=survey&1903=13&1904=2022&1905=2026&1906=a&1911=0",
    "where": "2024 125.587, 2025 128.893: 2024 dollars x 1.0263 = 2025 dollars"
   },

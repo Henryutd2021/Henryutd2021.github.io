@@ -1,6 +1,6 @@
 // a20-national-scenarios.js — Lesson A20, "Why do national energy scenarios disagree?" (step cards, Analyst, D3).
 //
-// Data: assets/learn/data/prairieland.json (Prairieland's balance, fleet, demand cases, cost and fuel ranges, carbon factors,
+// Data: assets/learn/data/meridia.json (Meridia's balance, fleet, demand cases, cost and fuel ranges, carbon factors,
 // the budget and its accounting; read, never retyped), assets/learn/data/a20-national-scenarios.json (the four scenarios,
 // the screening accounting's settings, the gap tracer's groups and outputs, the sort and the real-world families) and
 // path.json.
@@ -19,15 +19,15 @@
 //     C_gas = capital and fixed O&M at the rule's capacity factor + variable O&M + fuel (domestic gas and LNG blended by
 //             2025's supply) + the carbon price x CO2 per MWh
 //     full cost of a plant = (capital x CRF(r, life) + fixed O&M) / (capacity factor x 8.76) + variable O&M, at the default
-//     discount rate; capital costs are fixed values inside Prairieland's ranges, the same in every year (no cost changes with how much is built)
+//     discount rate; capital costs are fixed values inside Meridia's ranges, the same in every year (no cost changes with how much is built)
 //   fuels: crude = oil products / (1 - refinery losses) + oil burned in plants; gas = (final + plants) / (1 - own use);
 //     coal = (final + plants) x 2025's ratio of coal mined to coal used; imports = use above 2025's domestic output
 //     (domestic supply meets demand up to its 2025 output; below it, domestic production falls: no exports)
-//   CO2 = fuels x IPCC 2006 factors (net calorific values); cumulative 2026-2050 = Prairieland's linear weights x model years
+//   CO2 = fuels x IPCC 2006 factors (net calorific values); cumulative 2026-2050 = Meridia's linear weights x model years
 //   target-seeking: the lowest whole-dollar carbon price from $0 to $300 a tonne that keeps the cumulative CO2 within the
 //     budget (bisection; cumulative CO2 never rises with the price, tested); none when even $300 does not. It is the
 //     lowest tested price under the sharing rule, not a constraint's dual value (there is no optimization here)
-//   why engine E4 (M13, SB4) does not reach Prairieland's default budget, which this accounting meets (step 7's
+//   why engine E4 (M13, SB4) does not reach Meridia's default budget, which this accounting meets (step 7's
 //     collapsed card and the no-JS block): E4's floor (its least cumulative CO2 at central demand and the most
 //     electrification) is about 2,700 Mt, recomputed by this page's test; E4 raises each sector's share in a straight line
 //     to its 2050 value, while here each sector electrifies early, up to the most a period allows. M13 reports that with
@@ -256,7 +256,7 @@
     return { lo: Math.min.apply(null, vals), hi: Math.max.apply(null, vals) };
   }
   var PREDICT = {
-    q: "These four scenarios for Prairieland end up far apart. Why?",
+    q: "These four scenarios for Meridia end up far apart. Why?",
     answer: "both",
     options: [{ value: "error", label: "Some of the modelers made mistakes" }, { value: "assume", label: "They assume different futures" },
               { value: "ask", label: "They answer different questions" }, { value: "both", label: "Both: different questions and different assumptions" }],
@@ -330,7 +330,7 @@
       path: m13 + " reports that with this page's electrification path in its place, that model's best falls to " + wp + ", below the budget. The two models also differ in other ways.",
       lineHead: "Why " + m13 + " disagrees.", line: "Its least CO₂ for 2026–2050 is " + fl + ", above the " + bud + " budget; M13 reports " + wp + " when this page's earlier electrification replaces its straight line." };
   }
-  // reference budgets: Prairieland's presets, listed (the slider has no preset buttons)
+  // reference budgets: Meridia's presets, listed (the slider has no preset buttons)
   function refBudgets(P) {
     return "Reference budgets, arithmetic on 2025's emissions and not a fair share: " + P.budget.presets.map(function (p) { return p.label.charAt(0).toLowerCase() + p.label.slice(1) + ", " + fmtN(p.mt, 0) + " Mt"; }).join("; ") + ".";
   }
@@ -346,8 +346,8 @@
   var TERMS = "[[lng|LNG]] is liquefied natural gas, shipped in; a [[carbon-price|carbon price]] charges each tonne of CO₂ emitted; [[electrification|electrification]] switches heating, driving and industry from fuel to electricity.";
   // the units, each where it first appears: Mt in step 1, GJ in step 2's table, TWh and PJ in step 5; all four in the no-JS block
   var UNITS = {
-    mt: "Mt is a million tonnes; the chart counts the CO₂ from the fuel Prairieland burns each year.",
-    gj: "Gas and LNG in $ per GJ, a gigajoule (a billion joules); clean plants' capital costs as a level of Prairieland's ranges.",
+    mt: "Mt is a million tonnes; the chart counts the CO₂ from the fuel Meridia burns each year.",
+    gj: "Gas and LNG in $ per GJ, a gigajoule (a billion joules); clean plants' capital costs as a level of Meridia's ranges.",
     energy: "Electricity is counted in [[terawatt-hour|TWh]] and fuels in [[petajoule|PJ]]; both measure energy, and 1 TWh = 3.6 PJ.",
     all: "Units: Mt is a million tonnes of CO₂; TWh and PJ measure energy (1 TWh = 3.6 PJ); fuel prices are in $ per GJ (1 PJ = a million GJ). LNG is liquefied natural gas, shipped in."
   };
@@ -362,7 +362,7 @@
   // the no-JS block: the units, the four groups of assumptions in one table, the results in another, then the ideas
   function staticFallback(P) {
     var line = P.PL.about.line, T = rowsTable(P), th = function (t) { return "<th scope=\"col\">" + t + "</th>"; };
-    return "<p class=\"lx-eyebrow\">The idea in two tables: four scenarios for Prairieland, one accounting</p>" +
+    return "<p class=\"lx-eyebrow\">The idea in two tables: four scenarios for Meridia, one accounting</p>" +
       "<p class=\"lx-hint\">" + UNITS.all + "</p>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table a20-fbt\"><caption class=\"lx-hint\">The assumptions, in four groups. " + line + "</caption>" +
       "<thead><tr>" + th("Scenario") + th("Kind") + P.D.groups.map(function (g) { return th(g.label); }).join("") + "</tr></thead><tbody>" +
@@ -420,7 +420,7 @@
     var g = GROUPS.slice().sort(function (x, y) { return (av.hi[y] - av.lo[y]) - (av.hi[x] - av.lo[x]); })[0];
     var items = [
       ["Two kinds of question", "Exploratory scenarios ask what happens if their assumptions hold; a target-seeking one asks what it would take to meet a goal."],
-      ["The spread is information", "Prairieland's four end 2050 between " + outFmt(P, "co2", sp.lo) + " and " + outFmt(P, "co2", sp.hi) + " of CO₂; none of them is a forecast."],
+      ["The spread is information", "Meridia's four end 2050 between " + outFmt(P, "co2", sp.lo) + " and " + outFmt(P, "co2", sp.hi) + " of CO₂; none of them is a forecast."],
       ["Gaps have causes", "From Announced plans to Gas boom, the four groups alone add up to " + outSigned(P, "co2", al.sum) + " against a real gap of " + outSigned(P, "co2", al.gap) + "."],
       ["Order matters", "Swapping " + grp(P, g).label.toLowerCase() + " adds " + outSigned(P, "co2", av.lo[g]) + " to " + outSigned(P, "co2", av.hi[g]) + ", depending on the order; its average over the " + av.orders + " orders is " + outSigned(P, "co2", av.avg[g]) + "."],
       ["The carbon price is an output", "The Budget pathway fixes its " + fmtN(B.target.budget, 0) + " Mt budget and assumes the fastest electrification allowed; the page then searches for the lowest carbon price that meets the budget: " + usdT(B.target.price) + "."]
@@ -456,7 +456,7 @@
   function bold(t) { return LX.rich(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
   LX.mount("national-scenarios", function (live, data, root) {
-    var PL = data.prairieland, D = data[KEY], PATH = data.path, P = prepare(PL, D), LINE = PL.about.line;
+    var PL = data.meridia, D = data[KEY], PATH = data.path, P = prepare(PL, D), LINE = PL.about.line;
     var S = { pair: 0, out: "co2", mode: "fwd", budget: budgetOf(P, scOf(P, "budget")), cheap: false, pace: "fast", pick: "current",
               rule: { gas: PL.costs.fuels.gas.def, lng: PL.costs.fuels.lng.def, price: 0, level: "def" } };
     var saved = LX.store.get("a20");
@@ -491,7 +491,7 @@
       Pl.render({ x: { min: P.base, max: P.years[P.years.length - 1], ticks: P.years.map(function (t) { return [t, String(t)]; }), ticksN: [[2025, "2025"], [2035, "2035"], [2050, "2050"]] },
         y: { min: 0, max: Math.ceil(mx / 50) * 50, step: 50, fmt: function (v) { return fmtN(v); }, unit: "Mt CO₂ a year" }, height: 250, heightN: 220, lines: lines,
         legend: list.map(function (R) { return { label: R.sc.name + " (" + kindWord(R.sc) + ")", color: R.sc.color, dash: R.sc.kind === "target" ? "6 4" : null }; }),
-        aria: "Prairieland's CO₂ in four scenarios, 2025 to 2050: " + list.map(function (R) { return R.sc.name + " " + outFmt(P, "co2", R.out.co2) + " in 2050"; }).join("; ") + ".",
+        aria: "Meridia's CO₂ in four scenarios, 2025 to 2050: " + list.map(function (R) { return R.sc.name + " " + outFmt(P, "co2", R.out.co2) + " in 2050"; }).join("; ") + ".",
         text: { head: ["Year"].concat(list.map(function (R) { return R.sc.name; })), rows: P.years.map(function (t) { return [String(t)].concat(list.map(function (R) { return fmtN(R.Y[t].co2, 1); })); }), note: "Mt CO₂ a year; model years only. " + LINE } });
     }
     function bars(Pl, o, items, title) {
@@ -514,7 +514,7 @@
     }
 
     var steps = [
-      { text: "Four scenarios for Prairieland's CO₂ to 2050, built on one data set and one accounting. Before you look closer: why do they end so far apart?",
+      { text: "Four scenarios for Meridia's CO₂ to 2050, built on one data set and one accounting. Before you look closer: why do they end so far apart?",
         build: function (act, api) {
           var list = D.scenarios.map(function (s) { return scenario(P, s.key); });
           var Pl = LX.Plot(H("div", null, act), { text: "Text version of the chart", legend: true });
@@ -560,7 +560,7 @@
           var g = LX.Slider(act, { label: "Domestic gas", color: "var(--lx-cc)", min: F.gas.lo, max: F.gas.hi, step: gridStep(F.gas), value: S.rule.gas, fmt: function (v) { return "$" + fmtN(v, 2) + " per GJ"; }, onChange: function (v) { S.rule.gas = v; paint(); } });
           LX.Slider(act, { label: "LNG", color: "var(--lx-cc)", min: F.lng.lo, max: F.lng.hi, step: gridStep(F.lng), value: S.rule.lng, fmt: function (v) { return "$" + fmtN(v, 2) + " per GJ"; }, onChange: function (v) { S.rule.lng = v; paint(); } });
           LX.Slider(act, { label: "Carbon price (illustrative)", color: "var(--lx-tier-5)", min: 0, max: D.rule.priceMax, step: 5, value: S.rule.price, fmt: usdT, onChange: function (v) { S.rule.price = v; paint(); } });
-          seg(act, "Wind, solar, battery and firm-plant capital costs (fixed values in Prairieland's ranges)", [["lo", "Low end"], ["def", "Default"], ["hi", "High end"]], S.rule.level, function (k) { S.rule.level = k; paint(); });
+          seg(act, "Wind, solar, battery and firm-plant capital costs (fixed values in Meridia's ranges)", [["lo", "Low end"], ["def", "Default"], ["hi", "High end"]], S.rule.level, function (k) { S.rule.level = k; paint(); });
           notes(act, ruleNotes(P));
           paint();
           demo[3] = function () { g.set(F.gas.hi, true); };
@@ -663,7 +663,7 @@
         rows: rows });
       var cb = scenario(P, "current"), gbR = scenario(P, "gasboom"), Cc = cb.C, Cg = gbR.C;
       LX.CausalChain(H("div", { class: "lx-xcard" }, xhost), { title: "Cause and effect: cheap gas in the Gas boom",
-        links: [{ title: "Gas and LNG are cheaper", text: "Both at the low ends of Prairieland's ranges.", value: "$" + fmtN(Cc.blend, 2) + " → $" + fmtN(Cg.blend, 2) + " per GJ" },
+        links: [{ title: "Gas and LNG are cheaper", text: "Both at the low ends of Meridia's ranges.", value: "$" + fmtN(Cc.blend, 2) + " → $" + fmtN(Cg.blend, 2) + " per GJ" },
                 { title: "New gas power is cheaper", text: "Fuel is most of a combined cycle's full cost.", value: usdMWh(Cc.gas) + " → " + usdMWh(Cg.gas) },
                 { title: "Less new power is clean", text: "The sharing rule moves new power toward the cheaper option.", value: pct(Cc.share) + " → " + pct(Cg.share) },
                 { title: "More CO₂ and more LNG", text: "With fast demand growth and dearer clean plants too.", value: outFmt(P, "co2", cb.out.co2) + " → " + outFmt(P, "co2", gbR.out.co2) + " in 2050" }],
@@ -677,9 +677,9 @@
         traces: [{ label: "Announced → Gas boom", path: ["q", "bd", "one", "ord", "rep"], text: orderLine(P, "announced", "gasboom", "co2", "avg") },
                  { label: "Current → Budget", path: ["q", "lev", "bd", "one", "ord", "rep"], text: readSaw(P) }], sel: 0 });
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where these scenarios hold",
-        holds: ["Prairieland, a fictional nation, in 2025 dollars, with its own data;", "existing plants run as in 2025 until they retire, unless a carbon price closes them;", "new power shared by full costs per MWh, with fixed costs the same in every year;", "domestic oil and gas meeting demand up to their 2025 output, imports beyond it, no exports."],
+        holds: ["Meridia, a fictional nation, in 2025 dollars, with its own data;", "existing plants run as in 2025 until they retire, unless a carbon price closes them;", "new power shared by full costs per MWh, with fixed costs the same in every year;", "domestic oil and gas meeting demand up to their 2025 output, imports beyond it, no exports."],
         leaves: ["Balance over [[time-slice|time slices]], storage, transmission between regions and hourly checks of selected years: the pathway model of [[lesson:m13-national-pathway|M13]] adds them;", "adequacy judged over many weather years and plant outages: lesson [[lesson:a05-adequacy|A5]];", "end-use equipment costs, behavior and prices that respond to demand;", "methane and other gases, and removals;", "probabilities: this lesson assigns none, so it cannot say which scenario is more likely."],
-        source: "Accounting: this page's screening model. Data: Prairieland (course data); costs from EIA's AEO2026 assumptions." });
+        source: "Accounting: this page's screening model. Data: Meridia (course data); costs from EIA's AEO2026 assumptions." });
     }
     paintExplain();
 

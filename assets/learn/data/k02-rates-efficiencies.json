@@ -19,5 +19,5 @@
     "as_of": "checked 3 November 2026"
   },
   "batteryNote": "The 85% round trip is lesson 13's battery (NREL's 2025 battery cost study, in 13-capstone.json). Lesson 9's illustrative battery uses 80%, near the 82% EIA measured for U.S. utility-scale batteries in 2019 (batteryBenchmark).",
-  "co2Note": "CO2 per MWh is heat rate x EIA's 52.91 kg CO2 per MMBtu of natural gas, as lessons 12 and 13 compute it: operating emissions at the plant only. Lesson 0's Prairie Town fleet uses a rounded illustrative 0.37 t per MWh for its combined-cycle plant."
+  "co2Note": "CO2 per MWh is heat rate x EIA's 52.91 kg CO2 per MMBtu of natural gas, as lessons 12 and 13 compute it: operating emissions at the plant only. Lesson 0's Meridian Town fleet uses a rounded illustrative 0.37 t per MWh for its combined-cycle plant."
 }

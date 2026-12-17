@@ -2,7 +2,7 @@
 //
 // Data: assets/learn/data/town_days.json (named real days) and town_year.json (all 8,760 hours of 2025) on the Southwest
 // Power Pool grid, from EIA-930, as shapes in thousandths of SPP's 2025 peak hour; assets/learn/data/02-demand.json (which
-// days and week to show, the slider ranges, sourced anchors). Prairie Town's demand = shape x town_peak_mw (450 MW, the
+// days and week to show, the slider ranges, sourced anchors). Meridian Town's demand = shape x town_peak_mw (450 MW, the
 // scale lesson 0 uses: its highest hour of 2025 is 450 MW). A hypothetical solar farm of S MW follows SPP's real solar
 // shape for the chosen day (shape = output / SPP's 2025 maximum solar hour).
 //
@@ -140,7 +140,7 @@
   function fallbackSVG(Wd) {
     var W = 720, Hh = 270, l = 46, r = 12, t = 14, b = 30, iw = W - l - r, ih = Hh - t - b, yMax = 500;
     var x = function (i) { return (l + (i + 0.5) / 24 * iw).toFixed(1); }, y = function (v) { return (t + ih - v / yMax * ih).toFixed(1); };
-    var s = '<svg viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-labelledby="t2-static-title">\n<title id="t2-static-title">Prairie Town\'s demand on two real days of 2025. ' +
+    var s = '<svg viewBox="0 0 ' + W + " " + Hh + '" role="img" aria-labelledby="t2-static-title">\n<title id="t2-static-title">Meridian Town\'s demand on two real days of 2025. ' +
       Wd.summer.label + ": one hump, from " + Math.round(Wd.s.min) + " MW at " + hh(Wd.s.tmin) + " to " + Math.round(Wd.s.max) + " MW at " + hh(Wd.s.tmax) + ". " +
       Wd.winter.label + ": two humps, " + Math.round(Wd.w.am) + " MW at " + hh(Wd.w.tam) + " and " + Math.round(Wd.w.pm) + " MW at " + hh(Wd.w.tpm) + ".</title>\n<g>";
     for (var v = 0; v <= yMax; v += 100) s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--lx-line)"/><text x="' + (l - 6) + '" y="' + (+y(v) + 4).toFixed(1) + '" text-anchor="end" font-size="13" fill="var(--lx-ink-3)">' + v + "</text>";
@@ -242,7 +242,7 @@
     }
     function label() {
       var s = st.p >= 1 ? "Load-duration curve: the 8,760 hours of 2025 sorted from " + num(Wd.peak) + " MW down to " + num(Wd.sorted[Wd.n - 1]) + " MW." :
-        "Prairie Town's demand in every hour of 2025, one dot per hour, by date: highest in July and August, a second winter season, lowest in spring and autumn.";
+        "Meridian Town's demand in every hour of 2025, one dot per hour, by date: highest in July and August, a second winter season, lowest in spring and autumn.";
       if (st.month >= 0) s += " " + MONTH[st.month] + " highlighted.";
       if (st.thr != null) s += " " + num(hoursAbove(Wd, st.thr)) + " hours above " + num(st.thr) + " MW" + (st.p >= 1 ? "; the energy above the line is shaded." : ".");
       return s;
@@ -294,8 +294,8 @@
     // the charts, built once and moved into each step that needs them
     var dayChart = hourly(H("div"), {
       n: function () { return 24; }, yMax: niceUp(Wd.PK),
-      title: function () { return "Prairie Town's demand, hour by hour"; },
-      label: function () { return "Prairie Town's demand on " + Wd.summer.label + (showWinter ? " and " + Wd.winter.label : "") + "; peak " + num(Wd.s.max) + " MW at " + hh(Wd.s.tmax) + "."; },
+      title: function () { return "Meridian Town's demand, hour by hour"; },
+      label: function () { return "Meridian Town's demand on " + Wd.summer.label + (showWinter ? " and " + Wd.winter.label : "") + "; peak " + num(Wd.s.max) + " MW at " + hh(Wd.s.tmax) + "."; },
       series: function () { return [{ label: Wd.winter.label, color: "var(--lx-wind)", values: Wd.winter.demand, hidden: !showWinter }, { label: Wd.summer.label, color: "var(--lx-cc)", values: Wd.summer.demand, area: 0.12 }]; },
       xticks: function () { return [0, 6, 12, 18, 24].map(function (h) { return { at: h, label: h === 24 ? "24:00" : hh(h) }; }); },
       marks: function () {
@@ -309,7 +309,7 @@
     var weekChart = hourly(H("div"), {
       n: function () { return Wd.weeks[wk].idx.length; }, yMax: niceUp(Wd.PK),
       title: function () { return "Week " + (wk + 1) + " of " + Wd.weeks.length + ": " + weekLabel(Wd, wk) + " 2025"; },
-      label: function () { var s = weekStats(Wd, wk); return "Prairie Town's demand, week of " + weekLabel(Wd, wk) + " 2025: from " + num(s.min) + " to " + num(s.max) + " MW; the weekend is shaded."; },
+      label: function () { var s = weekStats(Wd, wk); return "Meridian Town's demand, week of " + weekLabel(Wd, wk) + " 2025: from " + num(s.min) + " to " + num(s.max) + " MW; the weekend is shaded."; },
       series: function () { return [{ label: "Demand", color: "var(--lx-demand)", values: Wd.weeks[wk].idx.map(function (i) { return Wd.dem[i]; }), area: 0.1 }]; },
       shade: function () { var ix = Wd.weeks[wk].idx, a = ix.findIndex(function (i) { return Wd.C.dow[i] === 5; }); return [[a, ix.length, "Weekend"]]; },
       xticks: function () { return weekTicks(Wd, wk); },
@@ -337,13 +337,13 @@
     function attach(act, c) { act.appendChild(c.el); requestAnimationFrame(function () { (c.render || c.draw)(); }); }
     var s0 = duck(Wd, 0), s200 = duck(Wd, D.solar.target);
     var steps = [
-      { text: Wd.summer.label + " was the busiest day of the year on the Southwest Power Pool, the real grid whose shapes Prairie Town follows. When did its [[demand|demand]] peak?",
+      { text: Wd.summer.label + " was the busiest day of the year on the Southwest Power Pool, the real grid whose shapes Meridian Town follows. When did its [[demand|demand]] peak?",
         build: function (act, api) {
           LX.Predict(act, { id: "t2-peak", options: D.predict.options.map(function (h) { return { value: String(h), label: h === 12 ? "Around noon" : "Around " + hh(h) }; }),
             lockText: "Locked in. The next step shows the real day.", onPick: function (v) { guess = v; keep("guess", v); api.done(); } });
           if (guess) api.done();
         } },
-      { text: "Here is that day, scaled to Prairie Town. Now add a cold winter day, " + Wd.winter.label + ", and compare the two shapes.",
+      { text: "Here is that day, scaled to Meridian Town. Now add a cold winter day, " + Wd.winter.label + ", and compare the two shapes.",
         build: function (act, api) {
           var rv = H("div", null, act);
           H("div", { class: "lx-saw" + (guess && +guess !== ans ? " no" : ""), html: LX.icon(guess && +guess === ans ? "check" : "question") + "<div><b>" +
@@ -428,7 +428,7 @@
           }
           sl.set(P.thr || D.threshold.start); upd();
         } },
-      { text: Wd.duckDay.label + " was mild and sunny. Slide Prairie Town's solar farm up and watch [[net-demand|net demand]]: the demand left after subtracting solar.",
+      { text: Wd.duckDay.label + " was mild and sunny. Slide Meridian Town's solar farm up and watch [[net-demand|net demand]]: the demand left after subtracting solar.",
         build: function (act, api) {
           year.thr(null);
           var sl = LX.Slider(act, { label: "Solar farm", min: D.solar.min, max: D.solar.max, step: D.solar.step, unit: "MW", color: "var(--lx-solar)",
@@ -478,7 +478,7 @@
     var morn = 9, eve = 21;
     var an = hourly(c1, {
       n: function () { return 24; }, yMax: niceUp(Wd.PK),
-      label: function () { return "Prairie Town's demand on " + Wd.summer.label + " with four numbered points, explained in the list below the chart."; },
+      label: function () { return "Meridian Town's demand on " + Wd.summer.label + " with four numbered points, explained in the list below the chart."; },
       series: function () { return [{ label: "Demand", color: "var(--lx-cc)", values: Wd.summer.demand, area: 0.12 }]; },
       marks: function () { return [{ i: s.tmin, v: s.min, n: "1" }, { i: morn, v: Wd.summer.demand[morn], n: "2" }, { i: s.tmax, v: s.max, n: "3" }, { i: eve, v: Wd.summer.demand[eve], n: "4" }]; },
       xticks: function () { return [0, 6, 12, 18, 24].map(function (h) { return { at: h, label: h === 24 ? "24:00" : hh(h) }; }); },
@@ -497,7 +497,7 @@
       links: [{ title: "Hot weather", text: "EIA: hot weather raises demand for cooling.", value: Wd.summer.label },
               { title: "Buildings soak up heat", text: "Walls and roofs warm all day, so cooling needs often keep rising after noon." },
               { title: "Air conditioners work harder", text: "Millions of units run longer, at the same time." },
-              { title: "Demand climbs", text: "Prairie Town, night low to peak.", value: num(s.min) + " → " + num(s.max) + " MW" },
+              { title: "Demand climbs", text: "Meridian Town, night low to peak.", value: num(s.min) + " → " + num(s.max) + " MW" },
               { title: "Rarely needed resources are called on", text: "Demand above 90% of the peak comes in only " + num(h90) + " hours of this demand record.", value: num(h90) + " h in 2025" }],
       note: "A typical chain: the data show the demand, not its causes. Prices tend to jump in these hours; lesson 8 shows why."
     });
@@ -531,7 +531,7 @@
         { id: "routine", g: "drv", label: "Daily routines", lines: ["Daily", "routines"], at: [1, 0], atN: [1, 0], text: "Sleep, work, school and cooking set the daily rhythm.", game: "Step 2: the night low and the morning climb." },
         { id: "calendar", g: "drv", label: "Weeks and seasons", lines: ["Weeks and", "seasons"], at: [2, 0], atN: [2, 0], text: "Weekends run a little lower; summer and winter run higher than spring and autumn.", game: "Step 3: the week slider." },
         { id: "growth", g: "drv", label: "Long-term growth", lines: ["Long-term", "growth"], at: [3, 0], atN: [1, 1], text: "Population, the economy, efficiency, [[electrification|electrification]] and new large loads move demand year by year.", game: "Not in this lesson's single year of data." },
-        { id: "demand", g: "dem", label: "Demand (MW)", lines: ["Demand", "(MW)"], at: [1.5, 1], atN: [1, 2], text: "The total power all users draw at a moment. Prairie Town peaks at " + num(Wd.peak) + " MW and averages " + num(Wd.mean) + " MW.", game: "Every curve in the steps." },
+        { id: "demand", g: "dem", label: "Demand (MW)", lines: ["Demand", "(MW)"], at: [1.5, 1], atN: [1, 2], text: "The total power all users draw at a moment. Meridian Town peaks at " + num(Wd.peak) + " MW and averages " + num(Wd.mean) + " MW.", game: "Every curve in the steps." },
         { id: "daily", g: "read", label: "Daily shape", lines: ["Daily", "shape"], at: [0, 2], atN: [0, 3], text: "Demand hour by hour through one day. Our selected summer day has one main hump; our selected winter day has two.", game: "Step 2." },
         { id: "ldc", g: "read", label: "Load-duration curve", lines: ["Load-duration", "curve"], at: [1.5, 2], atN: [1, 3], text: "The year's hours sorted from highest to lowest demand; it shows how many hours each level is needed.", game: "Steps 5 and 6." },
         { id: "peak", g: "read", label: "Peak hour", lines: ["Peak", "hour"], at: [3, 2], atN: [2, 3], text: "The year's highest hour: " + num(Wd.peak) + " MW on " + Wd.summer.label + ".", game: "Step 1, your prediction." },

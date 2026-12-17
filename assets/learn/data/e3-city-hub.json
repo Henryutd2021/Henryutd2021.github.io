@@ -1,7 +1,7 @@
 {
  "about": {
-  "what": "Engine E3's settings and costs: Prairie City's energy hub (the three districts behind their substation limits) as a linear program over prairie-city.json's eight representative days. Prairie City's own numbers are in prairie-city.json; this file holds only what the engine adds.",
-  "line": "Prairie City is fictional; its numbers are illustrative.",
+  "what": "Engine E3's settings and costs: Meridian City's energy hub (the three districts behind their substation limits) as a linear program over meridian-city.json's eight representative days. Meridian City's own numbers are in meridian-city.json; this file holds only what the engine adds.",
+  "line": "Meridian City is fictional; its numbers are illustrative.",
   "built": "2026-11-07",
   "set": "Costs read from other course files say so in `via`; everything marked \"teaching\" is illustrative, set for this course, with a range the reader can change."
  },
@@ -9,7 +9,7 @@
   "creator": "Honglin Li",
   "date": "2026-11-07",
   "status": "Illustrative: the costs that say `via` are read from the course's other data files (EIA, NREL and DOE figures, converted to 2025 dollars); everything marked teaching is set for this course. `precomputed` holds the pages' default runs of engine E3, solved with HiGHS, which the lab notebook checks its answers against.",
-  "source": "Prepared for the course's engine E3 (Prairie City's energy hub); each cost names its course file in `via` and its publications in `src` (listed in `sources`).",
+  "source": "Prepared for the course's engine E3 (Meridian City's energy hub); each cost names its course file in `via` and its publications in `src` (listed in `sources`).",
   "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA and DOE data are U.S. government works in the public domain."
  },
  "dollarYear": 2025,
@@ -28,7 +28,7 @@
   "capexYear": 2022,
   "life": 15,
   "lifeSet": "teaching",
-  "note": "EIA's minimum-efficiency air-source heat pump, installed, per home ($6,730 in 2022 dollars, x 1.0928 to 2025 dollars with EIA's GDP deflator, as engine E0 does). Its 15-year life is set for teaching (engine E0's illustrative life; EIA's table gives the cost, not the life). Its efficiency through the year is Prairie City's COP curve (prairie-city.json, cop), not this unit's rating. Commercial buildings are counted as home-equivalents by their heat need.",
+  "note": "EIA's minimum-efficiency air-source heat pump, installed, per home ($6,730 in 2022 dollars, x 1.0928 to 2025 dollars with EIA's GDP deflator, as engine E0 does). Its 15-year life is set for teaching (engine E0's illustrative life; EIA's table gives the cost, not the life). Its efficiency through the year is Meridian City's COP curve (meridian-city.json, cop), not this unit's rating. Commercial buildings are counted as home-equivalents by their heat need.",
   "via": "e0.json home.hp.standard",
   "src": [
    "eia-aeo2026-rdm",
@@ -99,7 +99,7 @@
  },
  "ev": {
   "minHours": 6,
-  "note": "Managed charging moves each day's charging energy to any hour of the same day, at most one sixth of it in one hour (a day's charge takes 6 hours or more): it assumes cars can plug in at home or at work. Unmanaged charging follows prairie-city.json's evening profile. Vehicles' prices are outside the boundary: only their fuel and electricity are counted.",
+  "note": "Managed charging moves each day's charging energy to any hour of the same day, at most one sixth of it in one hour (a day's charge takes 6 hours or more): it assumes cars can plug in at home or at work. Unmanaged charging follows meridian-city.json's evening profile. Vehicles' prices are outside the boundary: only their fuel and electricity are counted.",
   "set": "teaching"
  },
  "rooftop": {
@@ -108,7 +108,7 @@
   "capexYear": 2022,
   "fom": 20,
   "life": 25,
-  "note": "EIA's residential solar system, installed, per kW ($4,336 in 2022 dollars, x 1.0928 to 2025 dollars, as engine E0 does); upkeep $20 per kW a year (illustrative, E0's); 25-year life. Output per MW follows prairie-city.json's solar shape on each day, scaled to EIA's 17.6% rooftop capacity factor.",
+  "note": "EIA's residential solar system, installed, per kW ($4,336 in 2022 dollars, x 1.0928 to 2025 dollars, as engine E0 does); upkeep $20 per kW a year (illustrative, E0's); 25-year life. Output per MW follows meridian-city.json's solar shape on each day, scaled to EIA's 17.6% rooftop capacity factor.",
   "via": "e0.json home.pv",
   "src": [
    "eia-aeo2026-rdm",
@@ -123,7 +123,7 @@
   "hours": 4,
   "rte": 0.85,
   "note": "Neighborhood batteries at the substations, 4 hours: NREL's 2024 cost ($372 per kW plus $241 per kWh, 2024 dollars, x 1.0263 to 2025 dollars with BEA's deflator, as capstone C2 does), 4% of it a year of upkeep, 15 years; 85% of a charge comes back (the loss is taken on charging).",
-  "via": "e2-plains-grid.json c2.costs.bat; e0.json farm.battery.rte",
+  "via": "e2-meridian-grid.json c2.costs.bat; e0.json farm.battery.rte",
   "src": [
    "nrel-battery-2025",
    "bea-nipa-119",
@@ -208,9 +208,9 @@
    "step": 0.25,
    "unit": "$ per thousand cubic feet",
    "set": "teaching",
-   "note": "Set for teaching: the range C3's sensitivity test moves the industrial park's gas price over (prairie-city.json prices.gasPerMcf.industrial, itself set for teaching from EIA's Kansas citygate price); not a forecast."
+   "note": "Set for teaching: the range C3's sensitivity test moves the industrial park's gas price over (meridian-city.json prices.gasPerMcf.industrial, itself set for teaching from EIA's Kansas citygate price); not a forecast."
   },
-  "note": "C3 plans Prairie City for 2040 with 2025's people, homes and prices and the course's synthetic weather: only the plan changes. The industrial park and the data-center campus take power at their own substations (no limit modeled); the park's new loads are flat all year."
+  "note": "C3 plans Meridian City for 2040 with 2025's people, homes and prices and the course's synthetic weather: only the plan changes. The industrial park and the data-center campus take power at their own substations (no limit modeled); the park's new loads are flat all year."
  },
  "fullYear": {
   "unservedPerMWh": 10000,
@@ -315,7 +315,7 @@
      "5.4%"
     ]
    ],
-   "note": "Precomputed with HiGHS on 6 November 2026: the hub as a linear program over eight representative days. $M: millions of 2025 dollars; t: metric tonnes of CO₂. Prairie City is fictional; its numbers are illustrative. With JavaScript on, the bench runs your own plan."
+   "note": "Precomputed with HiGHS on 6 November 2026: the hub as a linear program over eight representative days. $M: millions of 2025 dollars; t: metric tonnes of CO₂. Meridian City is fictional; its numbers are illustrative. With JavaScript on, the bench runs your own plan."
   },
   "m12": {
    "table": "<div class=\"lx-scroll-x\"><table class=\"lx-facts m12-table\"><thead><tr><th scope=\"col\">Plan</th><th scope=\"col\">Yearly cost against 2025</th><th scope=\"col\">CO₂ of the districts (a year)</th><th scope=\"col\">Substation upgrades</th><th scope=\"col\">Burden, homes below 80% of area median income (AMI; screening)</th></tr></thead><tbody><tr><td>2025 as it is</td><td class=\"n\">$0.0M</td><td class=\"n\">1,921,977 t</td><td class=\"n\">0 MW</td><td class=\"n\">6.1%</td></tr><tr><td>Electrify heat and cars</td><td class=\"n\">−$65.8M</td><td class=\"n\">1,527,234 t</td><td class=\"n\">91 MW</td><td class=\"n\">5.4%</td></tr><tr><td>Electrify, managed charging, 40 MW of batteries</td><td class=\"n\">−$60.5M</td><td class=\"n\">1,527,266 t</td><td class=\"n\">48 MW</td><td class=\"n\">5.5%</td></tr><tr><td>The LP's choice, CO₂ ≤ 80% of 2025</td><td class=\"n\">−$86.2M</td><td class=\"n\">1,537,582 t</td><td class=\"n\">5 MW</td><td class=\"n\">5.1%</td></tr></tbody></table></div><p class=\"lx-hint\">Precomputed with HiGHS on 6 November 2026. Cost includes the cars' fuel and charging, not their prices; equipment and upgrades as yearly payments.</p><div class=\"lx-scroll-x\"><table class=\"lx-facts m12-table\"><thead><tr><th scope=\"col\">The duals the lesson reads (precomputed)</th><th scope=\"col\">Value</th><th scope=\"col\">What it says</th></tr></thead><tbody><tr><td>A substation's limit, its dual summed over the year (electrified; every district)</td><td class=\"n\">$40,419 per MW a year</td><td class=\"s\">one more MW of room saves an upgrade's yearly cost</td></tr><tr><td>The CO₂ cap at 80% of 2025 (the LP choosing)</td><td class=\"n\">$191 per t</td><td class=\"s\">what cutting the last tonne costs, under this model's assumptions</td></tr></tbody></table></div>",
@@ -470,11 +470,11 @@
      "5.5%"
     ]
    ],
-   "note": "Precomputed with HiGHS on 6 November 2026. Prairie City is fictional; its numbers are illustrative. With JavaScript on, you run your own plan."
+   "note": "Precomputed with HiGHS on 6 November 2026. Meridian City is fictional; its numbers are illustrative. With JavaScript on, you run your own plan."
   },
   "c3ex": {
    "title": "Two summaries of the same brief",
-   "task": "Recommend Prairie City's 2040 energy plan within the budget, and say who gains and who pays.",
+   "task": "Recommend Meridian City's 2040 energy plan within the budget, and say who gains and who pays.",
    "id": "c3-ex",
    "lines": true,
    "answers": [
@@ -483,7 +483,7 @@
      "label": "Weak summary",
      "level": "Developing",
      "parts": [
-      "Prairie City should ",
+      "Meridian City should ",
       {
        "text": "go green with heat pumps and wind",
        "note": "No sizes, no shares, no budget: the council cannot check or cost it."

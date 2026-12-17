@@ -1,7 +1,7 @@
 // f05-nuclear-basics.js — F5, "How does a nuclear reactor make electricity, and heat?" (step cards).
 //
-// Data: assets/learn/data/f05-nuclear-basics.json (the chain-reaction toy, Prairie Town's plant, the designs and heat
-// uses, every real number with its source and date), the only file the page loads. Prairie Town's 100 MW plant
+// Data: assets/learn/data/f05-nuclear-basics.json (the chain-reaction toy, Meridian Town's plant, the designs and heat
+// uses, every real number with its source and date), the only file the page loads. Meridian Town's 100 MW plant
 // (illustrative) is plant.townMW there; the test checks it against town.json, which the page does not load, and reads
 // cf_targets.json (the U.S. fleet's 2025 capacity factor, EIA, stated in the Modeler's note).
 //
@@ -229,7 +229,7 @@
       sg: pwr ? "**[[steam-generator|Steam generator]]**: the core's water flows through its tubes and boils a separate, clean loop into steam. The core's water stays in its own loop."
               : "**No steam generator** in this design: the vessel's own steam goes straight to the turbine.",
       turbine: pwr ? "**Turbine**: steam from the second loop spins it." : "**Turbine**: steam straight from the vessel spins it.",
-      generator: "**Generator**: the turbine turns it, and it makes electricity: " + W.mw + " MW from Prairie Town's plant.",
+      generator: "**Generator**: the turbine turns it, and it makes electricity: " + W.mw + " MW from Meridian Town's plant.",
       condenser: "**Condenser**: cold water turns the used steam back into water, which goes back to be heated again. Most of the " + fmtN(W.waste) + " MW of rejected heat and losses leaves here.",
       tower: "**Cooling tower**: sheds the condenser's heat into the air. Not every plant has one: some cool with water from a lake, river or ocean."
     };
@@ -451,7 +451,7 @@
           if (seen.sorted != null) api.done();
           return null;
         } },
-      { text: "Prairie Town's plant sends " + W.mw + " MW to the grid. Guess: how much heat must its core make?",
+      { text: "Meridian Town's plant sends " + W.mw + " MW to the grid. Guess: how much heat must its core make?",
         build: function (act, api) {
           var ticks = [100, 150, 300, 600], ans = ticks.reduce(function (b, v, i) { return Math.abs(v - W.heat) < Math.abs(ticks[b] - W.heat) ? i : b; }, 0);
           LX.Guess(act, { id: "f5-heat", q: "Heat from the core, in MW of heat ([[mwt-mwe|MWt]])", ticks: ticks.map(function (v) { return v + " MW"; }), answer: ans, start: 0,
@@ -532,7 +532,7 @@
     PlantDiagram(c1, { D: D, W: W, state: { type: S.type, part: S.part } });
     // 2 the energy chain, with the reader's design
     var c2 = H("div", { class: "lx-xcard" }, host), pwr = S.type !== "bwr";
-    LX.EnergyChain(c2, { title: "Where the core's heat goes", aside: "Prairie Town's plant (illustrative), at EIA's 2025 tested heat rate",
+    LX.EnergyChain(c2, { title: "Where the core's heat goes", aside: "Meridian Town's plant (illustrative), at EIA's 2025 tested heat rate",
       lede: "A reactor is a heat source: about a third of its heat becomes electricity.",
       stops: [
         { icon: "atom", title: "Fission in the fuel", text: "heat in the core", value: fmtN(W.heat) + " MW of heat" },

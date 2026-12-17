@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "F5: the chain-reaction toy (illustrative), the plant from fuel to steam, designs by size and outlet temperature (sourced)",
-  "note": "The chain-reaction toy and Prairie Town's 100 MW plant are illustrative. Every real-world number below carries its source, the exact place in the document and the date it was read. Physics and technology only.",
+  "note": "The chain-reaction toy and Meridian Town's 100 MW plant are illustrative. Every real-world number below carries its source, the exact place in the document and the date it was read. Physics and technology only.",
   "checked": "2026-11-03",
   "license": "U.S. government sources are public domain; this file CC BY 4.0"
  },
@@ -310,7 +310,7 @@
  },
  "plant": {
   "townMW": 100,
-  "about": "Prairie Town's 100 MW plant (illustrative; the same size as in town.json, which this page does not load) at the efficiency implied by EIA's 2025 weighted average tested heat rate for nuclear units. Core heat minus electricity is rejected heat plus other losses (such as the plant's own use), most of it through the condenser."
+  "about": "Meridian Town's 100 MW plant (illustrative; the same size as in town.json, which this page does not load) at the efficiency implied by EIA's 2025 weighted average tested heat rate for nuclear units. Core heat minus electricity is rejected heat plus other losses (such as the plant's own use), most of it through the condenser."
  },
  "designs": [
   {

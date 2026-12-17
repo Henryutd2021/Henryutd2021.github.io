@@ -193,7 +193,7 @@
       return { hh: st.t + ":00", hhPrev: (st.t - 1) + ":00", date: st.D.dateLabel, need: st.need, prev: st.prevCC, ramp: st.ramp,
                pkMax: st.pkMax, reach: st.reach, costCC: st.costCC, costPK: st.costPK, goal: fmtLin(st.c, syms(st)) };
     }
-    function titled(st, it) { st.title = "Prairie Town at " + st.t + ":00, " + st.D.dateLabel; st.text = [].concat(it.text).map(f(dvars(st))); st.labels = it.labels; return st; }
+    function titled(st, it) { st.title = "Meridian Town at " + st.t + ":00, " + st.D.dateLabel; st.text = [].concat(it.text).map(f(dvars(st))); st.labels = it.labels; return st; }
 
     // ---- best corner, worked (14:00): every corner costed; then a what-if peaker price
     (function () {
@@ -576,7 +576,7 @@
   function view(live, data, root) {
     var J = data.b01_algebra_to_lp, P = data.path || {};
     var d1 = dispatchStory(data.town, data.town_year), d1s = syms(d1);
-    d1.title = "Prairie Town at " + d1.t + ":00, " + d1.D.dateLabel;
+    d1.title = "Meridian Town at " + d1.t + ":00, " + d1.D.dateLabel;
     var planning = planningStory(J.stories.planning, data.cf_targets), battery = withKey(J.stories.battery, "battery");
     var best1 = optimum(d1, d1.view), bestP = optimum(planning, planning.view), bestB = optimum(battery, battery.view);
     var hh = d1.t + ":00";

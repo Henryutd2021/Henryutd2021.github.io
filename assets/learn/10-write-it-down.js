@@ -2,7 +2,7 @@
 // Analyst tier).
 //
 // Data: assets/learn/data/10-write-it-down.json (the hour, the CO2 cap, slider ranges, the ten formulation cards),
-// assets/learn/data/town.json (Prairie Town's fleet; illustrative) and town_year.json (real 2025 SPP shapes).
+// assets/learn/data/town.json (Meridian Town's fleet; illustrative) and town_year.json (real 2025 SPP shapes).
 //
 // The day is lesson 0's (3 September 2025), cut and rounded exactly as grid-operator.js prepare() does. The lesson's
 // two-variable linear program is one hour of it, 19:00, when gas must supply the gap left by nuclear, wind and sun:

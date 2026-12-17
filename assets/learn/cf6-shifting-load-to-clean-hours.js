@@ -2,12 +2,12 @@
 // when?" (case form).
 //
 // Data: assets/learn/data/cf6-shifting-load-to-clean-hours.json (the study's dated steps for LX.Timeline, where its
-// result holds for LX.Boundary, the idea's day and preset moves, the numbers to remember), town.json (Prairie Town's
+// result holds for LX.Boundary, the idea's day and preset moves, the numbers to remember), town.json (Meridian Town's
 // fleet; illustrative) and town_year.json (every hour of 2025 on the Southwest Power Pool grid, from EIA-930, as shapes).
 // The research text in the data file is approved excerpt wording (E6, with its
 // revisions); this script adds none of its own.
 //
-// The idea (Prairie Town; illustrative plants on real 2025 shapes): average against marginal emission factors.
+// The idea (Meridian Town; illustrative plants on real 2025 shapes): average against marginal emission factors.
 // The day is 9 June 2025, cut and scaled exactly as lesson 9 does (demand = shape x 450 MW, wind = shape x 150 MW,
 // sun = shape x 200 MW, each rounded to whole MW; hour t runs from t:00 to t+1:00). Each hour is dispatched cheapest
 // first (lesson 9's rule, no ramp limits and no minimum output): the flat 100 MW plant, wind and sun; the gap
@@ -83,7 +83,7 @@
     var rows = W.demand.map(function (d, t) {
       return "<tr><td>" + span(t) + "</td><td class=\"n\">" + d + "</td><td class=\"n\">" + (W.h[t].cc + W.h[t].pk) + "</td><td class=\"n\">" + f2(W.avg[t]) + "</td><td>" + PLANT[W.margKey[t]] + " (" + f2(W.marg[t]) + ")</td></tr>";
     }).join("");
-    return "<p class=\"lx-eyebrow\">" + I.title + " (Prairie Town, " + W.dateLabel + ", illustrative)</p>" +
+    return "<p class=\"lx-eyebrow\">" + I.title + " (Meridian Town, " + W.dateLabel + ", illustrative)</p>" +
       "<p class=\"lx-hint\">" + I.how[0] + "</p>" + I.terms.map(function (t) { return "<p class=\"lx-hint\">" + rich(t) + "</p>"; }).join("") + "<ul>" + li + "</ul>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-facts\"><caption class=\"lx-hint\">Each hour: demand (MWh), gas output (MWh), average factor and the plant on the margin with its factor (t CO₂ per MWh).</caption>" +
       "<thead><tr><th scope=\"col\">Hour</th><th scope=\"col\">Demand</th><th scope=\"col\">Gas</th><th scope=\"col\">Average</th><th scope=\"col\">On the margin</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
@@ -210,7 +210,7 @@
         lines: [{ values: W.marg, step: 1, color: "var(--lx-warn)", width: 2.2, dash: "6 4" }, { values: W.avg, step: 1, color: "var(--lx-accent)", width: 2.6 }],
         marks: [{ x: S.a + 0.5, y: W.marg[S.a], label: "Out", kind: "dot", pos: "above", vline: true }, { x: S.b + 0.5, y: W.marg[S.b], label: "In", kind: "dot", pos: "above", vline: true }],
         legend: [{ label: "Average factor (the hour's CO₂ ÷ its use)", color: "var(--lx-accent)" }, { label: "Marginal factor (the plant serving one more MWh)", color: "var(--lx-warn)", dash: "6 4" }],
-        aria: "Prairie Town on " + W.dateLabel + ": the average and the marginal CO₂ factor in each hour. Out: " + span(S.a) + ". In: " + span(S.b) + ".",
+        aria: "Meridian Town on " + W.dateLabel + ": the average and the marginal CO₂ factor in each hour. Out: " + span(S.a) + ". In: " + span(S.b) + ".",
         text: { head: ["Hour", "Average, t/MWh", "Marginal, t/MWh", "On the margin"],
                 rows: W.avg.map(function (v, t) { return [span(t), f2(v), f2(W.marg[t]), PLANT[W.margKey[t]]]; }) }
       });

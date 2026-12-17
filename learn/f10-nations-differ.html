@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -120,7 +121,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/f10-nations-differ.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -143,6 +144,7 @@ ul.task-list li input[type="checkbox"] {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -172,13 +174,19 @@ ul.task-list li input[type="checkbox"] {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -272,6 +280,7 @@ ul.task-list li input[type="checkbox"] {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -286,15 +295,14 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -355,8 +363,9 @@ ul.task-list li input[type="checkbox"] {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -366,7 +375,7 @@ ul.task-list li input[type="checkbox"] {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
@@ -378,7 +387,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    F10 of Energy Systems, Step by Step: guess a country from its energy mix; compare the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Prairieland as Sankeys from their own statistics; switch between primary, final and useful energy and between the conventions that count nuclear, hydro, wind and solar; then open the regional cards.
+    F10 of Energy Systems, Step by Step: guess a country from its energy mix; compare the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Meridia as Sankeys from their own statistics; switch between primary, final and useful energy and between the conventions that count nuclear, hydro, wind and solar; then open the regional cards.
   </div>
 </div>
 
@@ -397,8 +406,8 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/f10-nations-differ.html#learningresource", "name": "Why does every country's energy system look different? Draw eight national energy balances as flow diagrams, switch from primary to final to useful energy, count reactors and wind farms three ways, and see how imports, resources, climate and institutions line up with each mix", "description": "F10 of Energy Systems, Step by Step: guess a country from its energy mix; compare the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Prairieland as Sankeys from their own statistics; switch between primary, final and useful energy and between the conventions that count nuclear, hydro, wind and solar; then open the regional cards.", "learningResourceType": "Interactive lesson", "educationalLevel": "Beginner", "timeRequired": "PT30M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["national energy balances as Sankeys", "primary against final against useful energy at national scale", "accounting conventions for primary energy", "import dependence", "why national energy mixes differ"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/f10-nations-differ.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#sankey-diagram"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#primary-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#physical-energy-content"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#import-dependence"}], "keywords": ["Sankey diagram", "Primary energy", "Physical energy content method", "Import dependence"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"f10-nations-differ","starter":null,"total":14,"code":"F10","title":"Why does every country's energy system look different?","subtitle":"Draw eight national energy balances as flow diagrams, switch from primary to final to useful energy, count reactors and wind farms three ways, and see how imports, resources, climate and institutions line up with each mix","short":"Nations compared","tier":"foundations","tier2":null,"tierLabel":"Foundations · L1","level":"L1","slot":1,"slot2":null,"minutes":20,"does":"Guess a country from its mix; draw the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Prairieland from their own statistics; switch between primary, final and useful energy and between three conventions for nuclear, hydro, wind and solar; turn on four lenses (import dependence, resources, climate, institutions); open the regional cards.","outcome":"Read a national energy balance as a Sankey, say how much is lost before the meter and at the point of use, explain why a country's renewable share changes with the accounting convention, and name what lines up with a mix without claiming any one cause.","icon":"globe","form":"cards","scales":["S4"],"teaches":["national energy balances as Sankeys","primary against final against useful energy at national scale","accounting conventions for primary energy","import dependence","why national energy mixes differ"],"lab":null,"href":"f10-nations-differ.html","ready":true,"after":[{"id":"f04-power-plants","code":"F4","title":"How do power plants turn heat, water, wind and sunlight into electricity?","short":"Power plants","does":"Cutaways of gas, steam, hydro, geothermal, wind and solar plants; 100 units of energy followed to the wire and to waste heat; three real days of regional solar output, scaled to a fictional farm; reservoir and ramp limits.","href":"f04-power-plants.html","ready":true}],"prev":null,"next":null,"practice":10}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/f10-nations-differ.html#learningresource", "name": "Why does every country's energy system look different? Draw eight national energy balances as flow diagrams, switch from primary to final to useful energy, count reactors and wind farms three ways, and see how imports, resources, climate and institutions line up with each mix", "description": "F10 of Energy Systems, Step by Step: guess a country from its energy mix; compare the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Meridia as Sankeys from their own statistics; switch between primary, final and useful energy and between the conventions that count nuclear, hydro, wind and solar; then open the regional cards.", "learningResourceType": "Interactive lesson", "educationalLevel": "Beginner", "timeRequired": "PT30M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["national energy balances as Sankeys", "primary against final against useful energy at national scale", "accounting conventions for primary energy", "import dependence", "why national energy mixes differ"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/f10-nations-differ.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#sankey-diagram"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#primary-energy"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#physical-energy-content"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#import-dependence"}], "keywords": ["Sankey diagram", "Primary energy", "Physical energy content method", "Import dependence"]}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"f10-nations-differ","starter":null,"total":14,"code":"F10","title":"Why does every country's energy system look different?","subtitle":"Draw eight national energy balances as flow diagrams, switch from primary to final to useful energy, count reactors and wind farms three ways, and see how imports, resources, climate and institutions line up with each mix","short":"Nations compared","tier":"foundations","tier2":null,"tierLabel":"Foundations · L1","level":"L1","slot":1,"slot2":null,"minutes":20,"does":"Guess a country from its mix; draw the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Meridia from their own statistics; switch between primary, final and useful energy and between three conventions for nuclear, hydro, wind and solar; turn on four lenses (import dependence, resources, climate, institutions); open the regional cards.","outcome":"Read a national energy balance as a Sankey, say how much is lost before the meter and at the point of use, explain why a country's renewable share changes with the accounting convention, and name what lines up with a mix without claiming any one cause.","icon":"globe","form":"cards","scales":["S4"],"teaches":["national energy balances as Sankeys","primary against final against useful energy at national scale","accounting conventions for primary energy","import dependence","why national energy mixes differ"],"lab":null,"href":"f10-nations-differ.html","ready":true,"after":[{"id":"f04-power-plants","code":"F4","title":"How do power plants turn heat, water, wind and sunlight into electricity?","short":"Power plants","does":"Cutaways of gas, steam, hydro, geothermal, wind and solar plants; 100 units of energy followed to the wire and to waste heat; three real days of regional solar output, scaled to a fictional farm; reservoir and ramp limits.","href":"f04-power-plants.html","ready":true}],"prev":null,"next":null,"practice":10}</script>
 <div class="lx-head" data-lesson-id="f10-nations-differ" data-total="14" data-tier="foundations" data-level="L1" data-minutes="20" data-form="cards">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">F10</li></ol></nav>
@@ -428,7 +437,7 @@ ul.task-list li input[type="checkbox"] {
 .page-learn table.f10-prov th, .page-learn table.f10-prov td { font-size: 13.5px; }
 </style>
 <div id="steps" class="lx-sec">
-<div class="lx-interactive lx-cards" data-learn="f10" data-src="../assets/learn/data/f10-nations-differ.json ../assets/learn/data/prairieland.json ../assets/learn/data/regions.json ../assets/learn/data/path.json">
+<div class="lx-interactive lx-cards" data-learn="f10" data-src="../assets/learn/data/f10-nations-differ.json ../assets/learn/data/meridia.json ../assets/learn/data/regions.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
 
 <p class="lx-eyebrow">Eight energy systems, one data year each, in EJ (1 EJ = 1,000 PJ, about 278 TWh)</p><div class="lx-scroll-x">
@@ -513,7 +522,7 @@ ul.task-list li input[type="checkbox"] {
 <td>net exporter: net exports 6.9 times its own supply</td>
 </tr>
 <tr class="even">
-<td>Prairieland</td>
+<td>Meridia</td>
 <td>2025</td>
 <td>3.50 EJ</td>
 <td>85%</td>
@@ -522,7 +531,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-</div><p class="lx-hint">Prairieland is fictional; its numbers are illustrative.</p><p class="lx-eyebrow">Primary, final and useful energy, in EJ</p><div class="lx-scroll-x">
+</div><p class="lx-hint">Meridia is fictional; its numbers are illustrative.</p><p class="lx-eyebrow">Primary, final and useful energy, in EJ</p><div class="lx-scroll-x">
 <table class="lx-mini-table f10-fbt caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -593,7 +602,7 @@ ul.task-list li input[type="checkbox"] {
 <td>about 0.50 EJ (66%, what-if)</td>
 </tr>
 <tr class="even">
-<td>Prairieland</td>
+<td>Meridia</td>
 <td>3.50 EJ</td>
 <td>0.79 EJ</td>
 <td>2.71 EJ (77%)</td>
@@ -601,9 +610,9 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-</div><ul class="f10-notes"><li><b>Useful energy.</b> Official statistics stop at final energy. For the real countries, useful energy here is a what-if: their final energy by sector at Prairieland's sector efficiencies (illustrative), not a measurement.</li><li><b>Efficiencies.</b> Prairieland's sector efficiencies are its useful energy ÷ its final energy, sector by sector, from its own fuel mix: illustrative averages, not measurements.</li><li><b>Final energy.</b> Final energy here leaves out <span class="lx-term" data-term="non-energy-use">non-energy use</span> (feedstocks); the energy industry's own use sits before the meter unless the country's note says otherwise.</li><li><b>United States.</b> U.S. final energy is EIA's end-use energy, which keeps some of the energy industry's own use: natural gas lease and plant fuel in industry, pipeline fuel in transport.</li></ul><div class="lx-scroll-x">
+</div><ul class="f10-notes"><li><b>Useful energy.</b> Official statistics stop at final energy. For the real countries, useful energy here is a what-if: their final energy by sector at Meridia's sector efficiencies (illustrative), not a measurement.</li><li><b>Efficiencies.</b> Meridia's sector efficiencies are its useful energy ÷ its final energy, sector by sector, from its own fuel mix: illustrative averages, not measurements.</li><li><b>Final energy.</b> Final energy here leaves out <span class="lx-term" data-term="non-energy-use">non-energy use</span> (feedstocks); the energy industry's own use sits before the meter unless the country's note says otherwise.</li><li><b>United States.</b> U.S. final energy is EIA's end-use energy, which keeps some of the energy industry's own use: natural gas lease and plant fuel in industry, pipeline fuel in transport.</li></ul><div class="lx-scroll-x">
 <table class="lx-mini-table f10-fbt caption-top table">
-<caption>How the what-if is computed for the United States: final energy × Prairieland's sector efficiency</caption>
+<caption>How the what-if is computed for the United States: final energy × Meridia's sector efficiency</caption>
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th" scope="col">Sector</th>
@@ -780,22 +789,22 @@ ul.task-list li input[type="checkbox"] {
 <td data-l="Institutions">Several <span class="lx-term" data-term="bidding-zone">price zones</span>; since October 2024 the Nordic day-ahead market uses <span class="lx-term" data-term="flow-based-coupling">flow-based coupling</span>, which limits trades by the flow on each line. Mostly hydro, with dense <span class="lx-term" data-term="hvdc">HVDC</span> links abroad.</td>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th" scope="row">Prairieland</th>
+<th data-quarto-table-cell-role="th" scope="row">Meridia</th>
 <td data-l="Resources">Coal from Ridge County, with domestic oil and gas; produces 60% of its supply at home.</td>
 <td data-l="Climate">30% of final energy goes to buildings; <span class="lx-term" data-term="heating-degree-days">heating degree days</span> 900 to 4,200 by region</td>
 <td data-l="Institutions">Fictional: the course does not set out its institutions.</td>
 </tr>
 </tbody>
 </table>
-</div><p class="lx-hint">Prairieland is fictional; its numbers are illustrative.</p><p class="lx-hint">With JavaScript on, you guess a country from its mix, draw each balance as a Sankey, switch conventions, turn the lenses on and off and open the regional cards.</p>
+</div><p class="lx-hint">Meridia is fictional; its numbers are illustrative.</p><p class="lx-hint">With JavaScript on, you guess a country from its mix, draw each balance as a Sankey, switch conventions, turn the lenses on and off and open the regional cards.</p>
 
 </div>
 </div>
 <div class="lx-datanote f10-note"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><ul>
 <li><b>As published.</b> Seven national balances from their official publishers (EIA, Eurostat, China's NBS, India's MoSPI, Japan's METI, Brazil's EPE, Statistics Norway), one data year each, read 2 to 8 November 2026.</li>
 <li><b>In EJ.</b> Converted with the UN's conventional factors.</li>
-<li><b>Estimates.</b> China's physical-content figures are this page's partial estimate; Japan's are its conversion of METI's balance; real countries' useful energy is a what-if at Prairieland's sector efficiencies. Each is labeled where it appears.</li>
-<li><b>Illustrative.</b> Prairieland is fictional; its numbers are illustrative, from the course's shared national data.</li>
+<li><b>Estimates.</b> China's physical-content figures are this page's partial estimate; Japan's are its conversion of METI's balance; real countries' useful energy is a what-if at Meridia's sector efficiencies. Each is labeled where it appears.</li>
+<li><b>Illustrative.</b> Meridia is fictional; its numbers are illustrative, from the course's shared national data.</li>
 </ul></div>
 <p class="lx-hint" style="margin-top:10px">Need a refresher? <a href="f04-power-plants.html">F4</a> on how plants turn fuel into electricity; <a href="f03-energy-services.html">F3</a> on primary, final and useful energy in a home.</p>
 </div>
@@ -891,11 +900,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </details>
 <details class="lx-deeper">
-<summary><span class="k">Go deeper · Modeler</span>Prairieland in full: refinery, power plants and carriers</summary>
+<summary><span class="k">Go deeper · Modeler</span>Meridia in full: refinery, power plants and carriers</summary>
 <div class="lx-deeper-body">
 <div id="f10-pl-full">
 
-<p class="lx-eyebrow">Prairieland's 2025 energy in full, flow by flow, in PJ</p><div class="lx-scroll-x">
+<p class="lx-eyebrow">Meridia's 2025 energy in full, flow by flow, in PJ</p><div class="lx-scroll-x">
 <table class="lx-mini-table f10-fbt caption-top table">
 <thead>
 <tr class="header">
@@ -1117,7 +1126,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-</div><p class="lx-hint">Prairieland is fictional; its numbers are illustrative. Prairieland's 2025 energy flows in PJ, rounded to 0.1 PJ; every node balances exactly (each node's loss link is the rounded remainder). Physical energy content method on net calorific values: nuclear enters as reactor heat, of which two thirds is lost in the power plants; hydro, wind and solar enter as electricity. <span class="lx-term" data-term="lng">LNG</span> is liquefied natural gas, carried by ship. With JavaScript on, these flows are drawn as a six-column Sankey.</p>
+</div><p class="lx-hint">Meridia is fictional; its numbers are illustrative. Meridia's 2025 energy flows in PJ, rounded to 0.1 PJ; every node balances exactly (each node's loss link is the rounded remainder). Physical energy content method on net calorific values: nuclear enters as reactor heat, of which two thirds is lost in the power plants; hydro, wind and solar enter as electricity. <span class="lx-term" data-term="lng">LNG</span> is liquefied natural gas, carried by ship. With JavaScript on, these flows are drawn as a six-column Sankey.</p>
 
 </div>
 </div>
@@ -1141,7 +1150,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <p class="lx-lede">Practice, about 10 minutes: three myths, then four questions.</p>
 
-<div class="lx-myths" data-quiz="f10-myth"><div class="lx-qq" data-id="share" data-answer="myth"><p class="lx-qtext">Myth or fact? “A country's renewable share of primary energy is a single, fixed number.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. Norway's is 48% by physical energy content and 68% by substitution, for the same plants in the same year.</p></details></div><div class="lx-qq" data-id="exporter" data-answer="myth"><p class="lx-qtext">Myth or fact? “A country that produces more energy than it uses imports none.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. Norway produced 2,593 TWh in 2025 and still imported 124 TWh, while exporting 2,380 TWh.</p></details></div><div class="lx-qq" data-id="useful" data-answer="myth"><p class="lx-qtext">Myth or fact? “If every country used energy at Prairieland's sector efficiencies, most of its primary energy would end up as useful heat, motion and light.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth, in this what-if: for the six real countries drawn here, 43% to 48% of primary energy would become useful energy. Their real efficiencies differ and are not in official statistics.</p></details></div></div><div class="lx-quiz" data-quiz="f10"><div class="lx-qq" data-id="which" data-answer="a"><p class="lx-qtext">Which of the eight gets 60% of its primary energy from coal and lignite and imports 40% of its supply?</p><ul class="lx-choices"><li data-value="a">India</li><li data-value="b">The European Union</li><li data-value="c">Brazil</li></ul><details class="lx-answer"><summary>Answer</summary><p>India (fiscal year 2023-24): coal and lignite 60% of the sources its balance covers (traditional biomass is not in the balance); net import dependency 40.27%, as MoSPI publishes it.</p></details></div><div class="lx-qq" data-id="mult" data-answer="b"><p class="lx-qtext">By substitution at 40% efficiency, 1 TWh of wind electricity (3.6 PJ) counts as how many PJ of primary energy?</p><ul class="lx-choices"><li data-value="a">3.6 PJ</li><li data-value="b">9 PJ</li><li data-value="c">10.9 PJ</li></ul><details class="lx-answer"><summary>Answer</summary><p>3.6 ÷ 0.40 = 9.0 PJ: the fuel a thermal plant at 40% would burn to make it, 2.5 times the electricity.</p></details></div><div class="lx-qq" data-id="dep" data-answer="a"><p class="lx-qtext">The EU's import dependency was 57.3% in 2024. What does Eurostat divide by what?</p><ul class="lx-choices"><li data-value="a">Net imports ÷ gross available energy</li><li data-value="b">Imports ÷ production</li><li data-value="c">Production ÷ gross available energy</li></ul><details class="lx-answer"><summary>Answer</summary><p>Net imports (imports less exports) ÷ gross available energy, the EU's primary energy.</p></details></div><div class="lx-qq" data-id="china" data-answer="c"><p class="lx-qtext">China publishes 17.9% for primary electricity and other energy, in coal equivalent. By physical energy content, nuclear, hydro, wind and solar come to about…</p><ul class="lx-choices"><li data-value="a">the same</li><li data-value="b">a little more</li><li data-value="c">about half as much</li></ul><details class="lx-answer"><summary>Answer</summary><p>About 9.6% (the page's estimate): coal equivalent counts each kWh as the coal a thermal plant would burn, so NBS's figure is 2.6 times the four sources' electricity (it also holds some other energy).</p></details></div></div>
+<div class="lx-myths" data-quiz="f10-myth"><div class="lx-qq" data-id="share" data-answer="myth"><p class="lx-qtext">Myth or fact? “A country's renewable share of primary energy is a single, fixed number.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. Norway's is 48% by physical energy content and 68% by substitution, for the same plants in the same year.</p></details></div><div class="lx-qq" data-id="exporter" data-answer="myth"><p class="lx-qtext">Myth or fact? “A country that produces more energy than it uses imports none.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth. Norway produced 2,593 TWh in 2025 and still imported 124 TWh, while exporting 2,380 TWh.</p></details></div><div class="lx-qq" data-id="useful" data-answer="myth"><p class="lx-qtext">Myth or fact? “If every country used energy at Meridia's sector efficiencies, most of its primary energy would end up as useful heat, motion and light.”</p><ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul><details class="lx-answer"><summary>Answer</summary><p>Myth, in this what-if: for the six real countries drawn here, 43% to 48% of primary energy would become useful energy. Their real efficiencies differ and are not in official statistics.</p></details></div></div><div class="lx-quiz" data-quiz="f10"><div class="lx-qq" data-id="which" data-answer="a"><p class="lx-qtext">Which of the eight gets 60% of its primary energy from coal and lignite and imports 40% of its supply?</p><ul class="lx-choices"><li data-value="a">India</li><li data-value="b">The European Union</li><li data-value="c">Brazil</li></ul><details class="lx-answer"><summary>Answer</summary><p>India (fiscal year 2023-24): coal and lignite 60% of the sources its balance covers (traditional biomass is not in the balance); net import dependency 40.27%, as MoSPI publishes it.</p></details></div><div class="lx-qq" data-id="mult" data-answer="b"><p class="lx-qtext">By substitution at 40% efficiency, 1 TWh of wind electricity (3.6 PJ) counts as how many PJ of primary energy?</p><ul class="lx-choices"><li data-value="a">3.6 PJ</li><li data-value="b">9 PJ</li><li data-value="c">10.9 PJ</li></ul><details class="lx-answer"><summary>Answer</summary><p>3.6 ÷ 0.40 = 9.0 PJ: the fuel a thermal plant at 40% would burn to make it, 2.5 times the electricity.</p></details></div><div class="lx-qq" data-id="dep" data-answer="a"><p class="lx-qtext">The EU's import dependency was 57.3% in 2024. What does Eurostat divide by what?</p><ul class="lx-choices"><li data-value="a">Net imports ÷ gross available energy</li><li data-value="b">Imports ÷ production</li><li data-value="c">Production ÷ gross available energy</li></ul><details class="lx-answer"><summary>Answer</summary><p>Net imports (imports less exports) ÷ gross available energy, the EU's primary energy.</p></details></div><div class="lx-qq" data-id="china" data-answer="c"><p class="lx-qtext">China publishes 17.9% for primary electricity and other energy, in coal equivalent. By physical energy content, nuclear, hydro, wind and solar come to about…</p><ul class="lx-choices"><li data-value="a">the same</li><li data-value="b">a little more</li><li data-value="c">about half as much</li></ul><details class="lx-answer"><summary>Answer</summary><p>About 9.6% (the page's estimate): coal equivalent counts each kWh as the coal a thermal plant would burn, so NBS's figure is 2.6 times the four sources' electricity (it also holds some other energy).</p></details></div></div>
 
 </div>
 <div id="sources" class="lx-sec">
@@ -1204,14 +1213,14 @@ ul.task-list li input[type="checkbox"] {
 <p class="lx-eyebrow">Sources and further reading</p>
 <p class="lx-hint">The twelve <a href="regions.html">regional cards</a> set each country in its region.</p>
 
-<p class="lx-hint">The seven balances, as published (one data year each):</p><ul><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/totalenergy/data/monthly/">Monthly Energy Review, October 2026: Tables 1.1 (production and net imports), 1.3 (primary energy consumption by source), 1.13b (non-combustion use), 2.2 to 2.5 (end-use energy by sector), 3.8c (transportation-sector petroleum, with lubricants), 4.3 (natural gas consumption by sector), 7.2a (net generation) and 10.6 (solar, with small-scale)</a>. Released 29 October 2026; annual 2025 rows read 7 November 2026, Tables 1.13b and 3.8c on 8 November 2026. 2025: primary energy consumption 96.465716 quads, geothermal 0.117; production 107.16283; net imports −11.099192; end use without electrical system losses: residential 11.907, commercial 9.938, industrial 26.652, transportation 28.291 quads; non-combustion use 6.540 quads, all industrial except the transportation sector's lubricants, 0.104 (Table 3.8c; EIA counts all lubricants as non-combustion use, section 1, Note 3); Table 4.3 counts natural gas lease and plant fuel in the industrial sector and pipeline fuel in transportation.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/totalenergy/data/monthly/change/">Change to the primary energy of noncombustible renewables</a>. Read 7 November 2026. Beginning with the September 2023 Monthly Energy Review, a constant 3,412 Btu per kWh for hydro, wind, solar and geothermal electricity; nuclear at its plants' average heat rate.</li><li>Eurostat. <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_statistics_-_an_overview">Energy statistics: an overview</a>. Data extracted September 2026; read 7 November 2026. 2024: gross available energy 55,790 PJ; primary production 23,003 PJ (renewables 48.1%, nuclear heat 28.2%); import dependency 57.3%; final energy consumption 36,755 PJ; non-energy consumption 3,275 PJ.</li><li>Eurostat. <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_c/default/table">Complete energy balances (nrg_bal_c) and gross production of electricity by fuel (nrg_bal_peh)</a>. Updated 27 August 2026 and 2 June 2026; read 7 November 2026. EU27 2024, TJ: gross available energy by fuel, final energy consumption by sector, non-energy use, international maritime bunkers; GWh: gross electricity production by fuel.</li><li>Eurostat. <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_balance_-_new_methodology">Energy balance: new methodology</a>. Read 7 November 2026. The physical energy content method: heat is the primary form for nuclear, geothermal and solar thermal; electricity for solar photovoltaic, wind and hydro; when inputs are not known, 33% advised for nuclear and 10% for geothermal electricity.</li><li>National Bureau of Statistics of China. <a href="https://www.stats.gov.cn/sj/ndsj/2025/indexeh.htm">China Statistical Yearbook 2025, chapter 9: Tables 9-1, 9-2 (total energy consumption and its composition), 9-3 (overall energy balance), 9-6 (electricity balance)</a>. 2025 edition; 2023 data; read 7 November 2026. 2023: consumption 571,327 × 10,000 tce, coal 54.8%, petroleum 18.8%, natural gas 8.5%, primary electricity and other energy 17.9%; production 475,979; imports 145,253; exports 13,625; hydro 12,858, nuclear 4,347, wind 8,859 (100 million kWh); raw coal 66.1% of production; electricity converted at the year's average coal consumption for generation.</li><li>National Bureau of Statistics of China. <a href="https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html">Statistical Communiqué of the People's Republic of China on the 2023 National Economic and Social Development, Table 4</a>. 29 February 2024. 2023 solar generation 5,841.5 (100 million kWh).</li><li>Ministry of Statistics and Programme Implementation, Government of India. <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2025/Chapter7_27032025.pdf">Energy Statistics India 2025: Table 7.6 (energy balance of India for 2023-24, provisional), Table 3.6 (electricity generation) and Table 8.3 (net energy import dependency)</a> (also <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2025/Chapter3_27032025.pdf">Table 3.6 in chapter 3</a>, <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2025/Chapter8_27032025.pdf">Table 8.3 in chapter 8</a>). March 2025; read 7 November 2026. 2023-24 (P), ktoe: total primary energy supply 903,158; production 521,633; final consumption 613,605 (industry 311,822, transport 71,945, residential 62,169, commercial 10,815, agriculture 22,564, non-specified 111,266, non-energy 23,023); net import dependency 40.27%.</li><li>Ministry of Statistics and Programme Implementation, Government of India. <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2024/AnnexureII-Energy_Units_and_Conversion_Factors.pdf">Energy Statistics India 2024, Annexure II: energy units and conversion factors</a>. 2024; read 7 November 2026. Electricity from hydro and renewables 1 GWh = 0.086 ktoe; from nuclear 1 GWh = 0.086 ÷ 0.33 ktoe.</li><li>Agency for Natural Resources and Energy, Ministry of Economy, Trade and Industry (METI), Japan. <a href="https://www.enecho.meti.go.jp/statistics/total_energy/results.html">Comprehensive Energy Statistics (総合エネルギー統計), fiscal year 2024, final figures: the energy balance table, its energy-unit and original-unit sheets</a> (also <a href="https://www.enecho.meti.go.jp/statistics/total_energy/xls/stte_2024.xlsx">the fiscal year 2024 table</a>). Final figures published 14 April 2026; table read 7 November 2026. Fiscal year 2024, TJ at gross calorific value: domestic primary energy supply 17,461,344; final consumption 11,280,435, of it non-energy use 1,126,372; generation in GWh: nuclear 93,483, hydro 73,749, solar 98,127, wind 11,671, geothermal 3,883, each counted at 8.4884 MJ per kWh.</li><li>Empresa de Pesquisa Energética (EPE), Brazil. <a href="https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-975/topico-847/BEN_S%C3%ADntese_2026_PT.pdf">Balanço Energético Nacional 2026, Relatório Síntese (base year 2025)</a>. Published 3 June 2026, updated 31 July 2026; read 7 November 2026. 2025: Oferta Interna de Energia 328.5 Mtep by source (p. 19); final consumption 291.7 Mtep and its shares (p. 25), 275,417 thousand tep without non-energy use (p. 69); generation by source in GWh (p. 41).</li><li>Empresa de Pesquisa Energética (EPE), Brazil. <a href="https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-578/BEN%20_%20Manual%202022.pdf">Manual Metodológico do Balanço Energético Nacional (NT-EPE-DEA-SEE 005/2021)</a>. 2022 edition; read 7 November 2026. 1 kWh = 860 kcal for hydro and electricity (0.086 tep per MWh); nuclear at its generation ÷ 33%.</li><li>Statistics Norway (SSB). <a href="https://www.ssb.no/en/energibalanse">Production and consumption of energy, energy balance and energy account: Tables 1 to 3</a>. Updated 12 June 2026; read 7 November 2026. 2025, TWh: production 2,593; imports 124; exports 2,380; total energy supply 326 (by product: coal 8.8, gas 47.6, oil 107.4, biofuels 19.5, waste 5.2, electricity 137.7); final energy consumption 212 (industry and mining 73, transport 50, households 45, other 43); non-energy use 26.</li><li>Statistics Norway (SSB). <a href="https://www.ssb.no/elektrisitet">Electricity, Table 7: production, imports, exports and consumption of electric power</a>. Updated 19 October 2026; read 7 November 2026. 2025, GWh: production 161,793 (hydro 145,476, wind 13,899, solar 348, thermal 2,070).</li><li>United Nations Statistics Division. International Recommendations for Energy Statistics (IRES) (no link). 2018. Conventional values: 1 t of coal equivalent = 29.3076 GJ; 1 t of oil equivalent = 41.868 GJ; 1 Btu = 1,055.06 J.</li></ul><p class="lx-hint">The institutions lens, beyond the regional cards:</p><ul><li>European Commission, Directorate-General for Energy. <a href="https://energy.ec.europa.eu/topics/markets-and-consumers/governance-internal-energy-market_en">Governance of the internal energy market</a>. No date shown; read 8 November 2026. Unbundling separates the operation of transmission networks from supply and generation, in one of three ways: ownership unbundling, an independent system operator, or an independent transmission system operator, a subsidiary that takes all important decisions independently of its parent company.</li><li>Statnett, Norway's transmission system operator. Successful go-live of the Nordic Flow-based Market Coupling project (no link). 1 November 2024; read 8 November 2026. The day-ahead Nordic flow-based market coupling went live on 29 October 2024, the first trading day for delivery on 30 October 2024.</li></ul><p class="lx-hint">Prairieland (fictional; the course's shared national data), the parts used here:</p><ul><li>Learn (this course). Prairieland parameter card (compiled for this course from the sources listed) (no link). Fact-checked 2 Nov 2026. 20 million people; GDP $1.2 trillion; primary energy 3.5 EJ (oil 35%, 80% imported through one strait; gas 30%, LNG 40% of it; coal 20%, all from Ridge County; nuclear 5%; wind, solar and hydro 10%); energy CO2 214.9 Mt; Ridge County 3% of the workforce, coal 40% of its local tax.</li><li>International Energy Agency. <a href="https://www.iea.org/statistics-questionnaires-faq">Statistics questionnaires FAQ</a>. Read 7 Nov 2026. The physical energy content method: nuclear's primary energy is its heat, estimated from generation at 33% efficiency; hydro, wind and solar photovoltaic count at their electricity output; the IEA left the substitution method.</li><li>Our World in Data. <a href="https://ourworldindata.org/primary-energy-measurement-change">Primary energy measurement change</a>. Read 7 Nov 2026. How the substitution and physical energy content methods count nuclear, hydro, wind and solar.</li></ul>
+<p class="lx-hint">The seven balances, as published (one data year each):</p><ul><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/totalenergy/data/monthly/">Monthly Energy Review, October 2026: Tables 1.1 (production and net imports), 1.3 (primary energy consumption by source), 1.13b (non-combustion use), 2.2 to 2.5 (end-use energy by sector), 3.8c (transportation-sector petroleum, with lubricants), 4.3 (natural gas consumption by sector), 7.2a (net generation) and 10.6 (solar, with small-scale)</a>. Released 29 October 2026; annual 2025 rows read 7 November 2026, Tables 1.13b and 3.8c on 8 November 2026. 2025: primary energy consumption 96.465716 quads, geothermal 0.117; production 107.16283; net imports −11.099192; end use without electrical system losses: residential 11.907, commercial 9.938, industrial 26.652, transportation 28.291 quads; non-combustion use 6.540 quads, all industrial except the transportation sector's lubricants, 0.104 (Table 3.8c; EIA counts all lubricants as non-combustion use, section 1, Note 3); Table 4.3 counts natural gas lease and plant fuel in the industrial sector and pipeline fuel in transportation.</li><li>U.S. Energy Information Administration. <a href="https://www.eia.gov/totalenergy/data/monthly/change/">Change to the primary energy of noncombustible renewables</a>. Read 7 November 2026. Beginning with the September 2023 Monthly Energy Review, a constant 3,412 Btu per kWh for hydro, wind, solar and geothermal electricity; nuclear at its plants' average heat rate.</li><li>Eurostat. <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_statistics_-_an_overview">Energy statistics: an overview</a>. Data extracted September 2026; read 7 November 2026. 2024: gross available energy 55,790 PJ; primary production 23,003 PJ (renewables 48.1%, nuclear heat 28.2%); import dependency 57.3%; final energy consumption 36,755 PJ; non-energy consumption 3,275 PJ.</li><li>Eurostat. <a href="https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_c/default/table">Complete energy balances (nrg_bal_c) and gross production of electricity by fuel (nrg_bal_peh)</a>. Updated 27 August 2026 and 2 June 2026; read 7 November 2026. EU27 2024, TJ: gross available energy by fuel, final energy consumption by sector, non-energy use, international maritime bunkers; GWh: gross electricity production by fuel.</li><li>Eurostat. <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Energy_balance_-_new_methodology">Energy balance: new methodology</a>. Read 7 November 2026. The physical energy content method: heat is the primary form for nuclear, geothermal and solar thermal; electricity for solar photovoltaic, wind and hydro; when inputs are not known, 33% advised for nuclear and 10% for geothermal electricity.</li><li>National Bureau of Statistics of China. <a href="https://www.stats.gov.cn/sj/ndsj/2025/indexeh.htm">China Statistical Yearbook 2025, chapter 9: Tables 9-1, 9-2 (total energy consumption and its composition), 9-3 (overall energy balance), 9-6 (electricity balance)</a>. 2025 edition; 2023 data; read 7 November 2026. 2023: consumption 571,327 × 10,000 tce, coal 54.8%, petroleum 18.8%, natural gas 8.5%, primary electricity and other energy 17.9%; production 475,979; imports 145,253; exports 13,625; hydro 12,858, nuclear 4,347, wind 8,859 (100 million kWh); raw coal 66.1% of production; electricity converted at the year's average coal consumption for generation.</li><li>National Bureau of Statistics of China. <a href="https://www.stats.gov.cn/sj/zxfb/202402/t20240228_1947915.html">Statistical Communiqué of the People's Republic of China on the 2023 National Economic and Social Development, Table 4</a>. 29 February 2024. 2023 solar generation 5,841.5 (100 million kWh).</li><li>Ministry of Statistics and Programme Implementation, Government of India. <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2025/Chapter7_27032025.pdf">Energy Statistics India 2025: Table 7.6 (energy balance of India for 2023-24, provisional), Table 3.6 (electricity generation) and Table 8.3 (net energy import dependency)</a> (also <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2025/Chapter3_27032025.pdf">Table 3.6 in chapter 3</a>, <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2025/Chapter8_27032025.pdf">Table 8.3 in chapter 8</a>). March 2025; read 7 November 2026. 2023-24 (P), ktoe: total primary energy supply 903,158; production 521,633; final consumption 613,605 (industry 311,822, transport 71,945, residential 62,169, commercial 10,815, agriculture 22,564, non-specified 111,266, non-energy 23,023); net import dependency 40.27%.</li><li>Ministry of Statistics and Programme Implementation, Government of India. <a href="https://mospi.gov.in/sites/default/files/publication_reports/Energy_Statistics_2024/AnnexureII-Energy_Units_and_Conversion_Factors.pdf">Energy Statistics India 2024, Annexure II: energy units and conversion factors</a>. 2024; read 7 November 2026. Electricity from hydro and renewables 1 GWh = 0.086 ktoe; from nuclear 1 GWh = 0.086 ÷ 0.33 ktoe.</li><li>Agency for Natural Resources and Energy, Ministry of Economy, Trade and Industry (METI), Japan. <a href="https://www.enecho.meti.go.jp/statistics/total_energy/results.html">Comprehensive Energy Statistics (総合エネルギー統計), fiscal year 2024, final figures: the energy balance table, its energy-unit and original-unit sheets</a> (also <a href="https://www.enecho.meti.go.jp/statistics/total_energy/xls/stte_2024.xlsx">the fiscal year 2024 table</a>). Final figures published 14 April 2026; table read 7 November 2026. Fiscal year 2024, TJ at gross calorific value: domestic primary energy supply 17,461,344; final consumption 11,280,435, of it non-energy use 1,126,372; generation in GWh: nuclear 93,483, hydro 73,749, solar 98,127, wind 11,671, geothermal 3,883, each counted at 8.4884 MJ per kWh.</li><li>Empresa de Pesquisa Energética (EPE), Brazil. <a href="https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-975/topico-847/BEN_S%C3%ADntese_2026_PT.pdf">Balanço Energético Nacional 2026, Relatório Síntese (base year 2025)</a>. Published 3 June 2026, updated 31 July 2026; read 7 November 2026. 2025: Oferta Interna de Energia 328.5 Mtep by source (p. 19); final consumption 291.7 Mtep and its shares (p. 25), 275,417 thousand tep without non-energy use (p. 69); generation by source in GWh (p. 41).</li><li>Empresa de Pesquisa Energética (EPE), Brazil. <a href="https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/PublicacoesArquivos/publicacao-578/BEN%20_%20Manual%202022.pdf">Manual Metodológico do Balanço Energético Nacional (NT-EPE-DEA-SEE 005/2021)</a>. 2022 edition; read 7 November 2026. 1 kWh = 860 kcal for hydro and electricity (0.086 tep per MWh); nuclear at its generation ÷ 33%.</li><li>Statistics Norway (SSB). <a href="https://www.ssb.no/en/energibalanse">Production and consumption of energy, energy balance and energy account: Tables 1 to 3</a>. Updated 12 June 2026; read 7 November 2026. 2025, TWh: production 2,593; imports 124; exports 2,380; total energy supply 326 (by product: coal 8.8, gas 47.6, oil 107.4, biofuels 19.5, waste 5.2, electricity 137.7); final energy consumption 212 (industry and mining 73, transport 50, households 45, other 43); non-energy use 26.</li><li>Statistics Norway (SSB). <a href="https://www.ssb.no/elektrisitet">Electricity, Table 7: production, imports, exports and consumption of electric power</a>. Updated 19 October 2026; read 7 November 2026. 2025, GWh: production 161,793 (hydro 145,476, wind 13,899, solar 348, thermal 2,070).</li><li>United Nations Statistics Division. International Recommendations for Energy Statistics (IRES) (no link). 2018. Conventional values: 1 t of coal equivalent = 29.3076 GJ; 1 t of oil equivalent = 41.868 GJ; 1 Btu = 1,055.06 J.</li></ul><p class="lx-hint">The institutions lens, beyond the regional cards:</p><ul><li>European Commission, Directorate-General for Energy. <a href="https://energy.ec.europa.eu/topics/markets-and-consumers/governance-internal-energy-market_en">Governance of the internal energy market</a>. No date shown; read 8 November 2026. Unbundling separates the operation of transmission networks from supply and generation, in one of three ways: ownership unbundling, an independent system operator, or an independent transmission system operator, a subsidiary that takes all important decisions independently of its parent company.</li><li>Statnett, Norway's transmission system operator. Successful go-live of the Nordic Flow-based Market Coupling project (no link). 1 November 2024; read 8 November 2026. The day-ahead Nordic flow-based market coupling went live on 29 October 2024, the first trading day for delivery on 30 October 2024.</li></ul><p class="lx-hint">Meridia (fictional; the course's shared national data), the parts used here:</p><ul><li>Learn (this course). Meridia parameter card (compiled for this course from the sources listed) (no link). Fact-checked 2 Nov 2026. 20 million people; GDP $1.2 trillion; primary energy 3.5 EJ (oil 35%, 80% imported through one strait; gas 30%, LNG 40% of it; coal 20%, all from Ridge County; nuclear 5%; wind, solar and hydro 10%); energy CO2 214.9 Mt; Ridge County 3% of the workforce, coal 40% of its local tax.</li><li>International Energy Agency. <a href="https://www.iea.org/statistics-questionnaires-faq">Statistics questionnaires FAQ</a>. Read 7 Nov 2026. The physical energy content method: nuclear's primary energy is its heat, estimated from generation at 33% efficiency; hydro, wind and solar photovoltaic count at their electricity output; the IEA left the substitution method.</li><li>Our World in Data. <a href="https://ourworldindata.org/primary-energy-measurement-change">Primary energy measurement change</a>. Read 7 Nov 2026. How the substitution and physical energy content methods count nuclear, hydro, wind and solar.</li></ul>
 
 </div>
 </div>
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20Why%20does%20every%20country's%20energy%20system%20look%20different?">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20Why%20does%20every%20country's%20energy%20system%20look%20different?">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1798,15 +1807,50 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1885,7 +1929,8 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1894,8 +1939,69 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1909,6 +2015,7 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -2071,44 +2178,54 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -2207,11 +2324,14 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

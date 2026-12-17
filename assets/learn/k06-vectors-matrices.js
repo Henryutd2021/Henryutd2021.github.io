@@ -5,7 +5,7 @@
 // a practice drill.
 //
 // Data (read through data-src, so the hour is lesson 10's exactly): assets/learn/data/10-write-it-down.json (the hour,
-// 19:00, and the CO2 cap, 100 t, illustrative), town.json (Prairie Town's fleet and costs, illustrative) and
+// 19:00, and the CO2 cap, 100 t, illustrative), town.json (Meridian Town's fleet and costs, illustrative) and
 // town_year.json (real 2025 SPP shapes from EIA-930). dayOf() is lesson 10's (and lesson 0's) slicing and rounding of
 // lesson 0's day, 3 September 2025; the test checks it against assets/learn/10-write-it-down.js.
 //
@@ -138,7 +138,7 @@
   function prompts(s) {
     var M = s.M, x = s.plan;
     return [
-      "At 19:00 on lesson 0's day, Prairie Town's gas plants must supply " + M.need + " MW, and a plan is a [[vector|vector]], an ordered list x = (" + X1 + ", " + X2 + "). Set the plan (" + x[0] + ", " + x[1] + ").",
+      "At 19:00 on lesson 0's day, Meridian Town's gas plants must supply " + M.need + " MW, and a plan is a [[vector|vector]], an ordered list x = (" + X1 + ", " + X2 + "). Set the plan (" + x[0] + ", " + x[1] + ").",
       "Costs form a vector too, c = (" + M.c[0] + ", " + M.c[1] + ") dollars per MWh. The [[dot-product|dot product]] c · x multiplies in pairs and adds: what does the plan cost for the hour?",
       "The four rules of lesson 10's hour stack into a [[matrix|matrix]] A, one row per rule and one column per decision; their limits form a vector b. Tap each row to read it.",
       "A x takes every row's dot product with x, one number per rule, and three are done for x = (" + x[0] + ", " + x[1] + "). Work out the CO₂ row, in t.",

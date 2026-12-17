@@ -1,20 +1,20 @@
 // a08-storage-duration.js — Analyst lesson A8, "How long should storage last? From batteries to seasonal stores"
 // (step cards with a linear program).
 //
-// Data: assets/learn/data/a08-storage-duration.json (the Plains Grid fleet, the week, four stores with their sources, the
+// Data: assets/learn/data/a08-storage-duration.json (the Meridian Grid fleet, the week, four stores with their sources, the
 // duration ladder, 2021 installed costs from DOE's 2022 storage assessment, numbers to remember, and a reference block
 // written by the test), town_year.json (SPP 2025 hourly shapes, EIA-930) and cf_targets.json (EIA capacity factors).
 //
 // The engine (pure, no DOM; exported for Node): inputs -> LP -> results. It stays lesson-local:
 // engine E0 (components/engine-e0.js, SB0 and C0) models one site's bill or revenue, with storage cyclic in
 // each period, one 85% round trip and no unserved energy, so it cannot state this week LP (least unserved energy on the
-// Plains Grid with firm output, four stores each with its own round trip and standing loss, the store full at the start,
+// Meridian Grid with firm output, four stores each with its own round trip and standing loss, the store full at the start,
 // this tie rule) without a second model inside E0; moving A8 would change the engine, not reuse it.
 //   prepare(D, year, targets, profile) -> W   the week: demand, wind, solar and firm output, hour by hour (168 hours)
 //   build(W, store, opts) -> LP                one store dispatched through the week (LX.solver model format)
 //   read(W, store, r) -> result                unserved energy, the share of the shortfall covered, the store's schedule
 // The week: 2-8 January 2025 by local date (Central standard time, UTC-6), read from town_year.json as lesson 9 reads its
-// day. Demand = shape x 4,000 MW (the Plains Grid of lesson 3); wind and solar = LX.townProfile (method "scale", monthly
+// day. Demand = shape x 4,000 MW (the Meridian Grid of lesson 3); wind and solar = LX.townProfile (method "scale", monthly
 // capacity factors from EIA, then the 2025 annual ones) for 5,000 MW and 2,000 MW; firm (gas) output up to 1,000 MW in
 // every hour. All rounded to whole MW. Gap_t = demand - wind - solar; the shortfall without storage = max(0, gap - firm).
 // The LP for one store (power P MW, energy E MWh, round trip eta with the whole loss on charging, standing loss lambda per
@@ -223,7 +223,7 @@
           draw(0);
         } },
       // 4 the week
-      { text: "Now a hard week on the Plains Grid: " + W.label + ", real shapes scaled to an illustrative fleet with little firm power. Which days are short?",
+      { text: "Now a hard week on the Meridian Grid: " + W.label + ", real shapes scaled to an illustrative fleet with little firm power. Which days are short?",
         build: function (act, api) {
           var k = H("div", { class: "a8-kpis" }, act);
           kpi(k, "Shortfall, no storage", fm.mwh(W.shortSum), "bad"); kpi(k, "Hours short", String(W.shortHours)); kpi(k, "Largest shortfall after firm", fm.mw(W.peakGap));

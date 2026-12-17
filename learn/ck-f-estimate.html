@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -120,7 +121,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/ck-f-estimate.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-checkpoint quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-checkpoint quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -143,6 +144,7 @@ ul.task-list li input[type="checkbox"] {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -172,13 +174,19 @@ ul.task-list li input[type="checkbox"] {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -272,6 +280,7 @@ ul.task-list li input[type="checkbox"] {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -286,15 +295,14 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -355,8 +363,9 @@ ul.task-list li input[type="checkbox"] {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -366,7 +375,7 @@ ul.task-list li input[type="checkbox"] {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
@@ -432,7 +441,7 @@ ul.task-list li input[type="checkbox"] {
 <ol class="ckf-static">
 <li><p><b>Why balance every moment?</b> <span class="lx-hint">Explain a mechanism · draws on T0, T3</span></p><p>In one or two sentences: why must supply equal demand at every moment on a power grid, and what tells the operator when it does not?</p><details class="lx-textalt"><summary>Worked solution, task 1</summary><p>Power is made as it is used; spinning machines' <span class="lx-term" data-term="inertia">inertia</span>, or a fast reserve such as a battery, bridges a gap only briefly. A shortfall lowers the <span class="lx-term" data-term="frequency">frequency</span>, a surplus raises it, and controls restore the balance and 60 Hz.</p><p>A full answer makes two points:</p><ul><li>The grid stores little energy, so power is made as it is used; stored energy, in spinning machines' inertia or a fast reserve such as a battery, bridges a gap only until controls act.</li><li>The frequency shows a gap: a shortfall makes it fall below 60 Hz and a surplus makes it rise; controls then restore the balance and bring it back to 60 Hz.</li></ul></details></li>
 <li><p><b>Phone charges in a day</b> <span class="lx-hint">Estimate with units · draws on T1</span></p><p>A U.S. home buys about 10,800 kWh of electricity a year. A phone takes about 15 Wh for a full charge (illustrative). About how many full charges equal one day of those purchases?</p><ul><li>a. 2</li><li>b. 80</li><li>c. 2,000</li><li>d. 720,000</li></ul><details class="lx-textalt"><summary>Worked solution, task 2</summary><p><b>Answer: c. 2,000.</b></p><p>One day: 10,800 kWh ÷ 365 ≈ 30 kWh = 30,000 Wh, and 30,000 Wh ÷ 15 Wh ≈ 2,000 charges. The trap is the k: kWh and Wh differ by a factor of 1,000.</p></details></li>
-<li><p><b>A December day's demand</b> <span class="lx-hint">Read a chart · draws on T2</span></p><p>The chart shows Prairie Town's demand on a real December weekday. When is demand highest, and how much above the day's lowest hour?</p><details class="lx-textalt"><summary>Chart data: Monday 15 December 2025, MW by hour</summary><div class="lx-scroll-x">
+<li><p><b>A December day's demand</b> <span class="lx-hint">Read a chart · draws on T2</span></p><p>The chart shows Meridian Town's demand on a real December weekday. When is demand highest, and how much above the day's lowest hour?</p><details class="lx-textalt"><summary>Chart data: Monday 15 December 2025, MW by hour</summary><div class="lx-scroll-x">
 <table class="lx-mini-table caption-top table">
 <thead>
 <tr class="header">
@@ -540,8 +549,8 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 </div></details><ul><li>a. 07:00, about a quarter above the lowest hour</li><li>b. 07:00, about 4 times the lowest hour</li><li>c. 19:00, about a quarter above the lowest hour</li><li>d. 14:00, about a quarter above the lowest hour</li></ul><details class="lx-textalt"><summary>Worked solution, task 3</summary><p><b>Answer: a. 07:00, about a quarter above the lowest hour.</b></p><p>Peak 347 MW at 07:00, low 282 MW at 14:00 and 15:00: 347 ÷ 282 ≈ 1.23, about a quarter higher. Always read where the axis starts, here at 260 MW, not zero.</p></details></li>
-<li><p><b>After a plant trips</b> <span class="lx-hint">Explain a mechanism · draws on T3</span></p><p>A 60 MW gas unit in Prairie Town's region trips (shuts down suddenly). Put what happens next in order, first at the top.</p><p>As shuffled:</p><ul><li>Within minutes, the operator's control system orders reserve plants (spare capacity kept ready) up to replace the lost 60 MW.</li><li>The frequency starts to fall below 60 Hz; the spinning machines' stored energy covers the gap for a moment.</li><li>The frequency is back at 60 Hz, and the operator restores its reserves for the next trip.</li><li>Within seconds, governors (automatic speed controls on running plants) raise output and the fall stops.</li></ul><details class="lx-textalt"><summary>Worked solution, task 4</summary><ol><li>The frequency starts to fall below 60 Hz; the spinning machines' stored energy covers the gap for a moment.</li><li>Within seconds, governors (automatic speed controls on running plants) raise output and the fall stops.</li><li>Within minutes, the operator's control system orders reserve plants (spare capacity kept ready) up to replace the lost 60 MW.</li><li>The frequency is back at 60 Hz, and the operator restores its reserves for the next trip.</li></ol><p>The frequency falls first; governors stop the fall within seconds but leave it below 60 Hz. Reserves replace the lost power over minutes and bring 60 Hz back; only then are the reserves rebuilt.</p></details></li>
-<li><p><b>Forecast against actual</b> <span class="lx-hint">Read a chart · draws on T4</span></p><p>The chart shows the day-ahead forecast and the actual demand of a real spring day, scaled to Prairie Town. Over the day, the forecast was mostly…</p><details class="lx-textalt"><summary>Chart data: Thursday 17 April 2025, MW by hour</summary><div class="lx-scroll-x">
+<li><p><b>After a plant trips</b> <span class="lx-hint">Explain a mechanism · draws on T3</span></p><p>A 60 MW gas unit in Meridian Town's region trips (shuts down suddenly). Put what happens next in order, first at the top.</p><p>As shuffled:</p><ul><li>Within minutes, the operator's control system orders reserve plants (spare capacity kept ready) up to replace the lost 60 MW.</li><li>The frequency starts to fall below 60 Hz; the spinning machines' stored energy covers the gap for a moment.</li><li>The frequency is back at 60 Hz, and the operator restores its reserves for the next trip.</li><li>Within seconds, governors (automatic speed controls on running plants) raise output and the fall stops.</li></ul><details class="lx-textalt"><summary>Worked solution, task 4</summary><ol><li>The frequency starts to fall below 60 Hz; the spinning machines' stored energy covers the gap for a moment.</li><li>Within seconds, governors (automatic speed controls on running plants) raise output and the fall stops.</li><li>Within minutes, the operator's control system orders reserve plants (spare capacity kept ready) up to replace the lost 60 MW.</li><li>The frequency is back at 60 Hz, and the operator restores its reserves for the next trip.</li></ol><p>The frequency falls first; governors stop the fall within seconds but leave it below 60 Hz. Reserves replace the lost power over minutes and bring 60 Hz back; only then are the reserves rebuilt.</p></details></li>
+<li><p><b>Forecast against actual</b> <span class="lx-hint">Read a chart · draws on T4</span></p><p>The chart shows the day-ahead forecast and the actual demand of a real spring day, scaled to Meridian Town. Over the day, the forecast was mostly…</p><details class="lx-textalt"><summary>Chart data: Thursday 17 April 2025, MW by hour</summary><div class="lx-scroll-x">
 <table class="lx-mini-table caption-top table">
 <thead>
 <tr class="header">
@@ -675,15 +684,15 @@ ul.task-list li input[type="checkbox"] {
 </table>
 </div></details><ul><li>a. too low, by at most about 2% of demand</li><li>b. too high, by at most about 2% of demand</li><li>c. too low, by up to about 20% of demand</li><li>d. exactly right</li></ul><details class="lx-textalt"><summary>Worked solution, task 5</summary><p><b>Answer: a. too low, by at most about 2% of demand.</b></p><p>Actual demand is above the forecast in 19 of 24 hours; the largest miss is 6 MW at 13:00 and 14:00, about 2% of demand. Operators hold reserves to cover misses like these.</p></details></li>
 <li><p><b>A wind farm's year</b> <span class="lx-hint">Estimate with units · draws on T5</span></p><p>A 50 MW wind farm runs at the 2025 U.S. average capacity factor for wind, 33.8%. About how much energy does it make in a year?</p><p>Answer with a number and a unit.</p><details class="lx-textalt"><summary>Worked solution, task 6</summary><p><b>Answer: about 148 GWh.</b></p><p>50 MW × 8,760 h × 0.338 ≈ 148,000 MWh, or 148 GWh. Without the <span class="lx-term" data-term="capacity-factor">capacity factor</span> you would get 438,000 MWh: the farm at full output every hour, which no wind farm does.</p></details></li>
-<li><p><b>A windless winter evening</b> <span class="lx-hint">Explain a mechanism · draws on T6</span></p><p>A windless winter evening at 18:00, with demand near its peak. Assume every plant is available and has fuel. Which pair can Prairie Town count on?</p><ul><li>a. The solar farm and the wind farm</li><li>b. The gas peaker and the nuclear plant</li><li>c. The wind farm and the nuclear plant</li><li>d. Rooftop solar and the gas peaker</li></ul><details class="lx-textalt"><summary>Worked solution, task 7</summary><p><b>Answer: b. The gas peaker and the nuclear plant.</b></p><p><span class="lx-term" data-term="firm-capacity">Firm capacity</span> is output you can count on when it is needed. At a calm winter dusk, with plants available and fueled, that is the gas <span class="lx-term" data-term="peaker">peaker</span> and the nuclear plant; wind and solar do other jobs.</p></details></li>
+<li><p><b>A windless winter evening</b> <span class="lx-hint">Explain a mechanism · draws on T6</span></p><p>A windless winter evening at 18:00, with demand near its peak. Assume every plant is available and has fuel. Which pair can Meridian Town count on?</p><ul><li>a. The solar farm and the wind farm</li><li>b. The gas peaker and the nuclear plant</li><li>c. The wind farm and the nuclear plant</li><li>d. Rooftop solar and the gas peaker</li></ul><details class="lx-textalt"><summary>Worked solution, task 7</summary><p><b>Answer: b. The gas peaker and the nuclear plant.</b></p><p><span class="lx-term" data-term="firm-capacity">Firm capacity</span> is output you can count on when it is needed. At a calm winter dusk, with plants available and fueled, that is the gas <span class="lx-term" data-term="peaker">peaker</span> and the nuclear plant; wind and solar do other jobs.</p></details></li>
 <li><p><b>Spot the error in a headline</b> <span class="lx-hint">Spot an error · draws on N1</span></p><p>Made-up headline: “New 100 MW solar farm will power 100,000 homes.” At the 2025 U.S. solar capacity factor (24.0%) and 10,800 kWh bought per home a year, about how many homes' yearly purchases does it equal?</p><ul><li>a. 4,000</li><li>b. 20,000</li><li>c. 100,000</li><li>d. 200,000</li></ul><details class="lx-textalt"><summary>Worked solution, task 8</summary><p><b>Answer: b. 20,000.</b></p><p>100 MW × 8,760 h × 0.240 ≈ 210,000 MWh a year, or about 19,500 homes' yearly purchases at 10.8 MWh each. Even nameplate (maximum rated) output every hour would equal only about 81,000: the headline fails the physics question.</p></details></li>
-<li><p><b>The school-bus estimate</b> <span class="lx-hint">Estimate (main task) · draws on T1, T5, N1</span></p><p>Prairie Town's 20 diesel school buses go electric. Estimate the electricity they will use in a year, stating your assumptions. The fields below ask for a range with units, the main uncertainty and one way to check.</p><p>On paper: a low and a high value with units, your inputs and steps, the main uncertainty and one way to check.</p></li>
+<li><p><b>The school-bus estimate</b> <span class="lx-hint">Estimate (main task) · draws on T1, T5, N1</span></p><p>Meridian Town's 20 diesel school buses go electric. Estimate the electricity they will use in a year, stating your assumptions. The fields below ask for a range with units, the main uncertainty and one way to check.</p><p>On paper: a low and a high value with units, your inputs and steps, the main uncertainty and one way to check.</p></li>
 </ol>
 
 <p class="lx-hint">With JavaScript on, this page gives you nine tasks one at a time, with instant feedback and a worked solution after each first answer, and keeps your times in this browser.</p>
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span>Prairie Town is fictional; its buses and plants are illustrative. Draws on lessons <a href="00-grid-operator.html">0</a>, <a href="01-power-energy.html">1–6</a> and the news lens N1.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span>Meridian Town is fictional; its buses and plants are illustrative. Draws on lessons <a href="00-grid-operator.html">0</a>, <a href="01-power-energy.html">1–6</a> and the news lens N1.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span>The two charts use real 2025 Southwest Power Pool shapes (<a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a>) scaled to the town as in lesson 0.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span>Nothing you type leaves this browser unless you copy it. The copied summary includes what you typed in tasks 1 and 9.</span></p>
 </div>
@@ -738,7 +747,7 @@ ul.task-list li input[type="checkbox"] {
 <li><b>Main uncertainty: energy per mile.</b> It spans nearly a factor of two, from 1.3 to 2.3 kWh per mile, with cold weather and cabin heat at the high end.</li>
 <li><b>Next: miles per bus.</b> Route B's 14,084 miles is about 1.6 times Route A's 9,000.</li>
 <li><b>Scale, not a check: homes.</b> 440 MWh = 440,000 kWh; 440,000 ÷ 10,791 kWh per home ≈ 41 average U.S. homes' yearly electricity purchases.</li>
-<li><b>Scale, not a check: the town.</b> Prairie Town uses about 2,470 GWh a year, so the buses add about 0.02%. A wrong estimate converts just as neatly, so neither comparison tests it.</li>
+<li><b>Scale, not a check: the town.</b> Meridian Town uses about 2,470 GWh a year, so the buses add about 0.02%. A wrong estimate converts just as neatly, so neither comparison tests it.</li>
 <li><b>Plausibility: a day's energy.</b> 50 miles × 2.3 kWh per mile = 115 kWh per bus per day, within the battery sizes in EPA's October 2024 webinar (under 100 to over 300 kWh).</li>
 <li><b>Its limit.</b> A real bus needs that much usable energy, plus a reserve, so a small battery may not cover the worst day.</li>
 <li><b>Check with records.</b> The district's yearly mileage replaces Route B's national average. A comparable electric fleet's measured charging energy also checks the energy per mile, the input both routes share.</li>
@@ -915,7 +924,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20Foundations%20checkpoint:%20estimate%20an%20unfamiliar%20situation">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20Foundations%20checkpoint:%20estimate%20an%20unfamiliar%20situation">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1502,15 +1511,50 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1589,7 +1633,8 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1598,8 +1643,69 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1613,6 +1719,7 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1775,44 +1882,54 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1911,11 +2028,14 @@ ul.task-list li input[type="checkbox"] {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

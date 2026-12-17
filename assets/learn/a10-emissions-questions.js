@@ -1,11 +1,11 @@
 // a10-emissions-questions.js — Analyst lesson A10, "Which emissions question are you asking? Inventories, consequences
 // and procurement claims" (step cards, closed form).
 //
-// Data: assets/learn/data/a10-emissions-questions.json (the Plains Grid's fleet, also read by A12 and M6; the day, the two
+// Data: assets/learn/data/a10-emissions-questions.json (the Meridian Grid's fleet, also read by A12 and M6; the day, the two
 // loads, the long-run and procurement options, the card sort, numbers to remember), town_year.json (SPP 2025 hourly
 // shapes, EIA-930) and cf_targets.json (EIA's 2025 capacity factors, annual and monthly).
 //
-// The Plains Grid (fictional; sizes illustrative): demand = SPP's 2025 demand shape x 4,000 MW; wind and solar =
+// The Meridian Grid (fictional; sizes illustrative): demand = SPP's 2025 demand shape x 4,000 MW; wind and solar =
 // LX.townProfile for 3,000 MW and 600 MW (method "scale", EIA's monthly capacity factors, then the 2025 annual ones), each
 // rounded to whole MW; 2,000 MW of gas combined-cycle plants and 2,300 MW of gas peakers. A gas plant's CO2 per MWh =
 // its heat rate (EIA, Electric Power Annual Table 8.2, 2025: 7.535 and 10.975 MMBtu per MWh) x 52.91 kg CO2 per MMBtu
@@ -243,7 +243,7 @@
       return "**" + p.label + ":** the buyer may claim " + fm.t(q.claims[p.id]) + "; the plants emit " + fm.dt(q.plants[p.id]) + " against the day without the load.";
     }
     var steps = [
-      { text: "A 300 MW load joins the Plains Grid on " + W.dateLabel + ". Pick it: a data center running every hour, or an [[electrolyzer|electrolyzer]] that runs in the 12 hours with the lowest [[average-emission-factor|average CO₂ factor]].",
+      { text: "A 300 MW load joins the Meridian Grid on " + W.dateLabel + ". Pick it: a data center running every hour, or an [[electrolyzer|electrolyzer]] that runs in the 12 hours with the lowest [[average-emission-factor|average CO₂ factor]].",
         build: function (act, api) {
           S.part = "day"; paint();
           seg(act, "a10-load-l", "The new load", [["dc", "Data center, flat"], ["ez", "Electrolyzer, 12 cleanest hours"]], S.load, function (k) {
@@ -333,7 +333,7 @@
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where these answers hold",
         holds: ["one illustrative day on a fictional grid, on real 2025 hourly shapes;", "plants run cheapest first, with no ramp limits or start-ups;", "CO₂ at the stack, from EIA's full-load heat rates (held at every output) and coefficient for gas;", "claims under illustrative rules, not a ruling on any real report."],
         leaves: ["a year: one windy November day stands for nothing else;", "imports, exports and lines inside the grid;", "life-cycle emissions: building plants, and gas leaks upstream."],
-        source: "The Plains Grid is fictional; its sizes are illustrative. Demand, wind and sun follow the Southwest Power Pool's 2025 hours (EIA-930)." });
+        source: "The Meridian Grid is fictional; its sizes are illustrative. Demand, wind and sun follow the Southwest Power Pool's 2025 hours (EIA-930)." });
     }
 
     paint();

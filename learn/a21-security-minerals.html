@@ -18,7 +18,7 @@
     try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
   });
 })();</script>
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -56,18 +56,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../images/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-24969ac2e858442fb45ced1a2b17dbde.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-c0b1642a1007bf633769ed7b0f05c6cc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2ad69aca08ade07a2a729713a021b9e3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-473ba84e67b2e1ba87b75b375ffb5f39.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -148,7 +149,7 @@ window.Quarto = {
 <link rel="canonical" href="https://henryutd2021.github.io/learn/a21-security-minerals.html">
 </head>
 
-<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed page-learn page-lesson lx-form-cards quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -171,6 +172,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -200,13 +202,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -300,6 +308,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -314,15 +323,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-xl " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Honglin Li</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -383,8 +391,9 @@ window.Quarto = {
 </ul>
           </div> 
             <div class="quarto-navbar-tools">
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> 
     </nav>
 </header>
@@ -394,7 +403,7 @@ window.Quarto = {
 
     
 
-<main class="content column-page" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
 
 <noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
 
@@ -426,7 +435,7 @@ window.Quarto = {
 
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/a21-security-minerals.html#learningresource", "name": "What makes a nation's energy secure? Imports, minerals, supply chains and factories Measure a fictional nation's import dependence and supplier concentration, then stress it with a price spike, a closed strait, a mineral export restriction and a factory fire", "description": "A21 of Energy Systems, Step by Step: compute a fictional nation's import dependence and the concentration of its battery-mineral supply (HHI); stress it with an LNG price spike, a closed shipping strait, a mineral export restriction and a factory fire, alone and together; and test stockpiles, more suppliers, recycling, a second factory site and using less.", "learningResourceType": "Interactive lesson", "educationalLevel": "Intermediate", "timeRequired": "PT55M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["import dependence", "accounting conventions in a ratio", "single routes", "supplier concentration (HHI)", "largest-supplier benchmarks", "price spikes and who pays", "stock days of net imports", "the scarcest input", "a second site", "combined shocks that overlap", "which lever helps against which shock"], "license": "https://creativecommons.org/licenses/by/4.0/", "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/a21-security-minerals.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/#course"}, "about": [{"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#energy-security"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#import-dependence"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#hhi"}, {"@type": "DefinedTerm", "@id": "https://henryutd2021.github.io/learn/glossary.html#refining"}], "keywords": ["Energy security", "Import dependence", "Herfindahl-Hirschman index (HHI)", "Refining (of minerals)"]}</script>
-<script type="application/json" class="lx-lesson-data">{"id":"a21-security-minerals","starter":null,"total":14,"code":"A21","title":"What makes a nation's energy secure? Imports, minerals, supply chains and factories","subtitle":"Measure a fictional nation's import dependence and supplier concentration, then stress it with a price spike, a closed strait, a mineral export restriction and a factory fire","short":"Energy security","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":25,"does":"Read Prairieland's supply fuel by fuel; compute its import dependence under two conventions and the share on one strait; compute an HHI and cap the leading refiner; stress the nation with an LNG price spike, a closed strait, a mineral export restriction and a factory fire, alone and together; then sort stockpiles, more suppliers, recycling, a second site and using less by the shocks they help against.","outcome":"Compute import dependence and a concentration index and say what each does and does not measure, size stocks against a closure, find the scarcest input in a supply chain, and match each security lever to the shocks it helps against.","icon":"lock","form":"cards","scales":["S4"],"teaches":["import dependence","accounting conventions in a ratio","single routes","supplier concentration (HHI)","largest-supplier benchmarks","price spikes and who pays","stock days of net imports","the scarcest input","a second site","combined shocks that overlap","which lever helps against which shock"],"lab":null,"href":"a21-security-minerals.html","ready":true,"after":[{"id":"f10-nations-differ","code":"F10","title":"Why does every country's energy system look different?","short":"Nations compared","does":"Guess a country from its mix; draw the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Prairieland from their own statistics; switch between primary, final and useful energy and between three conventions for nuclear, hydro, wind and solar; turn on four lenses (import dependence, resources, climate, institutions); open the regional cards.","href":"f10-nations-differ.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
+<script type="application/json" class="lx-lesson-data">{"id":"a21-security-minerals","starter":null,"total":14,"code":"A21","title":"What makes a nation's energy secure? Imports, minerals, supply chains and factories","subtitle":"Measure a fictional nation's import dependence and supplier concentration, then stress it with a price spike, a closed strait, a mineral export restriction and a factory fire","short":"Energy security","tier":"analyst","tier2":null,"tierLabel":"Analyst · L2","level":"L2","slot":2,"slot2":null,"minutes":25,"does":"Read Meridia's supply fuel by fuel; compute its import dependence under two conventions and the share on one strait; compute an HHI and cap the leading refiner; stress the nation with an LNG price spike, a closed strait, a mineral export restriction and a factory fire, alone and together; then sort stockpiles, more suppliers, recycling, a second site and using less by the shocks they help against.","outcome":"Compute import dependence and a concentration index and say what each does and does not measure, size stocks against a closure, find the scarcest input in a supply chain, and match each security lever to the shocks it helps against.","icon":"lock","form":"cards","scales":["S4"],"teaches":["import dependence","accounting conventions in a ratio","single routes","supplier concentration (HHI)","largest-supplier benchmarks","price spikes and who pays","stock days of net imports","the scarcest input","a second site","combined shocks that overlap","which lever helps against which shock"],"lab":null,"href":"a21-security-minerals.html","ready":true,"after":[{"id":"f10-nations-differ","code":"F10","title":"Why does every country's energy system look different?","short":"Nations compared","does":"Guess a country from its mix; draw the United States, the European Union, China, India, Japan, Brazil, Norway and the fictional Meridia from their own statistics; switch between primary, final and useful energy and between three conventions for nuclear, hydro, wind and solar; turn on four lenses (import dependence, resources, climate, institutions); open the regional cards.","href":"f10-nations-differ.html","ready":true}],"prev":null,"next":null,"practice":30}</script>
 <div class="lx-head" data-lesson-id="a21-security-minerals" data-total="14" data-tier="analyst" data-level="L2" data-minutes="25" data-form="cards">
 <div>
 <nav class="lx-crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Learn</a></li><li aria-current="page">A21</li></ol></nav>
@@ -455,12 +464,12 @@ window.Quarto = {
 .page-learn details.a21-tip { margin: 6px 0; } .page-learn details.a21-tip summary { cursor: pointer; color: var(--lx-ink-2); }
 </style>
 <div id="steps" class="lx-sec">
-<div class="lx-interactive lx-cards" data-learn="security-minerals" data-src="../assets/learn/data/a21-security-minerals.json ../assets/learn/data/prairieland.json ../assets/learn/data/path.json">
+<div class="lx-interactive lx-cards" data-learn="security-minerals" data-src="../assets/learn/data/a21-security-minerals.json ../assets/learn/data/meridia.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
 
-<p class="lx-eyebrow">The idea in one table: four ways Prairieland's supply can fail</p><div class="lx-scroll-x">
+<p class="lx-eyebrow">The idea in one table: four ways Meridia's supply can fail</p><div class="lx-scroll-x">
 <table class="lx-mini-table a21-fbt caption-top table">
-<caption>Prairieland is fictional; its numbers are illustrative. With 2025's settings.</caption>
+<caption>Meridia is fictional; its numbers are illustrative. With 2025's settings.</caption>
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th" scope="col">Shock</th>
@@ -495,7 +504,7 @@ window.Quarto = {
 
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Prairieland is fictional; its numbers are illustrative.</b> Its imports, stocks, refiners, battery factory and shocks come from the course's shared national data.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Meridia is fictional; its numbers are illustrative.</b> Its imports, stocks, refiners, battery factory and shocks come from the course's shared national data.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8v.2"></path></svg><span><b>Stress tests, not forecasts.</b> Each shock and each lever is set for teaching; the steps state their assumptions.</span></p>
 <p class="lx-hint" style="margin-top:.6rem">About 25 guided minutes in ten steps. Helpful first: <a href="f10-nations-differ.html">F10</a>, why every country's energy system looks different.</p>
 </div>
@@ -506,7 +515,7 @@ window.Quarto = {
 <div id="a21-explain" class="lx-xgrid">
 <div class="lx-fallback">
 
-<dl class="lx-ideas"><dt>Dependence is a ratio</dt><dd>Net imports ÷ primary energy: 40.0% for Prairieland; its value depends on how primary energy is counted.</dd><dt>Concentration is separate</dt><dd>Coal is 0% imported, yet all of it comes from one county; 31.0% of primary energy passes one strait.</dd><dt>The scarcest input sets output</dt><dd>Graphite (anodes) limits the factory to 23% of its output during the restriction.</dd><dt>Whose money</dt><dd>A price spike sends money abroad for imports and moves money at home between users and producers.</dd><dt>Timing matters when shocks combine</dt><dd>A restriction and a fire cost 18.5 GWh of cells with the fire at the start of the restriction, 19.4 GWh with it in the restriction's last 6 months; added, 24.5 GWh.</dd></dl>
+<dl class="lx-ideas"><dt>Dependence is a ratio</dt><dd>Net imports ÷ primary energy: 40.0% for Meridia; its value depends on how primary energy is counted.</dd><dt>Concentration is separate</dt><dd>Coal is 0% imported, yet all of it comes from one county; 31.0% of primary energy passes one strait.</dd><dt>The scarcest input sets output</dt><dd>Graphite (anodes) limits the factory to 23% of its output during the restriction.</dd><dt>Whose money</dt><dd>A price spike sends money abroad for imports and moves money at home between users and producers.</dd><dt>Timing matters when shocks combine</dt><dd>A restriction and a fire cost 18.5 GWh of cells with the fire at the start of the restriction, 19.4 GWh with it in the restriction's last 6 months; added, 24.5 GWh.</dd></dl>
 
 </div>
 </div>
@@ -516,10 +525,10 @@ window.Quarto = {
 <div class="lx-deeper-body">
 <p><span class="math display">\[\text{import dependence} = \frac{\text{net imports}}{\text{gross available energy}}, \qquad \mathrm{HHI} = \sum_i (100\, s_i)^2\]</span></p>
 <ul>
-<li><strong>Gross available energy.</strong> Eurostat’s denominator: all the energy supplied in a country, including fuel sold there for international ships and flights; Prairieland makes no such sales, so its gross available energy is its primary energy.</li>
+<li><strong>Gross available energy.</strong> Eurostat’s denominator: all the energy supplied in a country, including fuel sold there for international ships and flights; Meridia makes no such sales, so its gross available energy is its primary energy.</li>
 <li><strong>Symbols.</strong> <span class="math inline">\(s_i\)</span> is supplier <span class="math inline">\(i\)</span>’s share of a supply, from 0 to 1; the HHI runs from near 0 (many small suppliers) to 10,000 (one).</li>
 <li><strong>Equal shares.</strong> With <span class="math inline">\(n\)</span> equal suppliers the HHI is <span class="math inline">\(10{,}000/n\)</span>; four suppliers can never bring it below 2,500.</li>
-<li><strong>Supply groups.</strong> Prairieland lists four supply groups, the last grouping other refiners; counting those firms one by one would lower the index, so the HHI shown is an upper bound.</li>
+<li><strong>Supply groups.</strong> Meridia lists four supply groups, the last grouping other refiners; counting those firms one by one would lower the index, so the HHI shown is an upper bound.</li>
 <li><strong>Stock days.</strong> The IEA counts oil stocks in days of the previous year’s net imports, not of all oil used.</li>
 <li><strong>The scarcest input.</strong> A factory needing several inputs makes as much as its scarcest input allows: a minimum, not an average.</li>
 </ul>
@@ -532,7 +541,7 @@ window.Quarto = {
 <li><strong>An import-share cap.</strong> Imports stay below a share of primary energy in each period; its <span class="lx-term" data-term="shadow-price">shadow price</span> is how much modeled cost changes when the cap tightens slightly, not the value of security.</li>
 <li><strong>Stocks as decisions.</strong> A two-stage model chooses stock sizes before it knows which disruption comes, then runs each one.</li>
 <li><strong>Disruption scenarios.</strong> Shocks become scenarios with stated settings, as on this page, so a plan can be tested against them.</li>
-<li><strong>Next.</strong> Modeler lesson <a href="m13-national-pathway.html">M13</a> adds an import-share cap to Prairieland’s pathway model; capstone <a href="c4-prairieland-2050.html">C4</a> tests a pathway against shocks.</li>
+<li><strong>Next.</strong> Modeler lesson <a href="m13-national-pathway.html">M13</a> adds an import-share cap to Meridia’s pathway model; capstone <a href="c4-meridia-2050.html">C4</a> tests a pathway against shocks.</li>
 </ul>
 </div>
 </details>
@@ -560,17 +569,17 @@ window.Quarto = {
 <div class="lx-qq" data-id="independence" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “A country that imports no energy is secure.”</p>
 <ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul>
-<details class="lx-answer"><summary>Answer</summary><p>Myth. Risk also sits in world prices, single routes, dominant suppliers and single sites: Prairieland's coal is all domestic and all from one county.</p></details>
+<details class="lx-answer"><summary>Answer</summary><p>Myth. Risk also sits in world prices, single routes, dominant suppliers and single sites: Meridia's coal is all domestic and all from one county.</p></details>
 </div>
 <div class="lx-qq" data-id="days" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “Ninety days of oil stocks means ninety days of all the oil a country uses.”</p>
 <ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul>
-<details class="lx-answer"><summary>Answer</summary><p>Myth. The IEA counts days of net imports: Prairieland's 60 days are 161.1 PJ, not 60 days of all its crude.</p></details>
+<details class="lx-answer"><summary>Answer</summary><p>Myth. The IEA counts days of net imports: Meridia's 60 days are 161.1 PJ, not 60 days of all its crude.</p></details>
 </div>
 <div class="lx-qq" data-id="sellers" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “More LNG sellers protect a country from a world price spike.”</p>
 <ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul>
-<details class="lx-answer"><summary>Answer</summary><p>Myth. A world price rise reaches every seller, so Prairieland would still pay $8.40 billion more abroad; stored gas cushions that only while it lasts.</p></details>
+<details class="lx-answer"><summary>Answer</summary><p>Myth. A world price rise reaches every seller, so Meridia would still pay $8.40 billion more abroad; stored gas cushions that only while it lasts.</p></details>
 </div>
 <div class="lx-qq" data-id="hhi" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “A high HHI shows that a supplier is likely to cut a country off.”</p>
@@ -607,7 +616,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<details class="lx-answer"><summary>Answer</summary><p>90² + 5² + 3² + 2² = 8,100 + 25 + 9 + 4 = 8,138.</p></details></li><li><p><b>Whose money.</b> How much more does Prairieland pay abroad?</p>
+<details class="lx-answer"><summary>Answer</summary><p>90² + 5² + 3² + 2² = 8,100 + 25 + 9 + 4 = 8,138.</p></details></li><li><p><b>Whose money.</b> How much more does Meridia pay abroad?</p>
 <table class="lx-mini-table a21-given caption-top table">
 <tbody>
 <tr class="odd">
@@ -620,7 +629,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<details class="lx-answer"><summary>Answer</summary><p>420 PJ × $10.00 × (3 − 1) = $8,400 million, $8.40 billion.</p></details></li><li><p><b>Stocks against a closure.</b> Does a 9-week closure leave Prairieland short?</p>
+<details class="lx-answer"><summary>Answer</summary><p>420 PJ × $10.00 × (3 − 1) = $8,400 million, $8.40 billion.</p></details></li><li><p><b>Stocks against a closure.</b> Does a 9-week closure leave Meridia short?</p>
 <table class="lx-mini-table a21-given caption-top table">
 <tbody>
 <tr class="odd">
@@ -671,7 +680,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<details class="lx-answer"><summary>Answer</summary><p>6/12 × (12 − 20 × 0.3) = 3.0 GWh, against 6/12 × 12 = 6.0 GWh with one site.</p></details></li></ol><p class="lx-hint">Prairieland is fictional; its numbers are illustrative. Every number here comes from the page's model.</p>
+<details class="lx-answer"><summary>Answer</summary><p>6/12 × (12 − 20 × 0.3) = 3.0 GWh, against 6/12 × 12 = 6.0 GWh with one site.</p></details></li></ol><p class="lx-hint">Meridia is fictional; its numbers are illustrative. Every number here comes from the page's model.</p>
 
 </div>
 </div>
@@ -760,14 +769,14 @@ window.Quarto = {
 <li>European Commission. <a href="https://single-market-economy.ec.europa.eu/sectors/raw-materials/areas-specific-interest/critical-raw-materials/critical-raw-materials-act_en">Critical Raw Materials Act</a>: the 2030 benchmarks (read 2 November 2026).</li>
 <li>U.S. Department of Justice and Federal Trade Commission. Merger Guidelines, Guideline 1 (18 December 2023): the HHI and the 1,800 line.</li>
 <li>Li et al. (2023). <a href="https://doi.org/10.1016/j.apm.2023.02.014">Facility and microgrid location-allocation for integrated supply chain and transactive energy operations</a>. Applied Mathematical Modelling 119, 119–136.</li>
-<li>Prairieland: the course's shared national data (prairieland.json), with the sources listed there. The shocks, levers and assumptions: set for teaching.</li>
+<li>Meridia: the course's shared national data (meridia.json), with the sources listed there. The shocks, levers and assumptions: set for teaching.</li>
 </ul>
 </div>
 </div>
 </div>
 
 <div class="lx-foot">
-<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hlli@ksu.edu?subject=Learn%2C%20What%20makes%20a%20nation's%20energy%20secure?%20Imports%2C%20minerals%2C%20supply%20chains%20and%20factories">hlli@ksu.edu</a>. Corrections are made in place and dated here.</p>
+<p class="lx-corrections">Spotted an error, or stuck? Write to <a href="mailto:hl4632@princeton.edu?subject=Learn%2C%20What%20makes%20a%20nation's%20energy%20secure?%20Imports%2C%20minerals%2C%20supply%20chains%20and%20factories">hl4632@princeton.edu</a>. Corrections are made in place and dated here.</p>
 <p class="lx-license">Text licensed <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>, code <a href="https://opensource.org/license/mit">MIT</a>: teachers and students may reuse and adapt it, with credit to Honglin Li.</p>
 </div>
 
@@ -1354,15 +1363,50 @@ window.Quarto = {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1441,7 +1485,8 @@ window.Quarto = {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1450,8 +1495,69 @@ window.Quarto = {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1465,6 +1571,7 @@ window.Quarto = {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1627,44 +1734,54 @@ window.Quarto = {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1763,11 +1880,14 @@ window.Quarto = {
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> 
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Honglin Li · Kansas State University · <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a></p>
+<p>© 2026 Honglin Li · Princeton University · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

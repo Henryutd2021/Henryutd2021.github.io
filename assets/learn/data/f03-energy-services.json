@@ -1,7 +1,7 @@
 {
  "meta": {
-  "title": "F3: a Prairie Town home's year of energy by service and carrier, its useful energy, and a heat pump on a cold day",
-  "note": "The Prairie Town home is illustrative: it is built from real survey averages (EIA RECS 2020, West North Central census division, which includes Kansas), one typical car (EPA, 2022 data) and illustrative equipment efficiencies. The cold-day heat need and the heat pump's COP curve are an illustrative model, set to pass through a published DOE target. Every sourced number below carries its table or page and the date it was read.",
+  "title": "F3: a Meridian Town home's year of energy by service and carrier, its useful energy, and a heat pump on a cold day",
+  "note": "The Meridian Town home is illustrative: it is built from real survey averages (EIA RECS 2020, West North Central census division, which includes Kansas), one typical car (EPA, 2022 data) and illustrative equipment efficiencies. The cold-day heat need and the heat pump's COP curve are an illustrative model, set to pass through a published DOE target. Every sourced number below carries its table or page and the date it was read.",
   "checked": "2026-11-03"
  },
  "sources": {

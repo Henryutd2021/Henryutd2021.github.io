@@ -1,7 +1,7 @@
 // a15-efficiency-electrification.js — Lesson A15, "How much can efficiency and electrification change demand? Buildings,
 // heat, transport and industry" (step cards, Analyst, D3, closed form).
 //
-// Data: data/prairie-city.json (Prairie City: districts, homes, floor area, the heat model, F3's COP curve, the eight
+// Data: data/meridian-city.json (Meridian City: districts, homes, floor area, the heat model, F3's COP curve, the eight
 // representative days with the cold design day, EV charging, the industrial park, 2025 Kansas prices; read, never retyped),
 // data/a15-efficiency-electrification.json (this lesson's own inputs: measure costs, lives and savings with their sources,
 // the rebound range, the district-heat and industry settings) and data/path.json (lesson links that appear once live).
@@ -36,10 +36,10 @@
 //   district heat         a share d of the core's gas and propane heat goes to a network: sent = heat / (1 - losses);
 //                         plant electricity = sent / COP(source); with a store the plant runs flat all day; store size =
 //                         max - min of the running sum of (sent - its daily mean); water volume = MWh / (c_p dT rho), dT the
-//                         network's supply (the heat pump's 45 C delivery, prairie-city.json's cop.supplyC) minus its
+//                         network's supply (the heat pump's 45 C delivery, meridian-city.json's cop.supplyC) minus its
 //                         return (25 C, set for teaching): a stratified tank charged at supply and emptied to return.
 //   industry              electricity = low band / COP + medium band / 0.98 + high band / 0.98 (the ceiling of full
-//                         electrification), and the fertilizer plant's electrolysis equivalent from prairie-city.json.
+//                         electrification), and the fertilizer plant's electrolysis equivalent from meridian-city.json.
 // Every number on the page comes from this model or the data files; _tests/learn/test_a15-efficiency-electrification.js
 // checks them, and every feedback line over its whole input range.
 //
@@ -48,7 +48,7 @@
 (function () {
   "use strict";
   var KEY = "a15_efficiency_electrification";
-  var LINE = null;   // the fictional line, read from prairie-city.json (about.line)
+  var LINE = null;   // the fictional line, read from meridian-city.json (about.line)
 
   // ---------------------------------------------------------------- pure model (no DOM; exported for Node)
   function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
@@ -192,7 +192,7 @@
     return { parts: parts, tot: tot, peak: tot[pk], hour: pk, sumPeaks: sum(parts.map(function (p) { return p.peak; })), over: parts.filter(function (p) { return p.peak > p.limit; }) };
   }
   // the loads the districts' bars leave out, each on its own substation: the industrial park (flat over the year, a teaching
-  // simplification in prairie-city.json) and the data-center campus (a load: the design day's hourly MW); with them, the whole city
+  // simplification in meridian-city.json) and the data-center campus (a load: the design day's hourly MW); with them, the whole city
   function ownSubs(C, R) {
     var day = design(C), park = (C.industry.food.electricityMWh + C.industry.fertilizer.electricityMWh) / 8760, dc = day.dataCenterMW;
     var all = R.tot.map(function (v, h) { return v + park + dc[h]; }), pk = 0; all.forEach(function (v, h) { if (v > all[pk] + 1e-9) pk = h; });
@@ -217,7 +217,7 @@
     var core = C.districts[0], dd = design(C);
     return [
       "Treat a saving like a power plant: a [[heat-pump-water-heater|heat-pump water heater]] costs more up front, then uses less electricity for " + fmtN(M_(D, "hpwh").life, 1) + " years. Is its saved MWh cheaper than a bought one?",
-      "Every electricity measure for Prairie City's buildings, cheapest first, makes a [[cost-of-saved-energy|cost-of-saved-energy]] curve: each block's width is what it saves after the blocks to its left, its height the cost per MWh. Open three.",
+      "Every electricity measure for Meridian City's buildings, cheapest first, makes a [[cost-of-saved-energy|cost-of-saved-energy]] curve: each block's width is what it saves after the blocks to its left, its height the cost per MWh. Open three.",
       "Most homes here heat with gas, and gas is cheap: " + usd(prices(C).gas, 1) + " per MWh on average in 2025, against " + usd(prices(C).residential, 1) + " for electricity. Switch to the gas curve: which measures still beat their price?",
       "Engineering savings assume nothing else changes: add a [[rebound-effect|rebound]], homes kept a little warmer once heat is cheaper, and change the discount rate. Which blocks cross their price?",
       "Now electrify: on the cold [[design-day|design day]], " + num(dd.tmin) + " °C before dawn, the dense core's gas furnaces become heat pumps. Will its peak fit its " + core.substationMW + " MW [[substation|substation]]?",
@@ -314,7 +314,7 @@
   }
   function subsLine(C, R) {   // what the bars leave out (the districts are not the whole city)
     var o = ownSubs(C, R);
-    return "Not in the bars: the industrial park (" + fmtN(o.park, 1) + " MW, flat) and the data-center campus (" + fmtN(o.dc, 1) + " MW), each a load on its own substation; with them, Prairie City peaks at " + fmtN(o.peak, 1) + " MW at " + hm(o.hour) + ".";
+    return "Not in the bars: the industrial park (" + fmtN(o.park, 1) + " MW, flat) and the data-center campus (" + fmtN(o.dc, 1) + " MW), each a load on its own substation; with them, Meridian City peaks at " + fmtN(o.peak, 1) + " MW at " + hm(o.hour) + ".";
   }
   function gasSaw(list) {
     var no = list.filter(function (b) { return !b.pays; });
@@ -374,7 +374,7 @@
     var net = netRuns(C, D, {}, D.districtHeat.share.start), R = city(C, D, { core: { gas: 1 }, suburbs: { gas: 1 }, fringe: { gas: 1 } });
     var bins = industryBins(D), cards = industryCards(C, D), binOf = {}; bins.forEach(function (b) { binOf[b.id] = b.label; });
     var elOf = { low: I.el.low, medium: I.el.medium, high: I.el.high, h2: I.h2 };
-    return "<p class=\"lx-eyebrow\">Prairie City's buildings: the cost of saved energy at a " + pct(S.rate) + " discount rate (2025 dollars)</p>" +
+    return "<p class=\"lx-eyebrow\">Meridian City's buildings: the cost of saved energy at a " + pct(S.rate) + " discount rate (2025 dollars)</p>" +
       "<p class=\"lx-hint\">" + LINE + "</p>" +
       tableHTML(["Measure, cheapest first", "Extra cost per unit, up front", "Extra per unit a year", "Life (years)", "MWh saved per unit a year", "City MWh saved a year", "Per MWh saved", "Average price it competes with"],
         [grp("Electricity saved")].concat(e.map(row), [grp("Gas saved")], g.map(row))) +
@@ -404,7 +404,7 @@
     var S = { rate: D.rate.start, rebound: 0 }, e = curve(C, D, S, "el"), a = annualVsPeak(C, D, 0, { gas: 1 }), dd = design(C);
     return "<dl class=\"lx-ideas\">" +
       "<dt>Efficiency as a resource</dt><dd>A saved MWh has a cost: the extra cost spread over the life with the capital recovery factor, plus any extra yearly cost, divided by the MWh saved a year.</dd>" +
-      "<dt>The curve</dt><dd>Cheapest first, each block counting what it saves after those to its left, " + fmtN(paying(e).length) + " of " + fmtN(e.length) + " electricity measures for Prairie City's buildings cost less than Kansas's average price (" + pct(S.rate) + ", no rebound).</dd>" +
+      "<dt>The curve</dt><dd>Cheapest first, each block counting what it saves after those to its left, " + fmtN(paying(e).length) + " of " + fmtN(e.length) + " electricity measures for Meridian City's buildings cost less than Kansas's average price (" + pct(S.rate) + ", no rebound).</dd>" +
       "<dt>Rebound</dt><dd>Part of a saving comes back as more comfort; it raises the cost per MWh actually saved.</dd>" +
       "<dt>Peaks, not MWh</dt><dd>All the core's gas heat on heat pumps adds " + pct(a.dy) + " to its year's electricity but " + pct(a.dp) + " to its peak on a design day whose minimum is " + num(dd.tmin) + " °C.</dd>" +
       "<dt>Industry by temperature</dt><dd>Heat below about " + D.industry.hpMaxC + " °C suits heat pumps, some low-pressure steam included; hotter steam, ovens and hydrogen need boilers, resistance heating or electrolysis.</dd></dl>";
@@ -438,7 +438,7 @@
   }
   function sourcesHTML(C, D) {
     return "<p class=\"lx-hint\">This lesson's measures and settings:</p><ul>" + Object.keys(D.sources).map(function (k) { return srcItem(D.sources[k]); }).join("") + "</ul>" +
-      "<p class=\"lx-hint\">Prairie City's data (shared by the city lessons), the parts used here:</p><ul>" + CITY_SRC.map(function (k) { return srcItem(C.sources[k]); }).join("") + "</ul>";
+      "<p class=\"lx-hint\">Meridian City's data (shared by the city lessons), the parts used here:</p><ul>" + CITY_SRC.map(function (k) { return srcItem(C.sources[k]); }).join("") + "</ul>";
   }
   // the practice set (Check section; the test writes it into the page and recomputes every answer). Each item: its givens as
   // a table, one task sentence, a worked answer (no number the answer needs is left out of the givens)
@@ -514,7 +514,7 @@
   function bold(t) { return LX.rich(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
   LX.mount("a15", function (live, data, root) {
-    var C = data.prairie_city, D = link(data[KEY], data.e0), P = data.path;
+    var C = data.meridian_city, D = link(data[KEY], data.e0), P = data.path;
     LINE = C.about.line;
     var texts = stepTexts(C, D), dd = design(C);
     var S = { rate: D.rate.start, rebound: D.rebound.start, carrier: "el",
@@ -836,7 +836,7 @@
         lede: "Closed-form estimates for a fictional city. The City Planner sandbox, " + refMark(P, "SB3") + ", chooses measures, heat and wires together with an optimization model.",
         holds: ["Costs and savings as stated, in 2025 dollars, each block counting what it saves after the cheaper ones.", "Eight representative days: SPP's 2025 electricity shapes, temperatures from NOAA's 1991–2020 normals, and a cold design day set for teaching.", "Kansas's 2025 average retail prices as a flat yardstick; real bills add fixed, demand or time-of-use charges.", "Heat pumps big enough for the design day, with no backup heat."],
         leaves: ["Smaller overlaps: lights and water heaters also change a home's heating.", "What the grid avoids: generation, wires and capacity the savings defer.", "Comfort, health and the value of the rebound itself.", "Upgrade costs of substations and feeders.", "The industrial park and the data-center campus, on their own substations (step 8 names them)."],
-        source: "Data: prairie-city.json and this lesson's sources (below)." });
+        source: "Data: meridian-city.json and this lesson's sources (below)." });
     }
     buildExplain();
 

@@ -1,5 +1,5 @@
 {
-  "about": "Side topic X1 (What engineering lies beneath the system?): eight components, the discipline that designs each, two questions it answers and what system models borrow from it. Numbers are read from the lessons that teach them (F4, F5, A16, lesson 13 and Prairie Town), through x01-inputs.json; this file holds words and reading only. Physics, operations and uses only: no cost, timing or deployment of any technology.",
+  "about": "Side topic X1 (What engineering lies beneath the system?): eight components, the discipline that designs each, two questions it answers and what system models borrow from it. Numbers are read from the lessons that teach them (F4, F5, A16, lesson 13 and Meridian Town), through x01-inputs.json; this file holds words and reading only. Physics, operations and uses only: no cost, timing or deployment of any technology.",
   "accessed": "2026-11-07",
   "kinds": [
     { "id": "rating", "label": "Rating", "text": "How much it can make, carry or store: MW, MWh, a line's limit." },

@@ -1,15 +1,15 @@
 {
  "about": {
-  "what": "Engine E4's own settings: what the national pathway model adds to prairieland.json, which it reads and never retypes. The plan's levers and their ranges, the operating settings of the existing fleet, the penalty costs that keep every run solvable, the tie rule, the presets and capstone C4's accounting inputs. Read by SB4 (learn/sb4-pathway-explorer.qmd), M13 (learn/m13-national-pathway.qmd) and C4 (learn/c4-prairieland-2050.qmd).",
-  "line": "Prairieland is fictional; its numbers are illustrative.",
+  "what": "Engine E4's own settings: what the national pathway model adds to meridia.json, which it reads and never retypes. The plan's levers and their ranges, the operating settings of the existing fleet, the penalty costs that keep every run solvable, the tie rule, the presets and capstone C4's accounting inputs. Read by SB4 (learn/sb4-pathway-explorer.qmd), M13 (learn/m13-national-pathway.qmd) and C4 (learn/c4-meridia-2050.qmd).",
+  "line": "Meridia is fictional; its numbers are illustrative.",
   "built": "2026-11-07",
   "dollarYear": 2025
  },
  "dataset": {
   "creator": "Honglin Li",
   "date": "2026-11-07",
-  "status": "Illustrative: engine E4's settings for fictional Prairieland (the levers and their ranges, the existing fleet's operating settings, penalty costs, the tie rule, the presets and C4's accounting inputs), set for teaching or derived from prairieland.json; the two stress hours come from SPP's 2025 hourly shapes (EIA-930).",
-  "source": "Prepared for the course's engine E4, which takes every Prairieland number from prairieland.json and from this file only what the model adds; the stress hours (`stress`) are read from SPP's 2025 hours (town_year.json) by prairieland.json's hour rule.",
+  "status": "Illustrative: engine E4's settings for fictional Meridia (the levers and their ranges, the existing fleet's operating settings, penalty costs, the tie rule, the presets and C4's accounting inputs), set for teaching or derived from meridia.json; the two stress hours come from SPP's 2025 hourly shapes (EIA-930).",
+  "source": "Prepared for the course's engine E4, which takes every Meridia number from meridia.json and from this file only what the model adds; the stress hours (`stress`) are read from SPP's 2025 hours (town_year.json) by meridia.json's hour rule.",
   "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. The underlying EIA-930 data are U.S. government works in the public domain."
  },
  "existing": {
@@ -35,19 +35,19 @@
     "note": "variable O&M of these existing plants, $ per MWh, set for teaching"
    }
   },
-  "gasFromNew": "Existing gas plants have the new plants' fixed and variable O&M (prairieland.json costs.technologies gasCC and gasCT) at their own efficiencies.",
-  "fixedOM": "Existing wind, solar and batteries have the new plants' fixed O&M (prairieland.json costs.technologies) for the model years they are still open. It is the same in every pathway (they run to their retirement years), so it moves no decision and no difference between pathways. The data give no fixed O&M for the existing hydro and the steady plants of Capital Valley: their upkeep is left out of the pathway cost. Existing plants' capital is sunk.",
+  "gasFromNew": "Existing gas plants have the new plants' fixed and variable O&M (meridia.json costs.technologies gasCC and gasCT) at their own efficiencies.",
+  "fixedOM": "Existing wind, solar and batteries have the new plants' fixed O&M (meridia.json costs.technologies) for the model years they are still open. It is the same in every pathway (they run to their retirement years), so it moves no decision and no difference between pathways. The data give no fixed O&M for the existing hydro and the steady plants of Capital Valley: their upkeep is left out of the pathway cost. Existing plants' capital is sunk.",
   "set": "teaching: availability factors stand in for outages (the planning model has none); coal and oil plants' fixed and variable O&M ($ per kW-year, $ per MWh) are illustrative"
  },
  "conventions": {
   "periodYears": "Each model year stands for the five years that end in it (2030 for 2026-2030, ..., 2050 for 2046-2050): its yearly costs count five times, each year discounted to 2025.",
-  "online": "A plant counts in a model year only if its retire year is later (prairieland.json capacityByYearMW), so it leaves the plan in the five-year period that contains its retire year: Plains Station, in service to the end of 2030, is out of 2026-2030; Ridge Station, to the end of 2037, counts in 2035, not in 2040. A conservative simplification: up to five years less of each retiring plant than the calendar gives.",
+  "online": "A plant counts in a model year only if its retire year is later (meridia.json capacityByYearMW), so it leaves the plan in the five-year period that contains its retire year: Plains Station, in service to the end of 2030, is out of 2026-2030; Ridge Station, to the end of 2037, counts in 2035, not in 2040. A conservative simplification: up to five years less of each retiring plant than the calendar gives.",
   "newPlants": "A plant built in a model year runs in that model year and in each later one its life covers; it pays yearly capital (an annuity over its life at the discount rate) and fixed O&M for the years it runs up to 2050. The payments after 2050 are its residual value, not charged.",
   "fuels": "Fuels are bought at the national level, at least cost. Gas comes from domestic fields (up to the 2025 output; 5% of it used in the fields) and LNG, in whatever mix costs least within the import cap: under a tight budget LNG can win, because the national inventory counts the gas burned in domestic fields but not LNG's upstream emissions abroad. Domestic crude (up to the 2025 output) goes before imported crude; crude goes to the refinery (5.5% lost) except what oil-fired plants burn; coal comes from Ridge County's mines (1.4% used at the mines), no imports. The full-year check buys gas in the same mix as the slice run of that model year.",
   "firm": "The generic firm clean option has no location: its output is shared among the regions in proportion to their demand, so the model never chooses where it goes. Its build limit is the generic 2 GW a region a period, for the five regions together (10 GW a period).",
-  "primary": "Primary energy on the physical energy content method (prairieland.json balance.conventions): fuels as burned, existing nuclear as its heat (electricity / 0.33), hydro, wind, solar and the generic firm option at their electricity output.",
-  "electrification": "A sector's fuel use switched to electricity rises in a straight line from 0 in 2025 to the plan's 2050 share; each GJ of fuel switched delivers its useful energy (prairieland.json balance.useful.efficiency) from electricity at the sector's ratio (demand.electrification). End-use equipment costs are left out, so the engine does not choose electrification: the plan does.",
-  "newLoads": "New large loads (factories and data centers, loads only) are spread over the regions in proportion to their 2025 electricity use; straight-line between the years prairieland.json gives."
+  "primary": "Primary energy on the physical energy content method (meridia.json balance.conventions): fuels as burned, existing nuclear as its heat (electricity / 0.33), hydro, wind, solar and the generic firm option at their electricity output.",
+  "electrification": "A sector's fuel use switched to electricity rises in a straight line from 0 in 2025 to the plan's 2050 share; each GJ of fuel switched delivers its useful energy (meridia.json balance.useful.efficiency) from electricity at the sector's ratio (demand.electrification). End-use equipment costs are left out, so the engine does not choose electrification: the plan does.",
+  "newLoads": "New large loads (factories and data centers, loads only) are spread over the regions in proportion to their 2025 electricity use; straight-line between the years meridia.json gives."
  },
  "penalties": {
   "unservedPerMWh": 10000,
@@ -74,7 +74,7 @@
     "def": 55
    },
    "unit": "electricity's share of the sector's useful energy in 2050 (%); it rises in a straight line from 2025's",
-   "set": "teaching defaults; the ranges come from prairieland.json: from 2025's share to at most 15 points a period (75 by 2050), at most 100%, industry at most 60%"
+   "set": "teaching defaults; the ranges come from meridia.json: from 2025's share to at most 15 points a period (75 by 2050), at most 100%, industry at most 60%"
   },
   "importCap": {
    "def": 40,
@@ -98,7 +98,7 @@
   },
   "budget": {
    "def": 3600,
-   "why": "E4's default plan: prairieland.json's default (2,600 Mt) is out of reach with the levers E4 has (the least any pathway reaches at the most electrification and central demand is about 2,700 Mt); the page shows the data's presets as marks on the slider."
+   "why": "E4's default plan: meridia.json's default (2,600 Mt) is out of reach with the levers E4 has (the least any pathway reaches at the most electrification and central demand is about 2,700 Mt); the page shows the data's presets as marks on the slider."
   },
   "reserve": {
    "def": "r10",

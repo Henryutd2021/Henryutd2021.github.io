@@ -1,5 +1,5 @@
 // sb4-pathway-explorer.js — SB4, "Pathway Explorer" (sandbox), on engine E4 (assets/learn/components/
-// engine-e4.js, LX.E4, in the bundle; data assets/learn/data/prairieland.json, e4-pathways.json and the precomputed library
+// engine-e4.js, LX.E4, in the bundle; data assets/learn/data/meridia.json, e4-pathways.json and the precomputed library
 // e4-library.json).
 //
 // The page: the brief (static), the bench (demand and electrification, the limits you set, what the model may do, a shock,
@@ -10,7 +10,7 @@
 // run the reader starts (Run, a preset) solves in the browser. The full-year checks stay precomputed: they follow the
 // plan's key, live or not (about a minute of solving each). Every number the page states comes from E4 or the library and
 // is checked by _tests/learn/test_sb4-pathway-explorer.js (with the engine's test_e4-engine.js).
-// Prairieland is fictional; its numbers are illustrative.
+// Meridia is fictional; its numbers are illustrative.
 (function () {
   "use strict";
   // ---------------------------------------------------------------- pure words (Node: the test reads them)
@@ -81,7 +81,7 @@
       { title: "The limits you set", fields: ["bud", "acc", "cap", "rm"], color: "var(--lx-bad)", hint: "A [[carbon-budget|cumulative carbon budget]] for 2026–2050, an import cap in every model year, and a peak-hour rule: at two hard hours of 2025's weather, available capacity must cover each region's load plus the margin you pick.", gap: true },
       { title: "What the model may do", fields: ["fs", "fm", "tx", "rt"], color: "var(--lx-accent)", hint: "[[perfect-foresight|Perfect foresight]] plans 2030–2050 at once; decade by decade sees only two model years at a time." },
       { title: "A shock", fields: ["sh"], color: "var(--lx-warn)", hint: "An operating shock meets the plants already built; the mineral restriction meets the batteries not yet bought. Open the table for each shock's numbers.", shocks: true },
-      { title: "Costs you set (2025 dollars)", fold: "Costs and fuel prices you set (open to change them)", fields: ["cw", "cs", "cb", "cc", "ct", "cf", "cx"], color: "var(--lx-ink-2)", hint: "Each a fixed range from prairieland.json, the same in every period: no cost changes with how much is built." },
+      { title: "Costs you set (2025 dollars)", fold: "Costs and fuel prices you set (open to change them)", fields: ["cw", "cs", "cb", "cc", "ct", "cf", "cx"], color: "var(--lx-ink-2)", hint: "Each a fixed range from meridia.json, the same in every period: no cost changes with how much is built." },
       { title: "Fuels and money", fold: "Fuel prices and the discount rate (open to change them)", fields: ["pg", "pl", "pc", "po", "dr"], color: "var(--lx-ink-2)", hint: "Fuel prices per GJ on net calorific values, constant over the periods unless a shock changes them; the [[discount-rate|discount rate]] is real." }] };
   if (typeof module !== "undefined" && module.exports) module.exports = page;
   if (typeof window === "undefined" || !window.LX || !window.LX.E4) return;
@@ -89,7 +89,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E4 = LX.E4, U = E4.ui;
   LX.mount("sb4", function (live, data, root) {
-    var P = E4.prepare(data.prairieland, data.e4_pathways), S = E4.schema(P), LIB = data.e4_library || null, stub = null, first = false;
+    var P = E4.prepare(data.meridia, data.e4_pathways), S = E4.schema(P), LIB = data.e4_library || null, stub = null, first = false;
     var rh = document.getElementById("sb4-results"), fb = rh.querySelector(".lx-fallback"); if (fb) fb.hidden = true;
     H("p", { class: "lx-hint e4-line", text: P.line }, live);
     var wrap = H("div", { class: "lx-sb e4-sb" }, live);
@@ -232,7 +232,7 @@
       holds: ["twelve time slices of 2025's weather stand for each model year: the peak net-load day and the scarce-wind week get their own average day and night, not their hourly sequence (the full-year check runs every hour)", "flows between regions obey their transfer limits only (a transport model)",
         "costs are fixed ranges you set, the same in every period, whatever is built", "electrification and demand follow the plan, not the model", "the peak-hour rule stands in for adequacy, which is never judged from slices (A5)"],
       leaves: ["power-flow physics, outages and reserves within the hour", "end-use equipment costs, so the model never chooses electrification", "how fast industries, factories and workers can change", "fuels other than electricity for the oil that remains (aviation, shipping, farms)", "who decides, and prices in markets: marginal values are not market prices"],
-      source: "Prairieland is fictional; its numbers are illustrative. Costs: EIA AEO2026 assumptions (2025 dollars); hourly shapes: SPP 2025 and 2024." });
+      source: "Meridia is fictional; its numbers are illustrative. Costs: EIA AEO2026 assumptions (2025 dollars); hourly shapes: SPP 2025 and 2024." });
 
     // ---- the first view: the plan on load from the library (no solver download), else a live run once in view
     var started = false;

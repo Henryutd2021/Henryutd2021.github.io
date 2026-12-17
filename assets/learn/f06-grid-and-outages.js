@@ -1,7 +1,7 @@
 // f06-grid-and-outages.js — F6, "How does power reach your plug, and why does it sometimes fail?" (step cards).
 //
 // Data: assets/learn/data/f06-grid-and-outages.json (the eight stops from plant to socket with sourced U.S. voltage
-// classes, the illustrative 5-ohm line, Prairie Town's east-side network and storm, EIA's reliability table 2015-2025,
+// classes, the illustrative 5-ohm line, Meridian Town's east-side network and storm, EIA's reliability table 2015-2025,
 // DOE's distribution finding, each with its source and date), 03-balancing.json (lesson 3's Winter Storm Uri numbers,
 // FERC-NERC and EIA) and path.json (lesson links that appear once a lesson is live).
 //
@@ -26,7 +26,7 @@
 //                          dark now, counted the same way for every part
 //   medShare(row), losShare(row)  shares of a year's SAIDI from major event days, and from loss of supply on the bulk
 //                          system (EIA Table 11.1)
-// Prairie Town's network, homes and repair hours are illustrative; the voltage classes and reliability numbers are real.
+// Meridian Town's network, homes and repair hours are illustrative; the voltage classes and reliability numbers are real.
 //
 // Lesson-local components (used by this page only): VoltPath (a plant-to-socket path with eight stops, two layouts,
 // and a voltage staircase of buttons), GridNet (i-network for distribution: a one-line diagram whose parts are buttons
@@ -225,7 +225,7 @@
     bPrev.addEventListener("click", function () { go(sel - 1); }); bNext.addEventListener("click", function () { go(sel + 1); });
     var alt = H("details", { class: "lx-textalt" }, w); H("summary", { text: "Text version of the path" }, alt);
     var ol = H("ol", null, alt);
-    stops.forEach(function (s) { H("li", { html: "<b>" + LX.esc(s.name) + "</b>, " + LX.esc(s.kv) + " in Prairie Town (U.S. range: " + LX.esc(s.range) + "). " + LX.rich(s.what) }, ol); });
+    stops.forEach(function (s) { H("li", { html: "<b>" + LX.esc(s.name) + "</b>, " + LX.esc(s.kv) + " in Meridian Town (U.S. range: " + LX.esc(s.range) + "). " + LX.rich(s.what) }, ol); });
     function draw() {
       var narrow = fig.clientWidth < 560, L = layout(narrow), svg = "";
       mode = narrow;
@@ -254,7 +254,7 @@
       panel.innerHTML = "";
       var t = H("p", { class: "f6p-title" }, panel); H("span", { class: "c v-" + s.cls, text: s.n }, t); H("b", { text: s.name }, t);
       var ch = H("p", { class: "f6p-v" }, panel);
-      H("span", { class: "lx-pill neutral", text: "Prairie Town: " + s.kv }, ch); H("span", { class: "lx-hint", text: "Typical in the U.S.: " + s.range }, ch);
+      H("span", { class: "lx-pill neutral", text: "Meridian Town: " + s.kv }, ch); H("span", { class: "lx-hint", text: "Typical in the U.S.: " + s.range }, ch);
       H("p", { class: "f6p-what", html: LX.rich(s.what) }, panel);
       btns.forEach(function (b, k) { b.setAttribute("aria-pressed", k === i ? "true" : "false"); b.classList.toggle("seen", !!seen[k]); });
       bPrev.disabled = i === 0; bNext.disabled = i === stops.length - 1;
@@ -310,7 +310,7 @@
         svg += el(l.id, d, "tx" + (failed[l.id] ? " fault" : ""), along([a, b], 0.5));
       });
       svg += '<g class="src"><rect x="30" y="30" width="56" height="32" rx="4"/><text x="58" y="51">Plant</text></g>';
-      svg += '<g class="src"><rect x="306" y="30" width="72" height="32" rx="4"/><text x="342" y="51">Plains Grid</text></g>';
+      svg += '<g class="src"><rect x="306" y="30" width="72" height="32" rx="4"/><text x="342" y="51">Meridian Grid</text></g>';
       // substation and its transformer
       var subDark = out.upstream ? " dark" : "";
       svg += el("XF", "M200 116 V146", "xf" + (failed.XF ? " fault" : "") + subDark, [200, 131], '<rect class="subbox' + subDark + '" x="176" y="110" width="48" height="40" rx="4"/><circle class="xfc" cx="200" cy="124" r="7"/><circle class="xfc" cx="200" cy="136" r="7"/>');
@@ -401,10 +401,10 @@
     function faultName(id) { var s = byId(net.sections)[id]; return s ? s.short : byId(net.lines)[id].short; }
 
     var steps = [
-      { text: "Power from Prairie Town's gas plant passes stop after stop on its way to a lamp. Tap each stop, or use Next stop, to see its [[voltage|voltage]] and what it does.",
+      { text: "Power from Meridian Town's gas plant passes stop after stop on its way to a lamp. Tap each stop, or use Next stop, to see its [[voltage|voltage]] and what it does.",
         build: function (act, api) {
           var seen0 = log.path || [];
-          VoltPath(act, { stops: D.stops, seen: seen0, aria: "The path from Prairie Town's plant to a lamp: generator, step-up transformer, transmission tower, substation, feeder pole, service transformer, a home's meter and a socket.",
+          VoltPath(act, { stops: D.stops, seen: seen0, aria: "The path from Meridian Town's plant to a lamp: generator, step-up transformer, transmission tower, substation, feeder pole, service transformer, a home's meter and a socket.",
             onGo: function (i, n) {
               if (seen0.indexOf(i) < 0) { seen0.push(i); keep("path", seen0); }
               if (n === D.stops.length) { api.done(); api.saw("Transformers raise **" + D.town.genKV + " kV** to **" + D.town.txKV + " kV** for the long trip, then lower it in steps to **" + D.voltages.service.text + "** at the home. A socket takes **" + D.town.socketV + " V** of that, between a live wire and the [[neutral|neutral]]."); }
@@ -420,10 +420,10 @@
             onPick: function (p) { keep("pred", p); api.done(); } });
           if (log.pred) api.done();
         } },
-      { text: "Prairie Town's east side: a high-voltage loop above, two [[radial-network|radial]] feeders below. Tap parts to fail them: try one loop line, then one feeder part, and compare.",
+      { text: "Meridian Town's east side: a high-voltage loop above, two [[radial-network|radial]] feeders below. Tap parts to fail them: try one loop line, then one feeder part, and compare.",
         build: function (act, api) {
           var tried = log.tried || {};
-          GridNet(act, { net: net, mode: "free", aria: "Prairie Town's east side: tap a part to fail or repair it", hint: "Every part is working. Tap a line, the substation or a feeder part to fail it.",
+          GridNet(act, { net: net, mode: "free", aria: "Meridian Town's east side: tap a part to fail or repair it", hint: "Every part is working. Tap a line, the substation or a feeder part to fail it.",
             onPick: function (id, out) {
               if (!id) return;
               if (byId(net.lines)[id]) tried.tx = true; else if (id !== "XF") tried.dist = true;

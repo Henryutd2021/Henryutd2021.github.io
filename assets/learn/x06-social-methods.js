@@ -4,7 +4,7 @@
 //
 // Data: data/x06-social-methods.json (the six methods with what each asks, its data, what it gives a modeler, what it
 // cannot tell and whether people take part; six questions to match; the predicts; facts, stop box and sources, dated)
-// and data/path.json (lesson links that appear once a lesson is live). Prairie City and its council are fictional.
+// and data/path.json (lesson links that appear once a lesson is live). Meridian City and its council are fictional.
 //
 // Shared components: LX.StepCards, LX.Predict, LX.CardSort (cards and toggles), LX.CompareTable, LX.lessonRefHTML,
 // LX.demo. Lesson-local: the method picker (buttons that open a method's card).
@@ -15,7 +15,7 @@
   // ---------------------------------------------------------------- pure (no DOM; exported for Node)
   function method(D, id) { return D.methods.filter(function (m) { return m.id === id; })[0]; }
   var STEPS = [
-    "Prairie City's council (fictional) is weighing a heat-pump program: its energy model gives costs, peaks and emissions, but the council also asks about people. Which question can the model answer by itself?",
+    "Meridian City's council (fictional) is weighing a heat-pump program: its energy model gives costs, peaks and emissions, but the council also asks about people. Which question can the model answer by itself?",
     "Six of the council's questions, six methods, each with a short definition on its box. Match each question to the method that fits it best; several could help.",
     "Each method gives a modeler something and leaves something out. Tap at least three methods to see what each can and cannot tell a model.",
     "Some methods study people directly. Mark the ones in which people take part; before such a study, the institution's [[ethics-board|ethics board]] decides what review and [[informed-consent|informed consent]] it needs.",
@@ -48,7 +48,7 @@
   function staticFallback(D) {
     // a prediction without JavaScript: the question, then every option with its feedback
     var qa = function (q, Q) { return "<details class=\"x6-qa\"><summary>" + esc(q) + "</summary><ul>" + Q.options.map(function (o) { return "<li><b>" + esc(o.label) + ".</b> " + esc(Q.feedback[o.value]) + "</li>"; }).join("") + "</ul></details>"; };
-    return qa("Prairie City's council (fictional) weighs a heat-pump program. Which of its questions can the energy model answer by itself?", D.predict) +
+    return qa("Meridian City's council (fictional) weighs a heat-pump program. Which of its questions can the energy model answer by itself?", D.predict) +
       "<p class=\"lx-eyebrow\">Six methods, what each asks, the data it needs and what it can tell a modeler</p>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table x6-fbt\"><thead><tr><th scope=\"col\">Method</th><th scope=\"col\">Asks</th><th scope=\"col\">Data</th><th scope=\"col\">Gives a model</th><th scope=\"col\">Cannot tell</th></tr></thead><tbody>" +
       D.methods.map(function (m) { return "<tr><td>" + esc(m.label) + "</td><td>" + esc(m.asks) + "</td><td>" + esc(m.data) + "</td><td>" + esc(m.gives) + "</td><td>" + esc(m.cannot) + "</td></tr>"; }).join("") + "</tbody></table></div>" +

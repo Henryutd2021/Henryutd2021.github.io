@@ -2167,7 +2167,7 @@
  },
  "marginal-emission-factor": {
   "term": "Marginal emission factor",
-  "short": "The change in a grid's total CO₂ caused by a small change in electricity demand; in Prairie Town, the CO₂ rate of the next plant that responds.",
+  "short": "The change in a grid's total CO₂ caused by a small change in electricity demand; in Meridian Town, the CO₂ rate of the next plant that responds.",
   "lesson": "CF6",
   "href": "cf6-shifting-load-to-clean-hours.html"
  },

@@ -1,7 +1,7 @@
 // a21-security-minerals.js — Lesson A21, "What makes a nation's energy secure? Imports, minerals, supply chains and
 // factories" (step cards, Analyst, D3).
 //
-// Data: assets/learn/data/prairieland.json (imports, stocks, minerals, the battery factory, the shocks, fuel prices, GDP,
+// Data: assets/learn/data/meridia.json (imports, stocks, minerals, the battery factory, the shocks, fuel prices, GDP,
 // primary energy and its conventions, the real-world numbers; read, never retyped), assets/learn/data/a21-security-minerals.json
 // (the levers' ranges, each stress test's assumptions, the thresholds, the lever sort, the USGS context) and path.json.
 //
@@ -154,7 +154,7 @@
   function gwh(v) { return fmtN(v, 1) + " GWh"; }
   function refiner(PL, i) { return PL.imports.minerals.suppliers[i].replace(/ \(.*\)$/, ""); }
   var PREDICT = {
-    q: "Suppose Prairieland stopped importing energy altogether. Would it then be secure?",
+    q: "Suppose Meridia stopped importing energy altogether. Would it then be secure?",
     answer: "no",
     options: [{ value: "yes", label: "Yes: nothing left to cut off" }, { value: "no", label: "No: risk also sits in prices, routes, suppliers and single sites" }, { value: "demand", label: "Only if it also used less energy" }],
     feedback: {
@@ -198,7 +198,7 @@
   }
   function spikeSaw(PL, cut) {
     var s = spike(PL, cut);
-    if (s.lng <= 1e-9) return "With gas use cut this far, no LNG is bought: only the domestic price rise remains, a transfer from gas users to producers inside Prairieland.";
+    if (s.lng <= 1e-9) return "With gas use cut this far, no LNG is bought: only the domestic price rise remains, a transfer from gas users to producers inside Meridia.";
     return "Whose number: the " + bn(s.abroad) + " leaves the country; the " + bn(s.home) + " is a [[transfer-payment|transfer]] from gas users to domestic producers.";
   }
   // a volume to one decimal only when it has one (a cut in 5% steps leaves halves of a PJ)
@@ -269,7 +269,7 @@
   function notesFor(PL, D, k) {
     var Fb = PL.factories.battery, A = D.assume, T = D.thresholds, LINE = PL.about.line;
     return {
-      dep: ["Eurostat divides by gross available energy: all the energy supplied in a country, including fuel sold there for international ships and flights. Prairieland has no such sales, so its gross available energy is its primary energy.",
+      dep: ["Eurostat divides by gross available energy: all the energy supplied in a country, including fuel sold there for international ships and flights. Meridia has no such sales, so its gross available energy is its primary energy.",
         "The [[substitution-method|substitution method]] counts electricity from non-fossil plants as the fuel a fossil plant would burn for it, so primary energy grows and the share falls.", LINE],
       strait: ["Round to one decimal.", LINE],
       hhi: [T.hhiWhat, T.oneCountryWhat, groupNote(PL, D)],
@@ -289,7 +289,7 @@
   // the no-JS block, the ideas, the myths and the practice set (written by the test's --write)
   function staticFallback(PL, D) {
     var d = dependence(PL), M = minerals(PL), S = defaults(PL, D), sp = spike(PL, 0), cl = closure(PL, D, S), b = ban(PL, S), f = fire(PL, S);
-    return "<p class=\"lx-eyebrow\">The idea in one table: four ways Prairieland's supply can fail</p>" +
+    return "<p class=\"lx-eyebrow\">The idea in one table: four ways Meridia's supply can fail</p>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table a21-fbt\"><caption class=\"lx-hint\">" + PL.about.line + " With 2025's settings.</caption>" +
       "<thead><tr><th scope=\"col\">Shock</th><th scope=\"col\">What it hits</th><th scope=\"col\">Result</th></tr></thead><tbody>" +
       "<tr><td>Price spike for LNG (liquefied natural gas)</td><td>Prices</td><td>" + bn(sp.abroad) + " more paid abroad in a year; " + bn(sp.home) + " moved at home</td></tr>" +
@@ -303,7 +303,7 @@
   function ideas(PL, D) {
     var d = dependence(PL), b = ban(PL, defaults(PL, D)), S = defaults(PL, D), both = { spike: false, closure: false, ban: true, fire: true }, b0 = board(PL, D, both, S, "start"), b1 = board(PL, D, both, S, "end");
     var items = [
-      ["Dependence is a ratio", "Net imports ÷ primary energy: " + pct(d.total, 1) + " for Prairieland; its value depends on how primary energy is counted."],
+      ["Dependence is a ratio", "Net imports ÷ primary energy: " + pct(d.total, 1) + " for Meridia; its value depends on how primary energy is counted."],
       ["Concentration is separate", "Coal is 0% imported, yet all of it comes from one county; " + pct(d.strait, 1) + " of primary energy passes one strait."],
       ["The scarcest input sets output", b.bind.label + " limits the factory to " + pct(b.q) + " of its output during the restriction."],
       ["Whose money", "A price spike sends money abroad for imports and moves money at home between users and producers."],
@@ -314,9 +314,9 @@
   function myths(PL, D) {
     var S = defaults(PL, D), c = closure(PL, D, S), sp = spike(PL, 0);
     var M = [
-      ["independence", "myth", "“A country that imports no energy is secure.”", "Myth. Risk also sits in world prices, single routes, dominant suppliers and single sites: Prairieland's coal is all domestic and all from one county."],
-      ["days", "myth", "“Ninety days of oil stocks means ninety days of all the oil a country uses.”", "Myth. The IEA counts days of net imports: Prairieland's " + S.stockDays + " days are " + pj(c.stocks) + ", not " + S.stockDays + " days of all its crude."],
-      ["sellers", "myth", "“More LNG sellers protect a country from a world price spike.”", "Myth. A world price rise reaches every seller, so Prairieland would still pay " + bn(sp.abroad) + " more abroad; stored gas cushions that only while it lasts."],
+      ["independence", "myth", "“A country that imports no energy is secure.”", "Myth. Risk also sits in world prices, single routes, dominant suppliers and single sites: Meridia's coal is all domestic and all from one county."],
+      ["days", "myth", "“Ninety days of oil stocks means ninety days of all the oil a country uses.”", "Myth. The IEA counts days of net imports: Meridia's " + S.stockDays + " days are " + pj(c.stocks) + ", not " + S.stockDays + " days of all its crude."],
+      ["sellers", "myth", "“More LNG sellers protect a country from a world price spike.”", "Myth. A world price rise reaches every seller, so Meridia would still pay " + bn(sp.abroad) + " more abroad; stored gas cushions that only while it lasts."],
       ["hhi", "myth", "“A high HHI shows that a supplier is likely to cut a country off.”", "Myth. It measures how concentrated supply is, not anyone's intentions; it says how much is at stake if one supplier stops."]
     ];
     return M.map(function (m) {
@@ -326,7 +326,7 @@
   // the facts table and the real-world card (written by the test's --write)
   function srcCell(src) { return "<td class=\"s\">" + (src.url && src.url !== "no link" ? "<a href=\"" + src.url + "\">" + src.publisher + "</a>" : src.publisher) + " · " + src.date.replace(/;.*$/, "") + "</td>"; }
   function facts(PL, D) {
-    var rows = D.facts.prairieland.map(function (k) { var r = PL.realWorld.filter(function (x) { return x.src === k; })[0], w = (D.facts.what || {})[k] || r.what; return "<tr><td>" + w + "</td><td>" + r.value + "</td>" + srcCell(PL.sources[k]) + "</tr>"; });
+    var rows = D.facts.meridia.map(function (k) { var r = PL.realWorld.filter(function (x) { return x.src === k; })[0], w = (D.facts.what || {})[k] || r.what; return "<tr><td>" + w + "</td><td>" + r.value + "</td>" + srcCell(PL.sources[k]) + "</tr>"; });
     D.facts.own.forEach(function (k) { var r = D.realWorld.filter(function (x) { return x.id === k; })[0]; rows.push("<tr><td>" + r.what + "</td><td>" + r.value + "</td>" + srcCell(D.sources[r.src]) + "</tr>"); });
     var T = D.thresholds;
     rows.push("<tr><td>Highly concentrated, in U.S. merger review</td><td>an HHI above " + fmtN(T.hhiHigh) + "</td>" + srcCell(D.sources[T.hhiSrc]) + "</tr>");
@@ -348,10 +348,10 @@
         a: fmtN(I.oil.importPJ) + " + " + fmtN(I.lng.importPJ) + " × " + fmtN(I.lng.throughStraitShare, 2) + " = " + fmtN(d.straitPJ) + " PJ; ÷ " + fmtN(d.primary) + " = " + pct(d.strait, 1) + "." },
       { t: "An HHI by hand.", q: "What is graphite's HHI?", g: [["Graphite's four supply groups", sh.join("%, ") + "%"]],
         a: sh.map(function (x) { return x + "²"; }).join(" + ") + " = " + sh.map(function (x) { return fmtN(x * x); }).join(" + ") + " = " + fmtN(hhi(g.shares)) + "." },
-      { t: "Whose money.", q: "How much more does Prairieland pay abroad?",
+      { t: "Whose money.", q: "How much more does Meridia pay abroad?",
         g: [["LNG price", "$" + fmtN(sp.lngPrice, 2) + " per GJ, " + (sp.lngX === 3 ? "tripled" : fmtN(sp.lngX, 1) + " times as much") + " for a year"], ["LNG bought", fmtN(sp.lng) + " PJ (1 PJ is a million GJ)"]],
         a: fmtN(sp.lng) + " PJ × $" + fmtN(sp.lngPrice, 2) + " × (" + fmtN(sp.lngX) + " − 1) = $" + fmtN(sp.lng * sp.lngPrice * (sp.lngX - 1)) + " million, " + bn(sp.abroad) + "." },
-      { t: "Stocks against a closure.", q: "Does a 9-week closure leave Prairieland short?",
+      { t: "Stocks against a closure.", q: "Does a 9-week closure leave Meridia short?",
         g: [["Oil imports, all through the strait", fmtN(I.oil.importPJ) + " PJ a year"], ["Oil stocks", S.stockDays + " days of net imports"], ["Closure", "9 weeks, 63 days"]],
         a: "Lost: " + fmtN(I.oil.importPJ) + " × 63 ÷ 365 = " + pj(c9.oilLost) + "; stocks: " + fmtN(I.oil.importPJ) + " × " + S.stockDays + " ÷ 365 = " + pj(c9.stocks) + "; short by " + pj(r1(c9.oilLost) - r1(c9.stocks)) + "." },
       { t: "The scarcest mineral.", q: "What share of the factory's output can graphite support over the restriction?",
@@ -427,7 +427,7 @@
   function bold(t) { return LX.rich(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
   LX.mount("security-minerals", function (live, data, root) {
-    var PL = data.prairieland, D = data[KEY], LINE = PL.about.line, S = defaults(PL, D), ON = { spike: true, closure: true, ban: false, fire: false }, mine = true, conv = "physical", AT = "start";
+    var PL = data.meridia, D = data[KEY], LINE = PL.about.line, S = defaults(PL, D), ON = { spike: true, closure: true, ban: false, fire: false }, mine = true, conv = "physical", AT = "start";
     var saved = LX.store.get("a21");
     if (saved) {
       Object.keys(D.levers).forEach(function (k) { var r = lever(PL, D, k); if (typeof saved[k] === "number" && saved[k] >= r.min && saved[k] <= r.max) S[k] = saved[k]; });
@@ -466,7 +466,7 @@
     }
 
     var steps = [
-      { text: "Prairieland's supply, fuel by fuel: where it comes from and by which route. Before you measure anything: would ending all imports make it secure?",
+      { text: "Meridia's supply, fuel by fuel: where it comes from and by which route. Before you measure anything: would ending all imports make it secure?",
         build: function (act, api) {
           rows(act);
           var pr = LX.Predict(act, { id: "a21-indep", q: PREDICT.q, answer: PREDICT.answer, options: PREDICT.options, feedback: PREDICT.feedback, onPick: function () { show(); } });
@@ -622,9 +622,9 @@
         rows: D.sort.items.map(function (it) { var r = { key: it.key, color: it.color, name: it.label }; D.sort.bins.forEach(function (b) { r[b.key] = it.ref[b.key]; }); return r; }) });
       LX.CausalChain(H("div", { class: "lx-xcard" }, xhost), explainChain(PL, D, S, whose));
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where these stress tests hold",
-        holds: ["Prairieland, a fictional nation, with 2025's volumes and prices;", "each shock alone, or a restriction and a fire combined month by month, with fixed volumes;", "other suppliers ship only their usual shares during a restriction;", "money in 2025 dollars, counted where it is paid."],
+        holds: ["Meridia, a fictional nation, with 2025's volumes and prices;", "each shock alone, or a restriction and a fire combined month by month, with fixed volumes;", "other suppliers ship only their usual shares during a restriction;", "money in 2025 dollars, counted where it is paid."],
         leaves: ["How prices and demand respond during a shock;", "shipping, insurance and the cost of holding stocks;", "trade law, diplomacy and any judgment of a country;", "the odds of any shock: these are stress tests, not forecasts."],
-        source: "Model: this page's closed-form stress tests. Data: Prairieland (course data)." });
+        source: "Model: this page's closed-form stress tests. Data: Meridia (course data)." });
     }
     paintExplain();
 

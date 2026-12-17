@@ -1,5 +1,5 @@
-// c3-prairie-city-2040.js — C3, "Prairie City 2040: write the city's energy plan" (capstone), on
-// the City Planner's engine E3 (assets/learn/components/engine-e3.js, LX.E3; data prairie-city.json and e3-city-hub.json).
+// c3-meridian-city-2040.js — C3, "Meridian City 2040: write the city's energy plan" (capstone), on
+// the City Planner's engine E3 (assets/learn/components/engine-e3.js, LX.E3; data meridian-city.json and e3-city-hub.json).
 //
 // The page: the brief (static), the plan (E3's C3 schema: buildings, district heat, cars, the industrial park, local
 // supply, the grid, assumptions; the solar farm's site; Run the 2040 plan; the plan link), the results (against the
@@ -7,11 +7,11 @@
 // the presets and the reference plan: data/e3-full-year.json; never solved on the page), the screening household table, jobs,
 // the stakeholder panel, the sensitivity chart and table: one input at a time, then all together), the answer boxes (one
 // per stakeholder) and the two-page plan summary (LX.ReportNote), the self-check (LX.Exemplars,
-// LX.Rubric) and the sources. Every number comes from E3 and is checked by _tests/learn/test_c3-prairie-city-2040.js.
+// LX.Rubric) and the sources. Every number comes from E3 and is checked by _tests/learn/test_c3-meridian-city-2040.js.
 //
 // Two pieces come from parallel lessons; each sits behind a clearly marked hook (search "HOOK"):
 //   HOOK(A19)  wired: the siting step runs A19's map model (assets/learn/components/siting.js,
-//              LX.A19 and LX.SiteMap, in the bundle; data a19-gis-siting.json, read through A19.withCity with prairie-city.json): the five best
+//              LX.A19 and LX.SiteMap, in the bundle; data a19-gis-siting.json, read through A19.withCity with meridian-city.json): the five best
 //              solar blocks by A19's default weights, each with a least-cost line to a transmission substation (S1 to S4,
 //              not the districts' substations), its access road, its land and its capacity factor, in 2025 dollars. The
 //              chosen site enters the plan as state.siteInfo = { connectUSD, cfK } (siteInfo below); a farm is at most
@@ -19,7 +19,7 @@
 //   HOOK(A13)  wired: the household table's money and burden come from lesson A13's
 //              accounting layer (LX.A13.allocate, through E3.households) and the jobs from LX.A13.jobs with A13's
 //              coefficients (data/a13-fairness-jobs.json); both are screening estimates and say so.
-// Prairie City is fictional; its numbers are illustrative.
+// Meridian City is fictional; its numbers are illustrative.
 (function () {
   "use strict";
   // ---------------------------------------------------------------- pure (Node: the test reads it)
@@ -206,9 +206,9 @@
     //      (full: its full-year check, data/e3-full-year.json: the MW of upgrade the year needs beyond the eight days', on
     //      which days, their yearly and up-front cost; a remedy the summary proposes, not a plan the bench has run)
     var obj = x.objectors.map(function (k) { return ANSWER[k](x); });
-    return { title: "Two summaries of the same brief", task: "Recommend Prairie City's 2040 energy plan within the budget, and say who gains and who pays.", id: "c3-ex", lines: true,
+    return { title: "Two summaries of the same brief", task: "Recommend Meridian City's 2040 energy plan within the budget, and say who gains and who pays.", id: "c3-ex", lines: true,
       answers: [
-        { key: "weak", label: "Weak summary", level: "Developing", parts: ["Prairie City should ", { text: "go green with heat pumps and wind", note: "No sizes, no shares, no budget: the council cannot check or cost it." }, ". ",
+        { key: "weak", label: "Weak summary", level: "Developing", parts: ["Meridian City should ", { text: "go green with heat pumps and wind", note: "No sizes, no shares, no budget: the council cannot check or cost it." }, ". ",
           { text: "Emissions will fall a lot", note: "By how much, on what boundary, against which year?" }, " and ", { text: "everyone will save money", note: "Who? The household table is a screening estimate with an adoption rule; name the groups and the numbers." }, ". ",
           { text: "Some people objected but the plan is the best", note: "Each objection needs an answer: what you would change, or why you would not." }, "."] },
         { key: "good", label: "Strong summary", level: "Proficient", parts: [
@@ -253,7 +253,7 @@
       { id: "communication", look: "Two pages the council can act on: the recommendation first, then the evidence, the panel and the limits.",
         levels: { proficient: "a two-page plan summary with the plan link, the sensitivity table (and the chart as an image, where you can attach one) and an answer to each stakeholder who objects: the recommendation first, then the evidence (budget, cost, CO₂, the substations, who pays, jobs, the site), the panel's objections answered, the sensitivity and the limits" } }],
     RUBRIC_BAR: "the bar for this plan summary",
-    FIELDS: [{ key: "recommend", label: "Recommendation", hint: "Three or four sentences: what Prairie City should do by 2040, and why.", rows: 4, need: true, at: "top", min: 15 },
+    FIELDS: [{ key: "recommend", label: "Recommendation", hint: "Three or four sentences: what Meridian City should do by 2040, and why.", rows: 4, need: true, at: "top", min: 15 },
       { key: "evidence", label: "Cost, CO₂ and the grid", hint: "Two or three sentences: what the plan costs against the budget, what it cuts, and where the substations need room.", rows: 3, need: true, min: 12 },
       { key: "fairness", label: "Who pays and who gains", hint: "Two or three sentences on the household groups, with the adoption rule you assumed.", rows: 3, need: true, min: 12 },
       { key: "siting", label: "The solar farm's site", hint: "One or two sentences: which site and why, or why no farm.", rows: 2, need: true, min: 8 },
@@ -276,7 +276,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E3 = LX.E3, U = E3.ui;
   LX.mount("c3", function (live, data, root) {
-    var P = E3.prepare(data.prairie_city, data.e3_city_hub), cfg = P.cfg, S = E3.c3Schema(cfg), stub = null, last = null, sens = null, FY = data.e3_full_year || null, FYc = data.prairie_city.fullYear;
+    var P = E3.prepare(data.meridian_city, data.e3_city_hub), cfg = P.cfg, S = E3.c3Schema(cfg), stub = null, last = null, sens = null, FY = data.e3_full_year || null, FYc = data.meridian_city.fullYear;
     var rh = document.getElementById("c3-results"), fb = rh.querySelector(".lx-fallback"); if (fb) fb.hidden = true;
     H("p", { class: "lx-hint e3-line", text: P.line }, live);
     var wrap = H("div", { class: "lx-sb e3-sb" }, live);
@@ -287,7 +287,7 @@
     var C = U.controls(ctr, S, plan, page.GROUPS, change);
     // ---- HOOK(A19): the siting step on A19's map (LX.A19, LX.SiteMap): the five best solar blocks, the chosen one's
     // least-cost line, and what each adds to the plan
-    var SM = window.LX.A19 && data.a19_gis_siting && data.cf_targets ? page.siteModel(window.LX.A19, window.LX.A19.withCity(data.a19_gis_siting, data.prairie_city),
+    var SM = window.LX.A19 && data.a19_gis_siting && data.cf_targets ? page.siteModel(window.LX.A19, window.LX.A19.withCity(data.a19_gis_siting, data.meridian_city),
       { solar: data.cf_targets.targets.solar.cf, wind: data.cf_targets.targets.wind.cf }) : null;
     var site = (function () {
       var fs = H("fieldset", { class: "lx-sb-group c3-site" }, ctr); H("legend", { text: "Site the solar farm" }, fs);
@@ -301,7 +301,7 @@
       // the map's layers: the suitability first, then the layers that explain it (A19's map; its weights are changed there)
       var LAY = SM ? [["suit", "Suitability"], ["protected", "Protected land"], ["flood", "Flood zones"], ["slope", "Slope"], ["homes", "Homes"], ["grid", "Lines and substations"], ["land", "Land price"], ["sun", "Sunshine"]] : [], layer = "suit";
       if (SM) U.seg(H("div", { class: "e3-segrow c3-layers" }, fs), "Map layer", LAY.map(function (x) { return x[0]; }), LAY.reduce(function (o, x) { o[x[0]] = x[1]; return o; }, {}), layer, function (v) { layer = v; paint(plan); });
-      var mapBox = H("div", { class: "c3-mapbox" }, fs), map = SM ? LX.SiteMap(mapBox, { R: SM.R, D: SM.D, label: "Map of the region around Prairie City with the five best solar blocks" }) : null;
+      var mapBox = H("div", { class: "c3-mapbox" }, fs), map = SM ? LX.SiteMap(mapBox, { R: SM.R, D: SM.D, label: "Map of the region around Meridian City with the five best solar blocks" }) : null;
       var sg = U.seg(H("div", { class: "e3-segrow" }, fs), f.label, f.values, f.names, plan.site, function (v) { var p = U.copy(plan); p.site = v; change(p); });
       var tb = H("div", { class: "c3-sites" }, fs);
       function paint(p) {
