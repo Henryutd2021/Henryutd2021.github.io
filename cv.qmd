@@ -22,7 +22,7 @@ body-classes: "page-inner page-folio page-cv"
 [Postdoctoral Research Associate, Department of Civil and Environmental Engineering, Princeton University]{.cv-pos}
 
 ::: {.cv-contact}
-[<i class="bi bi-envelope" aria-hidden="true"></i> hlli@ksu.edu](mailto:hlli@ksu.edu)
+[<i class="bi bi-envelope" aria-hidden="true"></i> hl4632@princeton.edu](mailto:hl4632@princeton.edu)
 [<i class="bi bi-linkedin" aria-hidden="true"></i> Honglin Li](https://www.linkedin.com/in/honglin-li-998b18221/)
 [<i class="bi bi-globe2" aria-hidden="true"></i> Website](https://henryutd2021.github.io/)
 :::

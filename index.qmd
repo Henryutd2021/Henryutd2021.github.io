@@ -23,7 +23,7 @@ include-in-header:
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
     <meta name="theme-color" content="#ffffff">
     <meta name="google-site-verification" content="HYz_8CxZxTFlFVPVBRmrgRHyec1XTOszSbx0ergwHH4" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Honglin Li", "alternateName": "李洪林", "honorificSuffix": "Ph.D.", "url": "https://henryutd2021.github.io/", "image": "https://henryutd2021.github.io/images/profile-square.jpg", "email": "mailto:hlli@ksu.edu", "jobTitle": "Postdoctoral Research Associate", "worksFor": {"@type": "CollegeOrUniversity", "name": "Princeton University", "department": "Department of Civil and Environmental Engineering"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "The University of Texas at Dallas"}, {"@type": "CollegeOrUniversity", "name": "Texas State University"}, {"@type": "CollegeOrUniversity", "name": "Dalian Maritime University"}], "knowsAbout": ["Carbon footprint and emissions of energy systems", "Urban and regional energy systems modeling", "Energy systems optimization", "Techno-economic analysis", "Small modular reactors", "AI data center power supply", "Hydrogen energy systems", "Electricity markets", "Stochastic optimization"], "sameAs": ["https://scholar.google.com/citations?user=O1BZdHQAAAAJ", "https://orcid.org/0000-0002-8405-3032", "https://www.linkedin.com/in/honglin-li-998b18221/", "https://github.com/Henryutd2021"], "@id": "https://henryutd2021.github.io/#person"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Honglin Li", "alternateName": "李洪林", "honorificSuffix": "Ph.D.", "url": "https://henryutd2021.github.io/", "image": "https://henryutd2021.github.io/images/profile-square.jpg", "email": "mailto:hl4632@princeton.edu", "jobTitle": "Postdoctoral Research Associate", "worksFor": {"@type": "CollegeOrUniversity", "name": "Princeton University", "department": "Department of Civil and Environmental Engineering"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "The University of Texas at Dallas"}, {"@type": "CollegeOrUniversity", "name": "Texas State University"}, {"@type": "CollegeOrUniversity", "name": "Dalian Maritime University"}], "knowsAbout": ["Carbon footprint and emissions of energy systems", "Urban and regional energy systems modeling", "Energy systems optimization", "Techno-economic analysis", "Small modular reactors", "AI data center power supply", "Hydrogen energy systems", "Electricity markets", "Stochastic optimization"], "sameAs": ["https://scholar.google.com/citations?user=O1BZdHQAAAAJ", "https://orcid.org/0000-0002-8405-3032", "https://www.linkedin.com/in/honglin-li-998b18221/", "https://github.com/Henryutd2021"], "@id": "https://henryutd2021.github.io/#person"}</script>
 ---
 
 <!-- About (home) page — third redesign, 2026-10-30: al-folio "about" layout with Hugo Academic touches.
@@ -91,7 +91,7 @@ include-in-header:
       <img src="images/profile.jpg" alt="Portrait of Honglin Li" width="800" height="1000">
       <figcaption>
         <span><i class="bi bi-geo-alt" aria-hidden="true"></i>Princeton, New Jersey</span><!-- workplace: Princeton University CEE, from Dec 2026 -->
-        <a href="mailto:hlli@ksu.edu"><i class="bi bi-envelope" aria-hidden="true"></i>hlli@ksu.edu</a>
+        <a href="mailto:hl4632@princeton.edu"><i class="bi bi-envelope" aria-hidden="true"></i>hl4632@princeton.edu</a>
       </figcaption>
     </figure>
 
@@ -292,7 +292,7 @@ include-in-header:
 <section class="home-wrap home-social" aria-labelledby="h-contact">
   <h2 id="h-contact" class="visually-hidden">Contact and profiles</h2>
   <ul class="social-icons">
-    <li><a href="mailto:hlli@ksu.edu" aria-label="Email" title="Email"><i class="bi bi-envelope-fill" aria-hidden="true"></i></a></li>
+    <li><a href="mailto:hl4632@princeton.edu" aria-label="Email" title="Email"><i class="bi bi-envelope-fill" aria-hidden="true"></i></a></li>
     <li><a href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a></li>
     <li><a href="https://orcid.org/0000-0002-8405-3032" aria-label="ORCID" title="ORCID"><i class="ai ai-orcid" aria-hidden="true"></i></a></li>
     <li><a href="https://github.com/Henryutd2021" aria-label="GitHub" title="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a></li>
@@ -300,7 +300,7 @@ include-in-header:
     <li><a href="files/Honglin_Li_CV.pdf" aria-label="CV (PDF)" title="CV (PDF)"><i class="bi bi-file-earmark-person-fill" aria-hidden="true"></i></a></li>
     <li><a href="files/honglin-li.vcf" download aria-label="Add to contacts (vCard)" title="Add to contacts (vCard)"><i class="bi bi-person-vcard-fill" aria-hidden="true"></i></a></li>
   </ul>
-  <p class="contact-note">Questions about a paper, a model framework or a collaboration? Write to <a href="mailto:hlli@ksu.edu">hlli@ksu.edu</a>.</p>
+  <p class="contact-note">Questions about a paper, a model framework or a collaboration? Write to <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a>.</p>
 </section>
 
 </main>
