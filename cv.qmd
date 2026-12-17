@@ -1,5 +1,5 @@
 ---
-description: "Curriculum vitae of Honglin Li, Ph.D., energy systems researcher and Postdoctoral Fellow at Kansas State University."
+description: "Curriculum vitae of Honglin Li, Ph.D., energy systems researcher and Postdoctoral Research Associate at Princeton University."
 title: "CV"
 subtitle: "Curriculum vitae"
 title-block-banner: true
@@ -19,7 +19,7 @@ body-classes: "page-inner page-folio page-cv"
 ::: {.cv-id}
 [Honglin Li, Ph.D.]{.cv-name}
 
-[Postdoctoral Fellow, Department of Electrical and Computer Engineering, Kansas State University]{.cv-pos}
+[Postdoctoral Research Associate, Department of Civil and Environmental Engineering, Princeton University]{.cv-pos}
 
 ::: {.cv-contact}
 [<i class="bi bi-envelope" aria-hidden="true"></i> hlli@ksu.edu](mailto:hlli@ksu.edu)
@@ -105,7 +105,22 @@ body-classes: "page-inner page-folio page-cv"
 :::
 
 ::: {.cv-item}
-[Apr 2026 – present]{.cv-date}
+[Dec 2026 – present]{.cv-date}
+
+::: {.cv-body}
+### [Princeton University](https://ramaswami.princeton.edu/)
+
+::: {.cv-roles}
+[[**Postdoctoral Research Associate** · Department of Civil and Environmental Engineering]{.cv-r}]{.cv-role}
+:::
+
+- Model urban and regional energy systems across spatial and system scales in U.S. and international research projects of the Urban Nexus Lab (Prof. Anu Ramaswami).
+- Quantify the carbon footprint and emissions of the energy supply of cities and regions, and compare low-carbon pathways by cost, sustainability, and resilience.
+:::
+:::
+
+::: {.cv-item}
+[Apr 2026 – Dec 2026]{.cv-date}
 
 ::: {.cv-body}
 ### [Kansas State University](https://www.k-state.edu/)
@@ -115,8 +130,8 @@ body-classes: "page-inner page-folio page-cv"
 [[**Instructor** · ECE 685 Power Systems Design]{.cv-r}[Fall 2026]{.cv-when}]{.cv-role}
 :::
 
-- Leading techno-economic and optimization research on small modular reactor (SMR)-powered data centers, quantifying colocation economics, delayed grid energization, and alternative grid-coupling architectures under load and market uncertainty.
-- Developing system-level evaluation metrics and a multi-account cost framework spanning private, ratepayer, and social perspectives, extending prior nuclear–hydrogen–battery and carbon-aware scheduling work to AI-driven electricity demand growth.
+- Led techno-economic and optimization research on small modular reactor (SMR)-powered data centers, quantifying colocation economics, delayed grid energization, and alternative grid-coupling architectures under load and market uncertainty.
+- Developed system-level evaluation metrics and a multi-account cost framework spanning private, ratepayer, and social perspectives, extending prior nuclear–hydrogen–battery and carbon-aware scheduling work to AI-driven electricity demand growth.
 :::
 :::
 

@@ -1,5 +1,5 @@
 ---
-description: "Research of Honglin Li: optimization and techno-economic analysis of hydrogen, nuclear and firm low-carbon power for large new loads such as AI data centers."
+description: "Research of Honglin Li: the carbon footprint and emissions of urban and regional energy systems, and optimization and techno-economic analysis of hydrogen, nuclear and firm low-carbon power for large new loads such as AI data centers."
 title: "Research"
 subtitle: "Which low-carbon technology mixes deliver reliable, affordable energy, and who pays for them"
 title-block-banner: true
@@ -10,24 +10,27 @@ body-classes: "page-inner page-folio page-research"
 
 <!-- Research page (styles in assets/pages.css, "Research page").
      The story of the research, not the project details: the path, then one question at three scales (Ph.D.), the
-     turning point, firm low-carbon supply for AI data centers (current), supporting capabilities, methods, outlook.
+     turning point, firm low-carbon supply for AI data centers (ongoing), the carbon footprint of urban and regional
+     energy systems (current, Princeton; question and approach only until results are published), supporting
+     capabilities, methods, outlook.
      Follows the past-research part of the author's research statement; findings stay within the audited project-page
      text and the published boundary paper (Energy Conversion and Management 372, 2027). Upcoming work: broad question and status only. No
      collaborator names.
-     Anchors linked from the home page: path, flexibility, data-centers, sei, supporting, methods. -->
+     Anchors linked from the home page: path, flexibility, data-centers, sei, carbon-footprint, supporting, methods. -->
 
 ```{=html}
 <div class="rs-intro">
   <div class="rs-lede">
     <p>I build optimization and techno-economic models for decisions about low-carbon energy systems: what to build, where, how to run it, and under which market and policy conditions it pays off.</p>
-    <p>My doctoral research asked one question at three scales: when does flexibility, from hydrogen or from demand, add value to a low-carbon energy system? The answer at the national scale raised the question behind my current work: what can carry the capital cost of new firm, low-carbon supply, now that AI data centers need hundreds of megawatts around the clock?</p>
+    <p>My doctoral research asked one question at three scales: when does flexibility, from hydrogen or from demand, add value to a low-carbon energy system? The answer at the national scale raised the question behind my current work: what can carry the capital cost of new firm, low-carbon supply, now that AI data centers need hundreds of megawatts around the clock? At Princeton, my work turns to the carbon footprint of the energy that cities and regions use, and how to cut it.</p>
     <p>Each project page shows the problem, the hard parts, the design choices and the findings with their limits.</p>
   </div>
   <nav class="rs-index" aria-label="On this page">
     <span class="label">On this page</span>
     <a class="ix" href="#path"><span class="dot dot-plain"></span><span class="ix-name">Research path</span></a>
     <a class="ix theme-hydrogen" href="#flexibility"><span class="dot"></span><span class="ix-name">Flexibility from plant to nation</span><span class="ix-n">Ph.D.</span></a>
-    <a class="ix theme-datacenter" href="#data-centers"><span class="dot"></span><span class="ix-name">Firm low-carbon power for AI data centers</span><span class="ix-n">Current</span></a>
+    <a class="ix theme-datacenter" href="#data-centers"><span class="dot"></span><span class="ix-name">Firm low-carbon power for AI data centers</span><span class="ix-n">Ongoing</span></a>
+    <a class="ix theme-carbon" href="#carbon-footprint"><span class="dot"></span><span class="ix-name">Carbon footprint of urban and regional energy systems</span><span class="ix-n">Current</span></a>
     <a class="ix" href="#supporting"><span class="dot dot-plain"></span><span class="ix-name">Supporting capabilities</span></a>
     <a class="ix" href="#methods"><span class="dot dot-plain"></span><span class="ix-name">Methods and toolkit</span></a>
   </nav>
@@ -69,6 +72,12 @@ body-classes: "page-inner page-folio page-research"
       <span class="rp-what">Firm low-carbon supply, including small modular reactors, for AI data centers</span>
       <a class="rp-link" href="projects/nuclear-dc.html">SMR cogeneration</a>
       <a class="rp-link" href="projects/smr-dc.html">SMR perspective</a>
+    </li>
+    <li class="rp-step theme-carbon">
+      <span class="rp-when">2026– · Princeton</span>
+      <span class="rp-scale">City and region</span>
+      <span class="rp-what">Carbon footprint and emissions of urban and regional energy systems</span>
+      <a class="rp-link" href="#carbon-footprint">Current work</a>
     </li>
   </ol>
   <p class="rp-branches"><span class="label">Supporting work</span>
@@ -161,6 +170,30 @@ body-classes: "page-inner page-folio page-research"
   </div>
 </section>
 
+<!-- ============ chapter 3: carbon footprint of urban and regional energy systems (current, Princeton) ============
+     Question and approach only; no project names, data, cases or results until they are published (Henry 2026-12-17). -->
+<section class="chapter theme-carbon" id="carbon-footprint" aria-labelledby="h-cf">
+  <div class="ch-head">
+    <span class="ch-num">Chapter 3 · Postdoctoral Research Associate, Princeton University</span>
+    <h2 id="h-cf" class="rs-h2">The carbon footprint of urban and regional energy systems</h2>
+    <p>Cities and regions make many of the decisions that shape the energy transition, yet the emissions of the energy they use reach well beyond their boundaries, into the power plants, fuels and infrastructure that serve them. In the <a href="https://ramaswami.princeton.edu/">Urban Nexus Lab</a>, I model urban and regional energy systems across spatial and system scales, to quantify the carbon footprint and emissions of their energy supply and to compare low-carbon pathways by cost, sustainability and resilience, in U.S. and international research projects.</p>
+  </div>
+  <ol class="steps">
+    <li class="step">
+      <span class="step-scale">Accounting</span>
+      <h3>Emissions that follow the energy, not the boundary</h3>
+      <p>A city's footprint includes the emissions of the electricity and fuels it imports. Hourly grid emission intensity, which I used to schedule demand in earlier work, shows that when energy is used also changes its footprint.</p>
+      <p class="step-links"><a href="projects/ghg.html">Carbon-aware demand</a></p>
+    </li>
+    <li class="step">
+      <span class="step-scale">Planning</span>
+      <h3>Low-carbon pathways a city or region can carry</h3>
+      <p>The optimization and techno-economic models I built for plants, a state grid and the national nuclear fleet carry over to a new scale, where the decision-makers are cities and regions and the options include renewables, storage, firm low-carbon supply and new large loads. <span class="status">Work in progress.</span></p>
+      <p class="step-links"><a href="#path">Research path</a></p>
+    </li>
+  </ol>
+</section>
+
 <!-- ============ supporting capabilities ============ -->
 <section class="support" id="supporting" aria-labelledby="h-support">
   <h2 id="h-support" class="rs-h2">Supporting capabilities</h2>
@@ -250,7 +283,7 @@ Gaussian-process and machine-learning surrogates
 ```{=html}
 <section class="outlook" id="outlook" aria-labelledby="h-outlook">
   <h2 id="h-outlook" class="rs-h2">Looking ahead</h2>
-  <p>I want to keep working on how low-carbon energy systems should be planned as electricity demand grows: how large new loads can be supplied reliably and affordably, how to invest when demand and technology costs are uncertain, and who bears the costs. The models behind each study are designed to be reused, checked and extended.</p>
+  <p>I want to keep working on how low-carbon energy systems should be planned as electricity demand grows: how cities and regions can cut the carbon footprint of the energy they use, how large new loads can be supplied reliably and affordably, how to invest when demand and technology costs are uncertain, and who bears the costs. The models behind each study are designed to be reused, checked and extended.</p>
 </section>
 ```
 

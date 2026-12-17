@@ -98,7 +98,7 @@ toc: false
 <a class="btn-xs" href="../files/papers/li2025hydrogen.pdf" title="Accepted manuscript, CC BY-NC-ND 4.0 (Elsevier sharing policy); the published version is at the DOI">Accepted manuscript (PDF)</a>
 <a class="btn-xs" href="https://github.com/Henryutd2021/txh2-ercot-hydrogen">Code</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2025hydrogen">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 9</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 9</a>
 </div>
 <div class="pub-bib" id="bib-li2025hydrogen" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -116,7 +116,7 @@ toc: false
 </div>
 </li>
 </ol>
-<p class="pub-cite-src">Citation counts: Google Scholar, October 30, 2026.</p>
+<p class="pub-cite-src">Citation counts: Google Scholar, December 17, 2026.</p>
 </section>
 </div>
 <div class="proj-aside" role="complementary" aria-label="Outputs and reproducibility">

@@ -94,7 +94,7 @@ toc: false
 <a class="btn-xs" href="https://github.com/Henryutd2021/ghg-load-regulation">Code</a>
 <a class="btn-xs" href="https://news.utdallas.edu/science-technology/electricity-timing-2025/">News</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2025ghg">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 10</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 11</a>
 </div>
 <div class="pub-bib" id="bib-li2025ghg" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -112,7 +112,7 @@ toc: false
 </div>
 </li>
 </ol>
-<p class="pub-cite-src">Citation counts: Google Scholar, October 30, 2026.</p>
+<p class="pub-cite-src">Citation counts: Google Scholar, December 17, 2026.</p>
 </section>
 <section class="proj-sec" aria-labelledby="h-related">
 <h2 id="h-related"><i class="bi bi-link-45deg" aria-hidden="true"></i>Related work</h2>

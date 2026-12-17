@@ -14,7 +14,7 @@
     "chapter maps (assets/journeys/journeys.js): one view per chapter, no zoom choices. map_open (required on every chapter): 'all' frames every footprint of the chapter; 'main' frames the chapter's home region (the place lived that the chapter's name names and its places within 1,200 km, leaving out stops made only in transit and visits to the hometown, with the road routes that stay near); 'us' frames the contiguous United States. Every frame keeps a 14 to 18 px margin and clears the zoom buttons; + and - zoom, the map pans, and the reset button returns to this view.",
     "draft: a short note on what was inferred; on an entry, a place, or a pass (a code ending in '?'). The author confirms or corrects these; the build lists them."
   ],
-  "updated": "2026-11",
+  "updated": "2026-12",
   "since": 2010,
   "home": "shouguang",
   "sources": "Map data, loaded by the page: China, with its provinces, Taiwan, Hong Kong, Macao and the South China Sea inset, from the China standard map as published with <a href=\"https://github.com/apache/echarts/tree/4.9.0/map\">Apache ECharts 4.9.0</a> (Apache-2.0); other countries from <a href=\"https://www.naturalearthdata.com/\">Natural Earth</a> (public domain) through <a href=\"https://github.com/topojson/world-atlas\">world-atlas</a> 2.0.2; U.S. states from the U.S. Census Bureau through <a href=\"https://github.com/topojson/us-atlas\">us-atlas</a> 3.0.1. Summit heights: China's 2007 national survey of famous mountains (Mount Tai, Mount Song), <a href=\"https://en.wikipedia.org/wiki/Mount_Tai\">Wikipedia</a> and public scenic-area pages.",
@@ -26,7 +26,8 @@
     {"id": "dallas", "name": "Dallas", "where": "Texas, United States", "from": "2021-07", "to": "2024-08", "line": "The Ph.D. years at The University of Texas at Dallas, when the map of the United States began to fill in: long drives, first in company and then alone.", "color": ["#2563eb", "#3f83e8"], "map_open": "all"},
     {"id": "boston", "name": "Boston", "where": "Massachusetts, United States", "from": "2024-08", "to": "2025-01", "line": "A half-year internship in Boston, reached by car across the South, and autumn in New England from Walden Pond to the coast of Maine.", "color": ["#e11d48", "#e2475f"], "map_open": "all"},
     {"id": "idaho-falls", "name": "Idaho Falls", "where": "Idaho, United States", "from": "2025-01", "to": "2025-12", "line": "An internship at Idaho National Laboratory, reached by car across the whole country; Yellowstone nearby, the Ph.D. defended, the long drive south, and commencement in Dallas.", "color": ["#0891b2", "#148fae"], "map_open": "all"},
-    {"id": "manhattan", "name": "Manhattan", "where": "Kansas, United States", "from": "2026-04", "to": null, "line": "In spring 2026 an offer from Kansas State University, and a postdoc at the edge of the Flint Hills. The log stays open.", "color": ["#4f46e5", "#6d74ea"], "map_open": "all"}
+    {"id": "manhattan", "name": "Manhattan", "where": "Kansas, United States", "from": "2026-04", "to": "2026-12", "line": "In spring 2026 an offer from Kansas State University, and a postdoc at the edge of the Flint Hills.", "color": ["#4f46e5", "#6d74ea"], "map_open": "all"},
+    {"id": "princeton", "name": "Princeton", "where": "New Jersey, United States", "from": "2026-12", "to": null, "line": "In December 2026 a postdoc at Princeton University, sixteen years after the road began with an English degree in Baotou. The log stays open.", "color": ["#65a30d", "#7cad2a"], "map_open": "us"}
   ],
   "places": {
     "shouguang": {"name": "Shouguang (home)", "admin": "CN-SD", "country": "CN", "lat": 36.88, "lon": 118.79},
@@ -133,6 +134,7 @@
     "arches": {"name": "Arches National Park", "admin": "US-UT", "country": "US", "lat": 38.73, "lon": -109.59},
     "monument-valley": {"name": "Monument Valley", "admin": "US-UT", "country": "US", "lat": 37.0, "lon": -110.1},
     "manhattan-ks": {"name": "Manhattan, Kansas", "admin": "US-KS", "country": "US", "lat": 39.18, "lon": -96.57},
+    "princeton": {"name": "Princeton", "admin": "US-NJ", "country": "US", "lat": 40.35, "lon": -74.66},
     "lanzhou": {"name": "Lanzhou", "admin": "CN-GS", "country": "CN", "lat": 36.06, "lon": 103.83},
     "xining": {"name": "Xining", "admin": "CN-QH", "country": "CN", "lat": 36.62, "lon": 101.78},
     "grand-teton": {"name": "Grand Teton National Park", "admin": "US-WY", "country": "US", "lat": 43.79, "lon": -110.68},
@@ -232,6 +234,7 @@
     {"id": "austin-2026", "chapter": "idaho-falls", "date": "2026-01", "when": "Winter 2025–26", "text": "A winter in Austin.", "places": ["austin"], "list": false},
     {"id": "manhattan-2026", "chapter": "manhattan", "date": "2026-04", "text": "By car up I-35 from Austin to Manhattan, Kansas, to begin a postdoc at Kansas State University.", "places": ["manhattan-ks"], "milestone": "Postdoc begins", "route": {"mode": "ground", "by": "car", "path": ["austin", "dallas", "@35.47,-97.52", "@37.69,-97.34", "manhattan-ks"], "passes": ["US-TX", "US-OK", "US-KS"]}, "stamp": "Manhattan, Kansas"},
     {"id": "drive-east-2026", "chapter": "manhattan", "date": "2026-08", "days": "1-3 August 2026", "text": "A solo drive across half the country, from the Kansas prairie to Boston.", "places": ["st-louis"], "stamp": "Kansas to Boston", "route": {"mode": "ground", "by": "car", "path": ["manhattan-ks", "@39.10,-94.58", "st-louis", "@39.77,-86.16", "cleveland", "@42.13,-80.09", "@42.89,-78.88", "@42.65,-73.75", "boston"], "passes": ["US-KS", "US-MO", "US-IL", "US-IN", "US-OH", "US-PA", "US-NY", "US-MA"]}},
-    {"id": "houghton-2026", "chapter": "manhattan", "date": "2026-10", "when": "Mid-Oct 2026", "text": "A conference in Houghton, on Michigan's Upper Peninsula: by air to Chicago, then by car through Wisconsin and back.", "places": ["houghton"], "routes": [{"mode": "flight", "path": ["boston", "chicago"]}, {"mode": "ground", "by": "car", "path": ["chicago", "@43.04,-87.91", "@44.51,-88.02", "@45.82,-88.07", "houghton"], "passes": ["US-IL", "US-WI", "US-MI"]}, {"mode": "ground", "by": "car", "path": ["houghton", "@45.82,-88.07", "@44.51,-88.02", "@43.04,-87.91", "chicago"]}, {"mode": "flight", "path": ["chicago", "boston"]}], "stamp": "Houghton, Michigan"}
+    {"id": "houghton-2026", "chapter": "manhattan", "date": "2026-10", "when": "Mid-Oct 2026", "text": "A conference in Houghton, on Michigan's Upper Peninsula: by air to Chicago, then by car through Wisconsin and back.", "places": ["houghton"], "routes": [{"mode": "flight", "path": ["boston", "chicago"]}, {"mode": "ground", "by": "car", "path": ["chicago", "@43.04,-87.91", "@44.51,-88.02", "@45.82,-88.07", "houghton"], "passes": ["US-IL", "US-WI", "US-MI"]}, {"mode": "ground", "by": "car", "path": ["houghton", "@45.82,-88.07", "@44.51,-88.02", "@43.04,-87.91", "chicago"]}, {"mode": "flight", "path": ["chicago", "boston"]}], "stamp": "Houghton, Michigan"},
+    {"id": "princeton-2026", "chapter": "princeton", "date": "2026-12", "text": "To Princeton, New Jersey, to begin a postdoc at Princeton University.", "places": ["princeton"], "milestone": "Postdoc at Princeton", "stamp": "Princeton, New Jersey"}
   ]
 }

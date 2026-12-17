@@ -16,7 +16,7 @@ body-classes: "page-inner page-publications"
 <div class="pub-head-text">
 <p class="pg-lede">Newest first: 8 journal articles, 10 conference papers and 2 theses. My name is shown in <span class="me">bold</span>; * marks equal contribution. The list is also on <a href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en">Google Scholar</a>. PDF links give the open-access published version or, where the publisher allows it, the accepted manuscript with the publisher&#8217;s notice.</p>
 <p><a href="files/publications.bib" download>Download all publications (BibTeX)</a></p>
-<p class="pub-cites"><i class="bi bi-quote" aria-hidden="true"></i><span><strong>121 citations</strong> · h-index 7 · i10-index 6 (<a href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en">Google Scholar</a>, as of October 30, 2026). Per-paper counts are from the same profile; papers it does not list use OpenAlex.</span></p>
+<p class="pub-cites"><i class="bi bi-quote" aria-hidden="true"></i><span><strong>128 citations</strong> · h-index 7 · i10-index 6 (<a href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en">Google Scholar</a>, as of December 17, 2026). Per-paper counts are from the same profile; papers it does not list use OpenAlex.</span></p>
 </div>
 <figure class="pub-chart" data-type="all">
 <figcaption><span>Publications per year</span><span class="pub-chart-total">20 in total</span></figcaption>
@@ -101,7 +101,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/nuclear-hydrogen-integration">Code</a>
 <a class="btn-xs" href="projects/npph2.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-Li2026">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 3</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 4</a>
 </div>
 <div class="pub-bib" id="bib-Li2026" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -208,7 +208,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="projects/ghg.html">Project</a>
 <a class="btn-xs" href="https://news.utdallas.edu/science-technology/electricity-timing-2025/">News</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2025ghg">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 10</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 11</a>
 </div>
 <div class="pub-bib" id="bib-li2025ghg" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -237,7 +237,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/txh2-ercot-hydrogen">Code</a>
 <a class="btn-xs" href="projects/txh2.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2025hydrogen">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 9</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 9</a>
 </div>
 <div class="pub-bib" id="bib-li2025hydrogen" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -293,7 +293,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/reopt-hydrogen-framework">Code</a>
 <a class="btn-xs" href="projects/wind-hydrogen.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2024towards">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 28</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 31</a>
 </div>
 <div class="pub-bib" id="bib-li2024towards" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -324,7 +324,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/reopt-hydrogen-framework">Code</a>
 <a class="btn-xs" href="projects/offshore-wind-hydrogen-om.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2024techno">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 2</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 2</a>
 </div>
 <div class="pub-bib" id="bib-li2024techno" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -352,7 +352,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="files/papers/shen2024demand.pdf" title="Published version; the authors keep the copyright (ACEEE holds a non-exclusive license)">PDF</a>
 <a class="btn-xs" href="projects/ghg.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-shen2024demand">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 1</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 1</a>
 </div>
 <div class="pub-bib" id="bib-shen2024demand" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -382,7 +382,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/supply-chain-microgrid-models">Code</a>
 <a class="btn-xs" href="projects/facility-microgrid-location.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2023facility">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 12</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 13</a>
 </div>
 <div class="pub-bib" id="bib-li2023facility" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -411,7 +411,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/mfgpr-wind-power-curve">Code</a>
 <a class="btn-xs" href="projects/uq-mfgpr.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2023multi">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 1</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 1</a>
 </div>
 <div class="pub-bib" id="bib-li2023multi" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -466,7 +466,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/reopt-hydrogen-framework">Code</a>
 <a class="btn-xs" href="projects/solar-hydrogen.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2023techno">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 5</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 5</a>
 </div>
 <div class="pub-bib" id="bib-li2023techno" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -498,7 +498,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="files/papers/jin2021supply.pdf" title="Accepted manuscript (Taylor &amp; Francis sharing policy); the published version is at the DOI">Accepted manuscript (PDF)</a>
 <a class="btn-xs" href="projects/facility-microgrid-location.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-jin2021supply">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 10</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 10</a>
 </div>
 <div class="pub-bib" id="bib-jin2021supply" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -527,7 +527,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="files/papers/badakhshan2022integrating.pdf" title="Accepted manuscript, © IEEE (IEEE author posting policy); the published version is at the DOI">Accepted manuscript (PDF)</a>
 <a class="btn-xs" href="projects/wind-hydrogen.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-badakhshan2022integrating">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 18</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 19</a>
 </div>
 <div class="pub-bib" id="bib-badakhshan2022integrating" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -555,7 +555,7 @@ body-classes: "page-inner page-publications"
 <a class="btn-xs" href="https://github.com/Henryutd2021/reopt-hydrogen-framework">Code</a>
 <a class="btn-xs" href="projects/wind-hydrogen.html">Project</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2022optimal">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 17</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 17</a>
 </div>
 <div class="pub-bib" id="bib-li2022optimal" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -587,7 +587,7 @@ body-classes: "page-inner page-publications"
 <div class="pub-links">
 
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-jin2021system">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 5</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 5</a>
 </div>
 <div class="pub-bib" id="bib-jin2021system" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>

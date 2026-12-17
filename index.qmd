@@ -3,7 +3,7 @@ pagetitle: "Honglin Li"
 page-layout: custom
 toc: false
 anchor-sections: false
-description: "Honglin Li, Ph.D. — energy systems researcher at Kansas State University: optimization and techno-economic analysis of firm low-carbon power, hydrogen and small modular reactors for AI data centers."
+description: "Honglin Li, Ph.D. — energy systems researcher at Princeton University: the carbon footprint and emissions of urban and regional energy systems, and optimization and techno-economic analysis of renewables, hydrogen and small modular reactors for AI data centers."
 image: images/profile-square.jpg
 listing:
   - id: home-fieldnotes
@@ -23,7 +23,7 @@ include-in-header:
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
     <meta name="theme-color" content="#ffffff">
     <meta name="google-site-verification" content="HYz_8CxZxTFlFVPVBRmrgRHyec1XTOszSbx0ergwHH4" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Honglin Li", "alternateName": "李洪林", "honorificSuffix": "Ph.D.", "url": "https://henryutd2021.github.io/", "image": "https://henryutd2021.github.io/images/profile-square.jpg", "email": "mailto:hlli@ksu.edu", "jobTitle": "Postdoctoral Fellow", "worksFor": {"@type": "CollegeOrUniversity", "name": "Kansas State University", "department": "Department of Electrical and Computer Engineering"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "The University of Texas at Dallas"}, {"@type": "CollegeOrUniversity", "name": "Texas State University"}, {"@type": "CollegeOrUniversity", "name": "Dalian Maritime University"}], "knowsAbout": ["Energy systems optimization", "Techno-economic analysis", "Small modular reactors", "AI data center power supply", "Hydrogen energy systems", "Electricity markets", "Stochastic optimization"], "sameAs": ["https://scholar.google.com/citations?user=O1BZdHQAAAAJ", "https://orcid.org/0000-0002-8405-3032", "https://www.linkedin.com/in/honglin-li-998b18221/", "https://github.com/Henryutd2021"], "@id": "https://henryutd2021.github.io/#person"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Honglin Li", "alternateName": "李洪林", "honorificSuffix": "Ph.D.", "url": "https://henryutd2021.github.io/", "image": "https://henryutd2021.github.io/images/profile-square.jpg", "email": "mailto:hlli@ksu.edu", "jobTitle": "Postdoctoral Research Associate", "worksFor": {"@type": "CollegeOrUniversity", "name": "Princeton University", "department": "Department of Civil and Environmental Engineering"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "The University of Texas at Dallas"}, {"@type": "CollegeOrUniversity", "name": "Texas State University"}, {"@type": "CollegeOrUniversity", "name": "Dalian Maritime University"}], "knowsAbout": ["Carbon footprint and emissions of energy systems", "Urban and regional energy systems modeling", "Energy systems optimization", "Techno-economic analysis", "Small modular reactors", "AI data center power supply", "Hydrogen energy systems", "Electricity markets", "Stochastic optimization"], "sameAs": ["https://scholar.google.com/citations?user=O1BZdHQAAAAJ", "https://orcid.org/0000-0002-8405-3032", "https://www.linkedin.com/in/honglin-li-998b18221/", "https://github.com/Henryutd2021"], "@id": "https://henryutd2021.github.io/#person"}</script>
 ---
 
 <!-- About (home) page — third redesign, 2026-10-30: al-folio "about" layout with Hugo Academic touches.
@@ -40,16 +40,19 @@ include-in-header:
     <!-- class quarto-title-block: tells Quarto this page already has its title header, so it leaves the h1 in place -->
     <header class="about-head quarto-title-block">
       <h1 id="h-name"><span class="first">Honglin</span> Li <span class="name-zh" lang="zh-Hans">(李洪林)</span></h1>
-      <p class="about-desc"><span class="segs"><span class="seg">Postdoctoral Fellow</span> <span class="seg">Electrical and Computer Engineering</span> <span class="seg"><a href="https://www.k-state.edu/">Kansas State University</a></span></span></p>
+      <p class="about-desc"><span class="segs"><span class="seg">Postdoctoral Research Associate</span> <span class="seg">Civil and Environmental Engineering</span> <span class="seg"><a href="https://www.princeton.edu/">Princeton University</a></span></span></p>
     </header>
 
     <div class="about-bio">
-      <p>I am an energy systems researcher and a Postdoctoral Fellow in the Department of Electrical and Computer Engineering
-        at Kansas State University. I build optimization and techno-economic models that show which low-carbon technology
-        mixes deliver reliable, affordable energy, and who pays for them. My doctoral research asked when flexibility, from
-        hydrogen or from demand, adds value to a low-carbon energy system, at the scale of a plant, a state and the U.S. nuclear
-        fleet. My current research asks how large new electricity loads such as AI data centers can be supplied with firm,
-        low-carbon power, including small modular reactors.</p>
+      <p>I am an energy systems researcher and a Postdoctoral Research Associate in the Department of Civil and Environmental
+        Engineering at Princeton University, where I work in the <a href="https://ramaswami.princeton.edu/">Urban Nexus Lab</a>.
+        I build optimization and techno-economic models that
+        show which low-carbon technology mixes deliver reliable, affordable energy, and who pays for them. My doctoral research
+        asked when flexibility, from hydrogen or from demand, adds value to a low-carbon energy system, at the scale of a plant,
+        a state and the U.S. nuclear fleet. My current research models urban and regional energy systems and the carbon
+        footprint and emissions of the energy they use: how cities and regions can cut those emissions, and at what cost.
+        I continue my work on renewable energy, small modular reactors and power for AI data centers, which I led as a
+        postdoctoral fellow at Kansas State University.</p>
       <p>My methods include linear, mixed-integer, nonlinear, stochastic and multi-objective optimization, combined with life
         cycle cost and carbon footprint analysis, simulation and reliability modeling. Applications span wind, solar and
         hydrogen systems, regional hydrogen networks, nuclear–hydrogen integration, small modular reactors for data centers,
@@ -61,12 +64,12 @@ include-in-header:
       <div class="about-col">
         <h2 id="h-interests">Interests</h2>
         <ul class="icon-list" aria-labelledby="h-interests">
-          <li class="theme-datacenter"><span class="ico" aria-hidden="true"><i class="bi bi-cpu"></i></span><a href="research.html#data-centers">Firm low-carbon power for AI data centers</a></li>
-          <li class="theme-hydrogen"><span class="ico" aria-hidden="true"><i class="bi bi-droplet"></i></span><a href="research.html#flexibility">Hydrogen and flexibility, from plant to nation</a></li>
+          <li class="theme-carbon"><span class="ico" aria-hidden="true"><i class="bi bi-cloud-haze2"></i></span><a href="research.html#carbon-footprint">Carbon footprint and emissions of energy systems</a></li>
+          <li class="theme-carbon"><span class="ico" aria-hidden="true"><i class="bi bi-buildings"></i></span><a href="research.html#carbon-footprint">Urban and regional energy systems modeling</a></li>
+          <li class="theme-datacenter"><span class="ico" aria-hidden="true"><i class="bi bi-cpu"></i></span><a href="research.html#data-centers">Small modular reactors and power for AI data centers</a></li>
+          <li class="theme-hydrogen"><span class="ico" aria-hidden="true"><i class="bi bi-droplet"></i></span><a href="research.html#flexibility">Renewable energy, hydrogen and flexibility</a></li>
           <li><span class="ico" aria-hidden="true"><i class="bi bi-sliders"></i></span><a href="research.html#methods">Optimization and techno-economic analysis</a></li>
           <li class="theme-carbon"><span class="ico" aria-hidden="true"><i class="bi bi-lightning-charge"></i></span><a href="research.html#supporting">Carbon-aware electricity demand</a></li>
-          <li class="theme-microgrid"><span class="ico" aria-hidden="true"><i class="bi bi-diagram-3"></i></span><a href="research.html#supporting">Supply chains with on-site microgrids</a></li>
-          <li class="theme-wind"><span class="ico" aria-hidden="true"><i class="bi bi-wind"></i></span><a href="research.html#supporting">Wind power uncertainty</a></li>
         </ul>
       </div>
       <div class="about-col">
@@ -87,7 +90,7 @@ include-in-header:
     <figure class="about-photo">
       <img src="images/profile.jpg" alt="Portrait of Honglin Li" width="800" height="1000">
       <figcaption>
-        <span><i class="bi bi-geo-alt" aria-hidden="true"></i>Manhattan, Kansas</span><!-- workplace: KSU, Manhattan, KS (author line of the NAPS 2026 papers) -->
+        <span><i class="bi bi-geo-alt" aria-hidden="true"></i>Princeton, New Jersey</span><!-- workplace: Princeton University CEE, from Dec 2026 -->
         <a href="mailto:hlli@ksu.edu"><i class="bi bi-envelope" aria-hidden="true"></i>hlli@ksu.edu</a>
       </figcaption>
     </figure>
@@ -95,9 +98,9 @@ include-in-header:
     <div class="about-now">
       <h2 class="label" id="h-now">Currently</h2>
       <ul aria-labelledby="h-now">
-        <li><i class="bi bi-briefcase" aria-hidden="true"></i><span>Postdoctoral Fellow, Kansas State University</span></li>
-        <li><i class="bi bi-cpu" aria-hidden="true"></i><span>Researching firm, low-carbon power for AI data centers</span></li>
-        <li><i class="bi bi-easel" aria-hidden="true"></i><span>Teaching <strong>ECE 685 Power Systems Design</strong>, Fall 2026</span></li>
+        <li><i class="bi bi-briefcase" aria-hidden="true"></i><span>Postdoctoral Research Associate, Princeton University</span></li>
+        <li><i class="bi bi-buildings" aria-hidden="true"></i><span>Modeling the carbon footprint of urban and regional energy systems</span></li>
+        <li><i class="bi bi-cpu" aria-hidden="true"></i><span>Continuing research on small modular reactors and AI data centers</span></li>
       </ul>
     </div>
   </div>
@@ -159,7 +162,7 @@ include-in-header:
     <li class="ability">
       <span class="ab-icon" aria-hidden="true"><i class="bi bi-easel"></i></span>
       <h3>Teaching and mentoring</h3>
-      <p>Instructor of ECE 685 Power Systems Design; mentored student researchers; I teach students to state a model's assumptions before solving it.</p>
+      <p>Taught ECE 685 Power Systems Design at Kansas State University; mentored student researchers; I teach students to state a model's assumptions before solving it.</p>
       <p class="ab-links"><a href="teaching.html">Teaching</a><a href="learn/index.html">Open course</a><a href="teaching.html#explainers">Interactive explainers</a></p>
     </li>
     <li class="ability">
@@ -185,10 +188,11 @@ include-in-header:
   <div class="section-title"><h2 id="h-news">News</h2></div>
   <table class="news-table" data-quarto-disable-processing="true">
     <tbody>
+      <tr><th scope="row">Dec 2026</th><td>Joined the Department of Civil and Environmental Engineering at Princeton University as a Postdoctoral Research Associate in the <a href="https://ramaswami.princeton.edu/">Urban Nexus Lab</a>.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Our <a href="research.html#sei">project on secure power for Kansas data centers</a> was funded by the Kansas State University Secure Energy Initiative as a seed grant for 2027; I am co-PI.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Paper on small modular reactor cogeneration for hyperscale data-center IT and cooling loads published in <a href="https://doi.org/10.1016/j.enconman.2026.122376"><em>Energy Conversion and Management</em></a>.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Accepted a postdoctoral offer from Princeton University (Department of Civil and Environmental Engineering).</td></tr>
-      <tr><th scope="row">Fall 2026</th><td>Teaching <strong>ECE 685 Power Systems Design</strong> at Kansas State University.</td></tr>
+      <tr><th scope="row">Fall 2026</th><td>Taught <strong>ECE 685 Power Systems Design</strong> at Kansas State University.</td></tr>
       <tr><th scope="row">Aug 2026</th><td>Preprint on small modular reactor cogeneration for hyperscale data-center IT and cooling loads posted on <a href="https://arxiv.org/abs/2608.10999">arXiv</a>.</td></tr>
       <tr><th scope="row">2026</th><td>Two papers accepted at the IEEE North American Power Symposium (NAPS 2026), including the cost of delayed energization for AI data centers.</td></tr>
       <tr><th scope="row">2026</th><td>Our paper on hydrogen integration and policy support for U.S. nuclear power plants is published in <em>Nature Communications</em>.</td></tr>

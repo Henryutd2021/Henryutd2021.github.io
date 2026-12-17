@@ -92,7 +92,7 @@ website:
         href: https://www.linkedin.com/in/honglin-li-998b18221/
         aria-label: LinkedIn
   page-footer:
-    left: "© 2026 Honglin Li · Kansas State University · [hlli@ksu.edu](mailto:hlli@ksu.edu)"
+    left: "© 2026 Honglin Li · Princeton University · [hlli@ksu.edu](mailto:hlli@ksu.edu)"
     right: "Last updated: November 2026 · Built with [Quarto](https://quarto.org)"
 
 format:

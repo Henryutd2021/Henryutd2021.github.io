@@ -77,7 +77,7 @@ toc: false
 <a class="btn-xs" href="https://doi.org/10.1016/j.apm.2023.02.014">DOI</a>
 <a class="btn-xs" href="https://github.com/Henryutd2021/supply-chain-microgrid-models">Code</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-li2023facility">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 12</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 13</a>
 </div>
 <div class="pub-bib" id="bib-li2023facility" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -129,7 +129,7 @@ toc: false
 <a class="btn-xs" href="https://doi.org/10.1080/01605682.2022.2035273">DOI</a>
 <a class="btn-xs" href="../files/papers/jin2021supply.pdf" title="Accepted manuscript (Taylor &amp; Francis sharing policy); the published version is at the DOI">Accepted manuscript (PDF)</a>
 <button type="button" class="btn-xs bib-toggle" aria-expanded="false" aria-controls="bib-jin2021supply">Bib</button>
-<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of October 30, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 10</a>
+<a class="chip cite-chip" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en" title="Citations on Google Scholar (as of December 17, 2026)"><i class="bi bi-quote" aria-hidden="true"></i>Cited by 10</a>
 </div>
 <div class="pub-bib" id="bib-jin2021supply" hidden>
 <button type="button" class="bib-copy"><i class="bi bi-clipboard" aria-hidden="true"></i><span>Copy</span></button>
@@ -148,7 +148,7 @@ toc: false
 </div>
 </li>
 </ol>
-<p class="pub-cite-src">Citation counts: Google Scholar, October 30, 2026.</p>
+<p class="pub-cite-src">Citation counts: Google Scholar, December 17, 2026.</p>
 </section>
 </div>
 <div class="proj-aside" role="complementary" aria-label="Outputs and reproducibility">
