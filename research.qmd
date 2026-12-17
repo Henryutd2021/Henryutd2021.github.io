@@ -171,7 +171,7 @@ body-classes: "page-inner page-folio page-research"
 </section>
 
 <!-- ============ chapter 3: carbon footprint of urban and regional energy systems (current, Princeton) ============
-     Question and approach only; no project names, data, cases or results until they are published (Henry 2026-12-17). -->
+     Question and approach only; no project names, data, cases or results until they are published. -->
 <section class="chapter theme-carbon" id="carbon-footprint" aria-labelledby="h-cf">
   <div class="ch-head">
     <span class="ch-num">Chapter 3 · Postdoctoral Research Associate, Princeton University</span>
