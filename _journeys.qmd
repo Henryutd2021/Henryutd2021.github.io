@@ -450,7 +450,7 @@ body.quarto-dark.page-journeys .quarto-title-banner .quarto-title::before { back
           <h3 id="h-ch-princeton">Princeton</h3>
           <p class="jr-pg-where">New Jersey, United States</p>
         </header>
-        <p class="jr-pg-text">In December 2026, from Boston to Princeton for a postdoc at Princeton University, sixteen years after the road began with an English degree in Baotou. The log stays open.</p>
+        <p class="jr-pg-text">From an English graduate of an ordinary second-tier university to a postdoctoral researcher in engineering at Princeton University: this road took me twelve years.</p>
         <div class="jr-pg-map" data-ch="princeton">
           <div class="jr-zm" tabindex="0" role="group" aria-label="Map of the chapter Princeton. Plus and minus zoom, the arrow keys pan, Escape leaves the map."></div>
         </div>

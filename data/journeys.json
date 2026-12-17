@@ -27,7 +27,7 @@
     {"id": "boston", "name": "Boston", "where": "Massachusetts, United States", "from": "2024-08", "to": "2025-01", "line": "A half-year internship in Boston, reached by car across the South, and autumn in New England from Walden Pond to the coast of Maine.", "color": ["#e11d48", "#e2475f"], "map_open": "all"},
     {"id": "idaho-falls", "name": "Idaho Falls", "where": "Idaho, United States", "from": "2025-01", "to": "2025-12", "line": "An internship at Idaho National Laboratory, reached by car across the whole country; Yellowstone nearby, the Ph.D. defended, the long drive south, and commencement in Dallas.", "color": ["#0891b2", "#148fae"], "map_open": "all"},
     {"id": "manhattan", "name": "Manhattan", "where": "Kansas, United States", "from": "2026-04", "to": "2026-12", "line": "In spring 2026 an offer from Kansas State University, and a postdoc at the edge of the Flint Hills.", "color": ["#4f46e5", "#6d74ea"], "map_open": "all"},
-    {"id": "princeton", "name": "Princeton", "where": "New Jersey, United States", "from": "2026-12", "to": null, "line": "In December 2026, from Boston to Princeton for a postdoc at Princeton University, sixteen years after the road began with an English degree in Baotou. The log stays open.", "color": ["#65a30d", "#7cad2a"], "map_open": "us"}
+    {"id": "princeton", "name": "Princeton", "where": "New Jersey, United States", "from": "2026-12", "to": null, "line": "From an English graduate of an ordinary second-tier university to a postdoctoral researcher in engineering at Princeton University: this road took me twelve years.", "color": ["#65a30d", "#7cad2a"], "map_open": "us"}
   ],
   "places": {
     "shouguang": {"name": "Shouguang (home)", "admin": "CN-SD", "country": "CN", "lat": 36.88, "lon": 118.79},
