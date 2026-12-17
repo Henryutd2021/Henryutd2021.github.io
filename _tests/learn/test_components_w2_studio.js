@@ -88,7 +88,7 @@ const F1 = JSON.parse(rd("assets/learn/data/f01-five-scales.json")), R3 = JSON.p
   const sr = host.querySelector("p.lx-sr");
   ok(!sr.hidden && sr.textContent === SS.tickSummary(F1.scales, ticks), "view (F1): the sorts summed up for screen readers");
   const les2 = lis[2].querySelector(".lx-ss-les"), links2 = les2.querySelectorAll("a");
-  ok(links2.map(a => a.getAttribute("href")).join() === "00-grid-operator.html,03-balancing.html,08-merit-order.html,m01-dispatch-to-lmp.html,m02-unit-commitment.html,c2-plains-grid-hard-year.html" &&
+  ok(links2.map(a => a.getAttribute("href")).join() === "00-grid-operator.html,03-balancing.html,08-merit-order.html,m01-dispatch-to-lmp.html,m02-unit-commitment.html,c2-meridian-grid-hard-year.html" &&
      !/upcoming/.test(les2.textContent), "view (F1): S2's lessons, M2 and C2 linked now that they are live");
   const les1 = lis[1].querySelector(".lx-ss-les");
   ok(les1.textContent === "Go further: F7, M5, C1" && les1.querySelectorAll("a").map(a => a.getAttribute("href")).join() === "f07-microgrids.html,m05-microgrid-size-and-run.html,c1-keep-the-campus-running.html",

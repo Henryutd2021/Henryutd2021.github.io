@@ -93,7 +93,7 @@ twitter-card: {"description": "Convert kW, MW and GW, sum hourly power into MWh 
 <div class="lx-fallback">
 <p class="lx-eyebrow">Units and powers of ten, in six moves</p>
 <ol>
-<li>Each prefix is 1,000 times the one below: Prairie Town's demand is scaled so its busiest hour of 2025 is 450 MW, which is 450,000 kW or 0.45 GW.</li>
+<li>Each prefix is 1,000 times the one below: Meridian Town's demand is scaled so its busiest hour of 2025 is 450 MW, which is 450,000 kW or 0.45 GW.</li>
 <li>Energy is power × time: on 3 September 2025 the town's 24 hourly values add up to 6,957 MWh, or 6.957 GWh.</li>
 <li>Units cancel like numbers: at a flat $40/MWh, 1,965 MWh × $40/MWh = $78,600; and 6,957 MWh ÷ 24 h ≈ 289.9 MW, the day's average power.</li>
 <li>Scientific notation writes a number as a × 10ⁿ, with a at least 1 and less than 10: 1,000 = 10³, and the day's 6,957,000,000 Wh ≈ 6.96 × 10⁹ Wh.</li>
@@ -107,7 +107,7 @@ twitter-card: {"description": "Convert kW, MW and GW, sum hourly power into MWh 
 <tbody>
 <tr><td>Charging a smartphone once</td><td>0.019 kWh</td><td class="k1-wh">19</td><td>1.9 × 10¹ Wh</td></tr>
 <tr><td>Electricity an average U.S. home buys in a year</td><td>10,791 kWh</td><td class="k1-wh">10,791,000</td><td>1.08 × 10⁷ Wh</td></tr>
-<tr><td>Prairie Town's day, 3 September 2025</td><td>6,957 MWh</td><td class="k1-wh">6,957,000,000</td><td>6.96 × 10⁹ Wh</td></tr>
+<tr><td>Meridian Town's day, 3 September 2025</td><td>6,957 MWh</td><td class="k1-wh">6,957,000,000</td><td>6.96 × 10⁹ Wh</td></tr>
 <tr><td>The Southwest Power Pool's year, 2025</td><td>298.6 TWh</td><td class="k1-wh">298,600,000,000,000</td><td>2.99 × 10¹⁴ Wh</td></tr>
 <tr><td>The United States' year, 2025</td><td>about 4,200 TWh</td><td class="k1-wh">4,200,000,000,000,000</td><td>4.2 × 10¹⁵ Wh</td></tr>
 </tbody></table>
@@ -117,7 +117,7 @@ twitter-card: {"description": "Convert kW, MW and GW, sum hourly power into MWh 
 </div>
 </div>
 <div class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><ul>
-<li><b>Source.</b> Prairie Town's day is the real hourly demand shape of 3 September 2025 on the Southwest Power Pool grid (<a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a>).</li>
+<li><b>Source.</b> Meridian Town's day is the real hourly demand shape of 3 September 2025 on the Southwest Power Pool grid (<a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a>).</li>
 <li><b>Illustrative.</b> Scaled as in <a href="00-grid-operator.html">lesson 0</a>: 450 MW in 2025's busiest hour, before lesson 0's rounding (at most 2.5 MW an hour). The town, its scale and the flat $40/MWh gas running cost are illustrative.</li>
 <li><b>Not a schedule.</b> $78,600 prices all 1,965 MWh of gas at one flat $40/MWh. Lesson 0's schedule, held to ramp limits, runs 1,960 MWh at $40/MWh and 20 MWh on a $100/MWh peak plant: $80,400.</li>
 <li><b>Anchors.</b> A phone charge: <a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references">EPA</a> (checked 2 November 2026). A home's yearly purchases: <a href="https://www.eia.gov/tools/faqs/faq.php?id=97&amp;t=3">EIA</a> (2022 data). The Southwest Power Pool's year: EIA-930 (2025 data). The U.S. year: <a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">EIA</a> (2025 data).</li>
@@ -247,7 +247,7 @@ twitter-card: {"description": "Convert kW, MW and GW, sum hourly power into MWh 
 <div class="lx-card lx-sources">
 <p class="lx-eyebrow">Sources and further reading</p>
 <ul>
-<li>EIA. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> (Form EIA-930), accessed 2 November 2026: the Southwest Power Pool data behind Prairie Town's day and the 2025 total. The total sums the year's hourly demand after 699 implausible hours (under half the median, or repeated values) were replaced by the day-ahead forecast, rescaled to the adjacent actual demand.</li>
+<li>EIA. <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> (Form EIA-930), accessed 2 November 2026: the Southwest Power Pool data behind Meridian Town's day and the 2025 total. The total sums the year's hourly demand after 699 implausible hours (under half the median, or repeated values) were replaced by the day-ahead forecast, rescaled to the adjacent actual demand.</li>
 <li>EIA. <a href="https://www.eia.gov/tools/faqs/faq.php?id=97&amp;t=3">How much electricity does an American home use?</a> (2022 data) and <a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">Electricity explained: use of electricity</a> (2025 data).</li>
 <li>U.S. EPA. <a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references">Greenhouse Gas Equivalencies Calculator: calculations and references</a> (smartphones charged; page updated 4 August 2026).</li>
 <li>BIPM (2019). The International System of Units (SI Brochure), 9th edition: the prefixes.</li>

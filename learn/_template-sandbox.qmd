@@ -46,7 +46,7 @@ body-classes: "page-learn page-lesson lx-form-sandbox"
      The plan link (LX.ShareState): numbers and choices only, no free text and no personal data; the schema's version
      goes up whenever a field, a range, a step or a meaning changes, with an `old` entry so earlier links still open.
      Prices in one dollar year, labeled; data scaled or invented is "illustrative" or "based on ...", never "real".
-     Scope (the course's scope rules): Prairie Town, Prairie Campus and their sites are fictional; data centers appear
+     Scope (the course's scope rules): Meridian Town, Meridian Campus and their sites are fictional; data centers appear
      only as loads; no links to project pages or the Research page; the course author's research only through approved
      excerpts, allow-listed repositories and citations (the sourcing rule).
      After editing path.yml, run the course build step (it fills the three marker blocks below; never edit them by

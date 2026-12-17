@@ -1,9 +1,9 @@
 // test_x01-under-the-hood.js — Node tests for side topic X1 (assets/learn/x01-under-the-hood.js, its data file and the
 // page learn/x01-under-the-hood.qmd):
-//   - every number is read from the lesson that teaches it (F4, F5, A16, lesson 13, Prairie Town), never retyped: the
+//   - every number is read from the lesson that teaches it (F4, F5, A16, lesson 13, Meridian Town), never retyped: the
 //     lesson's data file holds words only, and the script no value; each efficiency recomputed as 3,412 Btu ÷ heat rate.
 //     The page loads x01-inputs.json, the projection of only the fields X1 reads, which this test writes (--write) and
-//     checks against those files; the page never loads lesson 13's or Prairie Town's whole file
+//     checks against those files; the page never loads lesson 13's or Meridian Town's whole file
 //   - the eight components each have a discipline, two questions, the kinds of number models borrow (from the six
 //     kinds), a course number with a dated source and lessons; the sort's bins agree with its reasons
 //   - the nuclear scope rule, field by field: every string that names a reactor or nuclear term carries none of the
@@ -33,7 +33,7 @@ const CODE = JS.replace(/\/\/[^\n]*/g, "");
 const SIDE = fs.readFileSync(path.join(SITE, "learn/_w1/" + ID + ".yml"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
 const PATHJSON = d("path");
-// the projection the page loads (the page does not load lesson 13's, A16's or Prairie Town's whole file)
+// the projection the page loads (the page does not load lesson 13's, A16's or Meridian Town's whole file)
 const PJ_PATH = L_("data/x01-inputs.json");
 const PJ = Object.assign({ about: "The inputs side topic X1 reads, taken from f04-power-plants.json, f05-nuclear-basics.json, 13-capstone.json, a16-hydrogen-ptx.json and town.json (only the fields it uses). Those files hold the sources and dates." },
   M.projectInputs({ F4: I.F4, F5: I.F5, C13: I.C13, A16: I.A16, T: I.T }));
@@ -64,7 +64,7 @@ ok(LOADED.join(" ") === "../assets/learn/data/x01-under-the-hood.json ../assets/
 { const Ip = M.inputs({ x01_under_the_hood: X, x01_inputs: JSON.parse(fs.readFileSync(PJ_PATH, "utf8")) }), Np = M.numbers(Ip), Nf = M.numbers(I);
   ok(JSON.stringify(Np) === JSON.stringify(Nf) && M.staticFallback(Ip) === M.staticFallback(I) && M.factsHTML(Ip) === M.factsHTML(I) && M.sourcesHTML(Ip) === M.sourcesHTML(I), "every number and block from the projection equals the one from the full files"); }
 { const keys = []; (function walk(o) { if (o && typeof o === "object") Object.keys(o).forEach(k => { keys.push(k); walk(o[k]); }); })(PJ);
-  ok(!keys.some(k => /cost|capex|fom|price|note/i.test(k)) && Object.keys(PJ.T.fleet).join() === "cc" && Object.keys(PJ.C13.techs.battery).join() === "rte,life", "the projection carries no cost, price or note field, and of Prairie Town only the combined-cycle plant (" + keys.filter(k => /cost|capex|fom|price|note/i.test(k)).join() + ")"); }
+  ok(!keys.some(k => /cost|capex|fom|price|note/i.test(k)) && Object.keys(PJ.T.fleet).join() === "cc" && Object.keys(PJ.C13.techs.battery).join() === "rte,life", "the projection carries no cost, price or note field, and of Meridian Town only the combined-cycle plant (" + keys.filter(k => /cost|capex|fom|price|note/i.test(k)).join() + ")"); }
 Object.keys(BLOCKS).forEach(k => { const r = between(PAGE, k); ok(PAGE.slice(r.from, r.to) === BLOCKS[k]() + "\n", k + " block is up to date (run with --write)"); });
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 
@@ -81,7 +81,7 @@ ok(N.electrolyzer[0].n === "57 kWh/kg" && N.electrolyzer[1].n === "PEM 5%, alkal
 ok(/complete PEM electrolyzer system/.test(N.electrolyzer[0].what) && /about 57 kWh per kilogram/.test(N.electrolyzer[0].what), "the 57 kWh/kg is the whole electrolyzer system's, as DOE's Record 24005 states");
 ok(/sent into its utility-scale battery system comes back out/.test(N.cell[0].what) && /charging and discharging losses together/.test(N.cell[0].what) && /not one cell/.test(N.cell[0].what), "the 85% is a round trip of the whole battery system");
 ok(/average full-load tested heat rate/.test(N.combustor[0].what) && /at full load/.test(N.combustor[0].what) && /full-load/.test(I.F4.sources.eia_t82.where + " full-load"), "the 7,535 is EIA's average full-load tested heat rate, not a year's fuel use");
-ok(N.combustor[1].n === "40 MW per hour" && /illustrative/.test(N.combustor[1].what), "Prairie Town's ramp limit, labelled illustrative");
+ok(N.combustor[1].n === "40 MW per hour" && /illustrative/.test(N.combustor[1].what), "Meridian Town's ramp limit, labelled illustrative");
 ok(N.core[0].n === "about 300 °C", "the outlet temperature of large water-cooled reactors, read from F5");
 
 // ---------------- the components, kinds and sort

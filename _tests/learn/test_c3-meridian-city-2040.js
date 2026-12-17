@@ -1,4 +1,4 @@
-// test_c3-prairie-city-2040.js — Node tests for C3 (learn/c3-prairie-city-2040.qmd, assets/learn/c3-prairie-city-2040.js),
+// test_c3-meridian-city-2040.js — Node tests for C3 (learn/c3-meridian-city-2040.qmd, assets/learn/c3-meridian-city-2040.js),
 // on engine E3 (its own tests: test_e3-engine.js). What it checks:
 //   - the no-JS blocks: the plan's table (LX.ShareState.staticHTML), the results of 2025 and of the reference plan
 //     (precomputed.c3), the summary's outline (LX.ReportNote.outlineHTML), the exemplars (LX.Exemplars.staticHTML of
@@ -21,7 +21,7 @@
 //   - siting scope (solar, wind, transmission corridors and data centers only): the only siting on the page is a solar
 //     farm; no nuclear term on the page, its script or the data; no AI wording
 // --write: recomputes precomputed.c3 and c3ex and writes the marker blocks.
-// Usage (from the site folder):  node _tests/learn/test_c3-prairie-city-2040.js [--write]
+// Usage (from the site folder):  node _tests/learn/test_c3-meridian-city-2040.js [--write]
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -29,12 +29,12 @@ const X = require("./e3_harness.js");
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
 const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
-const QPATH = path.join(X.SITE, "learn/c3-prairie-city-2040.qmd"), DPATH = X.L("data/e3-city-hub.json");
+const QPATH = path.join(X.SITE, "learn/c3-meridian-city-2040.qmd"), DPATH = X.L("data/e3-city-hub.json");
 const RUN_DATE = "6 November 2026";
 
 (async () => {
   const { E3, city, cfg, P, SS, solver, L } = await X.load();
-  const PG = require(L("c3-prairie-city-2040.js"));
+  const PG = require(L("c3-meridian-city-2040.js"));
   const RN = require(L("components/reportnote.js")), EX = require(L("components/exemplars.js")), RB = require(L("components/rubric.js"));
   const S = E3.c3Schema(cfg), def = SS.defaults(S), ref = Object.assign({}, def, PG.REF_PLAN);
   ok(!SS.validate(S, ref).length, "the reference plan is a valid plan");
@@ -54,7 +54,7 @@ const RUN_DATE = "6 November 2026";
     [tag + ": energy burden, homes below 80% of area median income (screening)", PG.pct1(R.hh.low.burden)]];
   const pre = { head: "Result: 2025 as it is, then the reference plan of the exemplars (70% heat pumps, 40% electric cars, 200 MW of city-owned wind, a 100 MW solar farm at A19's site " + ref.site + ")",
     rows: rows(r0.results, "2025").concat(rows(R1, "Reference plan")),
-    note: "Precomputed with HiGHS on " + RUN_DATE + ". Prairie City is fictional; its numbers are illustrative. With JavaScript on, you run your own plan." };
+    note: "Precomputed with HiGHS on " + RUN_DATE + ". Meridian City is fictional; its numbers are illustrative. With JavaScript on, you run your own plan." };
   const worst = R1.dist.slice().sort((a, b) => b.peak / b.limit - a.peak / a.limit)[0].label.toLowerCase();
   // the reference plan's evidence: the panel, the park, the site, jobs, the sensitivity (as the page computes them)
   const A13 = require(L("components/whopays.js")), JD = JSON.parse(fs.readFileSync(L("data/a13-fairness-jobs.json"), "utf8")).jobs, jb = PG.jobs(R1, A13, JD);
@@ -108,7 +108,7 @@ const RUN_DATE = "6 November 2026";
   ok(JSON.stringify(D.precomputed.c3) === JSON.stringify(pre) && JSON.stringify(D.precomputed.c3ex) === JSON.stringify(c3ex), "precomputed.c3 and c3ex equal fresh runs (run with --write after a change)");
   Object.keys(BLOCKS).forEach(k => { const r = X.between(PAGE, k); ok(r && r.text === BLOCKS[k]() + "\n", k + " block is up to date (run with --write)"); });
   ok(!EX.validate(c3ex).length, "the exemplars are valid");
-  const T = X.norm(PAGE), JS = fs.readFileSync(L("c3-prairie-city-2040.js"), "utf8");
+  const T = X.norm(PAGE), JS = fs.readFileSync(L("c3-meridian-city-2040.js"), "utf8");
   const has = s => ok(T.indexOf(s) >= 0, "page states " + JSON.stringify(s));
 
   // ---------------- the full-year check
@@ -142,7 +142,7 @@ const RUN_DATE = "6 November 2026";
   ok(/partly for a farm on any of the five screened sites \(set for teaching\): a site's score is not their consent/.test(PG.PANEL[5].rule), "rural: the rule says what it is, partly for any screened site");
   const mins = (T.match(/About 150 minutes: (\d+) to build and test plans, (\d+) to site the solar farm, (\d+) to write the summary, (\d+) to check it/) || []).slice(1).map(Number);
   ok(mins.length === 4 && mins.reduce((a, b) => a + b, 0) === 150, "the time split adds to 150 minutes");
-  const PY = fs.readFileSync(path.join(X.SITE, "learn/path.yml"), "utf8"), row = PY.slice(PY.indexOf("id: c3-prairie-city-2040"), PY.indexOf("id: c3-prairie-city-2040") + 1500);
+  const PY = fs.readFileSync(path.join(X.SITE, "learn/path.yml"), "utf8"), row = PY.slice(PY.indexOf("id: c3-meridian-city-2040"), PY.indexOf("id: c3-meridian-city-2040") + 1500);
   ok(/minutes: 150/.test(row) && /lab_minutes: 60/.test(row) && /sandbox: SB3/.test(row), "path.yml: 150 minutes, a 60-minute lab, built on SB3");
   has("about 60 minutes: run your plan's district levers in its last section");
   ok(/MY = dict\(DEFAULT/.test(fs.readFileSync(path.join(X.SITE, "learn/notebooks/m12-city-model.ipynb"), "utf8")), "M12's notebook has the plan section the brief names");
@@ -203,7 +203,7 @@ const RUN_DATE = "6 November 2026";
   }
   const sw = PG.sensWords(R1.delta.cityCost, sens1.rows, sens1.joint, PG.upRange(sens1));
   ok(/Equipment fixed; dispatch and upgrades re-optimized \(/.test(sw) && sw.indexOf(PG.mil(PG.upRange(sens1).usdHi) + " up front") >= 0 && !/the plan held fixed/.test(sw) && sw.indexOf(PG.mil(sens1.joint.cheap)) >= 0, "the sensitivity line says what is held fixed and what is re-optimized, with the joint range and the upgrades");
-  ok(!/held fixed\)|plan held fixed|re-run through the LP/.test(fs.readFileSync(L("c3-prairie-city-2040.js"), "utf8")), "no old 'plan held fixed' wording");
+  ok(!/held fixed\)|plan held fixed|re-run through the LP/.test(fs.readFileSync(L("c3-meridian-city-2040.js"), "utf8")), "no old 'plan held fixed' wording");
   // the park's gas price: the run and its 2025 baseline re-costed at the price; the joint cases equal fresh runs
   {
     const g = cfg.c3.gasInd, gr = sens1.rows.filter(r => r.key === "gasInd")[0], Q = PG.gasP(P, g.hi), base2 = (await E3.solve(withSite(ref), Q, { solver })).results;
@@ -264,7 +264,7 @@ const RUN_DATE = "6 November 2026";
   ok(!/Permanent, at the wind and solar farms/.test(JS) && /Ongoing, supported by the wind and solar farms/.test(JS) && /Construction, 2026 to 2040 \(gross\) and net/.test(JS) && /" job-years gross \(about " \+ kilo\(jb\.perYear\) \+ " a year\) · " \+ kilo\(jb\.jobYearsNet\) \+ " net"/.test(JS), "jobs labelled: construction job-years gross and net, ongoing jobs supported by the farms");
   ok(/HOOK\(A19\)/.test(JS) && /HOOK\(A13\)/.test(JS) && PG.jobs(R1, null, JD) === null, "both hooks are marked; without A13's model no jobs number is shown");
   ok(!/a13-who-pays-and-benefits\.js|whopays\.js"/.test(PAGE) && /a13-fairness-jobs\.json/.test(PAGE), "A13's accounting layer comes in the bundle (components/whopays.js); the page loads its coefficients");
-  ok(/<script src="\.\.\/assets\/learn\/learn\.js" defer><\/script>\s*<script src="\.\.\/assets\/learn\/c3-prairie-city-2040\.js"/.test(PAGE) && !/a19\.js"/.test(PAGE) && !/\.a19-map \{/.test(PAGE) && /a19-gis-siting\.json/.test(PAGE) && /cf_targets\.json/.test(PAGE), "A19's map comes in the bundle (components/siting.js and siting.css; no copied styles); the page loads A19's data");
+  ok(/<script src="\.\.\/assets\/learn\/learn\.js" defer><\/script>\s*<script src="\.\.\/assets\/learn\/c3-meridian-city-2040\.js"/.test(PAGE) && !/a19\.js"/.test(PAGE) && !/\.a19-map \{/.test(PAGE) && /a19-gis-siting\.json/.test(PAGE) && /cf_targets\.json/.test(PAGE), "A19's map comes in the bundle (components/siting.js and siting.css; no copied styles); the page loads A19's data");
 
   // ---------------- siting scope and the rest
   const siting = (T.match(/\b(site|siting|sited)\b[^.]*\./gi) || []).join(" ");

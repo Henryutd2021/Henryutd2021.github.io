@@ -10,7 +10,7 @@
 
   // ================================================================ F3: pure model (no DOM; exported for Node)
   // Data: assets/learn/data/f03-energy-services.json (every sourced number with its table or page and date).
-  // The Prairie Town home (illustrative) uses EIA RECS 2020 averages for the West North Central division (Table CE4.6,
+  // The Meridian Town home (illustrative) uses EIA RECS 2020 averages for the West North Central division (Table CE4.6,
   // million Btu per household using each fuel and end use), converted at 3,412 Btu per kWh, plus one typical car (EPA,
   // 2022: 10,917 miles at 22.8 mpg, 120,214 Btu per gallon). Each flow is rounded to the nearest 100 kWh FIRST, and every
   // total on the page is a sum of rounded flows, so the parts always add up to the totals shown.
@@ -209,7 +209,7 @@
     '<text x="48" y="168" class="mini">living room</text><text x="171" y="168" class="mini">kitchen</text>' +
     '<text x="148" y="236" class="mini">basement</text><text x="304" y="180" class="mini">AC</text>' +
     '<text x="300" y="138" class="mini">meters</text><text x="336" y="244" class="mini">gas pipe</text><text x="350" y="62" class="mini">power line</text>';
-  var HOME_ALT = "A two-story Prairie Town home in cross-section: a study with a laptop, a lamp and a TV and a bathroom upstairs; a living room with a warm-air vent and a kitchen with a fridge, a gas stove and a dryer downstairs; a gas furnace and a gas water heater in the basement; an outdoor air conditioner; electricity and gas meters on the wall; a car in the driveway.";
+  var HOME_ALT = "A two-story Meridian Town home in cross-section: a study with a laptop, a lamp and a TV and a bathroom upstairs; a living room with a warm-air vent and a kitchen with a fridge, a gas stove and a dryer downstairs; a gas furnace and a gas water heater in the basement; an outdoor air conditioner; electricity and gas meters on the wall; a car in the driveway.";
 
   function HomeScene(host, o) {
     var D = o.D, S = split(D, {}), seen = {}, cur = null;
@@ -294,11 +294,11 @@
     var state = { car: !!log.car, heatPump: !!log.hp, temp: log.temp == null ? D.day.start : log.temp };
     // the left column is "Bought" until the heat pump brings in free outdoor heat; then it is the energy coming in
     function sk(host, o) {
-      return LX.Sankey(host, { label: "A year of energy in the Prairie Town home, in kWh", unit: "kWh", fmt: fmtK, height: 300, heightN: 340,
+      return LX.Sankey(host, { label: "A year of energy in the Meridian Town home, in kWh", unit: "kWh", fmt: fmtK, height: 300, heightN: 340,
         textHead: ["From", "To", "kWh in a year"], caption: o && o.caption, colNames: [(o && o.first) || "Bought", "Services", "Becomes"] });
     }
     var steps = [
-      { text: "People don't want energy itself: they want a warm room, a hot shower, a ride to school. Tap each [[energy-service|service]] in this Prairie Town home.",
+      { text: "People don't want energy itself: they want a warm room, a hot shower, a ride to school. Tap each [[energy-service|service]] in this Meridian Town home.",
         build: function (act, api) {
           HomeScene(act, { D: D, seen: log.seen || [], onGo: function (k, n) {
             var s = log.seen || []; if (s.indexOf(k) < 0) { s.push(k); keep("seen", s); }
@@ -362,7 +362,7 @@
               api.saw(say.useful(D));
             } });
         } },
-      { text: "Swap the furnace for a [[heat-pump|heat pump]], which moves heat in from outdoor air. Assume a seasonal [[coefficient-of-performance|COP]], heat out per unit of electricity, of " + seasonCOP(D).toFixed(1) + ", from DOE's Region V cold-climate rating, not Prairie Town's weather.",
+      { text: "Swap the furnace for a [[heat-pump|heat pump]], which moves heat in from outdoor air. Assume a seasonal [[coefficient-of-performance|COP]], heat out per unit of electricity, of " + seasonCOP(D).toFixed(1) + ", from DOE's Region V cold-climate rating, not Meridian Town's weather.",
         build: function (act, api) {
           var seg = H("div", { class: "lx-seg f3-seg", role: "group", "aria-label": "How the home is heated" }, act), bs = {}, s = sk(act, { first: "Energy in" });
           [["furnace", "Gas furnace"], ["hp", "Heat pump"]].forEach(function (p) {
@@ -439,7 +439,7 @@
     var guide = H("ol", { class: "f3-guide" }, c1);
     ["**Width is energy.** Each band's width is its kWh in a year.", hp ? "**Left: the energy coming in.** The [[energy-carrier|carriers]] the home buys, plus free heat from outdoor air." : "**Left: what the home buys.** The [[energy-carrier|carriers]].",
      "**Middle: the services.** What the energy is for.", "**Right: what it becomes.** [[useful-energy|Useful]] heat and motion, heat lost on the way, or appliances not split here."].forEach(function (t) { H("li", { html: LX.rich(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") }, guide); });
-    var s = LX.Sankey(c1, { label: "The Prairie Town home's year, carriers to services to useful energy, in kWh", unit: "kWh", fmt: fmtK, height: 320, heightN: 360, textHead: ["From", "To", "kWh in a year"], colNames: [hp ? "Energy in" : "Bought", "Services", "Becomes"] });
+    var s = LX.Sankey(c1, { label: "The Meridian Town home's year, carriers to services to useful energy, in kWh", unit: "kWh", fmt: fmtK, height: 320, heightN: 360, textHead: ["From", "To", "kWh in a year"], colNames: [hp ? "Energy in" : "Bought", "Services", "Becomes"] });
     s.set(spec(D, { car: true, heatPump: hp, view: "useful" }));
     H("p", { class: "lx-hint", html: LX.rich("Bought " + kwh(Tx.bought) + "; useful " + kwh(Tx.useful) + "; lost " + kwh(Tx.lost) + (hp ? "; from outdoor air " + kwh(Tx.air) : "") + ". Flows rounded to the nearest 100 kWh.") }, c1);
 

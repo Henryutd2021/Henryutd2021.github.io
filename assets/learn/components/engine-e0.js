@@ -77,7 +77,7 @@
   // ---------------------------------------------------------------- the plan (LX.ShareState schema)
   var schema = { key: "sb0", version: 1, title: "Site Bench plan",
     fields: [
-      { id: "site", short: "s", type: "enum", values: ["home", "farm"], names: { home: "Prairie Town home", farm: "Ridge wind farm" }, def: "home", label: "Site" },
+      { id: "site", short: "s", type: "enum", values: ["home", "farm"], names: { home: "Meridian Town home", farm: "Ridge wind farm" }, def: "home", label: "Site" },
       { id: "pv", short: "pv", type: "num", min: 0, max: 15, step: 0.5, def: 6, label: "Rooftop solar", unit: "kW", site: "home" },
       { id: "hb", short: "hb", type: "num", min: 0, max: 30, step: 0.5, def: 0, label: "Home battery", unit: "kWh", site: "home" },
       { id: "hp", short: "hp", type: "enum", values: ["none", "standard", "high"], names: { none: "none (keep the gas furnace)", standard: "standard heat pump", high: "high-efficiency heat pump" }, def: "none", label: "Heat pump", site: "home" },
@@ -737,7 +737,7 @@
       if (s.pv > 0) a.push(fmtField(field("pv"), s.pv) + " of rooftop solar");
       if (s.hb > 0) a.push("a " + fmtField(field("hb"), s.hb) + " battery");
       if (s.hp !== "none") a.push("a " + field("hp").names[s.hp]);
-      return "The Prairie Town home: " + (a.length ? joinAnd(a) : "nothing new");
+      return "The Meridian Town home: " + (a.length ? joinAnd(a) : "nothing new");
     }
     a.push(fmtField(field("wind"), s.wind) + " of wind");
     if (s.fb > 0) a.push("a " + fmtField(field("fb"), s.fb) + " battery");

@@ -1,5 +1,5 @@
 {
- "about": "Analyst lesson A18 (How is a city or regional energy plan made?): the measures of Prairie City's marginal abatement cost curve, their sources and the settings of the plan's tests. Prairie City's own numbers (inventory, districts, days, prices, emission factors, household groups) are read from prairie-city.json; the rooftop-solar cost, the heat pump's cost and the discount rate from e0.json (lesson SB0's engine), so they stay the same as there. Every cost is in 2025 dollars (one price year), converted with BEA's GDP implicit price deflator. Numbers marked teaching are set for the lesson, not measured.",
+ "about": "Analyst lesson A18 (How is a city or regional energy plan made?): the measures of Meridian City's marginal abatement cost curve, their sources and the settings of the plan's tests. Meridian City's own numbers (inventory, districts, days, prices, emission factors, household groups) are read from meridian-city.json; the rooftop-solar cost, the heat pump's cost and the discount rate from e0.json (lesson SB0's engine), so they stay the same as there. Every cost is in 2025 dollars (one price year), converted with BEA's GDP implicit price deflator. Numbers marked teaching are set for the lesson, not measured.",
  "built": "2026-11-06",
  "priceYear": 2025,
  "horizon": {
@@ -15,7 +15,7 @@
    "2022": 118.026,
    "2025": 128.893
   },
-  "note": "GDP implicit price deflator (index, 2017 = 100, annual), BEA NIPA Table 1.1.9, read through FRED series A191RD3A086NBEA (BEA as originator, last updated 30 September 2026). A 2022 dollar is 128.893 / 118.026 = 1.092 2025 dollars; 2008 and 2012 dollars likewise. The 2025 value is the one prairie-city.json and lesson 13 use.",
+  "note": "GDP implicit price deflator (index, 2017 = 100, annual), BEA NIPA Table 1.1.9, read through FRED series A191RD3A086NBEA (BEA as originator, last updated 30 September 2026). A 2022 dollar is 128.893 / 118.026 = 1.092 2025 dollars; 2008 and 2012 dollars likewise. The 2025 value is the one meridian-city.json and lesson 13 use.",
   "src": "bea-deflator"
  },
  "measures": [
@@ -39,7 +39,7 @@
     "eia-rdm-t2",
     "eia-equip"
    ],
-   "note": "EIA, AEO2026 Residential Demand Module, Table 2 (2022 dollars): an electric storage water heater at the minimum standard (UEF 0.92) $905, a heat-pump water heater (UEF 3.73) $1,715. Average life 15.1 years for both and the same upkeep (EIA's equipment report, Appendix A, pp. 62 and 65). Hot water per home is prairie-city.json's (RECS 2020, West North Central).",
+   "note": "EIA, AEO2026 Residential Demand Module, Table 2 (2022 dollars): an electric storage water heater at the minimum standard (UEF 0.92) $905, a heat-pump water heater (UEF 3.73) $1,715. Average life 15.1 years for both and the same upkeep (EIA's equipment report, Appendix A, pp. 62 and 65). Hot water per home is meridian-city.json's (RECS 2020, West North Central).",
    "whoText": "Owners decide; utility rebates can help.",
    "color": "var(--lx-hyd)",
    "bar": "the water-heater bar"
@@ -112,7 +112,7 @@
     "ornl-wap",
     "pc-vintages"
    ],
-   "note": "Cost: $4,695 per home, the average cost of a home weatherized in DOE's Weatherization Assistance Program in program year 2008 (ORNL/TM-2014/338, September 2014), taken as 2008 dollars. Set for teaching: 40% of the homes built before 1980 by 2035, the heat need falling from 115 to 80 kWh per m2 a year (prairie-city.json's vintages), a 20-year life, and homes built before 1980 holding the same share of homes as of floor area. For comparison, that study measured 29.3 MMBtu of first-year savings in an average weatherized site-built home.",
+   "note": "Cost: $4,695 per home, the average cost of a home weatherized in DOE's Weatherization Assistance Program in program year 2008 (ORNL/TM-2014/338, September 2014), taken as 2008 dollars. Set for teaching: 40% of the homes built before 1980 by 2035, the heat need falling from 115 to 80 kWh per m2 a year (meridian-city.json's vintages), a 20-year life, and homes built before 1980 holding the same share of homes as of floor area. For comparison, that study measured 29.3 MMBtu of first-year savings in an average weatherized site-built home.",
    "whoText": "A city or utility program, with owners and landlords.",
    "color": "var(--lx-warn)",
    "bar": "the weatherization bar"
@@ -134,7 +134,7 @@
     "eia-rdm-t3",
     "pc-solar"
    ],
-   "note": "Cost $4,336 per kW in 2022 dollars, 25-year life, $20 per kW a year of upkeep (illustrative): lesson SB0's figures (e0.json; EIA, AEO2026 Residential Demand Module, Table 3, systems of 2020, 6.7 kW on average). EIA's figure for systems of 2030 is $3,199 per kW. Output at Prairie City's 17.6% capacity factor (prairie-city.json). Set for teaching: 60 MW more by 2035, every kWh worth the residential retail price (as if used at home or net-metered).",
+   "note": "Cost $4,336 per kW in 2022 dollars, 25-year life, $20 per kW a year of upkeep (illustrative): lesson SB0's figures (e0.json; EIA, AEO2026 Residential Demand Module, Table 3, systems of 2020, 6.7 kW on average). EIA's figure for systems of 2030 is $3,199 per kW. Output at Meridian City's 17.6% capacity factor (meridian-city.json). Set for teaching: 60 MW more by 2035, every kWh worth the residential retail price (as if used at home or net-metered).",
    "whoText": "Owners decide, under the state's rules for paying for exports.",
    "color": "var(--lx-solar)",
    "bar": "the rooftop-solar bar"
@@ -160,7 +160,7 @@
     "eia-equip",
     "pc-cop"
    ],
-   "note": "The heat pump costs $8,620 (2022 dollars), the most efficient unit in EIA's table, standing in for a cold-climate unit; lesson SB0 uses the same figure (e0.json). Average life 15.3 years and $150 a year of upkeep (EIA's equipment report, Appendix A, p. 39). It runs on lesson F3's cold-climate efficiency curve over Prairie City's eight days. When the air conditioner is due too, the heat pump also replaces a central air conditioner: $5,250 and $150 a year (Appendix A, p. 27), its life assumed equal to the heat pump's (EIA's range is 11 to 25 years).",
+   "note": "The heat pump costs $8,620 (2022 dollars), the most efficient unit in EIA's table, standing in for a cold-climate unit; lesson SB0 uses the same figure (e0.json). Average life 15.3 years and $150 a year of upkeep (EIA's equipment report, Appendix A, p. 39). It runs on lesson F3's cold-climate efficiency curve over Meridian City's eight days. When the air conditioner is due too, the heat pump also replaces a central air conditioner: $5,250 and $150 a year (Appendix A, p. 27), its life assumed equal to the heat pump's (EIA's range is 11 to 25 years).",
    "whoText": "Owners decide; a city cannot order it for existing homes alone.",
    "color": "var(--lx-dr)",
    "bar": "the heat-pump bar"
@@ -177,7 +177,7 @@
     "key": "egrid",
     "label": "As in 2023",
     "t": null,
-    "note": "eGRID2023's SPP North rate, prairie-city.json's factor."
+    "note": "eGRID2023's SPP North rate, meridian-city.json's factor."
    },
    {
     "key": "cleaner",

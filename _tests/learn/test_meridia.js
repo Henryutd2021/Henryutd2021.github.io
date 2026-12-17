@@ -1,4 +1,4 @@
-// test_prairieland.js — Node tests for Prairieland's shared data, assets/learn/data/prairieland.json (scale S4),
+// test_meridia.js — Node tests for Meridia's shared data, assets/learn/data/meridia.json (scale S4),
 // written by its data build step. Read by F10, A20, A21, M13, SB4 (engine E4) and C4; pages read these numbers and
 // never retype them.
 //   - the card: shares sum to 1, primary energy 3.5 EJ, oil 80% imported, LNG 40% of gas, all coal from Ridge County,
@@ -7,21 +7,21 @@
 //     (people, final energy by sector and carrier, generation, grid losses, net exports, CO2), the fleet adds up
 //   - Ridge County equals A13's block, field for field; Ridge Station's size is A13's
 //   - cost ranges: each default inside its range, each range inside its source's range; defaults equal lesson 13's and
-//     lesson 7's EIA values; fuel defaults converted from e2-plains-grid.json
+//     lesson 7's EIA values; fuel defaults converted from e2-meridian-grid.json
 //   - time slices recomputed from town_year.json (hour rule, extremes, means, weights summing to 8,760 hours)
 //   - imports, minerals (HHI), shocks, carbon accounting weights, conventions (substitution efficiency)
 //   - scope: no reactor technology named, no deny-listed term, no nuclear-plus-risk sentence; the firm option is generic
 //     with no timeline; every link on the allow-list; the README section documents every field
-// Usage (from the site folder):  node _tests/learn/test_prairieland.js
+// Usage (from the site folder):  node _tests/learn/test_meridia.js
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const SITE = path.resolve(__dirname, "..", "..");
 const L = p => path.join(SITE, "assets/learn", p);
-const RAW = fs.readFileSync(L("data/prairieland.json"), "utf8");
+const RAW = fs.readFileSync(L("data/meridia.json"), "utf8");
 const D = JSON.parse(RAW);
-const a13 = require(L("data/a13-fairness-jobs.json")), e2 = require(L("data/e2-plains-grid.json"));
-const c13 = require(L("data/13-capstone.json")), l07 = require(L("data/07-cost.json")), pc = require(L("data/prairie-city.json"));
+const a13 = require(L("data/a13-fairness-jobs.json")), e2 = require(L("data/e2-meridian-grid.json"));
+const c13 = require(L("data/13-capstone.json")), l07 = require(L("data/07-cost.json")), pc = require(L("data/meridian-city.json"));
 const year = require(L("data/town_year.json")), y24 = require(L("data/m03-capacity-expansion-2024.json"));
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
@@ -33,10 +33,10 @@ const RK = ["highlands", "ridge", "plains", "capital", "coast"];
 const SECT = ["industry", "buildings", "transport", "agriculture"];
 
 // ---------------- the frame
-ok(D.about.line === "Prairieland is fictional; its numbers are illustrative.", "the fictional line, word for word");
+ok(D.about.line === "Meridia is fictional; its numbers are illustrative.", "the fictional line, word for word");
 ok(D.dollarYear === 2025 && D.about.dollarYear === 2025 && D.costs.dollarYear === 2025, "2025 dollars");
-ok(/^Built for the course from the Prairieland card/.test(D.about.builtBy) && !/_tests\/|\.js\b|by hand|build step|written by/i.test(D.about.builtBy), "about says how the data were built, with no maintenance wording");
-ok(Object.keys(D)[1] === "dataset" && Object.keys(D.dataset).join() === "creator,date,status,source,license" && D.dataset.date === D.about.built && /^Illustrative: Prairieland is fictional\./.test(D.dataset.status),
+ok(/^Built for the course from the Meridia card/.test(D.about.builtBy) && !/_tests\/|\.js\b|by hand|build step|written by/i.test(D.about.builtBy), "about says how the data were built, with no maintenance wording");
+ok(Object.keys(D)[1] === "dataset" && Object.keys(D.dataset).join() === "creator,date,status,source,license" && D.dataset.date === D.about.built && /^Illustrative: Meridia is fictional\./.test(D.dataset.status),
   "the download's dataset block: creator, date (the build date), status, source, license");
 ok(RAW.length < 100 * 1024, "the file is under 100 KB (" + (RAW.length / 1024).toFixed(1) + " KB)");
 ok(JSON.stringify(D.regions.map(r => r.key)) === JSON.stringify(RK), "five regions");
@@ -57,7 +57,7 @@ const co2 = (1225 * F.oil + 1050 * F.gas + 700 * F.coal) / 1000;
 ok(near(co2, 214.9175, 1e-9) && D.carbon.base2025Mt === 214.9 && N.co2Mt === 214.9, "CO2 214.9 Mt: IPCC factors 73.3, 56.1, 94.6 t per TJ x primary fossil (" + co2.toFixed(3) + ")");
 ok(F.oil === 73.3 && F.gas === 56.1 && F.coal === 94.6, "IPCC 2006 default factors on net calorific values");
 ok(near(sum(Object.values(D.carbon.bySectorMt)), co2, 0.02), "CO2 by sector adds up to the total");
-ok(N.workforce === a13.ridgeCounty.prairielandWorkforce, "the workforce is A13's");
+ok(N.workforce === a13.ridgeCounty.meridiaWorkforce, "the workforce is A13's");
 
 // ---------------- the Sankey: every node balances
 const SK = B.sankey, nodeIds = SK.nodes.map(n => n.id);
@@ -80,7 +80,7 @@ SECT.forEach(s => {
   const u = sum(Object.entries(B.final[s]).map(([c, v]) => v * B.useful.efficiency[s][c]));
   ok(tenths(u) === tenths(B.useful.bySector[s]) && near(link(s, "useful"), B.useful.bySector[s], 1e-9), "useful energy of " + s + " = final x efficiency");
 });
-ok(B.useful.efficiency.transport.oil === pc.transport.engineEfficiency && B.useful.efficiency.transport.el === pc.transport.evEfficiency, "engine and EV efficiencies read from prairie-city.json");
+ok(B.useful.efficiency.transport.oil === pc.transport.engineEfficiency && B.useful.efficiency.transport.el === pc.transport.evEfficiency, "engine and EV efficiencies read from meridian-city.json");
 const tr = B.transformation;
 ok(near(tr.power.out, link("power", "el")) && near(tr.grid.out + tr.grid.loss, tr.grid.in, 1e-9) && near(tr.grid.loss, link("el", "grid_loss")), "transformation table = Sankey");
 ok(near(tr.power.in.nuclearHeat * 0.33, D.fleet.units.filter(u => u.tech === "nuclear").reduce((s, u) => s + u.gen2025GWh, 0) * 0.0036, 0.01), "physical content: nuclear electricity = reactor heat x 0.33");
@@ -114,7 +114,7 @@ D.regions.forEach(r => {
   Object.entries(r.capacityMW).forEach(([t, mw]) => ok(mw === sum(D.fleet.units.filter(u => u.region === r.key && u.tech === t).map(u => u.mw)), r.key + ": capacity of " + t + " = its units"));
   ok(r.resources.windCF > 0 && r.resources.windCF < 0.5 && r.resources.solarCF > 0 && r.resources.solarCF < 0.3 && r.climate.hdd > 0, r.key + ": resources and climate set");
 });
-ok(D.regions[3].climate.hdd === Math.round(pc.heatModel.hddNoaa / 1.8) && D.regions[3].climate.cdd === Math.round(pc.heatModel.cddNoaa / 1.8), "Capital Valley's degree days are Prairie City's NOAA normals in C-days");
+ok(D.regions[3].climate.hdd === Math.round(pc.heatModel.hddNoaa / 1.8) && D.regions[3].climate.cdd === Math.round(pc.heatModel.cddNoaa / 1.8), "Capital Valley's degree days are Meridian City's NOAA normals in C-days");
 const linkCap = k => sum(D.transmission.links.filter(l => l.from === k || l.to === k).map(l => l.mw));
 D.regions.forEach(r => ok(Math.abs(r.electricity.netExportTWh) * 1000 / 8.76 < linkCap(r.key), r.key + ": its average net flow fits its links"));
 
@@ -136,7 +136,7 @@ Object.entries(D.fleet.capacityByYearMW).forEach(([y, caps]) => Object.entries(c
 // ---------------- Ridge County is A13's
 ok(JSON.stringify(D.ridgeCounty.a13) === JSON.stringify(a13.ridgeCounty), "ridgeCounty.a13 equals A13's block field for field");
 ok(D.ridgeCounty.region === "ridge" && near(D.ridgeCounty.coalMt, Math.round(700 / 25.8 * 100) / 100, 1e-9), "Ridge County: in the Ridge region; coal tonnes = 700 PJ / 25.8 TJ per kt");
-ok(D.ridgeCounty.workers === a13.ridgeCounty.prairielandWorkforce * a13.ridgeCounty.workforceShare, "Ridge County's workers = 3% of the workforce");
+ok(D.ridgeCounty.workers === a13.ridgeCounty.meridiaWorkforce * a13.ridgeCounty.workforceShare, "Ridge County's workers = 3% of the workforce");
 ok(near(D.ridgeCounty.ridgeStationFuel2025PJ, ridgeSt.fuel2025PJ, 1e-9), "Ridge Station's fuel matches the fleet");
 
 // ---------------- costs: fixed ranges inside their sources' ranges
@@ -240,7 +240,7 @@ const SH = D.shocks.map(s => s.key);
 const sc = D.shocks.find(s => s.key === "straitClosure");
 ok(near(sc.lostPJ, (I.oil.importPJ + 0.25 * I.lng.importPJ) * 8 * 7 / 365, 0.05), "strait closure: energy lost recomputed");
 ok(JSON.stringify(D.demand.scenarios.map(s => s.key)) === JSON.stringify(["low", "central", "high"]) && D.demand.scenarios.every(s => SECT.every(k => typeof s.growth[k] === "number")), "three demand scenarios, every sector");
-ok(D.demand.electrification.transport.ratio === pc.transport.evEfficiency, "EV efficiency read from prairie-city.json");
+ok(D.demand.electrification.transport.ratio === pc.transport.evEfficiency, "EV efficiency read from meridian-city.json");
 
 // ---------------- scope (the course's scope rules: fixed cost ranges, the nuclear scope, the siting examples)
 const strings = [];
@@ -276,20 +276,20 @@ ok(!/https?:\/\//.test(JSON.stringify(Object.assign({}, D, { sources: null, data
 
 // ---------------- the README section
 const README = fs.readFileSync(L("README.md"), "utf8");
-const sec = (README.split(/\n(?=## )/).find(s => /^## Prairieland data\n/.test(s)) || "");
-ok(sec.length > 0, "README has its Prairieland data section");
-ok(/never retype/i.test(sec) && /Prairieland data build step/.test(sec) && /test_prairieland\.js/.test(sec), "README: read, never retype; the build step and the test named");
+const sec = (README.split(/\n(?=## )/).find(s => /^## Meridia data\n/.test(s)) || "");
+ok(sec.length > 0, "README has its Meridia data section");
+ok(/never retype/i.test(sec) && /Meridia data build step/.test(sec) && /test_meridia\.js/.test(sec), "README: read, never retype; the build step and the test named");
 ["F10", "A20", "A21", "M13", "SB4", "C4", "E4"].forEach(k => ok(new RegExp("\\b" + k + "\\b").test(sec), "README names reader " + k));
 Object.keys(D).forEach(k => ok(sec.includes("`" + k + "`"), "README documents the field `" + k + "`"));
 
 
 // public wording: no editorial guard codes, no build or internal notes in the published data
 {
-  const raw = require("fs").readFileSync(require("path").join(__dirname, "../../assets/learn/data/prairieland.json"), "utf8");
+  const raw = require("fs").readFileSync(require("path").join(__dirname, "../../assets/learn/data/meridia.json"), "utf8");
   ok(!/\bG-(COST|NUC|DC|GIS|POL|SRC|FIN)\b/.test(raw), "no guard codes in the public data");
   const strings = []; (function walk(v) { if (typeof v === "string") strings.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); })(JSON.parse(raw));
   ok(!strings.some(t => /\bnuclear|reactor/i.test(t) && /per kW|cost/i.test(t)), "no string names nuclear technology together with a cost");
 }
 
-console.log((fails ? "FAILED " + fails + " of " : "ok: ") + checks + " checks (prairieland)");
+console.log((fails ? "FAILED " + fails + " of " : "ok: ") + checks + " checks (meridia)");
 process.exit(fails ? 1 : 0);

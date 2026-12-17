@@ -1,7 +1,7 @@
 // a12-policy-instruments.js — Analyst lesson A12, "How do governments steer energy? Taxes, credits, standards and carbon
 // prices" (step cards with a linear program).
 //
-// The model is the Plains Grid's planning LP in assets/learn/components/plainsplan.js (window.LX.plainsPlan, in the
+// The model is the Meridian Grid's planning LP in assets/learn/components/meridianplan.js (window.LX.meridianPlan, in the
 // learn.js bundle; Node: require). Data: a10-emissions-questions.json (the existing fleet),
 // m06-carbon-in-models.json (what may be built, its costs in 2025 dollars, the representative days, the tie rule),
 // a12-policy-instruments.json (the four instruments, a real rule of each kind, the reference block), town_year.json,
@@ -59,7 +59,7 @@
   // ================================================================ the page
   var LX = window.LX, H = LX.H, SLUG = "a12-policy-instruments";
   LX.mount(SLUG, function (live, data, root) {
-    var PP = LX.plainsPlan, D = data.a12_policy_instruments, I = {}, saved = LX.store.get("a12", {}) || {}, PJ = data.path || null;   // PJ: path.json, for LX.lessonRefHTML
+    var PP = LX.meridianPlan, D = data.a12_policy_instruments, I = {}, saved = LX.store.get("a12", {}) || {}, PJ = data.path || null;   // PJ: path.json, for LX.lessonRefHTML
     D.instruments.forEach(function (x) { I[x.id] = x; });
     var Y = PP.prepare(data.a10_emissions_questions.plains, data.m06_carbon_in_models, data.town_year, data.cf_targets, LX.townProfile);
     var S = {}; D.instruments.forEach(function (x) { var v = saved[x.id]; S[x.id] = typeof v === "number" && v >= x.min && v <= x.max && (v - x.min) % x.step === 0 ? v : x.def; });
@@ -85,9 +85,9 @@
       aria: label + ": " + LX.CostSplit.text(PARTS, { clean: R.clean, cc: R.ccMWh, ct: R.ctMWh }, function (v) { return (v / 1e6).toFixed(1) + " TWh"; }) + "; CO₂ " + fmt.mt(R.co2) + "." }; }
     function paint() {
       chips.innerHTML = "";
-      if (!base) { title.textContent = "The Plains Grid's plan: not solved yet"; mix.set([]); mixText.textContent = ""; status.textContent = "Solve the plan to start; the solver loads on the first solve (about 3.5 MB, once)."; return; }
+      if (!base) { title.textContent = "The Meridian Grid's plan: not solved yet"; mix.set([]); mixText.textContent = ""; status.textContent = "Solve the plan to start; the solver loads on the first solve (about 3.5 MB, once)."; return; }
       var R = shown ? shown.R : base, c = compare(base, R), id = shown ? shown.id : null;
-      title.textContent = "The Plains Grid's plan for a year" + (id ? " · " + I[id].short + " " + fmt.val(I[id], shown.v) : " · no policy");
+      title.textContent = "The Meridian Grid's plan for a year" + (id ? " · " + I[id].short + " " + fmt.val(I[id], shown.v) : " · no policy");
       chip("CO₂", fmt.mt(R.co2)); if (id) chip("Cut against no policy", fmt.pct(c.cutPct), c.cut > 1 ? "good" : null);
       chip("Resource cost", fmt.m(R.resource)); if (id) chip("Change in resource cost", fmt.dm(c.dRes), c.dRes > 5e4 ? "bad" : null);
       chip("New wind · solar · battery", fmt.mw(R.Wn) + " · " + fmt.mw(R.Sn) + " · " + fmt.mw(R.Bn));
@@ -130,7 +130,7 @@
       } };
     }
     var steps = [
-      { text: "The Plains Grid may build new wind, solar and 4-hour batteries; its gas plants already exist. Solve the least-cost plan for a year with no policy, on six real days of 2025.",
+      { text: "The Meridian Grid may build new wind, solar and 4-hour batteries; its gas plants already exist. Solve the least-cost plan for a year with no policy, on six real days of 2025.",
         build: function (act, api) {
           var g = ++stepGen; shown = null; paint();
           var row = H("div", { class: "a12-row" }, act), b = H("button", { type: "button", class: "lx-btn small", html: LX.icon("play") + "Solve the plan" }, row), st = LX.SolverStatus(row);
@@ -195,7 +195,7 @@
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where these answers hold",
         holds: ["one year estimated from six real days of 2025, two of them extreme;", "the planner minimizes cost with perfect foresight; existing gas plants stay;", "costs from EIA and NREL in 2025 dollars, at 4% real."],
         leaves: ["demand that answers to prices: demand is fixed here;", "how the money is raised or spent, and who bears it in the end;", "lines inside the grid, imports, and the build-out's timing."],
-        source: "The Plains Grid is fictional; the real rules named in step 6 differ in detail from these model instruments." });
+        source: "The Meridian Grid is fictional; the real rules named in step 6 differ in detail from these model instruments." });
     }
 
     paint();

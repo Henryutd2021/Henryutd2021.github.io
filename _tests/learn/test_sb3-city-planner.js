@@ -3,7 +3,7 @@
 //   - the no-JS blocks: the bench's table is LX.ShareState.staticHTML of the plan's defaults; the results table is the
 //     engine's precomputed run of 2025 as it is and of the "Electrify heat and cars" preset (data file,
 //     `precomputed.sb3`), equal to fresh runs; the inputs table is E3.inputsHTML
-//   - every number the page states (the brief, the tie rule) against prairie-city.json, e3-city-hub.json and the engine
+//   - every number the page states (the brief, the tie rule) against meridian-city.json, e3-city-hub.json and the engine
 //   - the run's words (says): true for every preset and for each "who adopts first" rule, never more than the run shows
 //     (an upgrade line only with an upgrade, "stays within" only at or under the limit, the substation's value equal to
 //     its summed duals); the busiest hour picked for the chart is the run's highest share of a limit
@@ -39,7 +39,7 @@ function rowsOf(E3, R, tag) {
   ok(r0.ok && r1.ok, "2025 as it is and the electrify preset run optimal");
   const pre = { head: "Result: 2025 as it is, then \"Electrify heat and cars\" (80% of furnaces and resistance heat to heat pumps, half the cars electric)",
     rows: rowsOf(E3, r0.results, "2025 as it is").concat(rowsOf(E3, r1.results, "Electrify heat and cars")),
-    note: "Precomputed with HiGHS on " + RUN_DATE + ": the hub as a linear program over eight representative days. " + PG.UNITS + " Prairie City is fictional; its numbers are illustrative. With JavaScript on, the bench runs your own plan." };
+    note: "Precomputed with HiGHS on " + RUN_DATE + ": the hub as a linear program over eight representative days. " + PG.UNITS + " Meridian City is fictional; its numbers are illustrative. With JavaScript on, the bench runs your own plan." };
   const withPre = Object.assign({}, P, { cfg: Object.assign({}, cfg, { precomputed: Object.assign({}, cfg.precomputed, { sb3: pre }) }) });
   const FY = JSON.parse(fs.readFileSync(L("data/e3-full-year.json"), "utf8")), FYc = city.fullYear, fel = E3.fullById(FY, "sb3", "electrify");
   const fullHTML = () => E3.tableHTML(["Full-year check of \"Electrify heat and cars\"", "Eight days", "Full year", "Gap"], E3.fullRows(fel, P), "e3-fullt", [null, "n", "n", "n"]) +
@@ -61,7 +61,7 @@ function rowsOf(E3, R, tag) {
 
   // ---------------- the page's numbers
   has(E3.kilo(city.city.people) + " people"); has("one substation");
-  has("Prairie City is fictional; its numbers are illustrative.");
+  has("Meridian City is fictional; its numbers are illustrative.");
   ok(PAGE.split(city.about.line).length >= 3, "the fictional line in the brief and the bench's fallback");
   const tie = cfg.tie;
   has("$" + tie.peak + " a year per MW of each district's busiest hour, and $" + tie.cityPeak + " per MW of the three districts' busiest hour together");
@@ -70,7 +70,7 @@ function rowsOf(E3, R, tag) {
   has("×2 and ×0.1"); ok(/\[2, 0\.1\]/.test(fs.readFileSync(path.join(X.SITE, "_tests/learn/test_e3-engine.js"), "utf8")), "the engine test runs the ties x2 and x0.1, as the page says");
   has("under $30 a year in the engine's test"); ok(/gap < 30/.test(fs.readFileSync(path.join(X.SITE, "_tests/learn/test_e3-engine.js"), "utf8")), "the tie rule's economic price: under $30 a year, as the engine test checks");
   // the review's other fixes, where the reader sees them
-  ok(/Siting with map layers is in the capstone <a href="c3-prairie-city-2040\.html">C3<\/a>/.test(PAGE), "the brief says where siting with map layers is (C3, on this engine)");
+  ok(/Siting with map layers is in the capstone <a href="c3-meridian-city-2040\.html">C3<\/a>/.test(PAGE), "the brief says where siting with map layers is (C3, on this engine)");
   ok(/assumed to exist already \(its fuel counts, not its construction\)/.test(JS) && /plugged in at home or work when needed/.test(JS), "beside the controls: the existing boiler and the managed-charging assumption");
   ok(/"Hours a year at the limit"/.test(JS) && !/Hours it binds/.test(JS), "the substation table counts hours a year at the limit, weighted");
   ok(/eight representative days, weighted to 365: an estimate/.test(JS) && /representative-day estimates/.test(JS) && /synthetic weather/.test(JS) && !/people, homes and weather/.test(JS), "the boundary: representative-day estimates and synthetic weather");
@@ -125,7 +125,7 @@ function rowsOf(E3, R, tag) {
 
   // ---------------- the page frame
   ["brief", "bench", "results", "explain", "sources"].forEach(id => ok(new RegExp("::: \\{#" + id + " \\.lx-sec\\}").test(PAGE), "section #" + id));
-  ok(/data-learn="sb3"/.test(PAGE) && /prairie-city\.json/.test(PAGE) && /e3-city-hub\.json/.test(PAGE) && /e3-full-year\.json/.test(PAGE), "the interactive loads prairie-city.json, e3-city-hub.json and e3-full-year.json");
+  ok(/data-learn="sb3"/.test(PAGE) && /meridian-city\.json/.test(PAGE) && /e3-city-hub\.json/.test(PAGE) && /e3-full-year\.json/.test(PAGE), "the interactive loads meridian-city.json, e3-city-hub.json and e3-full-year.json");
   ok(/sb3-city-planner\.js/.test(PAGE) && /learn\.js/.test(PAGE), "scripts");
   const BUNDLE = fs.readFileSync(L("learn.js"), "utf8");
   ok(BUNDLE.indexOf("window.LX.E3 = E3") >= 0, "engine E3 is in the bundle (the build step's component order)");

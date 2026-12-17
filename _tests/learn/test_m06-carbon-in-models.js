@@ -1,4 +1,4 @@
-// test_m06-carbon-in-models.js — Node tests for M6 (assets/learn/m06-carbon-in-models.js: the Plains Grid's planning LP
+// test_m06-carbon-in-models.js — Node tests for M6 (assets/learn/m06-carbon-in-models.js: the Meridian Grid's planning LP
 // and M6's page) with the vendored HiGHS.
 //   - the representative days: each season's medoid and the two extreme days are what medoids() picks from 2025; the
 //     weights add to 365; the capital costs from first principles (capex x CRF + upkeep; the battery moved to 2025 dollars)
@@ -46,7 +46,7 @@ function dm(v) { const r = Math.round(v / 1e5) / 10; return (r < 0 ? "−$" : r 
 function dmt(v) { const r = Math.round(v / 1e4) / 100; return (r < 0 ? "−" : r > 0 ? "+" : "") + Math.abs(r).toFixed(2) + " Mt"; }
 
 (async () => {
-  const F = await require("./plains_face.js")(), PP = F.PP, Y = F.Y, fm = PP.fm, mt = fm.mt, musd = fm.musd, mw = fm.gw;
+  const F = await require("./meridian_face.js")(), PP = F.PP, Y = F.Y, fm = PP.fm, mt = fm.mt, musd = fm.musd, mw = fm.gw;
   // ---------------- days and costs
   { const md = PP.medoids(F.A.plains, F.M, F.year, PP.profiles(F.A.plains, F.year, F.T, F.PR.townProfile));
     ok(JSON.stringify(md.map(x => [x.date, x.season, x.kind, x.weight])) === JSON.stringify(D.days.map(x => [x.date, x.season, x.kind, x.weight])), "the six days in the data file are medoids() of 2025: " + md.map(x => x.date).join(", "));
@@ -167,7 +167,7 @@ function dmt(v) { const r = Math.round(v / 1e4) / 100; return (r < 0 ? "−" : r
   const c70 = caps.find(z => z.c === 70), t70 = ties.find(t => t.c === 70), N = cases.none.R, An = cases.annual.R, Hr = cases.hourly.R;
   const buyRow = (lab, R, claim, yr, built) => `<tr><td>${lab}</td><td data-label="May claim, six days">${claim}</td><td data-label="On all of 2025">${yr}</td><td data-label="The plants emit">${dmt(R.co2 - E0)}</td><td data-label="Added system cost">${dm(R.resource - N.resource)}</td><td data-label="Built for it">${built}</td></tr>`;
   const YR = { annual: `${Math.round(FY.annualShare * 100)}% of the load matched`, hourly: `${Math.round(FY.shortMWh).toLocaleString("en-US")} MWh unmatched` };
-  const FALLBACK = `<p class="lx-eyebrow">The Plains Grid's planning LP: caps, their duals, and four purchases for a data center</p>
+  const FALLBACK = `<p class="lx-eyebrow">The Meridian Grid's planning LP: caps, their duals, and four purchases for a data center</p>
 <p class="lx-hint">Mt = million tonnes of CO₂; costs a year in 2025 dollars.</p>
 <table class="lx-facts m6-fb">
 <thead><tr><th scope="col">Cap, share of ${mt(E0)}</th><th scope="col">CO₂</th><th scope="col">Cost</th><th scope="col">Dual, $ per t</th></tr></thead>
@@ -307,7 +307,7 @@ ${buyRow("New wind, sun and batteries, matched hour by hour", Hr, "0 t", YR.hour
     const { env, load } = require("./stubdom.js");
     const E = env();
     E.LX.ready = () => {}; E.LX.progress.guess = () => null; E.LX.visible = E.LX.visible || (() => false); E.LX.onTheme = E.LX.onTheme || (() => {}); E.LX.reduced = E.LX.reduced || (() => true);
-    ["solver", "cards", "controls", "plot", "profiles", "solvestep", "formulate", "ledger", "boundary", "plainsplan"].forEach(n => load(n, E));
+    ["solver", "cards", "controls", "plot", "profiles", "solvestep", "formulate", "ledger", "boundary", "meridianplan"].forEach(n => load(n, E));
     let failing = true, hold = false; const held = [];
     const slv = E.LX.solver; slv.preload = () => Promise.resolve("worker"); slv.mode = "worker";
     slv.solve = m => { if (failing) return Promise.resolve({ status: "time-limit", ok: false, values: null, ms: { roundTrip: 10000 } }); const r = F.solve(m);

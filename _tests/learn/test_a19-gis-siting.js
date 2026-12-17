@@ -36,8 +36,8 @@ const LS = require(L(ID + ".js"));
 const DPATH = L("data/" + ID + ".json");
 let RAW = fs.readFileSync(DPATH, "utf8");
 const D0 = JSON.parse(RAW);
-const PC = JSON.parse(fs.readFileSync(L("data/prairie-city.json"), "utf8"));
-const D = A19.withCity(D0, PC);   // the campus's MW from the shared Prairie City data, as the page does
+const PC = JSON.parse(fs.readFileSync(L("data/meridian-city.json"), "utf8"));
+const D = A19.withCity(D0, PC);   // the campus's MW from the shared Meridian City data, as the page does
 const CF = JSON.parse(fs.readFileSync(L("data/cf_targets.json"), "utf8"));
 const JS = fs.readFileSync(L(ID + ".js"), "utf8"), MJS = fs.readFileSync(L("components/siting.js"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
@@ -61,7 +61,7 @@ function reference() {
   const sh = M.shares("solar");
   return {
     note: "Computed from the seed by the page's model; the lesson's notebook rebuilds these numbers from the seed and checks them.",
-    cityDataCenter: { contractMW: PC.dataCenter.contractMW, from: "prairie-city.json, dataCenter.contractMW (copied here, so the notebook needs only this file)" },
+    cityDataCenter: { contractMW: PC.dataCenter.contractMW, from: "meridian-city.json, dataCenter.contractMW (copied here, so the notebook needs only this file)" },
     layers: { sums: { slope: r6(sum(R.slope)), wind: r6(sum(R.wind)), sun: r6(sum(R.sun)), land: r6(sum(R.land)), dHome: r6(sum(R.dHome)), dRoad: r6(sum(R.dRoad)), dWater: r6(sum(R.dWater)) },
       counts: { water: cnt(R.water), flood: cnt(R.flood), built: cnt(R.built), ind: cnt(R.ind), prot: cnt(R.prot), subc: cnt(R.subc) }, homes: R.homes.length, newer: R.nNewer,
       cells: [0, 300, 615, 900, 1319].map(n => ({ n, slope: r6(R.slope[n]), wind: r6(R.wind[n]), sun: r6(R.sun[n]), land: r6(R.land[n]) })),
@@ -168,7 +168,7 @@ for (const type of ["solar", "wind", "dc"]) {
 const base = A19.usd(D, D.costs.lineUSDperMile, D.costs.lineYear) / 1.609344;
 const IX = D.costs.deflator.index;
 ok(D.costs.year === 2025 && IX["2025"] === 128.893 && IX["2022"] === 118.026 && D.costs.lineYear === 2022 && D.costs.mitigationYear === 2022 && D.costs.roadYear === 2025 && D.costs.waterYear === 2025, "one dollar year, 2025: NREL's 2022 costs through BEA's deflator (2022 118.026, 2025 128.893); teaching values in 2025 dollars; each input names its year");
-ok(IX["2025"] === PC.city.anchors.gdpDeflator["2025"], "the 2025 deflator value equals the shared Prairie City data's");
+ok(IX["2025"] === PC.city.anchors.gdpDeflator["2025"], "the 2025 deflator value equals the shared Meridian City data's");
 ok(near(base, 1615100 * 128.893 / 118.026 / 1.609344, 1e-6) && Math.round(base) === 1095979 && D.costs.mult.wet === 1.8 && D.costs.mult.built === 1.2 && D.costs.mitigationUSDperMile === 38000, "NREL Table 11–12 figures: $1,615,100 a mile (2022) = $1,095,979 a km in 2025 dollars; wetland × 1.8, urban × 1.2; mitigation $38,000 a mile (2022)");
 { const s = A19.surface(R, D, { protected: "allow" }); let n0 = -1; for (let n = 0; n < N; n++) if (s.cls[n] === "farmland") { n0 = n; break; }
   ok(near(s.c[n0], base, 1e-6) && near(s.mit, 38000 * 128.893 / 118.026 / 1.609344, 1e-9), "the cost surface uses 2025 dollars (farmland cell = the converted baseline; mitigation converted too)"); }
@@ -345,7 +345,7 @@ ok(LS.ruleWords(D, false) === "Thresholds now: slopes over 10% and 61 m from hom
 ok(/function keep\(k, v\) \{[^\n]*setTimeout\(buildExplain/.test(JS), "every saved setting refreshes the explain layer");
 
 // ---------------- 6 every number on the page
-has("Prairie City is fictional; its numbers are illustrative.");
+has("Meridian City is fictional; its numbers are illustrative.");
 has("tracking solar arrays take 4.2 acres per MW of panels (DC); 2019's tracking plants had 1.29 MW of panels per MW of inverters (AC, the grid side)");
 ok(T.solar.acresPerMWdc === 4.2 && T.solar.dcac === 1.29, "data: 4.2 acres per MW (DC), DC:AC 1.29");
 has("wind farms spread over 34.5 ha per MW, where 1 ha = 10,000 m², about 2.5 acres"); ok((10000 / 4046.8564224).toFixed(1) === "2.5", "1 ha = 2.47 acres, about 2.5");
@@ -405,12 +405,12 @@ ok(/34\.5 ± 22\.4 ha per MW/.test(RAW) && /0\.3 ± 0\.3 ha per MW/.test(RAW) &&
 ok(/4\.2 acres per MW \(DC\) for single-axis tracking arrays, slide 13/.test(RAW) && /DC:AC ratio 1\.29 for 2019 tracking plants, slide 8 \(the sample table: 66 single-axis tracking plants that came online in 2019, 4,406 MW DC over 3,419 MW AC/.test(RAW) && (4406 / 3419).toFixed(2) === "1.29", "data: LBNL slides 8 and 13 (slide 8's table: 4,406 / 3,419 = 1.29)");
 has("the sample table on slide 8 (2019 tracking plants: 4,406 MW DC over 3,419 MW AC, 1.29)");
 
-// the shared Prairie City data: the campus's MW is read, never typed; S1–S4 are transmission substations
-ok(D0.types.dc.mw === undefined && /prairie-city\.json/.test(D0.types.dc.mwFrom) && T.dc.mw === PC.dataCenter.contractMW && T.dc.mw === 150, "the campus's MW is prairie-city.json's dataCenter.contractMW (150), read through A19.withCity");
-has("the data-center campus's " + PC.dataCenter.contractMW + " MW contract comes from Prairie City's data");
-ok(/prairie-city\.json/.test(PAGE.match(/data-src="[^"]+"/)[0]) && /A19\.withCity\(data\.a19_gis_siting, data\.prairie_city\)/.test(JS), "the page loads prairie-city.json and reads the campus through A19.withCity");
-ok(/transmission substations/.test(D0.substationNote) && D0.substations.every(s => s.district === undefined) && /not the districts' own substations/.test(D0.substationNote), "S1–S4 are transmission substations, not the districts' own (prairie-city.json)");
-ok(/own substation on the transmission grid/i.test(PC.dataCenter.connection), "prairie-city.json connects the campus on the transmission grid, as the map does");
+// the shared Meridian City data: the campus's MW is read, never typed; S1–S4 are transmission substations
+ok(D0.types.dc.mw === undefined && /meridian-city\.json/.test(D0.types.dc.mwFrom) && T.dc.mw === PC.dataCenter.contractMW && T.dc.mw === 150, "the campus's MW is meridian-city.json's dataCenter.contractMW (150), read through A19.withCity");
+has("the data-center campus's " + PC.dataCenter.contractMW + " MW contract comes from Meridian City's data");
+ok(/meridian-city\.json/.test(PAGE.match(/data-src="[^"]+"/)[0]) && /A19\.withCity\(data\.a19_gis_siting, data\.meridian_city\)/.test(JS), "the page loads meridian-city.json and reads the campus through A19.withCity");
+ok(/transmission substations/.test(D0.substationNote) && D0.substations.every(s => s.district === undefined) && /not the districts' own substations/.test(D0.substationNote), "S1–S4 are transmission substations, not the districts' own (meridian-city.json)");
+ok(/own substation on the transmission grid/i.test(PC.dataCenter.connection), "meridian-city.json connects the campus on the transmission grid, as the map does");
 ok(!/2022 dollars/.test(LS.hints(M).dc + LS.staticFallback(M).replace(/NREL's 2022 line costs/, "")), "no cost shown in 2022 dollars, except NREL's inputs named as such");
 
 // ---------------- 7 scope
@@ -496,7 +496,7 @@ ok(hrefs.length > 8 && hrefs.every(h => ALLOW.test(h) || /^[0-9a-z-]+\.html$/.te
   try { vm.runInContext(MJS, ctx); vm.runInContext(JS, ctx); } catch (e) { threw = e.stack; }
   ok(!threw && E.LX.A19 && E.LX.SiteMap, "siting.js sets LX.A19 and LX.SiteMap" + (threw ? ": " + threw : ""));
   const root = E.LX.H("div", { class: "lx-interactive", "data-learn": "siting" }, E.body), live = E.LX.H("div", { class: "lx-live" }, root);
-  try { init(live, { a19_gis_siting: D0, cf_targets: CF, prairie_city: PC }, root); } catch (e) { threw = e.stack; }
+  try { init(live, { a19_gis_siting: D0, cf_targets: CF, meridian_city: PC }, root); } catch (e) { threw = e.stack; }
   ok(!threw && demo && demo.cards, "the page mounts on the stub document" + (threw ? ": " + threw : ""));
   try {
     ok(/Your solar run/.test(xp.textContent) && /Five limits of a suitability map/.test(xp.textContent) && /Where this screen holds/.test(xp.textContent), "explain layer: flowchart, comparison table, boundary box");

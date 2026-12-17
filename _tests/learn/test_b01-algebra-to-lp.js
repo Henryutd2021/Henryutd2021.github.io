@@ -62,7 +62,7 @@ if (process.argv.includes("--fallback")) { console.log(fallbackSVG()); process.e
     ["demand", "wind", "solar", "need"].forEach(k => ok(D[k].join() === W[k].join(), `data: ${k} equals lesson 0's prepare()`));
     ok(d1.t === 19 && d1.need === 145 && d1.demand - d1.nuclear - d1.wind - d1.solar === d1.need, "dispatch: 19:00 gas need 145 MW = demand − nuclear − wind − solar");
     ok(d1.reach === 130 && d1.prevCC + d1.ramp === 130 && d1.ccMax === 150 && d1.pkMax === 100, "dispatch: ramp reach 90 + 40 = 130 MW, sizes 150 and 100");
-    ok(d1.c[0] === town.fleet.cc.cost && d1.c[1] === town.fleet.peaker.cost, "dispatch: running costs are Prairie Town's ($40, $100)");
+    ok(d1.c[0] === town.fleet.cc.cost && d1.c[1] === town.fleet.peaker.cost, "dispatch: running costs are Meridian Town's ($40, $100)");
   }
 
   // ---------------- planning coefficients from the EIA capacity factors

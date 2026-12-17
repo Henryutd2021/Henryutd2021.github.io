@@ -150,7 +150,7 @@ ok(e5.adjust.every((y, t) => Math.abs(y) <= 0.05 * e5.load[t] * 2 + 1e-9) && nea
 const T = text(PAGE);
 ok(/Moving 10 MWh from 06:00 to 03:00">−0\.3 t</.test(PAGE) && /Moving 10 MWh from 06:00 to 03:00">0\.0 t</.test(PAGE), "comparison table: −0.3 t and 0.0 t = the dawn preset");
 ok(/moving 10 MWh from 06:00 to 03:00 lowers the average-factor count by 0\.3 t, yet the plants emit the same/.test(T), "myth 1 = the dawn preset");
-ok(/At 14:00 Prairie Town spills 25 MWh of wind and sun, so 10 MWh moved there from 20:00 cut the peaker's CO₂ by 5\.5 t/.test(T), "myth 2 = the evening-to-midday preset");
+ok(/At 14:00 Meridian Town spills 25 MWh of wind and sun, so 10 MWh moved there from 20:00 cut the peaker's CO₂ by 5\.5 t/.test(T), "myth 2 = the evening-to-midday preset");
 ok(/change in attributed emissions −2\.4 t; change in what the plants emit −5\.5 t/.test(T) && /Negative means less CO₂; t means metric tonnes\./.test(T), "no-JS presets: changes, with the sign and the unit explained");
 D.facts.forEach(fc => {
   const row = PAGE.indexOf('<td class="n">' + fc.n + "</td><td>" + fc.what + "</td>");
@@ -213,7 +213,7 @@ const NOT_RESEARCH = [
   [/^(Words first:|Attributed emissions: a share of the grid's CO₂ assigned to a user\.|Intensity: CO₂ per MWh\.|Window: the stretch of time within which use may move\.)$/, "general definitions"],
   [/^From: Li et al\. \(2025\), Cell Reports Sustainability\.$/, "provenance label"],
   [/^From Li et al\. \(2025\), Cell Reports Sustainability\.$/, "provenance label"],
-  [/^Prairie Town below is illustrative, on real hourly shapes\.$/, "provenance label (the toy)"],
+  [/^Meridian Town below is illustrative, on real hourly shapes\.$/, "provenance label (the toy)"],
   [/^Li et al\. \(2025\), Cell Reports Sustainability( 2, 100367)?( · published May 2025; data for 2023)?$/, "citation label"],
   [/^(The study in time|Where the result holds)$/, "heading"],
   [/^(Journal article \(this case\)|Code released)$/, "timeline step label: the kind of output"],
@@ -282,7 +282,7 @@ const GENERATED = new RegExp("<!-- (" + CF.prefix + "-[a-z]+):start[\\s\\S]*?<!-
 let REST = OWN.replace(GENERATED, " ");
 const cut = (re, optional) => { const m = REST.match(re); ok(!!m || optional, "page zone found: " + re); if (m) REST = REST.replace(m[0], " "); return m ? m[0] : ""; };
 strict("page, the case", elements(cut(/<div class="lx-case">[\s\S]*?\n<\/div>\n(?=<div class="lx-interactive")/)));
-strict("page, the case's data note", elements(cut(/<p class="lx-datanote"><span>Prairie Town below is illustrative, on real hourly shapes\.<\/span><\/p>/)));
+strict("page, the case's data note", elements(cut(/<p class="lx-datanote"><span>Meridian Town below is illustrative, on real hourly shapes\.<\/span><\/p>/)));
 ok(!/quoted from the published/.test(PAGE), "the data note claims no quotation: the excerpt carries its own source");
 strict("page, explainer no-JS steps", elements(cut(/<ol class="ex-fallback[\s\S]*?<\/ol>/, true)));
 const SRC = cut(/<div class="lx-card lx-sources">[\s\S]*?<\/div>/);

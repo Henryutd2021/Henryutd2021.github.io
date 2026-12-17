@@ -1,9 +1,9 @@
 // 03-balancing.js — Lesson 3, "How does the grid stay balanced every second?" (step cards).
 //
-// Data: assets/learn/data/03-balancing.json (the Plains Grid model's parameters, illustrative; the NERC control
+// Data: assets/learn/data/03-balancing.json (the Meridian Grid model's parameters, illustrative; the NERC control
 // continuum; real under-frequency settings and the Winter Storm Uri chronology from the FERC-NERC report, with pages).
 //
-// Toy model (one aggregate frequency for the whole Plains Grid; no network, no voltage). At t = 0 Prairie Town's
+// Toy model (one aggregate frequency for the whole Meridian Grid; no network, no voltage). At t = 0 Meridian Town's
 // combined-cycle plant trips while making tripMW. With df = f - 60 Hz, E the stored rotational energy (inertia, GW·s)
 // and M = 2E/f0 (MW·s per Hz), the swing equation with load relief is
 //     M d(df)/dt = up + b - D*df - tripMW + shed
@@ -141,15 +141,15 @@
       refs.push({ y: G.uflsHz, color: COL.ufls, dash: "5 4", label: "Relays cut customers · " + G.uflsHz + " Hz", labelN: G.uflsHz + " Hz", below: true });
       if (!tripped) {
         lines.push({ pts: [[0, 60], [tEnd, 60]], color: COL.primary });
-        ttl.textContent = "Plains Grid frequency · waiting for the trip";
-        chip("Frequency", "60.00 Hz"); chip("Prairie Town's combined-cycle", G.tripMW + " MW");
+        ttl.textContent = "Meridian Grid frequency · waiting for the trip";
+        chip("Frequency", "60.00 Hz"); chip("Meridian Town's combined-cycle", G.tripMW + " MW");
         li("Before the trip the frequency holds at 60.00 Hz.");
       } else if (!minutes) {
         var only = simulate(G, { inertia: S_.inertia, reserve: 0, tEnd: 60, stopAt: G.uflsHz });
         lines.push({ pts: only.pts, color: COL.inertia, dash: gov ? "6 4" : "", width: gov ? 1.8 : 2.6, anim: !gov });
         legend.push({ label: "No controls (inertia and load relief)", color: COL.inertia, dash: gov });
         if (!gov) marks.push({ x: only.stopT, y: G.uflsHz, label: "59.3 Hz after " + sec1(only.stopT), color: COL.ufls, above: true });
-        ttl.textContent = "Plains Grid frequency · first " + G.secondsWindow + " seconds after the trip";
+        ttl.textContent = "Meridian Grid frequency · first " + G.secondsWindow + " seconds after the trip";
         chip("Falls at first", st.rocof.toFixed(2) + " Hz/s");
         chip("No controls: reaches 59.3 Hz", sec1(only.stopT));
         li("Inertia " + S_.inertia + " GW·s: at first the frequency falls " + st.rocof.toFixed(2) + " Hz per second; with no controls acting (only inertia and load relief) it would reach " + G.uflsHz + " Hz after " + sec1(only.stopT) + ".");
@@ -189,7 +189,7 @@
         lines.push({ pts: p2.pts, color: COL.primary, dash: S_.agc ? "6 4" : "", width: S_.agc ? 1.8 : 2.4 });
         legend.push({ label: "Governors only", color: COL.primary, dash: S_.agc });
         if (S_.agc) { lines.push({ pts: s2.pts, color: COL.secondary, anim: true }); legend.push({ label: "Governors and AGC", color: COL.secondary }); }
-        ttl.textContent = "Plains Grid frequency · first " + G.minutesWindow / 60 + " minutes after the trip";
+        ttl.textContent = "Meridian Grid frequency · first " + G.minutesWindow / 60 + " minutes after the trip";
         chip("Reserve held", S_.reserve + " MW");
         if (S_.agc && s2.back != null) {
           marks.push({ x: s2.back, y: 60 - G.backBandHz, label: "Back to 60 Hz at " + min1(s2.back), color: COL.secondary });
@@ -217,7 +217,7 @@
         });
         return h;
       };
-      aria = "Line chart of the Plains Grid's frequency in hertz against time. The text version below gives the numbers.";
+      aria = "Line chart of the Meridian Grid's frequency in hertz against time. The text version below gives the numbers.";
       P.render({ x: xs, y: { min: yr.min, max: yr.max, ticks: ticksHz(yr.min, yr.max), unit: "Hz" }, lines: lines, marks: marks, refs: refs, legend: legend, tip: tipFn, aria: aria }, animate);
     }
 
@@ -252,7 +252,7 @@
     // ---- the step cards
     var tryLow = false;
     var steps = [
-      { text: "Seven in the evening on the Plains Grid, which runs at a [[frequency|frequency]] of 60 Hz: 60 electrical cycles each second. Prairie Town's combined-cycle plant, making " + G.tripMW + " MW, trips off. First, predict.",
+      { text: "Seven in the evening on the Meridian Grid, which runs at a [[frequency|frequency]] of 60 Hz: 60 electrical cycles each second. Meridian Town's combined-cycle plant, making " + G.tripMW + " MW, trips off. First, predict.",
         build: function (act, api) {
           enter("seconds", 0);
           LX.Predict(act, { id: "l3-first", q: PRED.q, options: PRED.options, answer: "spin", fresh: true, lockText: "Locked in. Now trip the plant.",

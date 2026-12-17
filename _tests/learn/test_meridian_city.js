@@ -1,4 +1,4 @@
-// test_prairie_city.js — Node tests for Prairie City's shared data, assets/learn/data/prairie-city.json (scale S3),
+// test_meridian_city.js — Node tests for Meridian City's shared data, assets/learn/data/meridian-city.json (scale S3),
 // written by its data build step. Read by F9, F11, A13, A15, A18, SB3 (engine E3), M12, C3 and CK-A; pages read these numbers and never retype them.
 //   - internal consistency: shares sum to 1, day weights sum to 365, every array has 24 hours, the Sankey's every node
 //     balances, the carrier totals equal the balance table, burden = home energy spending / income per group, district
@@ -10,16 +10,16 @@
 //     inventory; cross-file numbers read from f03, e0, e2, f08 and cf_targets, never retyped
 //   - scope: no nuclear term, no "SMR" acronym, no "AI"; hydrogen is "made in gas reformers"; every link on the allow-list
 //     (the course's allowed destinations); the README documents the data and the read-never-retype rule
-// Usage (from the site folder):  node _tests/learn/test_prairie_city.js
+// Usage (from the site folder):  node _tests/learn/test_meridian_city.js
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const SITE = path.resolve(__dirname, "..", "..");
 const L = p => path.join(SITE, "assets/learn", p);
-const RAW = fs.readFileSync(L("data/prairie-city.json"), "utf8");
+const RAW = fs.readFileSync(L("data/meridian-city.json"), "utf8");
 const D = JSON.parse(RAW);
 const year = require(L("data/town_year.json")), tdays = require(L("data/town_days.json")), cf = require(L("data/cf_targets.json"));
-const f03 = require(L("data/f03-energy-services.json")), e0 = require(L("data/e0.json")), e2 = require(L("data/e2-plains-grid.json"));
+const f03 = require(L("data/f03-energy-services.json")), e0 = require(L("data/e0.json")), e2 = require(L("data/e2-meridian-grid.json"));
 const f08 = require(L("data/f08-large-loads.json"));
 const PR = require(L("components/profiles.js"));
 let checks = 0, fails = 0;
@@ -30,9 +30,9 @@ const sum = a => a.reduce((s, v) => s + v, 0);
 const r = (x, n) => { const m = Math.pow(10, n); return Math.sign(x) * Math.floor(Math.abs(x) * m + 0.5) / m; };
 
 // ---------------- the frame
-ok(D.about.line === "Prairie City is fictional; its numbers are illustrative.", "the fictional line, word for word");
+ok(D.about.line === "Meridian City is fictional; its numbers are illustrative.", "the fictional line, word for word");
 ok(D.dollarYear === 2025 && D.about.dollarYear === 2025, "2025 dollars");
-ok(!D.about.builtBy && D.dataset && D.dataset.creator === "Honglin Li" && D.dataset.date === D.about.built && /^Illustrative: Prairie City is fictional/.test(D.dataset.status) && /^CC BY 4\.0/.test(D.dataset.license) && /`sources`/.test(D.dataset.source),
+ok(!D.about.builtBy && D.dataset && D.dataset.creator === "Honglin Li" && D.dataset.date === D.about.built && /^Illustrative: Meridian City is fictional/.test(D.dataset.status) && /^CC BY 4\.0/.test(D.dataset.license) && /`sources`/.test(D.dataset.source),
   "a reader's block: creator, date, status (fictional, illustrative), source and licence; no maintenance notes");
 ok(RAW.length < 100 * 1024, "the file is under 100 KB (" + (RAW.length / 1024).toFixed(1) + " KB)");
 const DIST = D.districts.map(d => d.key);
@@ -216,7 +216,7 @@ D.groups.forEach(g => { const f = g.households / C.households; if (med === null 
 ok(near(med, D.groupsNote.medianFromBands, 1) && rel(med, C.medianIncome, 0.05), "median household income from the bands within 5% of the anchor ($" + Math.round(med) + " vs $" + C.medianIncome + ")");
 ok(C.medianIncome === Math.round(C.anchors.wichitaMedianIncome2024USD * C.anchors.gdpDeflator["2025"] / C.anchors.gdpDeflator["2024"])
   && e2.sources["bea-nipa-119"].text.includes("2024 125.587") && e2.sources["bea-nipa-119"].text.includes("2025 128.893")
-  && C.anchors.gdpDeflator["2024"] === 125.587 && C.anchors.gdpDeflator["2025"] === 128.893, "median income in 2025 dollars with BEA's deflator (as e2-plains-grid.json)");
+  && C.anchors.gdpDeflator["2024"] === 125.587 && C.anchors.gdpDeflator["2025"] === 128.893, "median income in 2025 dollars with BEA's deflator (as e2-meridian-grid.json)");
 
 // ---------------- transport, industry, data center
 const TR = D.transport;
@@ -240,7 +240,7 @@ const dcYear = sumHours((d, h) => DC.itDrawMW * PUE(d.temp[h]));
 ok(rel(dcYear, DC.annualMWh, 1e-6) && near(DC.averagePUE, r(dcYear / (DC.itDrawMW * 8760), 3), 1e-9), "data-center energy over the year and its average PUE");
 const dcPk = Math.max(...D.days.map(d => Math.max(...d.dataCenterMW)));
 ok(dcPk === DC.peakMW && dcPk <= DC.contractMW, "the campus's peak stays within its contract");
-ok(DC.contractMW !== f08.campus.contractMW && /300 MW/.test(DC.sizeReason) && f08.campus.contractMW === 300, "Prairie City's campus differs from F8's 300 MW on purpose, and says so");
+ok(DC.contractMW !== f08.campus.contractMW && /300 MW/.test(DC.sizeReason) && f08.campus.contractMW === 300, "Meridian City's campus differs from F8's 300 MW on purpose, and says so");
 const pk = k => D.districts.find(x => x.key === k).peak2025MW;
 ok(dcPk > pk("fringe") && dcPk < pk("core") && dcPk < pk("suburbs"), "size reason holds: the campus peaks above the fringe, below the core and the suburbs");
 
@@ -254,7 +254,7 @@ ok(P.electricityCentsPerKWh.residential > P.electricityCentsPerKWh.commercial &&
 const E = D.emissions;
 ok(near(E.gridTPerMWh, r(E.gridLbPerMWh.sppNorth * 0.45359237 / 1000, 4)) && E.gridLbPerMWh.year === 2023, "SPP North rate in t per MWh (eGRID2023)");
 ok(E.kansasInStateLbPerMWh === e0.home.grid.lbPerMWh && E.kgCO2.gasPerMMBtu === e0.home.gas.co2PerMMBtu, "Kansas in-state rate and gas factor read from e0.json");
-ok(E.kgCO2.dieselPerGal === require(L("data/e1-prairie-campus.json")).fuel.co2, "diesel 10.19 kg per gallon (EIA), as e1-prairie-campus.json");
+ok(E.kgCO2.dieselPerGal === require(L("data/e1-meridian-campus.json")).fuel.co2, "diesel 10.19 kg per gallon (EIA), as e1-meridian-campus.json");
 ok(near(D.units.mwhPerMMBtu, r(1e6 / 3412 / 1000, 6)), "MWh per MMBtu");
 
 // ---------------- the Sankey: every node balances; carrier totals; the balance table
@@ -298,11 +298,11 @@ ok(D.inventory2025.total === sum(Object.values(D.inventory2025.sectors)), "inven
 
 // ---------------- the README section
 const README = fs.readFileSync(L("README.md"), "utf8");
-const sec = (README.split(/\n(?=## )/).find(s => /^## Prairie City data/.test(s)) || "");
-ok(sec.length > 0, "README has a 'Prairie City data' section");
-ok(/never retype/i.test(sec) && /Prairie City data build step/.test(sec) && /test_prairie_city\.js/.test(sec), "README: read, never retype; the build step and the test named");
+const sec = (README.split(/\n(?=## )/).find(s => /^## Meridian City data/.test(s)) || "");
+ok(sec.length > 0, "README has a 'Meridian City data' section");
+ok(/never retype/i.test(sec) && /Meridian City data build step/.test(sec) && /test_meridian_city\.js/.test(sec), "README: read, never retype; the build step and the test named");
 ["F9", "A13", "A15", "A18", "SB3", "M12", "C3", "CK-A"].forEach(k => ok(new RegExp("\\b" + k + "\\b").test(sec), "README names reader " + k));
 Object.keys(D).forEach(k => ok(sec.includes("`" + k + "`"), "README documents the field `" + k + "`"));
 
-console.log((fails ? "FAILED " + fails + " of " : "ok: ") + checks + " checks (prairie-city)");
+console.log((fails ? "FAILED " + fails + " of " : "ok: ") + checks + " checks (meridian-city)");
 process.exit(fails ? 1 : 0);

@@ -45,7 +45,7 @@ function staticTable() {
   // a glossary mark in a detail becomes the page's term span, as LX.rich writes it
   const richH = t => t.replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, '<span class="lx-term" data-term="$1">$2</span>');
   const rows = D.adds.options.map(o => { const x = ST.single[o.id]; return `<tr><td>${o.label}</td><td>${richH(o.detail)}</td><td>${d3(x.lole)}</td><td>${int(x.mw)} MW</td><td>${pct(x.share)}</td></tr>`; });
-  return [`<table class="a5-static" aria-label="Each 500 MW added to the Plains Grid: LOLE and accreditation, 500 simulated years, seed 2025">`,
+  return [`<table class="a5-static" aria-label="Each 500 MW added to the Meridian Grid: LOLE and accreditation, 500 simulated years, seed 2025">`,
     `<thead><tr><th scope="col">500 MW of</th><th scope="col">What it is</th><th scope="col">LOLE (days a year)</th><th scope="col">Firm MW at equal unserved energy</th><th scope="col">Accreditation</th></tr></thead>`,
     `<tbody>`, `<tr><td>Nothing added</td><td>–</td><td>${d3(B0.lole)}</td><td>–</td><td>–</td></tr>`, ...rows, `</tbody></table>`].join("\n");
 }

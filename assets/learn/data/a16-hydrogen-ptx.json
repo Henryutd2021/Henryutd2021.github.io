@@ -16,7 +16,7 @@
  "fuelCell": 0.60,
  "fuelCellSource": { "label": "DOE, Fuel Cells: efficiencies capable of exceeding 60%", "url": "https://www.energy.gov/cmei/fuels/fuel-cells", "as_of": "accessed 3 Nov 2026" },
  "gridCO2": 0.37,
- "gridCO2Note": "Illustrative: in the hours the farm's wind falls short, the extra grid power is assumed to come from a gas combined-cycle plant like Prairie Town's (0.37 t CO2 per MWh, operating emissions only).",
+ "gridCO2Note": "Illustrative: in the hours the farm's wind falls short, the extra grid power is assumed to come from a gas combined-cycle plant like Meridian Town's (0.37 t CO2 per MWh, operating emissions only).",
  "chps": 4.0,
  "chpsSource": { "label": "DOE, Clean Hydrogen Production Standard Guidance (June 2023), p. 2: a target of at most 4.0 kg CO2e per kg of hydrogen, well-to-gate; pp. 2-3: the example of a gas reformer with about 95% capture, on the average U.S. grid mix and with upstream methane emissions of at most 1%", "url": "https://www.hydrogen.energy.gov/docs/hydrogenprogramlibraries/pdfs/clean-hydrogen-production-standard-guidance.pdf", "as_of": "2023-06" },
  "cavernTonnes": 5000,

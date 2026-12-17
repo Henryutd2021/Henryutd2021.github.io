@@ -14,7 +14,7 @@
      onChange: function (checks, words) {} });
    Returns { el, refresh(), note(), text(format), checks(), values(), set(words) }; format "text" or "md".
    The note (from get(); null before the first run shows "Run your plan first"):
-     heading      "The Prairie Town home: solar, a battery and a heat pump"
+     heading      "The Meridian Town home: solar, a battery and a heat pump"
      link         the plan link (LX.ShareState's url())
      made         "the Site Bench (engine E0, a linear program)"
      run          { ok: true, stale: false, text: "one year, hour by hour (8,760 hours)" }   ok only for a finished,

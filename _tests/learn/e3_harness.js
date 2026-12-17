@@ -1,6 +1,6 @@
 // e3_harness.js — shared setup for the tests of engine E3 and its pages (SB3, M12, C3). Not a test itself (the test
 // runner runs test_*.js only).
-//   load()   the engine, its prepared data (prairie-city.json and e3-city-hub.json), the solver core with the vendored
+//   load()   the engine, its prepared data (meridian-city.json and e3-city-hub.json), the solver core with the vendored
 //            HiGHS, LX.ShareState's pure part; solveSync(model, opts) and solver (a Promise-returning wrapper for E3.solve)
 //   face(model, r, terms, sense)   the min or max of a linear expression over the optimal face (every plan whose cost is
 //            within $1 of the best): the uniqueness check of a reported number
@@ -19,7 +19,7 @@ async function load() {
   const highs = await require(L(`vendor/highs-${VERSION}/highs.js`))();
   const E3 = require(L("components/engine-e3.js"));
   const J = p => JSON.parse(fs.readFileSync(L("data/" + p), "utf8"));
-  const city = J("prairie-city.json"), cfg = J("e3-city-hub.json");
+  const city = J("meridian-city.json"), cfg = J("e3-city-hub.json");
   const P = E3.prepare(city, cfg);
   const SS = require(L("components/sharestate.js"));
   const solveSync = (m, o) => core.solveWith(highs, m, { timeLimit: (o && o.timeLimit) || 60 });
@@ -35,8 +35,8 @@ function face(model, r, terms, sense, solveSync, slack) {
   return q.status === "optimal" ? q.objective : null;
 }
 // ---------------------------------------------------------------- the full year (engine E3's full-year check)
-// yearCity(city): prairie-city.json with its eight days replaced by the 365 days of 2025, built by its fullYear rule
-// (the same rule as the Prairie City data build step, which writes the rule's constants and sums; the tests check this
+// yearCity(city): meridian-city.json with its eight days replaced by the 365 days of 2025, built by its fullYear rule
+// (the same rule as the Meridian City data build step, which writes the rule's constants and sums; the tests check this
 // recomputation against them): every local day's SPP demand, wind and solar from local midnight (town_year.json; wind and
 // solar per MW by LX.townProfile with EIA's monthly factors), temperatures by the daily cosine from the day's month's NOAA
 // normals (the design and heat-wave days take the teaching extremes), base = baseMWPerShape x demand, heat = UA x
@@ -97,7 +97,7 @@ async function fullEntries(H, PY, o) {
   o = o || {};
   const { E3, cfg, P, SS, solver, city } = H;
   const J = p => JSON.parse(fs.readFileSync(L("data/" + p), "utf8"));
-  const M12 = require(L("m12-city-model.js")), C3P = require(L("c3-prairie-city-2040.js"));
+  const M12 = require(L("m12-city-model.js")), C3P = require(L("c3-meridian-city-2040.js"));
   const A19 = require(L("components/siting.js")), AD = A19.withCity(J("a19-gis-siting.json"), city), CFT = J("cf_targets.json");
   const SM = C3P.siteModel(A19, AD, { solar: CFT.targets.solar.cf, wind: CFT.targets.wind.cf });
   const withSite = st => { const x = Object.assign({}, st); if (st.farm > 0) x.siteInfo = C3P.siteInfo(SM, st.site, st.farm); return x; };
@@ -123,9 +123,9 @@ async function fullEntries(H, PY, o) {
   return out;
 }
 function fullText(city, cfg, plans) {
-  return JSON.stringify({ about: "Engine E3's full-year check (SB3, M12 and C3): each page's default and presets, M12's own plans and C3's reference plan, run on prairie-city.json's eight representative days and again on all 8,760 hours of 2025 built by its fullYear rule, with the same LP and constraints and what the eight days decided kept (shares, sizes, substation upgrades); load a substation cannot carry left unserved. year.dist[].upg and peak: the upgrades each district would buy on the year instead, and its busiest hour then; year.unserved and shortDays: what the eight days' upgrades leave unserved, day by day. Solved with HiGHS on " + FULL_DATE + ", each entry checked against a fresh run. Too slow for a click, so the pages read it.",
-    dataset: { creator: "Honglin Li", date: "2026-11-08", status: "Illustrative: Prairie City is fictional; the year's hours are built by a stated rule from SPP's 2025 shapes and NOAA's normals (synthetic weather).",
-      source: "Engine E3's linear program, solved with HiGHS for the plans named in `plans`.", license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Built from Prairie City's hours: SPP shapes from EIA-930 (U.S. government works in the public domain) and NOAA's 1991-2020 climate normals (listed as CC0)." },
+  return JSON.stringify({ about: "Engine E3's full-year check (SB3, M12 and C3): each page's default and presets, M12's own plans and C3's reference plan, run on meridian-city.json's eight representative days and again on all 8,760 hours of 2025 built by its fullYear rule, with the same LP and constraints and what the eight days decided kept (shares, sizes, substation upgrades); load a substation cannot carry left unserved. year.dist[].upg and peak: the upgrades each district would buy on the year instead, and its busiest hour then; year.unserved and shortDays: what the eight days' upgrades leave unserved, day by day. Solved with HiGHS on " + FULL_DATE + ", each entry checked against a fresh run. Too slow for a click, so the pages read it.",
+    dataset: { creator: "Honglin Li", date: "2026-11-08", status: "Illustrative: Meridian City is fictional; the year's hours are built by a stated rule from SPP's 2025 shapes and NOAA's normals (synthetic weather).",
+      source: "Engine E3's linear program, solved with HiGHS for the plans named in `plans`.", license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Built from Meridian City's hours: SPP shapes from EIA-930 (U.S. government works in the public domain) and NOAA's 1991-2020 climate normals (listed as CC0)." },
     line: city.about.line, date: FULL_DATE, unservedPerMWh: cfg.fullYear.unservedPerMWh,
     plans: plans.map(e => { const x = Object.assign({}, e); delete x._R8; delete x._FY; return x; }) }) + "\n";
 }

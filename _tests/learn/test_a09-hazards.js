@@ -45,7 +45,7 @@ const reference = {
 const shutCell = (a, b) => a < 0.5 && b < 0.5 ? "0" : int(a) + " → " + int(b);
 function staticTable() {
   const rows = H.hazards.map(h => `<tr><td>${h.label}</td><td>${h.when}</td><td>${d3(SW[h.id].lole)}</td><td>${int(SW[h.id].eue)}</td><td>${int(BEST.s[h.id].eue)}</td><td>${shutCell(SW[h.id].shut, BEST.s[h.id].shut)}</td></tr>`);
-  return [`<table class="a9-static" aria-label="The Plains Grid in a year when each hazard strikes: LOLE, unserved energy and energy switched off directly, 500 resampled years, seed 2025">`,
+  return [`<table class="a9-static" aria-label="The Meridian Grid in a year when each hazard strikes: LOLE, unserved energy and energy switched off directly, 500 resampled years, seed 2025">`,
     `<thead><tr><th scope="col">Year with</th><th scope="col">When</th><th scope="col">LOLE (days a year)</th><th scope="col">Unserved energy (MWh a year)</th><th scope="col">With winterizing, hardened lines and demand response</th><th scope="col">Switched off directly (MWh a year), without → with those defenses</th></tr></thead>`,
     `<tbody>`, `<tr><td>No hazard</td><td>–</td><td>${d3(SW.none.lole)}</td><td>${int(SW.none.eue)}</td><td>–</td><td>0</td></tr>`, ...rows, `</tbody></table>`].join("\n");
 }

@@ -296,7 +296,7 @@ function val(m, axis, defs) {
   ok(pm.reduce((s, x) => s + x, 0) === 20, `practice minutes add to 20 (${pm.join(" + ")})`);
 
   // ---------------- wording and structure
-  onPage("<b>Illustrative:</b> the plans, tariffs, priority weights and radar scales; Prairie Town is fictional.", "illustrative label");
+  onPage("<b>Illustrative:</b> the plans, tariffs, priority weights and radar scales; Meridian Town is fictional.", "illustrative label");
   ok(/A\.prioritiesNote/.test(JS) && /not the stated views of any real organization/.test(A.prioritiesNote), "priority sets are labelled illustrative");
   ok(/a choice<\/em>/.test(JS) && /one choice among several/.test(JS), "constructed measures are labelled as one choice among several");
   ok(/Text version of the radar/.test(JS) && /The nine plans in numbers/.test(JS), "the radar and the plans have text versions");

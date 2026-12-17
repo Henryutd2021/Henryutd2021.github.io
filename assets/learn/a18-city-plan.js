@@ -1,14 +1,14 @@
 // a18-city-plan.js — Analyst lesson A18, "How is a city or regional energy plan made?" (step cards, closed form).
 //
 // Data: assets/learn/data/a18-city-plan.json (the six measures and their sources, the plan's rules and settings),
-// prairie-city.json (Prairie City: inventory, flows, districts, days, prices, factors, household groups; never retyped),
+// meridian-city.json (Meridian City: inventory, flows, districts, days, prices, factors, household groups; never retyped),
 // e0.json (lesson SB0's engine: the 4% real rate, the heat pump's and rooftop solar's costs, so they stay the same),
 // path.json (lesson links that appear when a lesson goes live).
 //
-// The model (pure, no DOM; exported for Node). Everything is relative to Prairie City's 2025, with a 2035 horizon.
+// The model (pure, no DOM; exported for Node). Everything is relative to Meridian City's 2025, with a 2035 horizon.
 //   inventory   inventory2025 (t CO2 by sector, location-based, operating only) split into GPC scopes: scope 2 = the
 //               sector's grid-supplied electricity x eGRID's SPP North rate (rooftop solar used on site comes off the
-//               homes' and businesses' electricity in proportion to their use, as prairie-city.json does); scope 1 = the
+//               homes' and businesses' electricity in proportion to their use, as meridian-city.json does); scope 1 = the
 //               rest (fuels burned in the city); scope 3 = distribution losses. CO2-only teaching subtotals, not the
 //               GPC's BASIC or BASIC+ totals (no waste, no other gases, the fertilizer plant's feedstock not split out)
 //   measures    each at its 2035 potential: replaced equipment = 10 / average life of the stock (ages spread evenly)
@@ -64,7 +64,7 @@
         pre: d.envelope.pre1980, floor: d.heatedFloorM2, base: d.annualMWh.base, comBase: d.annualMWh.commercialBase,
         ev: d.evMWhPerDay, limit: d.substationMW, peak25: d.peak2025MW, share: hh / H, src: d };
     });
-    // Heat per home is the same for every heating fuel within a district: prairie-city.json's builder derives the homes'
+    // Heat per home is the same for every heating fuel within a district: meridian-city.json's builder derives the homes'
     // gas, propane and electricity that way (district heat.share mixes homes with businesses, so it is not used here)
     W.vint = { from: PC.vintages.pre1980.heatKWhPerM2, to: PC.vintages.y1980_2009.heatKWhPerM2 };
     W.I = inventory(W);
@@ -167,7 +167,7 @@
       fertilizer: PC.industry.fertilizer.electricityMWh, datacenter: PC.dataCenter.annualMWh, transport: PC.transport.evMWh, farms: PC.farms.electricityMWh };
   }
   // grid-supplied electricity by sector (MWh, 2025): rooftop solar used on site is not grid-supplied (GPC scope 2), so its
-  // MWh come off the homes' and businesses' electricity in proportion to their use, as prairie-city.json's inventory does
+  // MWh come off the homes' and businesses' electricity in proportion to their use, as meridian-city.json's inventory does
   function gridElOf(PC) {
     var el = elOf(PC), B = PC.balance.sectors, hc = B.homes.el + B.commercial.el, out = {};
     Object.keys(el).forEach(function (k) { out[k] = el[k] - (k === "homes" || k === "commercial" ? PC.supply.rooftopMWh * B[k].el / hc : 0); });
@@ -324,7 +324,7 @@
   // ================================================================ the page
   var LX = window.LX, H = LX.H, SLUG = "a18-city-plan";
   LX.mount(SLUG, function (live, data, root) {
-    var A = data.a18_city_plan, PC = data.prairie_city, PATH = data.path, W = prepare(A, PC, data.e0), I = inventory(W);
+    var A = data.a18_city_plan, PC = data.meridian_city, PATH = data.path, W = prepare(A, PC, data.e0), I = inventory(W);
     var saved = LX.store.get("a18", {}) || {}, plan0 = {};
     IDS.forEach(function (k) { plan0[k] = !!(saved.plan && saved.plan[k]); });
     var S = { plan: plan0, target: clampStep(saved.target, A.target), budget: clampStep(saved.budget, A.budget), grid: pick(saved.grid, A.options.grid, "egrid"),
@@ -364,7 +364,7 @@
       invSplit = LX.CostSplit(invHost, { parts: parts, fmt: function (v) { return fm.kt(v); },
         rows: I.rows.slice().sort(function (a, b) { return b.total - a.total; }).map(function (r) { return { key: r.key, label: SHORT[r.key], color: "var(--lx-ink-3)", total: r.total,
           values: S.sorted ? { s1: r.s1, s2: r.s2, s3: r.s3 } : { all: r.total } }; }) });
-      H("p", { class: "lx-hint", html: LX.rich("Prairie City's 2025 CO₂ by sector in kt (1 kt = 1,000 t), [[location-based|location-based]], operating only: " + fm.t(I.tot.total) + " in all. A teaching inventory: CO₂ only, no waste.") }, invHost);
+      H("p", { class: "lx-hint", html: LX.rich("Meridian City's 2025 CO₂ by sector in kt (1 kt = 1,000 t), [[location-based|location-based]], operating only: " + fm.t(I.tot.total) + " in all. A teaching inventory: CO₂ only, no waste.") }, invHost);
     }
     function yAxis(list) {
       var lo = Math.min.apply(null, list.map(function (b) { return b.per == null ? 0 : b.per; }).concat([-100])), hi = Math.max.apply(null, list.map(function (b) { return b.per == null ? 0 : b.per; }).concat([100]));
@@ -383,7 +383,7 @@
         marks: C.filter(function (c) { return c.per != null && c.x1 > c.x0; }).map(function (c) { return { x: (c.x0 + c.x1) / 2000, y: c.per, n: String(c.b.m.n) }; })
           .concat(S.part === "inv" || !(need > 0) ? [] : [{ x: Math.min(need, xmax), y: ya.max, vline: true }]),
         legend: A.measures.map(function (m) { return { label: m.n + " " + m.short, color: m.color }; }),
-        aria: "Prairie City's marginal abatement cost curve" + (S.order ? ", each bar in order after the bars before it" : ", each measure alone") + ": width, tonnes of CO₂ avoided a year by 2035; height, cost per tonne. The dashed line is what the measures must cut to reach the target.",
+        aria: "Meridian City's marginal abatement cost curve" + (S.order ? ", each bar in order after the bars before it" : ", each measure alone") + ": width, tonnes of CO₂ avoided a year by 2035; height, cost per tonne. The dashed line is what the measures must cut to reach the target.",
         text: { head: ["Order", "Measure", "Tonnes a year", "Cost per tonne", "In your plan"], rows: C.map(function (c, i) { return [String(i + 1), c.b.m.label, fm.t(c.t), fm.per(c.per), S.plan[c.id] ? "yes" : "no"]; }),
           note: g > 0.5 ? (need > 0 ? "Dashed line: the target less the grid's own " + fm.t(g) + ", " + fm.t(need * 1000) + " a year for the measures." : "The grid's own " + fm.t(g) + " already meets the target: no dashed line.") :
             "Dashed line: the target, " + fm.t(need * 1000) + " a year." }
@@ -391,7 +391,7 @@
     }
     function paint() {
       var r = R(), need = targetT(W, S.target), inv = S.part === "inv";
-      title.textContent = inv ? "Prairie City's emissions, 2025" : "Prairie City's plan, 2026 to 2035" + (S.order ? " · bars in order" : "");
+      title.textContent = inv ? "Meridian City's emissions, 2025" : "Meridian City's plan, 2026 to 2035" + (S.order ? " · bars in order" : "");
       chips.innerHTML = "";
       if (inv) { chip("Inventory, 2025", fm.kt(I.tot.total)); if (S.sorted) { chip("Scope 1", fm.kt(I.tot.s1)); chip("Scope 2", fm.kt(I.tot.s2)); chip("Scope 3", fm.kt(I.tot.s3)); } }
       else {
@@ -424,7 +424,7 @@
     }
     function ledgerPeak(host) {
       host.innerHTML = ""; var P = peaks(W, R()), P0 = peaks(W, null);
-      LX.Ledger(host, { cls: "a18-led", caption: "Each district's highest hour over Prairie City's eight days, with your plan. " + PC.about.simplifications[0],
+      LX.Ledger(host, { cls: "a18-led", caption: "Each district's highest hour over Meridian City's eight days, with your plan. " + PC.about.simplifications[0],
         columns: ["District", "Limit", "2025", "With your plan", "Margin"],
         rows: P.map(function (x, i) { return { head: x.label, sub: x.dayLabel.toLowerCase() + ", " + hm(x.h), cells: [fm.mw(x.limit), fm.mw(P0[i].mw), fm.mw(x.mw),
           { text: (x.over > 1e-9 ? "over by " : "") + fm.mw(Math.abs(x.over)), cls: x.over > 1e-9 ? "a18-over" : "" }] }; }) });
@@ -474,7 +474,7 @@
           var b = H("button", { type: "button", class: "lx-btn small", text: "Compare" }, act);
           b.addEventListener("click", function () { api.saw(lineBudget(R(), S.budget)); api.done(); });
         } },
-      { text: "Test 2, the coldest morning: each district has one [[substation|substation]] with a limit. Run your plan through Prairie City's eight days, the cold [[design-day|design day]] included; then switch heat pumps on and check again.",
+      { text: "Test 2, the coldest morning: each district has one [[substation|substation]] with a limit. Run your plan through Meridian City's eight days, the cold [[design-day|design day]] included; then switch heat pumps on and check again.",
         build: function (act, api) {
           S.part = "peak"; S.order = false; paint();
           var b = H("button", { type: "button", class: "lx-btn small", text: "Check the peaks" }, act), host = H("div", null, act);
@@ -561,10 +561,10 @@
         rows: T.map(function (x) { return { key: x.id, color: x.m.color, name: x.m.n + " " + x.m.label, per: fm.per(x.per), t: fm.t(x.t), up: fm.musd(x.up),
           pk: (x.dPeak > 0.05 ? "+" : x.dPeak < -0.05 ? "−" : "") + fm.mw(Math.abs(x.dPeak)), who: x.m.whoText }; }) });
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where this curve holds",
-        holds: ["Prairie City, a fictional city, with 2025 prices and costs in 2025 dollars;", "2035 without a plan: 2025's energy use, at the 2035 grid's rate;", "ten years, each measure at its stated potential, equipment replaced only when it wears out;",
+        holds: ["Meridian City, a fictional city, with 2025 prices and costs in 2025 dollars;", "2035 without a plan: 2025's energy use, at the 2035 grid's rate;", "ten years, each measure at its stated potential, equipment replaced only when it wears out;",
           "CO₂ at each fuel's coefficient and the grid's average rate (location-based), with 5% lost on the wires;", "costs spread over each item's life at a 4% real rate, energy at retail prices."],
         leaves: ["transport, the industrial park and the grid's own plan: no bar here;", "[[rebound-effect|rebound]], comfort, health, and the time and hassle of taking part;", "how lower sales move rates for everyone: " + refRich("A13") + ";", "the cost of a bigger substation."],
-        source: "Costs: EIA (2022 dollars), LBNL (2012), ORNL (2008), in 2025 dollars with BEA's deflator. Prairie City is fictional; its numbers are illustrative." });
+        source: "Costs: EIA (2022 dollars), LBNL (2012), ORNL (2008), in 2025 dollars with BEA's deflator. Meridian City is fictional; its numbers are illustrative." });
     }
 
     // lesson links in the static Go deeper text: a link once the lesson is live

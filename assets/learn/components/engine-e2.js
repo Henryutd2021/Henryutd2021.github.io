@@ -1,10 +1,10 @@
-/* engine-e2.js — LX.E2: engine E2 of Learn, the Plains Grid (one of the course's sandbox engines).
+/* engine-e2.js — LX.E2: engine E2 of Learn, the Meridian Grid (one of the course's sandbox engines).
    Three zones on a transport model, unit commitment as a mixed-integer program (MILP), then the dispatch linear program
    (LP) with the commitment fixed, whose balance duals are the prices, conditional on the commitment. Used by the Grid
-   Room (SB2, learn/sb2-grid-room.qmd) and capstone C2 (learn/c2-plains-grid-hard-year.qmd).
+   Room (SB2, learn/sb2-grid-room.qmd) and capstone C2 (learn/c2-meridian-grid-hard-year.qmd).
 
-   Data: assets/learn/data/e2-plains-grid.json (hand-written; its `precomputed` block is written by
-   _tests/learn/test_e2-engine.js --write). The Plains Grid is fictional: three zones in a chain, Wind Ridge (W) – Prairie
+   Data: assets/learn/data/e2-meridian-grid.json (hand-written; its `precomputed` block is written by
+   _tests/learn/test_e2-engine.js --write). The Meridian Grid is fictional: three zones in a chain, Wind Ridge (W) – Meridian
    Town (T) – Metro (M), two links (Ridge–Town, Town–Metro) with transfer limits, an illustrative fleet. Hourly demand,
    wind and solar follow SPP's 2025 shapes (town_year.json, EIA-930), scaled per zone; wind and solar per MW through
    LX.townProfile with EIA's 2025 monthly capacity factors. The zones share one weather (said on the pages). A second
@@ -42,7 +42,7 @@
    rule (readDay: h.llShed, tot.llShed).
 
    Tie rule, all in $/MWh (data file, `tie`), far below a cent: spilling wind and sun costs
-   0.00001 at Wind Ridge, 0.00002 at Prairie Town, 0.00003 in Metro (the farthest from the city spills first); unserved
+   0.00001 at Wind Ridge, 0.00002 at Meridian Town, 0.00003 in Metro (the farthest from the city spills first); unserved
    load 0.003, 0.002, 0.001 above $5,000 in W, T, M (Metro's load is shed first when several zones could be); reserve
    0.000001 x (the group's place in the list + 1), so the groups listed first carry reserve first; the battery 0.001 per
    MWh in or out, plus 0.00001 x hour on charging and 0.00001 x (23 - hour) on discharging (earlier charging, later
@@ -127,7 +127,7 @@
     return { key: "sb2", version: 1, title: "Grid Room plan", fields: [
       { id: "per", short: "p", type: "enum", values: ["peak", "winter", "windy", "hot", "calm"], names: { peak: "Summer peak day", winter: "Winter peak day", windy: "Windy spring day", hot: "Peak-demand week", calm: "Low-wind winter week" }, def: "peak", label: "Period" },
       { id: "ll", short: "l", type: "int", min: 0, max: 600, step: 50, def: 0, label: "Large load (a data center)", unit: "MW" },
-      { id: "llz", short: "z", type: "enum", values: ["T", "M"], names: { T: "Prairie Town", M: "Metro" }, def: "T", label: "It connects in" },
+      { id: "llz", short: "z", type: "enum", values: ["T", "M"], names: { T: "Meridian Town", M: "Metro" }, def: "T", label: "It connects in" },
       { id: "flex", short: "f", type: "int", min: 0, max: 50, step: 10, def: 0, label: "Share it can curtail", unit: "%" },
       { id: "bid", short: "b", type: "int", min: 100, max: 2000, step: 50, def: 300, label: "Curtailment bid", unit: "$/MWh" },
       { id: "wt", short: "w", type: "int", min: 0, max: 1500, step: 50, def: 900, label: "Ridge–Town limit", unit: "MW" },
@@ -138,7 +138,7 @@
   var schema = sb2Schema();
   var presets = [
     { id: "today", label: "Today's grid", state: { ll: 0, flex: 0, wt: 900, tm: 400 }, note: "No large load; the links as built" },
-    { id: "load", label: "Add the 300 MW load", state: { ll: 300, llz: "T", flex: 0 }, note: "A 300 MW data center at Prairie Town, always on" },
+    { id: "load", label: "Add the 300 MW load", state: { ll: 300, llz: "T", flex: 0 }, note: "A 300 MW data center at Meridian Town, always on" },
     { id: "flex", label: "Make it flexible", state: { ll: 300, llz: "T", flex: 20, bid: 300 }, note: "The same load, 20% of it curtailable at a $300/MWh bid" },
     { id: "link", label: "Uprate Town–Metro", state: { ll: 300, llz: "T", tm: 800 }, note: "The 300 MW load and a Town–Metro limit of 800 MW" }
   ];
@@ -151,8 +151,8 @@
     var C = cfg.c2, R = C.costs, f = [
       { id: "conn", short: "c", type: "int", min: 150, max: 300, step: 150, def: 300, label: "Large load connected this year", unit: "MW" },
       { id: "flex", short: "f", type: "int", min: 0, max: 20, step: 20, def: 0, label: "Share it can curtail (bid $" + C.bid + "/MWh)", unit: "%" },
-      { id: "pk", short: "k", type: "int", min: 0, max: 6, step: 2, def: 0, label: "New peakers at Prairie Town (50 MW each)", unit: "units" },
-      { id: "bat", short: "s", type: "int", min: 0, max: 100, step: 100, def: 0, label: "Battery at Prairie Town (4 hours)", unit: "MW" },
+      { id: "pk", short: "k", type: "int", min: 0, max: 6, step: 2, def: 0, label: "New peakers at Meridian Town (50 MW each)", unit: "units" },
+      { id: "bat", short: "s", type: "int", min: 0, max: 100, step: 100, def: 0, label: "Battery at Meridian Town (4 hours)", unit: "MW" },
       { id: "up", short: "u", type: "int", min: 0, max: 300, step: 300, def: 0, label: "Town–Metro uprate", unit: "MW" },
       { id: "res", short: "r", type: "int", min: 150, max: 250, step: 100, def: 250, label: "Operating reserve required", unit: "MW" },
       { id: "share", short: "h", type: "int", min: 0, max: 100, step: 10, def: 0, label: "Direct share of new fixed costs (large load)", unit: "%" }];
@@ -719,7 +719,7 @@
     o = o || {};
     var el = H("div", { class: "e2-map" }, host), R = null, sel = 0;
     var top = H("div", { class: "e2-map-head" }, el);
-    H("p", { class: "e2-map-t", html: "<b>The Plains Grid, hour by hour</b>" }, top);
+    H("p", { class: "e2-map-t", html: "<b>The Meridian Grid, hour by hour</b>" }, top);
     var hourBox = H("div", { class: "e2-map-hour" }, top);
     var row = H("div", { class: "e2-zrow" }, el), zEls = [], lEls = [];
     P.zones.forEach(function (z, i) {
@@ -800,7 +800,7 @@
       lines: lines, marks: marks, legend: P.zones.map(function (z, i) { return { label: z.name, color: ZCOL[z.id], dash: i === 1 ? "5 3" : null }; }),
       aria: "Hourly prices in the three zones, conditional on the commitment; highest " + P.zones.map(function (z, i) { return z.name + " " + priceTxt(R.maxPrice[i]); }).join(", ") + ".",
       tip: function (x) { var i = Math.max(0, Math.min(n - 1, Math.floor(x))), h = all[i]; return "<div><b>" + when(R, i) + "</b></div>" + P.zones.map(function (z, j) { return "<div>" + esc(z.short) + " " + priceTxt(h.z[j].price) + "/MWh</div>"; }).join(""); },
-      text: { head: ["Hour", "Wind Ridge, $/MWh", "Prairie Town, $/MWh", "Metro, $/MWh", "Reserve, $/MWh"], rows: all.map(function (h, i) { return [when(R, i)].concat(h.z.map(function (x) { return priceTxt(x.price); })).concat([priceTxt(h.rho)]); }) } });
+      text: { head: ["Hour", "Wind Ridge, $/MWh", "Meridian Town, $/MWh", "Metro, $/MWh", "Reserve, $/MWh"], rows: all.map(function (h, i) { return [when(R, i)].concat(h.z.map(function (x) { return priceTxt(x.price); })).concat([priceTxt(h.rho)]); }) } });
     return pl;
   }
   function flowChart(host, P, R) {

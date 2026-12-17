@@ -50,7 +50,7 @@ const R = Object.fromEntries(rows.map(r => [r.year, r]));
   fr.forEach(r => ok(/<td class="s"><a href="https:\/\/www\.(eia|energy)\.gov\/[^"]+">[^<]+<\/a>[^<]*· [^<]*\d{4}<\/td>/.test(r), `facts row has a primary source and a date: ${r.slice(0, 60)}`));
 }
 
-// ---------------- Prairie Town's voltages sit inside the sourced U.S. ranges; the eight stops say the same everywhere
+// ---------------- Meridian Town's voltages sit inside the sourced U.S. ranges; the eight stops say the same everywhere
 {
   const T = D.town, V = D.voltages;
   ok(T.genKV >= V.generator.lo && T.genKV <= V.generator.hi, `the plant's ${T.genKV} kV lies in 5–34.5 kV`);

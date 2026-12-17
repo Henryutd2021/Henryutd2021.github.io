@@ -35,7 +35,7 @@ const code = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'])\/\/.*$/
     ok(bundleJS.indexOf(js.trim()) > 0 && bundleCSS.indexOf(css.trim()) > 0, `${n}: in learn.js and learn.css as written`);
   });
   const head = bundleJS.split("\n")[0];
-  ok(/engine-e1, ledger, solvestep, sankey(, engine-e2)?(, adequacy, gp, plainsplan, scenario)?(, lifebox, siting, whopays)?(, engine-e3)?(, engine-e4)?\)/.test(head), "bundle order: ledger, solvestep and sankey after engines E0 and E1 (engine-e2, the next shared components, engine E3 and engine E4 may follow) (" + head.slice(-60) + ")");
+  ok(/engine-e1, ledger, solvestep, sankey(, engine-e2)?(, adequacy, gp, meridianplan, scenario)?(, lifebox, siting, whopays)?(, engine-e3)?(, engine-e4)?\)/.test(head), "bundle order: ledger, solvestep and sankey after engines E0 and E1 (engine-e2, the next shared components, engine E3 and engine E4 may follow) (" + head.slice(-60) + ")");
 
   // ---------------------------------------------------------------- card sort: glossary marks
   {

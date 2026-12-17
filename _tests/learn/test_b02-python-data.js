@@ -21,7 +21,7 @@ const has = s => QMD.indexOf(s) >= 0;
 const words = s => s.trim().split(/\s+/).length;
 const int = v => Math.round(v).toLocaleString("en-US");
 
-const R = M.frame(RAWF), C = M.frame(YEAR), P = M.prairie(TOWN, YEAR);
+const R = M.frame(RAWF), C = M.frame(YEAR), P = M.meridian(TOWN, YEAR);
 
 // ---------------- data files: same hours, raw is raw
 ok(R.n === 8760 && C.n === 8760 && RAWF.start_utc === YEAR.start_utc, "data: both files hold the same 8,760 hours");
@@ -86,8 +86,8 @@ ok(nbC.length === 0 && cl === null, "night: the cleaned file has no failing hour
 let wob = 0; for (let i = 0; i < 8760; i++) { const L = M.local(M.beginning(R, i)); if (((L.m === 2 && L.d >= 20) || (L.m === 3 && L.d <= 14)) && L.h === 12 && R.cols.solar[i] < 300) wob++; }
 ok(wob >= 20, "night: in that window raw solar at noon stays under 300 MW, barely different from night ('barely changed between day and night')");
 
-// ---------------- resample, duration, capacity factor (Prairie Town, cleaned shapes)
-ok(P.sizes.wind === 150 && P.sizes.solar === 200 && P.sizes.demand === 450, "Prairie Town: 150 MW wind, 200 MW solar, 450 MW peak (town.json, as in lesson 0)");
+// ---------------- resample, duration, capacity factor (Meridian Town, cleaned shapes)
+ok(P.sizes.wind === 150 && P.sizes.solar === 200 && P.sizes.demand === 450, "Meridian Town: 150 MW wind, 200 MW solar, 450 MW peak (town.json, as in lesson 0)");
 const mw = M.resample(C, P.wind, "month", "sum"), dw = M.resample(C, P.wind, "day", "mean");
 ok(mw.length === 12 && dw.length === 365 && mw.reduce((s, x) => s + x.hours, 0) === 8760, "resample: 12 months, 365 days, 8,760 hours");
 ok(mw[2].hours === 743 && mw[10].hours === 721, "resample: March has 743 hours and November 721 (daylight saving)");

@@ -1,4 +1,4 @@
-/* scene.css — the Prairie Town picture (scene.js): callouts on wide scenes, numbered legend on narrow ones. */
+/* scene.css — the Meridian Town picture (scene.js): callouts on wide scenes, numbered legend on narrow ones. */
 .lx-scene { position: relative; border-radius: var(--lx-r); overflow: hidden; border: 1px solid var(--lx-line); background: var(--lx-sky-day-bot); }
 .lx-scene svg.lx-art { display: block; width: 100%; height: auto; }
 .lx-scene .plant { transition: opacity .3s ease; }

@@ -52,7 +52,7 @@ twitter-card: {"description": "Clean real SPP hourly data, fix time zones, detec
 <tr><td class="n">Repeats</td><td>Runs of 3 or more identical non-zero readings: 671 wind hours and 1,377 solar hours, the counts the data build flagged.</td><td><code>(s != s.shift()).cumsum()</code></td></tr>
 <tr><td class="n">Plot</td><td>From 15 to 21 December every column stands still for 155 hours; solar holds 617 MW through the nights.</td><td><code>df.loc[...].plot()</code></td></tr>
 <tr><td class="n">Physics</td><td>Solar above 5% of its peak between midnight and 4 a.m.: 214 hours in the raw file, none in the cleaned file.</td><td><code>df.index.hour &lt; 4</code></td></tr>
-<tr><td class="n">Resample</td><td>Prairie Town's 150 MW wind farm makes the most energy in March (70.7 GWh) and the least in September (45.1 GWh).</td><td><code>resample("MS").sum()</code></td></tr>
+<tr><td class="n">Resample</td><td>Meridian Town's 150 MW wind farm makes the most energy in March (70.7 GWh) and the least in September (45.1 GWh).</td><td><code>resample("MS").sum()</code></td></tr>
 <tr><td class="n">Duration</td><td>In the cleaned file, demand is above 90% of its peak for 180 hours; the farms' capacity factors are 52.8% (wind) and 23.4% (solar), illustrative.</td><td><code>sort_values()</code></td></tr>
 <tr><td class="n">Assert</td><td>The raw file fails 3 of 6 asserts; the cleaned file passes all 6.</td><td><code>assert ...</code></td></tr>
 </tbody>
@@ -60,7 +60,7 @@ twitter-card: {"description": "Clean real SPP hourly data, fix time zones, detec
 <p class="lx-hint">With JavaScript on, you run each step yourself on the real data, with the pandas code beside it.</p>
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Data:</b> hourly demand, wind and solar of the Southwest Power Pool, 2025, from EIA's <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> (Form EIA-930, public domain); accessed 2 November 2026.<br><b>Raw file:</b> EIA's adjusted values before this course's cleaning; each fuel's columns summed, negatives set to zero.<br><b>Cleaned file:</b> the shapes Prairie Town uses.<br><b>Illustrative:</b> 150 MW wind, 200 MW solar, 450 MW demand, as in lesson 0.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Data:</b> hourly demand, wind and solar of the Southwest Power Pool, 2025, from EIA's <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> (Form EIA-930, public domain); accessed 2 November 2026.<br><b>Raw file:</b> EIA's adjusted values before this course's cleaning; each fuel's columns summed, negatives set to zero.<br><b>Cleaned file:</b> the shapes Meridian Town uses.<br><b>Illustrative:</b> 150 MW wind, 200 MW solar, 450 MW demand, as in lesson 0.</span></p>
 <div class="lx-card lx-notebook" style="margin-top:1.2rem">
 <p class="lx-eyebrow">Do it in pandas · notebook lab, about 60 minutes, then about 60 minutes of practice tasks</p>
 <p>The notebook repeats every step in pandas, and an <code>assert</code> cell checks each result.</p>
@@ -108,7 +108,7 @@ twitter-card: {"description": "Clean real SPP hourly data, fix time zones, detec
 <div class="lx-deeper-body">
 <p>A capacity factor is energy divided by (nameplate capacity × hours). EIA-930 reports generation, not capacity, so a real fleet's capacity factor needs a second source, such as EIA's generator inventory (Form EIA-860).</p>
 <p>Observed peak output is not a capacity measurement. If it is below nameplate capacity, using it as the denominator overstates the capacity factor.</p>
-<p>Prairie Town's farms are defined to reach full output in SPP's best hour, which is why their 52.8% and 23.4% are labeled illustrative. <a href="05-capacity-factor.html">Lesson 5</a> builds capacity factors from scratch.</p>
+<p>Meridian Town's farms are defined to reach full output in SPP's best hour, which is why their 52.8% and 23.4% are labeled illustrative. <a href="05-capacity-factor.html">Lesson 5</a> builds capacity factors from scratch.</p>
 </div>
 </details>
 <details class="lx-deeper">
@@ -211,7 +211,7 @@ twitter-card: {"description": "Clean real SPP hourly data, fix time zones, detec
 ```{=html}
 <div class="lx-card lx-real">
 <p class="lx-eyebrow">Where this leads</p>
-<p>The data are the same Southwest Power Pool year behind Prairie Town in <a href="00-grid-operator.html">lesson 0</a>; lessons <a href="02-demand.html">2</a> (the shape of demand) and <a href="05-capacity-factor.html">5</a> (capacity factor) read it without code.</p>
+<p>The data are the same Southwest Power Pool year behind Meridian Town in <a href="00-grid-operator.html">lesson 0</a>; lessons <a href="02-demand.html">2</a> (the shape of demand) and <a href="05-capacity-factor.html">5</a> (capacity factor) read it without code.</p>
 <p><a href="r04-data.html">R4</a> (data you can defend) builds on it, and so do <a href="m10-ml-forecasting.html">M10</a> (forecasting) and <a href="m14-did-it-work.html">M14</a> (learning from data).</p>
 </div>
 <div class="lx-card lx-sources">

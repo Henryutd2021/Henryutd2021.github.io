@@ -1,7 +1,7 @@
 // test_a15-efficiency-electrification.js — Node tests for lesson A15 (assets/learn/a15-efficiency-electrification.js, its
-// data file, prairie-city.json and the page, learn/a15-efficiency-electrification.qmd):
-//   - Prairie City's numbers are read from prairie-city.json, never copied: the lesson's data file holds no district,
-//     price, COP or day value; the deflator's 2024 and 2025 values equal the course's (prairie-city.json, e2, 13-capstone)
+// data file, meridian-city.json and the page, learn/a15-efficiency-electrification.qmd):
+//   - Meridian City's numbers are read from meridian-city.json, never copied: the lesson's data file holds no district,
+//     price, COP or day value; the deflator's 2024 and 2025 values equal the course's (meridian-city.json, e2, 13-capstone)
 //   - first principles: the capital recovery factor; F3's COP curve; the seasonal COP; each measure's units and saving
 //     recomputed here from the city's homes, floor area, heat and hot water; costs from the source values and BEA's
 //     deflator; CSE = (cost x CRF + yearly extras) / saving; the curve as a sequence (each block's saving after the blocks
@@ -27,7 +27,7 @@ const L = p => path.join(SITE, "assets/learn", p);
 const M = require(L(ID + ".js"));
 const RAW = fs.readFileSync(L("data/" + ID + ".json"), "utf8");
 const D = JSON.parse(RAW);
-const C = require(L("data/prairie-city.json"));
+const C = require(L("data/meridian-city.json"));
 const E0 = require(L("data/e0.json"));
 M.link(D, E0);
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
@@ -61,9 +61,9 @@ const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:
 const text = s => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 // ---------------- read, never retyped
-ok(!/"(substationMW|peak2025MW|households|heatedFloorM2|uaMWperC|electricityCentsPerKWh|gasPerMMBtu|evProfile|anchorCOP)"/.test(RAW), "the lesson's data file copies no Prairie City field");
-ok(!/\b(250|230|60) MW\b|144\.4|111\.9|48\.8|14\.44|11\.19|14\.295|212\.8|192\.4/.test(JS.replace(/\/\/[^\n]*/g, "")), "the script retypes no Prairie City number (limits, prices, peaks)");
-const e2 = require(L("data/e2-plains-grid.json")), c13 = require(L("data/13-capstone.json"));
+ok(!/"(substationMW|peak2025MW|households|heatedFloorM2|uaMWperC|electricityCentsPerKWh|gasPerMMBtu|evProfile|anchorCOP)"/.test(RAW), "the lesson's data file copies no Meridian City field");
+ok(!/\b(250|230|60) MW\b|144\.4|111\.9|48\.8|14\.44|11\.19|14\.295|212\.8|192\.4/.test(JS.replace(/\/\/[^\n]*/g, "")), "the script retypes no Meridian City number (limits, prices, peaks)");
+const e2 = require(L("data/e2-meridian-grid.json")), c13 = require(L("data/13-capstone.json"));
 ok(D.deflator.index["2024"] === c13.deflator.index["2024"] && D.deflator.index["2025"] === c13.deflator.index["2025"] && /2024 125\.587, 2025 128\.893/.test(e2.sources["bea-nipa-119"].text), "BEA's 2024 and 2025 deflator values equal the course's");
 ok(/2008 88\.013; 2016 98\.241; 2022 118\.026; 2024 125\.587; 2025 128\.893/.test(D.sources["bea-nipa-119"].where) && D.deflator.index["2008"] === 88.013 && D.deflator.index["2022"] === 118.026, "every deflator value is in the source line (2008 and 2022 as A18 has them)");
 ok(E0.home.hp.high.capex === 8620 && E0.home.hp.capexYear === 2022 && D.measures.filter(m => m.key === "hp")[0].cost2022.efficient === "e0" && !/8,?620/.test(RAW.replace(/"where": "[^"]*"/g, "")), "the heat pump's cost is read from e0.json (SB0's and A18's $8,620, 2022 dollars), not copied");
@@ -85,12 +85,12 @@ let q = 0, e = 0; C.days.forEach(d => d.temp.forEach(T => { const h = Math.max(0
 const SCOP = q / e;
 ok(near(M.scop(C), SCOP, 1e-12) && SCOP > 3 && SCOP < 4, "seasonal COP over the days " + SCOP.toFixed(3));
 const P = { res: C.prices.electricityCentsPerKWh.residential * 10, com: C.prices.electricityCentsPerKWh.commercial * 10, gas: C.prices.gasPerMMBtu.residential / C.units.mwhPerMMBtu };
-ok(near(M.prices(C).residential, P.res) && near(M.prices(C).commercial, P.com) && near(M.prices(C).gas, P.gas), "prices from prairie-city.json, $ per MWh");
+ok(near(M.prices(C).residential, P.res) && near(M.prices(C).commercial, P.com) && near(M.prices(C).gas, P.gas), "prices from meridian-city.json, $ per MWh");
 const defl = y => 128.893 / D.deflator.index[String(y)];
 const MS = {}; D.measures.forEach(m => MS[m.key] = m);
 // units and savings, recomputed here
 const CUT = (C.vintages.pre1980.heatKWhPerM2 - C.vintages.y1980_2009.heatKWhPerM2) / C.vintages.pre1980.heatKWhPerM2;
-ok(near(M.weatherCut(C), CUT) && near(CUT, 35 / 115), "weatherization brings a pre-1980 home from 115 to 80 kWh per m2 (prairie-city.json's vintages), as A18 does");
+ok(near(M.weatherCut(C), CUT) && near(CUT, 35 / 115), "weatherization brings a pre-1980 home from 115 to 80 kWh per m2 (meridian-city.json's vintages), as A18 does");
 // a measure's units and MWh saved a year, alone or after the measure that saves the same energy (done = keys already placed)
 function mine(key, done) {
   done = done || {};
@@ -205,7 +205,7 @@ ok(near(M.districtDay(C, D, 1, dd, {}).evDay, C.districts[1].evMWhPerDay, 1e-9),
   let run = 0, hi = 0, lo = 0; const mean = sum(sent) / 24; sent.forEach(x => { run += x - mean; hi = Math.max(hi, run); lo = Math.min(lo, run); });
   ok(near(c.store, hi - lo, 1e-9) && (share === 0 ? c.store === 0 : c.store > 0), "store size = max - min of the running sum (" + c.store.toFixed(1) + " MWh)");
 });
-ok(M.dhDeltaK(C, D) === 20 && C.cop.supplyC === 45 && D.districtHeat.returnC === 25 && !("deltaK" in D.districtHeat), "the store's range: the network's 45 C supply (F3's delivery temperature, prairie-city.json) minus its 25 C return");
+ok(M.dhDeltaK(C, D) === 20 && C.cop.supplyC === 45 && D.districtHeat.returnC === 25 && !("deltaK" in D.districtHeat), "the store's range: the network's 45 C supply (F3's delivery temperature, meridian-city.json) minus its 25 C return");
 ok(near(M.storeM3(C, D, 1), 3.6e9 / (4186 * 20 * 1000), 1e-9) && /23\.3 kWh of heat per m3/.test(D.water.note) && near(4.186 * 20 / 3.6, 23.26, 0.01), "store volume: 1 MWh over 20 K is " + (3.6e9 / (4186 * 20 * 1000)).toFixed(1) + " m3 of water");
 // the city
 [[0, 0, 0], [1, 1, 1], [0.5, 1, 0]].forEach(g => {
@@ -308,8 +308,8 @@ ok(!/projects\/|research\.html|smr-dc/.test(ALL), "no project page and no Resear
 const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&")).concat([...RAW.matchAll(/"url": "([^"]+)"/g)].map(m => m[1]).filter(u => u !== "no link"));   // a source cited by name only has "no link"
 const ALLOW = /^https:\/\/([a-z0-9.-]+\.)?(eia\.gov|energy\.gov|energystar\.gov|lbl\.gov|nlr\.gov|nrel\.gov|bea\.gov|doi\.org|noaa\.gov|epa\.gov|census\.gov|dot\.gov)\//;
 ok(hrefs.every(h => ALLOW.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h)), "links on the allow-list (" + hrefs.filter(h => !(ALLOW.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h))).join(", ") + ")");
-ok((JS.match(/fictional\((act|res)\)/g) || []).length >= 9 && /C\.about\.line/.test(JS) && /caption: C\.about\.line/.test(JS) && /note: C\.about\.line/.test(JS), "the fictional line on every interactive, read from prairie-city.json");
-ok(/Prairie City is fictional; its numbers are illustrative\./.test(PAGE), "the page's data note and fallback carry the fictional line");
+ok((JS.match(/fictional\((act|res)\)/g) || []).length >= 9 && /C\.about\.line/.test(JS) && /caption: C\.about\.line/.test(JS) && /note: C\.about\.line/.test(JS), "the fictional line on every interactive, read from meridian-city.json");
+ok(/Meridian City is fictional; its numbers are illustrative\./.test(PAGE), "the page's data note and fallback carry the fictional line");
 ok(/refMark\(P, "SB3"\)/.test(JS) && /LX\.lessonRef\(P, code\)/.test(JS) && /\[\[lesson:" \+ r\.href/.test(JS) && !/LX\.lessonRefHTML\(P, "SB3"\)/.test(JS), "SB3 is named through LX.lessonRef as a [[lesson:...]] mark, since LX.Boundary's lede goes through LX.rich (raw HTML there showed as text)");
 
 // ---------------- text budget

@@ -1,10 +1,10 @@
 // test_e4-engine.js — Node tests for engine E4 (assets/learn/components/engine-e4.js, LX.E4) with the vendored HiGHS, the
 // solver core the pages run in a Web Worker. What it checks:
-//   - the data: the fictional line is prairieland.json's; the stress hours of the reserve rule recomputed from
-//     town_year.json by prairieland.json's hour rule (written by --write); the fleet online in each model year equals
-//     prairieland.json's capacityByYearMW; the slices' hours sum to 8,760; the 2025 electricity shares of useful energy
-//     and the levers' ranges follow prairieland.json's electrification rule
-//   - fixed costs: every cost is a plan field inside prairieland.json's range, the same in every period (only a shock changes
+//   - the data: the fictional line is meridia.json's; the stress hours of the reserve rule recomputed from
+//     town_year.json by meridia.json's hour rule (written by --write); the fleet online in each model year equals
+//     meridia.json's capacityByYearMW; the slices' hours sum to 8,760; the 2025 electricity shares of useful energy
+//     and the levers' ranges follow meridia.json's electrification rule
+//   - fixed costs: every cost is a plan field inside meridia.json's range, the same in every period (only a shock changes
 //     one, for its year); the LP's cost per MW built does not depend on how much is built; the generic firm option has
 //     no location (one national build per period, shared by demand) and the generic build limit
 //   - the plan links: the schema is valid; defaults and presets are valid and round-trip
@@ -14,7 +14,7 @@
 //     flows within the links; the fuel rows; CO2 = fuels x IPCC factors; the cumulative budget with its weights; imports
 //     within the cap; the stress-hour rule; kept-open capacity never rises
 //   - money: the present value from each year's cost equals the LP's economic objective (penalties and the tie rule left
-//     out) plus the existing wind, solar and batteries' fixed O&M (recomputed from prairieland.json's units; a constant,
+//     out) plus the existing wind, solar and batteries' fixed O&M (recomputed from meridia.json's units; a constant,
 //     the same for every preset); a plant built late pays only up to 2050 (residual value)
 //   - the fleet: a unit leaves the plan in the period that contains its retire year, as the data state it
 //   - prices and duals only from the LP: the budget's dual equals the cost slope when the budget moves 20 Mt; a
@@ -64,11 +64,11 @@ const WRITE = process.argv.includes("--write"), FULLLIB = process.argv.includes(
   if (WRITE) { const d = J("e4-pathways.json"); d.stress = stress; fs.writeFileSync(L("data/e4-pathways.json"), JSON.stringify(d, null, 1) + "\n"); H = await X.load(); }
   const { P, S, cfg } = H;
   ok(JSON.stringify(cfg.stress) === JSON.stringify(stress), "the stress hours in e4-pathways.json equal a fresh computation from town_year.json (--write after a change)");
-  ok(stress[0].when === "20 Aug 2025, 19:00" && stress[0].netLoad2025GW === PL.timeSlices.extremes.peakNetLoadDay.netLoadGW, "the peak net-load hour is prairieland.json's (20 Aug 2025, 19:00; " + stress[0].netLoad2025GW + " GW)");
+  ok(stress[0].when === "20 Aug 2025, 19:00" && stress[0].netLoad2025GW === PL.timeSlices.extremes.peakNetLoadDay.netLoadGW, "the peak net-load hour is meridia.json's (20 Aug 2025, 19:00; " + stress[0].netLoad2025GW + " GW)");
   ok(stress[1].i >= 0 && stress[1].i < 7 * 24 && /Jan 2025/.test(stress[1].when), "the winter stress hour lies inside the scarce-wind week (" + stress[1].when + ")");
 
   // ---------------- data
-  ok(P.line === PL.about.line && cfg.about.line === PL.about.line && P.line === "Prairieland is fictional; its numbers are illustrative.", "the fictional line, word for word");
+  ok(P.line === PL.about.line && cfg.about.line === PL.about.line && P.line === "Meridia is fictional; its numbers are illustrative.", "the fictional line, word for word");
   ok(E4.sum(P.S.map(s => s.h)) === 8760, "the twelve slices' hours sum to 8,760");
   ok(P.days.length === 6 && P.days.every(d => P.S[d.d].h + P.S[d.n].h === d.days * 24) && P.days.filter(d => d.week).length === 1, "six representative days of day and night slices, one the scarce-wind week");
   const cb = PL.fleet.capacityByYearMW;
@@ -90,9 +90,9 @@ const WRITE = process.argv.includes("--write"), FULLLIB = process.argv.includes(
   const fld = id => S.fields.find(f => f.id === id);
   [["cw", T.wind.capex], ["cs", T.solar.capex], ["cb", T.battery.capex], ["cc", T.gasCC.capex], ["ct", T.gasCT.capex], ["cf", T.firm.capex], ["cx", PL.transmission.expansion.costPerMWkm],
    ["pg", F.gas], ["pl", F.lng], ["pc", F.coal], ["po", F.oil], ["dr", PL.periods.discount]].forEach(([id, r]) => {
-    const f = fld(id); ok(f.min === r.lo && f.max === r.hi && f.def === r.def, "fixed costs: " + id + " is the learner-set range from prairieland.json (" + r.lo + "-" + r.hi + ", default " + r.def + ")");
+    const f = fld(id); ok(f.min === r.lo && f.max === r.hi && f.def === r.def, "fixed costs: " + id + " is the learner-set range from meridia.json (" + r.lo + "-" + r.hi + ", default " + r.def + ")");
   });
-  ok(fld("bud").min === PL.carbon.budget.lo && fld("bud").max === PL.carbon.budget.hi && fld("bud").def === cfg.levers.budget.def, "the budget's range is prairieland.json's; the default plan's budget is E4's (" + cfg.levers.budget.def + " Mt)");
+  ok(fld("bud").min === PL.carbon.budget.lo && fld("bud").max === PL.carbon.budget.hi && fld("bud").def === cfg.levers.budget.def, "the budget's range is meridia.json's; the default plan's budget is E4's (" + cfg.levers.budget.def + " Mt)");
   const S0 = E4.sysOf(def, P);
   ok(S0.capex.every(c => JSON.stringify(c) === JSON.stringify(S0.capex[0])) && S0.price.every(c => JSON.stringify(c) === JSON.stringify(S0.price[0])), "fixed costs: the same costs and fuel prices in every period");
   const m0 = E4.build(P, S0), byName = {}; m0.variables.forEach(v => { byName[v.name] = v; });
@@ -150,7 +150,7 @@ const WRITE = process.argv.includes("--write"), FULLLIB = process.argv.includes(
       gl = Math.max(gl, Math.abs(gen - load - q.lossPJ / E4.PJ_PER_MWH + q.unservedMWh) / load); });
     ok(gl < 1e-6, pr.id + ": generation = load + what batteries and links lose, every model year (worst " + gl.toExponential(1) + " of the load)");
     // the money: present value from each year's cost = the LP's economic objective + the existing fleet's upkeep (a
-    // constant outside the LP), recomputed here from prairieland.json's units and fixed O&M coefficients
+    // constant outside the LP), recomputed here from meridia.json's units and fixed O&M coefficients
     const econ = m.variables.reduce((a, v) => a + val(x, v.name) * (m.meta.cat[v.name] === "penalty" ? 0 : v.cost - (m.meta.tieC[v.name] || 0)), 0);
     const up = E4.sum(P.Y.map((y, p) => Sx.D[p] * PL.fleet.units.filter(u => ["wind", "solar", "battery"].includes(u.tech) && u.retire > y).reduce((a, u) => a + u.mw * T[u.tech].fom / 1000, 0)));
     ok(near(R.pv.upkeep, up, 1e-6) && near(R.pv.total, econ + up, 1e-3 * Math.abs(econ) + 1), pr.id + ": the present value of each year's cost ($" + (R.pv.total / 1000).toFixed(1) + "bn) equals the LP's economic objective ($" + (econ / 1000).toFixed(1) + "bn) plus the existing wind, solar and batteries' fixed O&M ($" + (up / 1000).toFixed(2) + "bn)");
@@ -337,7 +337,7 @@ const WRITE = process.argv.includes("--write"), FULLLIB = process.argv.includes(
 
   // ---------------- the full-year check
   const H25 = E4.hourly(P, y25), H24 = E4.hourly(P, y24);
-  ok(P.R.every((R, r) => near(E4.sum(H25.wind[r]) / 8760, R.res.windCF, 0.002) && near(E4.sum(H25.solar[r]) / 8760, R.res.solarCF, 0.002)), "the hourly year by the hour rule: each region's 2025 wind and solar capacity factors are prairieland.json's");
+  ok(P.R.every((R, r) => near(E4.sum(H25.wind[r]) / 8760, R.res.windCF, 0.002) && near(E4.sum(H25.solar[r]) / 8760, R.res.solarCF, 0.002)), "the hourly year by the hour rule: each region's 2025 wind and solar capacity factors are meridia.json's");
   ok(near(E4.sum(H25.demand) / 8760, 1, 1e-9) && near(E4.sum(H24.demand) / 8760, 1, 1e-9), "the hourly demand shapes average 1 (each region's yearly electricity is kept)");
   {
     const r = await run(def), R = r.results.plan, Sx = E4.sysOf(def, P);

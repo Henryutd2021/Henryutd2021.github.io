@@ -2,7 +2,7 @@
 // tariffs" (step cards, Analyst tier).
 //
 // Data: assets/learn/data/a04-retail-tariffs.json (the customers, the utility's unit costs, the four tariffs, the large
-// load, the numbers to remember with their sources), town.json (Prairie Town's fleet; illustrative) and town_year.json
+// load, the numbers to remember with their sources), town.json (Meridian Town's fleet; illustrative) and town_year.json
 // (every hour of 2025 on the Southwest Power Pool grid, from EIA-930, as shapes).
 //
 // The day (real shapes, illustrative town): 9 June 2025, cut and scaled exactly as lesson 9 and CF6 do (demand = shape x
@@ -305,7 +305,7 @@
       }).join("") + "</tr>";
     }).join("");
     var L = D.large, lg = [["No minimum", large(L, L.useStart, 0)], ["Minimum " + L.lbnlMedian + "% of the contract (the median of 55 real tariffs)", large(L, L.useStart, L.lbnlMedian)]];
-    return "<p class=\"lx-eyebrow\">Three Prairie Town customers, a month of days like " + W.dateLabel + " (illustrative)</p>" +
+    return "<p class=\"lx-eyebrow\">Three Meridian Town customers, a month of days like " + W.dateLabel + " (illustrative)</p>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-facts a4-fb\"><caption class=\"lx-hint\">Each month's bill under four tariffs; in brackets, the bill minus the cost of serving the customer.</caption>" +
       head + "<tbody>" + rows + "</tbody></table></div>" +
       "<p class=\"lx-hint\">Homes' tariffs:</p><ul class=\"a4-rates\">" + D.tariffs.map(function (x) { return "<li><b>" + x.name + ":</b> " + rateLines(T.home, x.key) + "</li>"; }).join("") + "</ul><ul>" +
@@ -415,7 +415,7 @@
       cbtn.forEach(function (b, i) { b.setAttribute("aria-pressed", String(D.customers[i].key === S.cust)); });
       tbtn.forEach(function (b, i) { b.setAttribute("aria-pressed", String(D.tariffs[i].key === tk)); });
       tc.hidden = mode === "look";
-      title.textContent = W.dateLabel + " in Prairie Town · " + c.name;
+      title.textContent = W.dateLabel + " in Meridian Town · " + c.name;
       chips.innerHTML = "";
       chip(e.exportKWh > 0.5 ? "Net use this month" : "Use this month", kwh(e.kwh));
       chip("Busiest hour", kw(e.peak) + " at " + hm(busiest(e.net)));
@@ -451,7 +451,7 @@
           (sc ? " Scarcity week on: " + SC.label + "." : ""),
         text: { head: ["Hour", "kW", sc ? "Town's price on ordinary days, $/MWh" : "Town's price, $/MWh"].concat(sc ? ["On the " + SC.days + " scarcity days, $/MWh"] : []).concat(tou ? ["Time-of-use period"] : []),
                 rows: e.net.map(function (v, t) { return [span(t), String(Math.round(v * 100) / 100), String(Math.round(W.price[t] * 1000))].concat(sc ? [scarceAt(t).toLocaleString("en-US")] : []).concat(tou ? [onPeak(tar, t) ? "peak" : "off-peak"] : []); }),
-                note: "Prices are Prairie Town's running cost of one more MWh in each hour, from its dispatch on " + W.dateLabel + "." +
+                note: "Prices are Meridian Town's running cost of one more MWh in each hour, from its dispatch on " + W.dateLabel + "." +
                   (sc ? " With the scarcity week, " + SC.days + " of the " + D.days + " days cost $" + SC.price.toLocaleString("en-US") + "/MWh from " + hm(SC.hours[0]) + " to " + hm(SC.hours[SC.hours.length - 1] + 1) + "; bills use the month's mix." : "") }
       });
       status.textContent = mode === "look" ? c.name + ": cost to serve " + usd(e.cost.total) + " a month." :
@@ -474,7 +474,7 @@
               sawB(api, g.right === g.total ? "**All three match.** Real tariffs often blur them: many home tariffs recover wires costs per kWh, not per kW." : "**" + g.right + " of " + g.total + " match.** Move the others, or read the reasons and go on.", g.right < g.total);
             } });
         } },
-      { text: "Meet three Prairie Town customers on " + W.dateLabel + ", a sunny day with real Southwest Power Pool hourly patterns. Tap each: its use, busiest hour and draw at " + hm(W.tight) + ", the town's tightest hour (most gas needed).",
+      { text: "Meet three Meridian Town customers on " + W.dateLabel + ", a sunny day with real Southwest Power Pool hourly patterns. Tap each: its use, busiest hour and draw at " + hm(W.tight) + ", the town's tightest hour (most gas needed).",
         build: function (act, api) {
           mode = "look"; pin = true; stage.hidden = false; var seen = {};
           hook = function (e) { if (!e.cust) return; seen[e.cust] = true; sawB(api, summary(D, W, evaluate(D, W, T, START), e.cust)); if (Object.keys(seen).length >= D.customers.length) api.done(); };
@@ -550,7 +550,7 @@
           H("p", { class: "lx-hint", text: "Prices are illustrative: a short spell of very high prices when supply is tight." }, act);
           void tg;
         } },
-      { text: "Compare the four tariffs for every customer: who pays above or below its cost, with your choices so far. Which would you choose for Prairie Town's homes?",
+      { text: "Compare the four tariffs for every customer: who pays above or below its cost, with your choices so far. Which would you choose for Meridian Town's homes?",
         build: function (act, api) {
           mode = "bill"; hook = null; pin = false; stage.hidden = false; paint();
           ledger(act);

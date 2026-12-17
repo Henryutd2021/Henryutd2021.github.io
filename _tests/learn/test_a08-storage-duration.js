@@ -165,7 +165,7 @@ const fm = M.fm, r1 = v => Math.round(v * 10) / 10;
   ok(it("psh").fom === 28.19 && it("hydrogen").fom === 23.90 && it("hydrogen").cavernPerKWh === 5.82, "the data file holds the report's upkeep and cavern costs");
   onPage("10 × 0.50 × 0.98<sup>5</sup> = 4.52", "quiz 2"); ok(near(10 * M.idle(th, 5), 4.52, 0.005), "quiz 2 = the model");
   onPage("8 hours: 3,200 MWh ÷ 400 MW", "quiz 1");
-  onPage("a 4,000 MW peak, as in", "the Plains Grid's peak"); onPage(`with ${G.windMW.toLocaleString("en-US")} MW of wind, ${G.solarMW.toLocaleString("en-US")} MW of solar and ${G.firmMW.toLocaleString("en-US")} MW of firm gas`, "the fleet");
+  onPage("a 4,000 MW peak, as in", "the Meridian Grid's peak"); onPage(`with ${G.windMW.toLocaleString("en-US")} MW of wind, ${G.solarMW.toLocaleString("en-US")} MW of solar and ${G.firmMW.toLocaleString("en-US")} MW of firm gas`, "the fleet");
   D.facts.forEach(f => { const row = PAGE.indexOf('<td class="n">' + f.n + "</td><td>" + f.what + "</td>"); ok(row >= 0 && PAGE.slice(row, row + 700).includes(f.url) && PAGE.slice(row, row + 700).includes(f.asof.replace("published ", "published ")), "numbers to remember: '" + f.n + "' with its source and date"); });
   ok(D.techs.every(t => t.source && /^https:\/\//.test(t.source.url) && t.source.as_of), "every store's parameters carry a source and a date");
   ok(D.ladder.cards.every(cc => D.ladder.bins.some(b => b.id === cc.bin) && cc.why.split(" ").length <= 25), "ladder: every card has a bin and a short reason");

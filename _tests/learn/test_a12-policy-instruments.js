@@ -34,7 +34,7 @@ const { rich } = require(L("components/core.js"));
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 (async () => {
-  const F = await require("./plains_face.js")(), PP = F.PP, Y = F.Y;
+  const F = await require("./meridian_face.js")(), PP = F.PP, Y = F.Y;
   const base = F.run({}).R;
   ok(base.ok && base.Wn === 0 && base.Sn === 0 && base.Bn === 0, "no policy: optimal, nothing new built");
   const grid = []; D.instruments.forEach(x => { for (let v = x.min; v <= x.max + 1e-9; v += x.step) grid.push([x, v]); });
@@ -152,7 +152,7 @@ ${D.rules.map(r => { const src = x => `<p class="lx-hint">Source: ${x.url ? `<a 
 <p class="lx-hint">The model's instruments are simpler than these rules: no phase-outs, eligibility tests or trading.</p>
 </div>`;
   const blocks = { "a12-fallback": FALLBACK, "a12-explain": EXPLAIN, "a12-check": CHECK, "a12-rules": RULES };
-  const reference = { about: "Results of the Plains Grid's planning LP, solved with HiGHS 1.15.1: CO2 and resource cost with no policy, and each instrument at its default setting.", base: { co2: base.co2, resource: base.resource },
+  const reference = { about: "Results of the Meridian Grid's planning LP, solved with HiGHS 1.15.1: CO2 and resource cost with no policy, and each instrument at its default setting.", base: { co2: base.co2, resource: base.resource },
     defaults: {} };
   defs.forEach(z => { reference.defaults[z.x.id] = { cut: f.pct(z.c.cutPct), per: f.pt(z.c.perT), co2: z.r.co2, resource: z.r.resource }; });
   const blockRx = k => new RegExp("(<!-- " + k + ":start[^>]*-->\\n)[\\s\\S]*?(<!-- " + k + ":end -->)");
@@ -192,7 +192,7 @@ ${D.rules.map(r => { const src = x => `<p class="lx-hint">Source: ${x.url ? `<a 
   ok(["heat-rate", "net-demand", "shadow-price"].every(id => PAGE.includes('data-term="' + id + '"') || PAGE.includes('term="' + id + '"')) && JS.includes("[[curtailment|curtailed]]") && JS.includes("Mt = million tonnes of CO₂; TWh = million MWh"), "course glossary terms marked (heat rates, net load, curtailed, shadow price); Mt and TWh spelled out");
   ok(/\*\*Symbols\.\*\* \$t\$: an hour of the six days; \$w_t\$: the days it stands for/.test(PAGE), "the Modeler box's symbols, with units");
   { const ca = D.rules.find(r => r.id === "ces"); ok(ca.where === "California" && /Senate Bill 100 \(2018\)/.test(ca.text) && /60% of retail electricity sales by 2030/.test(ca.text) && /California Public Utilities Commission/.test(ca.source.label) && /read 5 November 2026/.test(ca.source.asOf) && /16 states/.test(ca.context.text) && /lbl\.gov/.test(ca.context.source.url), "the standard's real rule: California's RPS (SB 100, 2018: 60% by 2030; CPUC page), the LBNL count as context"); }
-  ok(PAGE.indexOf("m06-carbon-in-models.js\" defer") < 0 && PAGE.indexOf("learn.js\" defer") > 0 && PAGE.indexOf("learn.js\" defer") < PAGE.indexOf("a12-policy-instruments.js\" defer"), "the shared planning LP comes with the bundle (components/plainsplan.js); the page loads no other lesson's script");
+  ok(PAGE.indexOf("m06-carbon-in-models.js\" defer") < 0 && PAGE.indexOf("learn.js\" defer") > 0 && PAGE.indexOf("learn.js\" defer") < PAGE.indexOf("a12-policy-instruments.js\" defer"), "the shared planning LP comes with the bundle (components/meridianplan.js); the page loads no other lesson's script");
   { const PY = fs.readFileSync(path.join(SITE, "learn/path.yml"), "utf8"), r = PY.slice(PY.indexOf("id: " + ID), PY.indexOf("id: " + ID) + 1600);
     ok(/status: active/.test(r.split("- kind:")[0]) && r.includes("after: [A1, 12]") && PAGE.includes('subtitle: "' + (r.match(/subtitle: "([^"]+)"/) || [])[1] + '"'), "path.yml: active, after A1 and lesson 12, subtitle equal to the page's"); }
 
@@ -201,7 +201,7 @@ ${D.rules.map(r => { const src = x => `<p class="lx-hint">Source: ${x.url ? `<a 
     const { env, load } = require("./stubdom.js");
     const E = env();
     E.LX.ready = () => {}; E.LX.progress.guess = () => null; E.LX.visible = E.LX.visible || (() => false); E.LX.onTheme = E.LX.onTheme || (() => {}); E.LX.reduced = E.LX.reduced || (() => true);
-    ["solver", "cards", "controls", "plot", "profiles", "solvestep", "costsplit", "ledger", "table", "causal", "boundary", "plainsplan"].forEach(n => load(n, E));
+    ["solver", "cards", "controls", "plot", "profiles", "solvestep", "costsplit", "ledger", "table", "causal", "boundary", "meridianplan"].forEach(n => load(n, E));
     let failing = true, hold = false; const held = [];
     const slv = E.LX.solver; slv.preload = () => Promise.resolve("worker"); slv.mode = "worker";
     slv.solve = m => { if (failing) return Promise.resolve({ status: "time-limit", ok: false, values: null, ms: { roundTrip: 10000 } }); const r = F.solve(m);

@@ -2,7 +2,7 @@
 // charging, virtual power plants and local trading" (step cards, Analyst tier).
 //
 // Data: assets/learn/data/a07-flexible-demand.json (the shift, the devices, Feeder 7, the trade, the numbers to remember),
-// a04-retail-tariffs.json (A4's customers and tariff rules, for the neighbors' trade), town.json (Prairie Town's fleet;
+// a04-retail-tariffs.json (A4's customers and tariff rules, for the neighbors' trade), town.json (Meridian Town's fleet;
 // illustrative) and town_year.json (every hour of 2025 on the Southwest Power Pool grid, from EIA-930, as shapes).
 //
 // The day (real shapes, illustrative town): 9 June 2025, cut and scaled exactly as lesson 9, CF6 and A4 do (demand =
@@ -327,7 +327,7 @@
     var all = allKinds(D), E = earnings(W, D, D.vpp.coordinationStart), tr = D.vpp.devices.map(function (x) {
       return "<tr><td>" + x.name + "</td><td data-l=\"In the pool\">" + mw(vpp(W, D, (function () { var o = {}; o[x.key] = true; return o; })(), false).mw) + "</td><td data-l=\"Owner earns a year\">" + usd(E[x.key].owner) + " per " + x.one + "</td></tr>";
     }).join("");
-    return "<p class=\"lx-eyebrow\">Prairie Town's flexible demand on " + W.dateLabel + " (illustrative)</p><ul>" +
+    return "<p class=\"lx-eyebrow\">Meridian Town's flexible demand on " + W.dateLabel + " (illustrative)</p><ul>" +
       "<li>" + rich(hookReveal(W, D)) + "</li><li>" + rich(shiftLine(W, D, { share: D.shift.try / 100, goal: "cost" })) + "</li><li>" + rich(goalLine(W, D, { share: D.shift.try / 100 })) + "</li>" +
       "<li>" + rich(vppLine(W, D, all, false)) + "</li><li>" + rich(feederLine(W, D, false)) + "</li><li>" + rich(feederLine(W, D, true)) + "</li><li>" + rich(tradeLine(A4, W, wires, 0.05, false)) + "</li></ul>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-facts a7-fb\"><caption class=\"lx-hint\">The virtual power plant from 20:00 to 23:00, with everyone back at once at 23:00 and a coordination cost of $" + D.vpp.coordinationStart + " per device or farm.</caption>" +
@@ -389,17 +389,17 @@
       if (part === "hook") {
         // step 1: the day's use; once the answer is revealed, the hook's 10 MWh move and what it changes
         var H0 = D.hook, hk = move(W, H0.from, H0.to, H0.q), use = hookShown ? hookUse(W, D) : W.demand;
-        title.textContent = "Prairie Town, " + W.dateLabel + (hookShown ? " · " + H0.q + " MWh moved from " + hm(H0.from) + " to " + hm(H0.to) : "");
+        title.textContent = "Meridian Town, " + W.dateLabel + (hookShown ? " · " + H0.q + " MWh moved from " + hm(H0.from) + " to " + hm(H0.to) : "");
         if (hookShown) { chip("Moved", mwh(H0.q)); chip("Energy saved", dmwh(hk.saved)); chip("Running cost", dusd(hk.cost)); chip("Plants' CO₂", dt(hk.co2)); }
         P.render({ x: X, y: { min: 180, max: 360, step: 30, fmt: function (v) { return String(v); }, unit: "MW" }, height: 240, heightN: 210, spans: spans(),
           lines: [{ values: W.demand, step: 1, color: "var(--lx-ink-3)", width: 2, dash: "5 4" }].concat(hookShown ? [{ values: use, step: 1, color: "var(--lx-dr)", width: 2.6 }] : []),
           legend: [{ label: "Use as it was", color: "var(--lx-ink-3)", dash: "5 4" }].concat(hookShown ? [{ label: "Use with " + H0.q + " MWh moved", color: "var(--lx-dr)" }] : []).concat([SHADE]),
-          aria: "Prairie Town's use on " + W.dateLabel + (hookShown ? ", before and after moving " + H0.q + " MWh from " + hm(H0.from) + " to " + hm(H0.to) + "." : ", hour by hour."),
+          aria: "Meridian Town's use on " + W.dateLabel + (hookShown ? ", before and after moving " + H0.q + " MWh from " + hm(H0.from) + " to " + hm(H0.to) + "." : ", hour by hour."),
           text: { head: ["Hour", "Use before, MW", "Use after, MW", "On the margin before", "On the margin after"], rows: W.demand.map(function (d, t) { return [span(t), String(d), String(use[t]), marginal(W.h[t]), marginal(hour(W.plants, W.gap[t] + use[t] - d))]; }) } });
-        status.textContent = hookShown ? hookReveal(W, D) : "Prairie Town's use on " + W.dateLabel + ", hour by hour.";
+        status.textContent = hookShown ? hookReveal(W, D) : "Meridian Town's use on " + W.dateLabel + ", hour by hour.";
       } else if (part === "shift") {
         var r = shift(W, D, S);
-        title.textContent = "Prairie Town, " + W.dateLabel + " · " + (S.share ? pct(S.share) + " of each hour's use may move" : "no flexible use yet");
+        title.textContent = "Meridian Town, " + W.dateLabel + " · " + (S.share ? pct(S.share) + " of each hour's use may move" : "no flexible use yet");
         chip("Moved", mwh(r.moved)); chip("Energy saved", dmwh(r.saved));
         chip("Running cost", dusd(r.cost)); chip("Plants' CO₂", dt(r.co2));
         if (S.goal === "attr" || part === "shift") chip("Attributed CO₂", dt(r.attr));
@@ -407,13 +407,13 @@
         P.render({ x: X, y: { min: 180, max: 360, step: 30, fmt: function (v) { return String(v); }, unit: "MW" }, height: 240, heightN: 210, spans: spans(),
           lines: [{ values: W.demand, step: 1, color: "var(--lx-ink-3)", width: 2, dash: "5 4" }, { values: r.use, step: 1, color: "var(--lx-dr)", width: 2.6 }],
           legend: [{ label: "Use as it was", color: "var(--lx-ink-3)", dash: "5 4" }, { label: "Use after the shift", color: "var(--lx-dr)" }, SHADE],
-          aria: "Prairie Town's use on " + W.dateLabel + ", before and after the shift: " + mwh(r.moved) + " moved.",
+          aria: "Meridian Town's use on " + W.dateLabel + ", before and after the shift: " + mwh(r.moved) + " moved.",
           text: { head: ["Hour", "Use before, MW", "Use after, MW", "On the margin before", "On the margin after"], rows: W.demand.map(function (d, t) { return [span(t), String(d), (Math.round(r.use[t] * 10) / 10).toFixed(1), marginal(W.h[t]), marginal(r.h[t])]; }) } });
         status.textContent = bare(shiftLine(W, D, S));
       } else if (part === "vpp" || part === "earn") {
         // step 6 ("earn") prices all four kinds together, so its chart shows the same pool as its ledger
         var pool = part === "earn" ? allKinds(D) : S.kinds, v = vpp(W, D, pool, S.stagger);
-        title.textContent = "Prairie Town's gas plants, " + W.dateLabel + " · a pool of " + mw(v.mw);
+        title.textContent = "Meridian Town's gas plants, " + W.dateLabel + " · a pool of " + mw(v.mw);
         chip("Pool", mw(v.mw)); chip("Peaker", dmwh(v.peakerMWh)); chip("Use that comes back", mwh(v.backMWh)); chip("Running cost that day", dusd(v.cost)); chip("Plants' CO₂", dt(v.co2));
         var g0 = W.h.map(function (x) { return x.cc + x.pk; }), g1 = v.h.map(function (x) { return x.cc + x.pk; });
         P.render({ x: X, y: { min: 0, max: 200, step: 50, fmt: function (v) { return String(v); }, unit: "MW" }, height: 240, heightN: 210, spans: spans(),
@@ -452,7 +452,7 @@
       return bs;
     }
     var steps = [
-      { text: "Demand can act like a power plant by using less, or by using later or earlier. If Prairie Town moves " + D.hook.q + " MWh of use from " + hm(D.hook.from) + " to " + hm(D.hook.to) + ", how much energy does it save?",
+      { text: "Demand can act like a power plant by using less, or by using later or earlier. If Meridian Town moves " + D.hook.q + " MWh of use from " + hm(D.hook.from) + " to " + hm(D.hook.to) + ", how much energy does it save?",
         build: function (act, api) {
           part = "hook"; hookShown = false; showStage(true); paint();
           var pr = LX.Predict(act, { id: "a7-hook", q: "", title: false, fresh: true, answer: "none",
@@ -591,7 +591,7 @@
       LX.Boundary(H("div", { class: "lx-xcard" }, xhost), { title: "Where this toy holds",
         holds: ["one real-shaped day, repeated: the small hours stand for the next night;", "the plants run cheapest first, with no ramp limits;", "batteries are lossless and refill from the next day's otherwise spilled sun, at no cost and no CO₂;", "every device answers as forecast, and the counts and values are illustrative."],
         leaves: ["forecast errors and owners who opt out at the last minute;", "how a baseline is estimated, and its errors;", "the other feeders, and the wires' own losses."],
-        source: "Prairie Town is fictional; its day follows real Southwest Power Pool hourly patterns (EIA-930)." });
+        source: "Meridian Town is fictional; its day follows real Southwest Power Pool hourly patterns (EIA-930)." });
     }
 
     paint();

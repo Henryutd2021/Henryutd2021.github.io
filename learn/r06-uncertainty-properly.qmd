@@ -49,7 +49,7 @@ twitter-card: {"description": "Sort uncertainty types with interactive cards, ch
 <li><b>Done when:</b> the rubric's bar for Uncertainty: uncertainties classified; scenario or global sensitivity analysis; results as ranges.</li>
 </ol>
 <p class="lx-hint">About 30 minutes guided here, then about an hour on your own: sort your study's uncertainties, run one scenario or global sensitivity analysis, and write the result as a range for three readers.</p>
-<p class="lx-hint">The hour assumes your model already runs with its inputs ready; budget extra time to build one. No study yet? Plan Prairie Town's, adding two uncertainties this page leaves out.</p>
+<p class="lx-hint">The hour assumes your model already runs with its inputs ready; budget extra time to build one. No study yet? Plan Meridian Town's, adding two uncertainties this page leaves out.</p>
 </div>
 <div class="lx-interactive lx-cards" data-learn="r06-uncertainty-properly" data-src="../assets/learn/data/r06-uncertainty-properly.json ../assets/learn/data/town_year.json ../assets/learn/data/path.json">
 <div class="lx-fallback">
@@ -62,7 +62,7 @@ twitter-card: {"description": "Sort uncertainty types with interactive cards, ch
 <li><b>A choice, not an uncertainty:</b> a decision or value judgment the study informs. Compare the options; never sample them.</li>
 </ul>
 <!-- r06-task:start (written from the data file by the test's --write mode; do not edit) -->
-<p class="lx-eyebrow">The claim</p><p class="r6-claim">“Prairie Town's peak demand will reach 515 MW in 2035.”</p>
+<p class="lx-eyebrow">The claim</p><p class="r6-claim">“Meridian Town's peak demand will reach 515 MW in 2035.”</p>
 <p class="lx-hint">In this exercise the town accepts three car-uptake storylines but no odds for them, and no one can agree on a new customer's size or arrival. With other facts, a card could move pile.</p>
 <details class="lx-textalt r6-worked"><summary>How the single number is built</summary><div class="lx-scroll-x"><table class="lx-facts"><tbody><tr><th scope="row">Demand apart from cars, 2035</th><td>450 MW × 1.010<sup>10</sup> (growth 1.0% a year) × 1.00 (middle weather) = 497.1 MW</td></tr><tr><th scope="row">Cars added since 2025</th><td>15,000 − 2,000 = 13,000 (central uptake; the 2,000 of 2025 are already in the 450 MW)</td></tr><tr><th scope="row">Their charging in a day</th><td>13,000 × 10 kWh = 130 MWh, in the same pattern every day</td></tr><tr><th scope="row">Its busiest hour</th><td>14% of a day's charging, 19:00 to 20:00: 130 MWh × 0.14 = 18.2 MWh in one hour, 18.2 MW</td></tr><tr><th scope="row">Peaks added</th><td>497.1 + 18.2 = 515 MW, the study's single number</td></tr></tbody></table></div><p class="lx-hint">Middle inputs, central uptake. Adding the two peaks assumes they fall in the same hour; the model-form step tests that.</p></details>
 <details class="lx-textalt"><summary>Twelve uncertainties behind it, sorted, with reasons</summary><div class="lx-scroll-x"><table class="lx-facts"><thead><tr><th scope="col">Uncertainty</th><th scope="col">Pile</th><th scope="col">Why</th></tr></thead><tbody>
@@ -139,7 +139,7 @@ twitter-card: {"description": "Sort uncertainty types with interactive cards, ch
 <div class="lx-fallback">
 <!-- r06-exemplars:start (written from the data file by LX.Exemplars' staticHTML in the test's --write mode; do not edit) -->
 <div class="lx-ex-cols">
-<div class="lx-ex-ans weak"><p class="lx-eyebrow">Weak answer · Developing</p><p class="lx-ex-lines">Our model shows that Prairie Town's peak demand will reach 515 MW in 2035 [1]. We tested the sensitivity of the results and found them robust [2]. Electric cars add 18 MW to the peak [3]. Uncertainties remain, such as future policy [4].</p><ol class="lx-ex-static"><li value="1"><b>Falls short:</b> One number, to the megawatt, with “will”: no range and no conditions.</li><li value="2"><b>Falls short:</b> Which inputs, over what ranges? “Robust” is asserted, not shown.</li><li value="3"><b>Falls short:</b> Only if charging and the peak come in the same hour: a structural choice left unstated.</li><li value="4"><b>Falls short:</b> Not classified and not treated: which ones matter, and what was done about them?</li></ol></div>
+<div class="lx-ex-ans weak"><p class="lx-eyebrow">Weak answer · Developing</p><p class="lx-ex-lines">Our model shows that Meridian Town's peak demand will reach 515 MW in 2035 [1]. We tested the sensitivity of the results and found them robust [2]. Electric cars add 18 MW to the peak [3]. Uncertainties remain, such as future policy [4].</p><ol class="lx-ex-static"><li value="1"><b>Falls short:</b> One number, to the megawatt, with “will”: no range and no conditions.</li><li value="2"><b>Falls short:</b> Which inputs, over what ranges? “Robust” is asserted, not shown.</li><li value="3"><b>Falls short:</b> Only if charging and the peak come in the same hour: a structural choice left unstated.</li><li value="4"><b>Falls short:</b> Not classified and not treated: which ones matter, and what was done about them?</li></ol></div>
 <div class="lx-ex-ans good"><p class="lx-eyebrow">Strong answer · Proficient</p><p class="lx-ex-lines"><b>Varied:</b> growth (0.4–1.6% a year), a car's daily energy (7–13 kWh) and a weather multiplier on background demand (0.96–1.04), drawn independently with equal odds across each range, in 1,000 runs (seed 6) [1].
 <b>Scenarios:</b> slow, central and fast car uptake, with no odds attached [2].
 <b>Model form:</b> demand added hour by hour on 2025's pattern; adding peaks instead raises the central median by 10 MW [3].
@@ -251,7 +251,7 @@ twitter-card: {"description": "Sort uncertainty types with interactive cards, ch
 <thead><tr><th scope="col">Number or data</th><th scope="col">What it is</th><th scope="col">Source</th></tr></thead>
 <tbody>
 <tr><td class="n">2025 hourly demand</td><td>SPP's demand, every hour of 2025: the real pattern the model adds car charging to. Its highest hour began at 16:00 on 29 July 2025 (Central daylight time).</td><td class="s"><a href="https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/US48/US48">EIA-930, six-month files, SWPP</a> (Download Data → Six-Month Files) · accessed 2 November 2026</td></tr>
-<tr><td class="n">450 MW</td><td>Prairie Town's highest hour of 2025: the course's scale for the fictional town (lesson 0).</td><td class="s">The course's own convention</td></tr>
+<tr><td class="n">450 MW</td><td>Meridian Town's highest hour of 2025: the course's scale for the fictional town (lesson 0).</td><td class="s">The course's own convention</td></tr>
 <tr><td class="n">33 to 66%</td><td>The probability the IPCC's calibrated language gives “about as likely as not” (Table 1).</td><td class="s"><a href="https://www.ipcc.ch/site/assets/uploads/2017/08/AR5_Uncertainty_Guidance_Note.pdf">Mastrandrea et al. (2010)</a></td></tr>
 <tr><td class="n">42%</td><td>Highly cited papers in Saltelli et al.'s review that did not explore the space of inputs properly (abstract).</td><td class="s"><a href="https://doi.org/10.1016/j.envsoft.2019.01.012">Saltelli et al. (2019)</a></td></tr>
 </tbody>

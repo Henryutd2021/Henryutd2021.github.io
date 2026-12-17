@@ -1,11 +1,11 @@
-/* planengine.js — LX.townPlan: the planning engine of lessons 12 and 13, Prairie Town's capacity plan as a linear program
+/* planengine.js — LX.townPlan: the planning engine of lessons 12 and 13, Meridian Town's capacity plan as a linear program
    (first written for lesson 13, assets/learn/13-capstone.js). It is the one-region capacity-expansion LP that M3 and
    A22 can build on (one of the course's scale engines).
    Data a lesson passes in: assets/learn/data/13-capstone.json (technology costs with primary sources and dates, the
    default scenario, the representative-week rule), town_year.json (every hour of 2025 on the Southwest Power Pool grid,
    EIA-930, as shapes) and cf_targets.json (EIA 2025 capacity factors, used by LX.townProfile to size wind and solar).
 
-   The model (a linear program; Prairie Town is fictional, its costs are real and dated):
+   The model (a linear program; Meridian Town is fictional, its costs are real and dated):
      decisions   capacities: wind, solar, gas combined-cycle (cc), gas peaker (pk), nuclear (nuc) in MW; battery power
                  (bp, MW) and energy (be, MWh). Every hour: cc and peaker output, battery charge and discharge, unserved
                  demand (only when the reader's plan is fixed; the optimizer must serve all demand).

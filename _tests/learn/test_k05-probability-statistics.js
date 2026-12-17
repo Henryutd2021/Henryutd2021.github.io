@@ -71,7 +71,7 @@ const inJS = (s, msg) => ok(JS.indexOf(s) >= 0, "view states " + (msg || JSON.st
   });
   ["0.1", "0.9", "0.025", "0.975", "0.25", "0.75"].forEach(p => ok(pct(K.quantile(x, +p)) === pct(100 * fc.jan_apr.quantiles[p]), `data: percentile ${p} prints the same as lesson 4 (${pct(100 * fc.jan_apr.quantiles[p])})`));
   ok(near(S.mayDec[0], 8.03, 1e-6) && near(S.mayDec[1], 14.71, 1e-6) && Math.round(S.mayDec[0]) === 8 && Math.round(S.mayDec[1]) === 15, "data: May–December forecast 8–15% above demand");
-  ok(town.fleet.cc.mw === 150 && town.fleet.peaker.mw === 100, "data: Prairie Town's gas plants are 150 MW and 100 MW");
+  ok(town.fleet.cc.mw === 150 && town.fleet.peaker.mw === 100, "data: Meridian Town's gas plants are 150 MW and 100 MW");
 }
 
 // ---------------- statistics: identities and edge cases

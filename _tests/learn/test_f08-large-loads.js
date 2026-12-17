@@ -92,7 +92,7 @@ ok(near(H240, 240 * 8760 * 1000 / 10791) && M.roundK(H240) === 195000, "240 MW a
 ok(M.nearestTick(D.homes.ticks, H240) === 2 && D.homes.ticks[2] === 200000, "the guess's right mark is 200,000 (nearest on the tenfold scale)");
 for (let v = D.homes.drawMW.min; v <= D.homes.drawMW.max; v += D.homes.drawMW.step) {
   const line = M.homesLine(D, Y, v), h = M.homes(v, 8760, 10791);
-  ok(line.indexOf("about **" + M.fmtN(M.roundK(h)) + "**") >= 0 && line.indexOf(M.pct(v * 8760 / Y.energy) + " of what Prairie Town uses") >= 0, "homes line true at " + v + " MW");
+  ok(line.indexOf("about **" + M.fmtN(M.roundK(h)) + "**") >= 0 && line.indexOf(M.pct(v * 8760 / Y.energy) + " of what Meridian Town uses") >= 0, "homes line true at " + v + " MW");
   const ch = M.homesChain(D, Y, v);
   ok(ch[2].v === M.fmtN(v * 8760) + " MWh" && ch[4].v === "about " + M.fmtN(M.roundK(h)), "homes chain true at " + v + " MW");
 }
@@ -136,10 +136,10 @@ has("adds 240 MW in every hour, so the town's busiest hour on 29 July 2025 rises
 has("about 474 GW in June 2026, 5.2 times its record peak", "myth 2");
 has("That is 2,000 job-years", "myth 3");
 has("120 MW × 8,760 h = 1,051,200 MWh, ÷ 10.791 MWh a home = 97,415", "question 1"); ok(Math.round(M.homes(120, 8760, 10791)) === 97415 && 120 * 8760 === 1051200, "question 1 arithmetic");
-has("216 + 240 = 456 MW", "question 2"); has("At 03:00 on 17 April 2025, Prairie Town draws 216 MW", "question 2: the hour");
+has("216 + 240 = 456 MW", "question 2"); has("At 03:00 on 17 April 2025, Meridian Town draws 216 MW", "question 2: the hour");
 has("474,000 ÷ 91,134 = 5.2", "question 3");
 has("$12M: 800 × 1.5% = 12", "question 4");
-has("here, a steady 240 MW against Prairie Town's busiest hour of 450 MW", "ideas: sizes");
+has("here, a steady 240 MW against Meridian Town's busiest hour of 450 MW", "ideas: sizes");
 has("240 MW all year is as much electricity as about 195,000 average U.S. homes buy in a year", "ideas: homes");
 has("ERCOT's requests to connect were 5.2 times its record peak in 2026", "ideas: requests");
 has("if the computers average 200 MW over a year and the annual PUE is 1.2, the whole campus averages 200 × 1.2 = 240 MW. Its busiest hour can be higher.", "Go deeper: PUE example, an annual average");

@@ -22,7 +22,7 @@ async function load() {
   const E2 = require(L("components/engine-e2.js"));
   const PR = require(L("components/profiles.js"));
   const J = p => JSON.parse(fs.readFileSync(L("data/" + p), "utf8"));
-  const cfg = J("e2-plains-grid.json");
+  const cfg = J("e2-meridian-grid.json");
   const D = { y2025: J("town_year.json"), y2024: J("m03-capacity-expansion-2024.json"), targets: J("cf_targets.json") };
   const P = E2.prepare(cfg, D, PR.townProfile);
   const SS = require(L("components/sharestate.js"));

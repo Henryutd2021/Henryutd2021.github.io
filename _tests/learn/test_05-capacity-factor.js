@@ -37,7 +37,7 @@ const KEYS = ["nuclear", "wind", "solar"];
   });
   ok(D.year.monthDays.reduce((a, b) => a + b) * 24 === H && year.demand.length === H, "2025: 365 days, 8,760 hours in the year file");
   ok(year.start_utc === "2025-01-01T07:00:00" && D.year.utcOffsetHours === -6, "year file index 0 = 00:00-01:00 Central standard time on 1 January");
-  ok(D.apply.mw === town.fleet.wind.mw, "step 8 uses Prairie Town's wind farm size from town.json");
+  ok(D.apply.mw === town.fleet.wind.mw, "step 8 uses Meridian Town's wind farm size from town.json");
 }
 
 // ---------------- profiles: the data rule (rescaled shapes, clipped at the size, annual CF = target)

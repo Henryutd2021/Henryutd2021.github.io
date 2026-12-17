@@ -23,7 +23,7 @@ function svg() {
   const peak = Math.max(...ex.hours.map(r => r.demand)), pkH = ex.hours.filter(r => r.pk > 0).map(r => r.t);
   const out = [];
   out.push(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="lx-static-title">`);
-  out.push(`<title id="lx-static-title">Prairie Town's day under the cheapest-first rule: hourly supply stacked by plant, with demand as a dashed line. ` +
+  out.push(`<title id="lx-static-title">Meridian Town's day under the cheapest-first rule: hourly supply stacked by plant, with demand as a dashed line. ` +
            `Demand peaks at ${peak} MW; the peaker runs at ${pkH.map(t => (t < 10 ? "0" : "") + t + ":00").join(" and ")}.</title>`);
   out.push("<g>" + [0, 100, 200, 300, 400].map(v => `<line x1="${Mg.l}" x2="${Mg.l + pw}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--lx-line)"/>` +
            `<text x="${Mg.l - 6}" y="${f(y(v) + 4)}" text-anchor="end" font-size="13" fill="var(--lx-ink-3)">${v}</text>`).join("") +

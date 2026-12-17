@@ -123,12 +123,12 @@ ok(NP.autoLabel(netO, { id: "x", from: "R", to: "T", labelAt: [1, 2, "end"] }).j
 const ref = M1.reference;
 const st = { h: { price: ref.price, flow: ref.flow, full: { RT: true, RG: false, GT: false } }, lim: { RT: ref.limit, RG: 200, GT: 200 } };
 const d = NP.describe(netO, st);
-ok(d.buses[0] === "Prairie Town: $80 per MWh (all the demand and the nuclear plant)" && d.buses[1] === "Wind Ridge: $0 per MWh (wind farm and solar farm)" &&
+ok(d.buses[0] === "Meridian Town: $80 per MWh (all the demand and the nuclear plant)" && d.buses[1] === "Wind Ridge: $0 per MWh (wind farm and solar farm)" &&
    d.buses[2] === "Gas Hub: $40 per MWh (gas combined-cycle plant and gas peaker)", "network: text version of the buses (M1's 110 MW noon case)");
 ok(d.lines[0] === "Ridge–Town: 110 MW from Ridge to Town, limit 110 MW (full)" && d.lines[1] === "Ridge–Gas Hub: 9 MW from Ridge to Gas Hub, limit 200 MW" &&
    d.lines[2] === "Gas Hub–Town: 101 MW from Gas Hub to Town, limit 200 MW", "network: text version of the lines, with limits and the full line");
 const dT = NP.describe(netO, { transfer: { RT: 60, RG: 30, GT: -30 }, lim: { RT: 200 } });
-ok(dT.lines[0] === "Ridge–Town: 60 MW from Ridge to Town" && dT.lines[2] === "Gas Hub–Town: 30 MW from Town to Gas Hub" && dT.buses[0] === "Prairie Town (all the demand and the nuclear plant)",
+ok(dT.lines[0] === "Ridge–Town: 60 MW from Ridge to Town" && dT.lines[2] === "Gas Hub–Town: 30 MW from Town to Gas Hub" && dT.buses[0] === "Meridian Town (all the demand and the nuclear plant)",
    "network: a transfer shows flows without limits, negative flows the other way, no prices");
 ok(NP.describe(netO, {}).lines.every(s => /no flow shown$/.test(s)), "network: no hour, no flows");
 
@@ -267,7 +267,7 @@ ok(NP.describe(netO, {}).lines.every(s => /no flow shown$/.test(s)), "network: n
   ok(host.querySelectorAll("line").length === 3 && host.querySelectorAll("path").length === 0, "network: three lines, no arrows before a flow");
   net.set({ h: st.h, lim: st.lim, sel: "T" });
   const b2 = host.querySelectorAll("g.bus");
-  ok(b2[0].getAttribute("aria-label") === "Prairie Town, price $80 per MWh" && b2[0].getAttribute("aria-pressed") === "true" && b2[0].classList.contains("sel"), "network: price in the spoken name; the selected bus is pressed");
+  ok(b2[0].getAttribute("aria-label") === "Meridian Town, price $80 per MWh" && b2[0].getAttribute("aria-pressed") === "true" && b2[0].classList.contains("sel"), "network: price in the spoken name; the selected bus is pressed");
   ok(host.querySelectorAll("path").length === 3 && host.querySelectorAll("text").filter(t => t.textContent === "full").length === 1 &&
      host.querySelectorAll("text").some(t => t.textContent === "110 / 110 MW"), "network: arrows for flows, the full line marked, flow / limit labels");
   ok(host.querySelectorAll("li").map(li => li.textContent).join("|") === d.buses.concat(d.lines).join("|"), "network: the text version is describe()'s sentences");

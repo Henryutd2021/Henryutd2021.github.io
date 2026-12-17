@@ -7,7 +7,7 @@
 // that appear once a lesson is live).
 //
 // Model (closed form; no optimization):
-//   the town      demand_t = shape_t / 1000 x 450 MW (Prairie Town's highest hour of 2025 is 450 MW, as in lessons 0 and
+//   the town      demand_t = shape_t / 1000 x 450 MW (Meridian Town's highest hour of 2025 is 450 MW, as in lessons 0 and
 //                 2); a day's hours in whole MW, the year's 8,760 hours unrounded. Hour h means h:00 to h+1:00.
 //   the campus    illustrative: a 300 MW contract (the most it may draw) and a steady 240 MW in every hour of the year
 //                 (80% of the contract). Flat by assumption: real campuses vary a little with cooling and workload.
@@ -99,7 +99,7 @@
   }
   function homesLine(D, Y, drawMW) {
     var h = homes(drawMW, Y.n, D.home_year.value);
-    return fmtN(drawMW) + " MW all year is as much electricity as about **" + fmtN(roundK(h)) + "** average U.S. homes buy in a year, and " + pct(drawMW * Y.n / Y.energy) + " of what Prairie Town uses.";
+    return fmtN(drawMW) + " MW all year is as much electricity as about **" + fmtN(roundK(h)) + "** average U.S. homes buy in a year, and " + pct(drawMW * Y.n / Y.energy) + " of what Meridian Town uses.";
   }
   var HOMES_WHATIF = "A what-if for this step only: the next steps keep the campus at its steady 240 MW.";
   var HOMES_NOTE = "This compares a year's energy, not the power in any one hour.";
@@ -148,7 +148,7 @@
     var a = day(D, days, "summer"), b = day(D, days, "spring"), Y = yearStats(D, year), c = D.campus;
     var row = function (s) { return "<tr><td>" + s.label + "</td><td>" + s.peak + " MW</td><td>" + s.min + " MW</td><td>" + s.newPeak + " MW and " + s.newMin + " MW</td><td>" + pct(s.share) + "</td></tr>"; };
     var h = homes(c.drawMW, Y.n, D.home_year.value);
-    return "<p class=\"lx-eyebrow\">The idea in one table: a " + c.contractMW + " MW data center joins Prairie Town (illustrative)</p>" +
+    return "<p class=\"lx-eyebrow\">The idea in one table: a " + c.contractMW + " MW data center joins Meridian Town (illustrative)</p>" +
       "<p class=\"lx-hint\">The town's demand on two real-shape days, and with the campus's steady " + c.drawMW + " MW (this lesson's assumption) added to every hour.</p>" +
       "<div class=\"lx-scroll-x\"><table class=\"lx-mini-table f8-fbt\">" +
       "<thead><tr><th scope=\"col\">Day</th><th scope=\"col\">Town's busiest hour</th><th scope=\"col\">Town's quietest hour</th><th scope=\"col\">With the campus: busiest and quietest</th><th scope=\"col\">Campus share of the day</th></tr></thead>" +
@@ -206,15 +206,15 @@
         lines: [{ values: s.mw, step: 1, color: TOWN, width: 2.6, area: 0.14 }].concat(on ? [{ values: s.tot, step: 1, color: CAMPUS, width: 2 }] : []),
         // with the campus on, the record line runs through its band: its words move to the legend (the course's contrast rule)
         refs: [on ? { y: D.town.peakMW, dash: "5 4", color: "var(--lx-ink-3)" } : { y: D.town.peakMW, label: "Town's 2025 record, " + D.town.peakMW + " MW", labelN: D.town.peakMW + " MW", dash: "5 4", color: "var(--lx-ink-3)" }],
-        legend: [{ label: "Prairie Town's demand on " + s.label + " (real SPP shape, scaled)", color: TOWN }].concat(on ? [{ label: "The campus: " + D.campus.drawMW + " MW in every hour (illustrative)", color: CAMPUS },
+        legend: [{ label: "Meridian Town's demand on " + s.label + " (real SPP shape, scaled)", color: TOWN }].concat(on ? [{ label: "The campus: " + D.campus.drawMW + " MW in every hour (illustrative)", color: CAMPUS },
                  { label: "The town's 2025 record, " + D.town.peakMW + " MW", color: "var(--lx-ink-3)", dash: "5 4" }] : []),
-        aria: "Prairie Town's demand on " + s.label + ", hour by hour: from " + s.min + " to " + s.peak + " MW" + (on ? "; with the campus, from " + s.newMin + " to " + s.newPeak + " MW" : "") + ".",
+        aria: "Meridian Town's demand on " + s.label + ", hour by hour: from " + s.min + " to " + s.peak + " MW" + (on ? "; with the campus, from " + s.newMin + " to " + s.newPeak + " MW" : "") + ".",
         text: { head: ["Hour", "Town (MW)"].concat(on ? ["With the campus (MW)"] : []), rows: s.mw.map(function (v, t) { return [span(t), String(v)].concat(on ? [String(s.tot[t])] : []); }) }
       });
     }
 
     var steps = [
-      { text: "A company asks to connect a 300 MW [[data-center|data center]] in Prairie Town; here is the town's busiest day of 2025. When would the campus add the most to the town's demand?",
+      { text: "A company asks to connect a 300 MW [[data-center|data center]] in Meridian Town; here is the town's busiest day of 2025. When would the campus add the most to the town's demand?",
         build: function (act, api) {
           var s = DAY.summer, Pl = LX.Plot(H("div", null, act), { text: "Text version of the chart", legend: true });
           var ro = H("div", { class: "lx-readouts", "aria-live": "polite" }, act);
@@ -275,7 +275,7 @@
           act.appendChild(res);
           demo[2] = function () { var b = act.querySelector(".lx-guess .lx-btn"); if (b) b.click(); };
         } },
-      { text: "Now the whole year: Prairie Town's 8,760 hours of 2025, sorted from busiest to quietest, its [[load-duration-curve|load-duration curve]]. Add the campus and watch the quiet hours.",
+      { text: "Now the whole year: Meridian Town's 8,760 hours of 2025, sorted from busiest to quietest, its [[load-duration-curve|load-duration curve]]. Add the campus and watch the quiet hours.",
         build: function (act, api) {
           var on = false, Pl = LX.Plot(H("div", null, act), { text: "Text version of the chart", legend: true });
           var tg = LX.Toggle(H("div", { class: "lx-toggles", role: "group", "aria-label": "Add the campus" }, act), { label: "Add the campus", on: false, onChange: function (v) { on = v; paint(); } });
@@ -289,7 +289,7 @@
               lines: [{ pts: pts(Y.sorted, 0), color: TOWN, width: 2.6, area: 0.14 }].concat(on ? [{ pts: pts(Y.sorted, D.campus.drawMW), color: CAMPUS, width: 2.6 }] : []),
               refs: [{ y: D.town.peakMW, label: "Old record, " + D.town.peakMW + " MW", labelN: D.town.peakMW + " MW", dash: "5 4", color: "var(--lx-ink-3)" }],
               legend: [{ label: "The town alone", color: TOWN }].concat(on ? [{ label: "With the campus's " + D.campus.drawMW + " MW", color: CAMPUS }] : []),
-              aria: "Prairie Town's 8,760 hours of 2025 sorted from busiest to quietest: " + fmtN(Y.peak) + " to " + fmtN(Y.min) + " MW" + (on ? "; with the campus " + fmtN(Y.withPeak) + " to " + fmtN(Y.withMin) + " MW" : "") + ".",
+              aria: "Meridian Town's 8,760 hours of 2025 sorted from busiest to quietest: " + fmtN(Y.peak) + " to " + fmtN(Y.min) + " MW" + (on ? "; with the campus " + fmtN(Y.withPeak) + " to " + fmtN(Y.withMin) + " MW" : "") + ".",
               text: { head: ["Hours at or above", "Town (MW)"].concat(on ? ["With the campus (MW)"] : []), rows: [1, 876, 2190, 4380, 6570, 8760].map(function (k) { return [fmtN(k), fmtN(Y.sorted[k - 1])].concat(on ? [fmtN(Y.sorted[k - 1] + D.campus.drawMW)] : []); }) }
             });
             chips(ro, [["Hours above " + D.town.peakMW + " MW", fmtN(on ? Y.above : Y.aboveTown), on ? "warn" : ""], ["Quietest hour", fmtN(on ? Y.withMin : Y.min) + " MW"], ["Load factor", pct(on ? Y.withLf : Y.lf)]]);
@@ -406,7 +406,7 @@
           { key: "homes", name: "Households and businesses", note: "the ratepayers", cells: { dec: { v: "part", t: "comment at hearings" }, pay: { v: "part", t: "whatever the tariff does not charge the campus" }, ben: { v: "part", t: "only if the campus pays more than the costs it causes" } } },
           { key: "local", name: "Local government", cells: { dec: { v: "yes", t: "zoning, permits and any tax deal" }, pay: { v: "part", t: "possibly: roads, water and services the campus needs" }, ben: { v: "part", t: "tax receipts; the net gain depends on local costs" } } },
           { key: "nbr", name: "Neighbors", cells: { dec: { v: "part", t: "comment at hearings" }, pay: { v: "part", t: "noise, land and water" }, ben: { v: "part", t: "jobs and local spending" } } }],
-        note: "Illustrative roles for Prairie Town; real arrangements vary by state and utility." });
+        note: "Illustrative roles for Meridian Town; real arrangements vary by state and utility." });
       LX.CausalChain(H("div", { class: "lx-xcard" }, xhost), {
         title: "Cause and effect: one campus connects",
         links: [{ title: "A company asks", text: "Its contract is the most it may draw.", value: D.campus.contractMW + " MW contract" },
@@ -415,11 +415,11 @@
                 { title: "The record moves", text: "Every hour rises by " + D.campus.drawMW + " MW, the quiet night hours included.", value: s.peak + " → " + s.newPeak + " MW" },
                 { title: "Check supply and wires", text: "Planners check whether existing supply and wires can serve the added load; upgrades may be needed.", value: fmtN(Y.above) + " h above the old record" },
                 { title: "Who pays", text: "The tariff decides how much falls on the campus and how much on others.", value: "set by the tariff (A4)" }],
-        note: "Prairie Town's numbers, illustrative. A real grid adds a campus to many other changes at once." });
+        note: "Meridian Town's numbers, illustrative. A real grid adds a campus to many other changes at once." });
       LX.CompareTable(H("div", { class: "lx-xcard" }, xhost), {
         title: "The town and the campus, side by side", text: true,
         columns: [{ key: "name", label: "Load", main: true }, { key: "size", label: "Busiest hour" }, { key: "avg", label: "Average" }, { key: "lf", label: "Load factor" }, { key: "shape", label: "Shape" }, { key: "flex", label: "Can it shift?" }],
-        rows: [{ key: "town", color: TOWN, name: "Prairie Town (all customers)", size: fmtN(Y.peak) + " MW", avg: fmtN(Y.avg) + " MW", lf: pct(Y.lf), shape: "follows heat, cold and the time of day", flex: "some loads can (A7)" },
+        rows: [{ key: "town", color: TOWN, name: "Meridian Town (all customers)", size: fmtN(Y.peak) + " MW", avg: fmtN(Y.avg) + " MW", lf: pct(Y.lf), shape: "follows heat, cold and the time of day", flex: "some loads can (A7)" },
                { key: "campus", color: CAMPUS, name: "The campus", size: D.campus.drawMW + " MW (contract " + D.campus.contractMW + " MW)", avg: D.campus.drawMW + " MW", lf: "100% in this lesson (flat)", shape: "steady around the clock", flex: "some computing work can wait; how much depends on the business" }],
         caption: "2025 hours for the town (real shapes, scaled); the campus is illustrative." });
     }

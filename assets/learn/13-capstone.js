@@ -1,4 +1,4 @@
-// 13-capstone.js — Lesson 13, "What should Prairie Town build? Plan its power system" (play-first capstone).
+// 13-capstone.js — Lesson 13, "What should Meridian Town build? Plan its power system" (play-first capstone).
 // Its planning engine (LX.townPlan: the model, the representative weeks, the LP builders and the page kit that lessons
 // 12 and 13 share) is the component assets/learn/components/planengine.js, bundled into learn.js; this file is the game.
 //
@@ -6,7 +6,7 @@
 // representative-week rule), town_year.json (every hour of 2025 on the Southwest Power Pool grid, EIA-930, as shapes) and
 // cf_targets.json (EIA 2025 capacity factors, used by LX.townProfile to size wind and solar output).
 //
-// The model (in components/planengine.js; a linear program; Prairie Town is fictional, its costs are real and dated):
+// The model (in components/planengine.js; a linear program; Meridian Town is fictional, its costs are real and dated):
 //   decisions   capacities: wind, solar, gas combined-cycle (cc), gas peaker (pk), nuclear (nuc) in MW; battery power
 //               (bp, MW) and energy (be, MWh). Every hour: cc and peaker output, battery charge and discharge, unserved
 //               demand (only when the reader's plan is fixed; the optimizer must serve all demand).

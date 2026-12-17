@@ -1,5 +1,5 @@
 {
-  "about": "Lesson 10 (T10, 10-write-it-down). Prairie Town is fictional; its plants, costs, CO2 rates and the CO2 cap are illustrative. The hour is 19:00 of lesson 0's real day (3 September 2025, SPP shapes from EIA-930 in town_year.json), cut and rounded exactly as lesson 0 does; the gas the hour needs (demand minus nuclear, wind and sun) comes out of that day, not from this file.",
+  "about": "Lesson 10 (T10, 10-write-it-down). Meridian Town is fictional; its plants, costs, CO2 rates and the CO2 cap are illustrative. The hour is 19:00 of lesson 0's real day (3 September 2025, SPP shapes from EIA-930 in town_year.json), cut and rounded exactly as lesson 0 does; the gas the hour needs (demand minus nuclear, wind and sun) comes out of that day, not from this file.",
   "built": "2026-11-02",
   "hour": 19,
   "cap": 100,

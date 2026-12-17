@@ -3,7 +3,7 @@
 //
 // Data: assets/learn/data/f11-air-climate-people.json (the fuels' IPCC defaults, the methane GWP and the leak studies, the
 // AP-42 emission factors and controls, the spreading toy, EPA's benefit-per-ton values, WHO's figures, the burden lines
-// and their sources), prairie-city.json (Prairie City's five household groups: incomes and home energy spending; never
+// and their sources), meridian-city.json (Meridian City's five household groups: incomes and home energy spending; never
 // retyped) and path.json (lesson links that appear once a lesson is live).
 //
 // Model (closed form; no optimization):
@@ -23,7 +23,7 @@
 //                 with an illustrative reach L = 300 km; nothing is said about distances below r0
 //   health        $ = sum over pollutants of kg / 907.18474 kg per short ton x EPA's 2025 benefit per ton for power
 //                 plants (2019 dollars, 2% discount rate): an estimate, PM2.5-related harm only
-//   burden        Prairie City's household groups (prairie-city.json): burden = home energy spending / income; a reader's
+//   burden        Meridian City's household groups (meridian-city.json): burden = home energy spending / income; a reader's
 //                 income falls in the group whose band holds it (lower edge in, upper edge out) and takes that group's
 //                 average spending (a what-if household, so spending jumps at a group's edge); a group's own burden is
 //                 its representative household's: the group's average spending / its average income, not an average
@@ -88,7 +88,7 @@
   function perPerson(D, r) { var S = D.spread; return S.r0km / r * Math.exp(-(r - S.r0km) / S.reachKm); }
   function within(D, r) { var S = D.spread; return 1 - Math.exp(-(r - S.r0km) / S.reachKm); }
 
-  // Prairie City's groups (prairie-city.json, read as given), and a reader's income
+  // Meridian City's groups (meridian-city.json, read as given), and a reader's income
   function groups(PC) {
     return PC.groups.map(function (g) {
       return { key: g.key, label: g.label, households: g.households, income: g.income, lo: g.incomeRange[0], hi: g.incomeRange[1],
@@ -196,9 +196,9 @@
   };
   function groupsSaw(D, G) {
     var a = above(G, D.burden.high);
-    return "**" + fmtN(a.households) + "** of Prairie City's " + fmtN(a.total) + " households (" + pct(a.share) + ") are in groups whose representative burden is above 6%. Group figures can hide households above the line in the other groups.";
+    return "**" + fmtN(a.households) + "** of Meridian City's " + fmtN(a.total) + " households (" + pct(a.share) + ") are in groups whose representative burden is above 6%. Group figures can hide households above the line in the other groups.";
   }
-  var FICTION = "Prairie City is fictional; its numbers are illustrative.";
+  var FICTION = "Meridian City is fictional; its numbers are illustrative.";
   // the explain layer's "your experiment" table: every row from the reader's settings
   function experimentRows(D, G, S) {
     var t = tonne(fuel(D, S.fuel), D), m = methane(D, S.leak), p = pollutants(D, S.fuel, S.controls), h = health(D, p), b = burdenAt(G, S.income), nm = fuel(D, S.fuel).name;
@@ -250,7 +250,7 @@
   function bold(t) { return LX.rich(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
   LX.mount("air-climate-people", function (live, data, root) {
-    var D = data[KEY], PC = data.prairie_city, P = data.path, G = groups(PC), FUEL = {};
+    var D = data[KEY], PC = data.meridian_city, P = data.path, G = groups(PC), FUEL = {};
     D.fuels.forEach(function (f) { FUEL[f.key] = f; });
     var S = { fuel: "coal", per: "tonne", leak: D.methane.leak.start, controls: false, r: 100, income: D.burden.income.start, motor: false };
     var saved = LX.store.get("f11");
@@ -422,7 +422,7 @@
           paint(); api.done();
           demo[6] = function () { sl.set(20000, true); };
         } },
-      { text: "Prairie City's households fall in five income groups, by their share of [[area-median-income|area median income]]. Each group's burden here is its average spending divided by its average income.",
+      { text: "Meridian City's households fall in five income groups, by their share of [[area-median-income|area median income]]. Each group's burden here is its average spending divided by its average income.",
         build: function (act, api) {
           var pr = LX.Predict(act, { id: "f11-groups", q: HOWMANY.q, answer: HOWMANY.answer, options: HOWMANY.options, feedback: HOWMANY.feedback, onPick: function () { show(); } });
           var res = H("div", { class: "f11-res" }, act); res.hidden = true;
@@ -484,7 +484,7 @@
                 { title: "Health", text: "EPA turns expected early deaths and illness into dollars: an estimate.", value: "about " + money(Math.round(hc.total / 10) * 10) + " a tonne" }],
         note: "Controls in the exhaust catch much of the SO₂ and particles (step 4). EPA's 2025 power-plant values." });
       LX.CausalChain(H("div", { class: "lx-xcard" }, xhost), {
-        title: "Path 3, bills: Prairie City's lowest-income group",
+        title: "Path 3, bills: Meridian City's lowest-income group",
         links: [{ title: "Home energy bills", text: "Fuel and plant costs reach homes as bills.", value: money(G[0].spend) + " a year" },
                 { title: "Income", text: "The group's average income sets what that bill weighs.", value: money(G[0].income) + " a year" },
                 { title: "Energy burden", text: "Spending divided by income: the poorest groups pay the largest share.", value: pct(G[0].burden, 1) }],

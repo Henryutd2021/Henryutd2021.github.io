@@ -73,7 +73,7 @@
   "blindspot": {
     "day": "summer_peak",
     "dateLabel": "29 July 2025",
-    "about": "Prairie Town's summer peak-demand day: the 2025 summer day with the highest hourly demand on the Southwest Power Pool grid (town_days.json, from EIA-930). Demand = shape x 450 MW (lesson 0's scale), wind = shape x 150 MW, solar = shape x farm size, each rounded to whole MW. Each hour, one more MWh saves the running cost of the most expensive plant still needed (town.json, illustrative): $0 if wind and sun are already being spilled, $40 if the combined-cycle plant is the last one running, $100 if the peaker is. A plant's value per MWh is the output-weighted average of those hourly values (a marginal value, not the total cost a whole farm avoids); its output counts all MWh it could make, spilled or used.",
+    "about": "Meridian Town's summer peak-demand day: the 2025 summer day with the highest hourly demand on the Southwest Power Pool grid (town_days.json, from EIA-930). Demand = shape x 450 MW (lesson 0's scale), wind = shape x 150 MW, solar = shape x farm size, each rounded to whole MW. Each hour, one more MWh saves the running cost of the most expensive plant still needed (town.json, illustrative): $0 if wind and sun are already being spilled, $40 if the combined-cycle plant is the last one running, $100 if the peaker is. A plant's value per MWh is the output-weighted average of those hourly values (a marginal value, not the total cost a whole farm avoids); its output counts all MWh it could make, spilled or used.",
     "demandPeakMW": 450,
     "solarMW": 200,
     "solarMax": 600,

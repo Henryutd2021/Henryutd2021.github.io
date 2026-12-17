@@ -2,7 +2,7 @@
    (whose page script is assets/learn/a05-adequacy.js) and lesson A9 (hazards), which runs the same simulator with its
    hazards as multipliers (o.mod). Pure: no DOM; the page passes the data in.
    Data the pages load and pass in: town_year.json (SPP's 2025 hourly shapes, EIA-930), m03-capacity-expansion-2024.json
-   (SPP's 2024 shapes), cf_targets.json (EIA's 2025 capacity factors) and a05-adequacy.json (the Plains Grid, its units,
+   (SPP's 2024 shapes), cf_targets.json (EIA's 2025 capacity factors) and a05-adequacy.json (the Meridian Grid, its units,
    the resources added, the seeded simulation). Each page keeps its own text, drill and view (A5: drillItem, blocksText,
    mixText). Node: require("assets/learn/components/adequacy.js"); tests: _tests/learn/test_a05-adequacy.js,
    test_a09-hazards.js (every number), test_components_w4_int.js (the shared component in the bundle).

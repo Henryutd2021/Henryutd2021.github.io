@@ -1,9 +1,9 @@
 // m02-unit-commitment.js — M2, "On or off? Unit commitment as a mixed-integer program" (model lab).
 //
 // Data: assets/learn/data/m02-unit-commitment.json: 29 July 2025, the 2025 summer day with the highest hourly demand on the
-// Southwest Power Pool grid (EIA-930 shapes from town_days.json), scaled to Prairie Town exactly as lesson 0 scales its
+// Southwest Power Pool grid (EIA-930 shapes from town_days.json), scaled to Meridian Town exactly as lesson 0 scales its
 // day (grid-operator.js prepare(): wind and solar = shape x farm size, demand = shape x 450 MW rounded so that the need
-// left for gas is a multiple of 5 MW). Prairie Town's fleet is lesson 0's; the switching data (minimum outputs, no-load
+// left for gas is a multiple of 5 MW). Meridian Town's fleet is lesson 0's; the switching data (minimum outputs, no-load
 // and start-up costs, minimum run and down times) and the $3,000/MWh unserved-energy penalty are illustrative.
 //
 // The model (one bus, 24 hours; the page solves it with HiGHS in a Web Worker through LX.solver):
@@ -652,7 +652,7 @@
 
     var steps = [
       // 1 M1's model on a harder day
-      { text: "Prairie Town on " + D.day.label + ", the summer peak: demand reaches " + Math.max.apply(null, D.day.demand) + " MW. Solve M1's [[linear-program|dispatch model]] for the day. Who covers the evening?",
+      { text: "Meridian Town on " + D.day.label + ", the summer peak: demand reaches " + Math.max.apply(null, D.day.demand) + " MW. Solve M1's [[linear-program|dispatch model]] for the day. Who covers the evening?",
         build: function (act, api) {
           var row = E("div", { class: "m2-row" }, act);
           var go = E("button", { type: "button", class: "lx-btn small", html: LX.icon("play") + "Solve the day" }, row), st = status(row);
@@ -1143,7 +1143,7 @@
         V: { name: "V", label: "unserved-energy penalty", unit: "$/MWh", words: "A large illustrative cost of demand left unserved, so a shortage of supply never leaves a node of the tree without a plan. Switches that break a run or down time still can.", you: money(D.penalty) + " per MWh, as in lesson 11", code: "shed: { cost: " + D.penalty + " }" },
         s: { name: "s_t", label: "unserved demand", unit: "MW", words: "Demand left unserved in hour t.", you: "0 in the best plan; " + R.tree.firstOff.shed + " MWh in the node 'peaker off at " + hh(R.tree.first.t) + "'", code: '{ name: "shed_19" }' },
         r: { name: "r_t", label: "wind and solar used", unit: "MW", words: "Wind and solar used, at most what the weather gives; the rest is spilled.", code: "ub: wind[t] + solar[t]" },
-        d: { name: "d_t", label: "demand", unit: "MW", words: "Prairie Town's demand in hour t, from the real shape of " + D.day.label + ".", you: "Peak " + Math.max.apply(null, D.day.demand) + " MW", code: "eq: demand[t]" },
+        d: { name: "d_t", label: "demand", unit: "MW", words: "Meridian Town's demand in hour t, from the real shape of " + D.day.label + ".", you: "Peak " + Math.max.apply(null, D.day.demand) + " MW", code: "eq: demand[t]" },
         Pmin: { name: "P̲_g", label: "minimum output", unit: "MW", words: "The lowest steady output when on.", you: "Peaker " + F.pk.min + " MW, CC " + F.cc.min + " MW (illustrative)", code: "min_pk: p - " + F.pk.min + " u >= 0" },
         Pmax: { name: "P̄_g", label: "size", unit: "MW", words: "The most a plant can make.", you: "Peaker " + F.pk.mw + " MW, CC " + F.cc.mw + " MW", code: "max_pk: p - " + F.pk.mw + " u <= 0" },
         tau: { name: "τ", label: "an hour in the sum", unit: "hour", words: "Each hour summed over: the last UT hours up to hour t, but never before the day's first hour (0).", you: "Peaker at " + hh(R.focus) + ": τ = " + (R.focus - F.pk.up + 1) + " to " + R.focus, code: "for s in range(max(0, t - UT + 1), t + 1)" },

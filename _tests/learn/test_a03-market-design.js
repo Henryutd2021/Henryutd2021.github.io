@@ -270,11 +270,11 @@ const WJ0 = () => JSON.stringify(D.world);
     ok(/^Midday: wind and sun exceed demand, so a credit-backed offer sets −\$25\.00\. Evening: only 401 MW spare/.test(saw()), "stub: step 1: " + saw().slice(0, 80));
     demo.cards.go(1); btns(/Clear the year/)[0].click();
     ok(/^155 scarcity hours reach up to \$4,665\/MWh, while 111 hours go negative/.test(saw()) && /Here the offer cap also caps the clearing price, a simplification/.test(card().textContent), "stub: step 2: " + saw().slice(0, 80));
-    demo.cards.go(2); const raise = () => card().querySelectorAll("button").filter(b => /^Raise Solar on the Plains market/.test(b.getAttribute("aria-label") || ""))[0];
+    demo.cards.go(2); const raise = () => card().querySelectorAll("button").filter(b => /^Raise Solar on the Meridian market/.test(b.getAttribute("aria-label") || ""))[0];
     for (let i = 0; i < 4; i++) raise().click();
     ok(/^From 1,200 to 2,800 MW of solar/.test(saw()) && /The next steps go back to the default 1,200 MW of solar/.test(card().textContent), "stub: step 3 at 2,800 MW, and it says the next steps use the default: " + saw().slice(0, 50));
     // lowered again after the target, the message describes what the slider now shows
-    const lower = () => card().querySelectorAll("button").filter(b => /^Lower Solar on the Plains market/.test(b.getAttribute("aria-label") || ""))[0];
+    const lower = () => card().querySelectorAll("button").filter(b => /^Lower Solar on the Meridian market/.test(b.getAttribute("aria-label") || ""))[0];
     for (let i = 0; i < 7; i++) lower().click();
     ok(/^With no solar there is no capture price/.test(saw()) && !/\$7\.38/.test(saw()) && /Capture ratio \(capture price ÷ average\)/.test(card().textContent), "stub: step 3 lowered to 0 MW no longer reports 2,800 MW's numbers: " + saw().slice(0, 60));
     for (let i = 0; i < 7; i++) raise().click();

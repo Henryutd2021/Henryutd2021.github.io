@@ -111,14 +111,14 @@ W.items.forEach(it => {
 });
 ok(W.spanText === "220 trillion" && near(W.span, 4.2e15 / 19, 1e3), "ladder: phone charge to U.S. year is about 220 trillion times (4,200 TWh / 19 Wh)");
 ok(/four steps of ×1,000 from Wh to TWh/.test(JS) && !/five rungs of ×1,000/.test(JS), "ladder: five units are four steps of x1,000 (review point 6)");
-// Prairie Town's day: the same slice and scale as lesson 0
+// Meridian Town's day: the same slice and scale as lesson 0
 const W0 = G0.prepare(town, year, "lesson0"), game = W0.demand.reduce((a, b) => a + b, 0);
 ok(W.town.demand.join() === W0.demand.join() && W.town.mwh === game && game === 6957 && W.town.peakMW === Math.max(...W0.demand), `town day: lesson 0's hourly MW, ${W.town.mwh} MWh (as K1, K4 and K7)`);
 ok(Math.abs(W.town.mwh - W0.rawDemand.reduce((a, b) => a + b, 0)) < 1, "town day: within 1 MWh of the unrounded shape");
-ok(has("Prairie Town used about " + int(W.town.mwh) + " MWh on lesson 0's day") && has("7 GWh: one GWh is 1,000 MWh"), "page: quiz states Prairie Town's day");
+ok(has("Meridian Town used about " + int(W.town.mwh) + " MWh on lesson 0's day") && has("7 GWh: one GWh is 1,000 MWh"), "page: quiz states Meridian Town's day");
 ok(has("with lesson 0's hourly MW, which add up to " + int(W.town.mwh) + " MWh"), "page: the data note states the day's total");
 ok(!/6,956|6956/.test(QMD + JS), "page: no trace of the unrounded 6,956 MWh");
-ok(W.town.scalePeakMW === town.scenarios.lesson0.demandPeakMW, "town day: Prairie Town's 2025 peak scale is lesson 0's (450 MW)");
+ok(W.town.scalePeakMW === town.scenarios.lesson0.demandPeakMW, "town day: Meridian Town's 2025 peak scale is lesson 0's (450 MW)");
 ok(near(W.spp.twh, 298.6) && near(W.spp.peakGW, 54.4), "SPP totals read from town_days.json stats");
 
 // ---------------- Fermi: average and peak power of the U.S.

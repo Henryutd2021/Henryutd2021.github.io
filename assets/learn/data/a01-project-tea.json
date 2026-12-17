@@ -4,7 +4,7 @@
   "priceYear": 2025,
   "farm": {
     "mw": 150,
-    "mwNote": "150 MW: the size of Prairie Town's wind farm (town.json, illustrative)."
+    "mwNote": "150 MW: the size of Meridian Town's wind farm (town.json, illustrative)."
   },
   "price": 50,
   "priceRange": [30, 70],

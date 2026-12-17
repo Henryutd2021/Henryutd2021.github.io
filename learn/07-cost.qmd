@@ -54,7 +54,7 @@ twitter-card: {"description": "Build an LCOE calculation with EIA and ATB inputs
 </tbody>
 </table>
 </div>
-<p class="lx-eyebrow" style="margin-top:14px">What one more MWh saves on Prairie Town's summer peak-demand day, 29 July 2025 ($/MWh, averaged over each plant's output)</p>
+<p class="lx-eyebrow" style="margin-top:14px">What one more MWh saves on Meridian Town's summer peak-demand day, 29 July 2025 ($/MWh, averaged over each plant's output)</p>
 <div class="lx-scroll-x">
 <table class="lx-mini-table" id="cost-fallback-timing">
 <thead><tr><th scope="col">Solar farm size</th><th scope="col">Solar</th><th scope="col">Wind</th><th scope="col">Round the clock</th><th scope="col">Spilled</th></tr></thead>
@@ -69,7 +69,7 @@ twitter-card: {"description": "Build an LCOE calculation with EIA and ATB inputs
 <p class="lx-hint">With JavaScript on, you work through this in eight steps: predict, split the cost, discount, blend a WACC, find the price that pays back, use the calculator, read a tornado chart, and see when the energy arrives.</p>
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span>EIA and ATB inputs in real 2025 dollars, with no taxes, credits or grid costs, so not the agencies' own LCOEs; Prairie Town's plants are illustrative. Sources and dates: <a href="#inputs">where the inputs come from</a>.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span>EIA and ATB inputs in real 2025 dollars, with no taxes, credits or grid costs, so not the agencies' own LCOEs; Meridian Town's plants are illustrative. Sources and dates: <a href="#inputs">where the inputs come from</a>.</span></p>
 <p class="lx-hint" style="margin-top:10px">Need a refresher? Toolbox <a href="k01-units.html">K1</a> ($ per kW against $ per MWh) and <a href="k02-rates-efficiencies.html">K2</a> (fuel cost per MWh from a heat rate).</p>
 ```
 :::
@@ -182,7 +182,7 @@ A capacity-expansion model can account for these costs directly, instead of comp
 <div class="lx-qq" data-id="lowest" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “The plant with the lowest LCOE is always the cheapest choice for the grid.”</p>
 <ul class="lx-choices"><li data-value="myth">Myth</li><li data-value="fact">Fact</li></ul>
-<details class="lx-answer"><summary>Answer</summary><p>Myth. LCOE leaves out when and where the MWh arrive: on Prairie Town's summer peak-demand day, a wind MWh was worth $56.35 on average and a solar MWh $50.27.</p></details>
+<details class="lx-answer"><summary>Answer</summary><p>Myth. LCOE leaves out when and where the MWh arrive: on Meridian Town's summer peak-demand day, a wind MWh was worth $56.35 on average and a solar MWh $50.27.</p></details>
 </div>
 <div class="lx-qq" data-id="rate" data-answer="myth">
 <p class="lx-qtext">Myth or fact? “The discount rate is a technical detail that barely changes the answer.”</p>
@@ -268,7 +268,7 @@ A capacity-expansion model can account for these costs directly, instead of comp
 <tr><td>Gas cost, 2025</td><td class="s"><a href="https://www.eia.gov/electricity/annual/html/epa_07_04.html">EIA, Electric Power Annual, Table 7.4</a> · final 2025 data, October 2026</td></tr>
 <tr><td>Capacity-factor ranges: 43% for the 2023 market-average new wind turbine; 19.4-31.5% across solar resource classes</td><td class="s"><a href="https://atb.nlr.gov/electricity/2025/land-based_wind">NLR, 2025 ATB, Land-Based Wind</a> and <a href="https://atb.nlr.gov/electricity/2025/utility-scale_pv">Utility-Scale PV</a> (2023 values) · September 2026</td></tr>
 <tr><td>Rate and 30-year life, case without tax credits</td><td class="s"><a href="https://atb.nlr.gov/electricity/2025/financial_cases_&amp;_methods">NLR, 2025 ATB</a> · September 2026</td></tr>
-<tr><td>Prairie Town's summer peak-demand day, 29 July 2025</td><td class="s">Southwest Power Pool shapes, <a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a> (accessed 2 November 2026); the town's plants and running costs are illustrative</td></tr>
+<tr><td>Meridian Town's summer peak-demand day, 29 July 2025</td><td class="s">Southwest Power Pool shapes, <a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a> (accessed 2 November 2026); the town's plants and running costs are illustrative</td></tr>
 </tbody>
 </table>
 </div>

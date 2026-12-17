@@ -97,10 +97,10 @@
       // the two chart tasks (the December chart's axis deliberately does not start at zero: the task asks the reader to notice it)
       chart: function (t, body) {
         var C = D.charts[t.chart];
-        if (t.chart === "dec") LX.Checkpoint.lineChart(body, C, [{ label: "Demand, " + C.label, color: "var(--lx-demand)", v: C.demand }], "Prairie Town's demand, hour by hour, on " + C.label + ". The vertical axis runs from " + C.yMin + " to " + C.yMax + " MW.");
+        if (t.chart === "dec") LX.Checkpoint.lineChart(body, C, [{ label: "Demand, " + C.label, color: "var(--lx-demand)", v: C.demand }], "Meridian Town's demand, hour by hour, on " + C.label + ". The vertical axis runs from " + C.yMin + " to " + C.yMax + " MW.");
         else LX.Checkpoint.lineChart(body, C, [{ label: "Actual demand", color: "var(--lx-demand)", v: C.demand }, { label: "Day-ahead forecast", color: "var(--lx-accent)", dash: true, v: C.forecast }],
-          "Actual demand and the day-ahead forecast, hour by hour, on " + C.label + ", scaled to Prairie Town.");
-        LX.H("p", { class: "lx-hint", text: "Real Southwest Power Pool shape (EIA-930), " + C.label + ", scaled to Prairie Town; hours in local time." }, body);
+          "Actual demand and the day-ahead forecast, hour by hour, on " + C.label + ", scaled to Meridian Town.");
+        LX.H("p", { class: "lx-hint", text: "Real Southwest Power Pool shape (EIA-930), " + C.label + ", scaled to Meridian Town; hours in local time." }, body);
       } });
     // demo states (core.js LX.demo): "mid" = the first task on screen; "done" = the results view
     LX.demo(root, function (state) {

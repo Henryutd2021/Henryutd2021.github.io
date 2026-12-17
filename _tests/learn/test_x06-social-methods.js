@@ -7,7 +7,7 @@
 //   - method-neutral: no ranking words, no "best method", no "gold standard"; the selection question points to M14
 //   - facts from dated primary sources, word for word with the source line (27%, 34 million, 18,496; seven categories)
 //   - the no-JS block, ideas, stop box, check, facts and sources equal what the model writes (--write)
-//   - scope: no nuclear or data-center term, no "AI", links on the allow-list; Prairie City labelled fictional
+//   - scope: no nuclear or data-center term, no "AI", links on the allow-list; Meridian City labelled fictional
 //   - text budget of the step cards, reveals and the page's prose
 // Usage (from the site folder):  node _tests/learn/test_x06-social-methods.js [--write]
 "use strict";
@@ -110,7 +110,7 @@ ok(!/\bAI\b|artificial intelligence/.test(ALL), "no 'AI'");
 ok(!/projects\/|research\.html|smr-dc|field-notes/.test(ALL), "no project page, Research page or Field Notes link");
 const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&"));
 ok(hrefs.every(h => S.linkOK(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h)), "links on the allow-list (" + hrefs.filter(h => !(S.linkOK(h) || /^[0-9a-z-]+\.html/.test(h) || /^#/.test(h))).join(", ") + ")");
-ok(/\(fictional\)/.test(M.STEPS[0]) && /fictional/.test(PAGE), "Prairie City's council is labelled fictional");
+ok(/\(fictional\)/.test(M.STEPS[0]) && /fictional/.test(PAGE), "Meridian City's council is labelled fictional");
 ["M14", "A13", "A19", "R9", "R3"].forEach(c => ok(new RegExp('\\["' + c + '",').test(JS) || new RegExp('lessonRefHTML\\(P, "' + c + '"\\)').test(JS), c + " is named through LX.lessonRefHTML"));
 
 // ---------------- text budget

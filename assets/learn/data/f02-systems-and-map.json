@@ -3,13 +3,13 @@
   "title": "F2 numbers: the stock-and-flow presets, the two feedback loops and the whole-system map",
   "lesson": "learn/f02-systems-and-map.qmd (model and view: assets/learn/f02-systems-and-map.js; tests: _tests/learn/test_f02-systems-and-map.js)",
   "built": "2026-11-03",
-  "note": "Every number in the three stock-and-flow presets is illustrative and comes from the model in f02-systems-and-map.js with the parameters below. The battery is Prairie Town's battery from lesson 9 (25 MW, 100 MWh, 80% round trip, the whole loss taken on charging). The ripple map shows first-round directions of change, other things equal, for a grid like the Plains Grid; it is a thinking tool, not a model, and states no sizes. Its waves are steps in tracing causes, not fixed delays: each wave's label says roughly when that step plays out, and effects that happen together share a wave. Operating responses (which plants run, prices, emissions) come in the first waves; bills and investment, which follow tariffs and planning, come later. Where an outcome depends on a condition (what replaces gas, the tariff, what serves a new load), the reason says so. Each preset's `about` is a list of short labeled rows (setup, units, rule). Real-world numbers carry their source and date under `sources`."
+  "note": "Every number in the three stock-and-flow presets is illustrative and comes from the model in f02-systems-and-map.js with the parameters below. The battery is Meridian Town's battery from lesson 9 (25 MW, 100 MWh, 80% round trip, the whole loss taken on charging). The ripple map shows first-round directions of change, other things equal, for a grid like the Meridian Grid; it is a thinking tool, not a model, and states no sizes. Its waves are steps in tracing causes, not fixed delays: each wave's label says roughly when that step plays out, and effects that happen together share a wave. Operating responses (which plants run, prices, emissions) come in the first waves; bills and investment, which follow tariffs and planning, come later. Where an outcome depends on a condition (what replaces gas, the tariff, what serves a new load), the reason says so. Each preset's `about` is a list of short labeled rows (setup, units, rule). Real-world numbers carry their source and date under `sources`."
  },
  "stockflow": {
   "reservoir": {
    "label": "Reservoir", "icon": "drop", "color": "var(--lx-hyd)",
    "about": [
-    {"k": "Setup", "t": "Illustrative: a hydro reservoir upstream on the Plains Grid, fed by a river that swells with spring snowmelt."},
+    {"k": "Setup", "t": "Illustrative: a hydro reservoir upstream on the Meridian Grid, fed by a river that swells with spring snowmelt."},
     {"k": "Units", "t": "Water counts as the electricity it can make (GWh). Flows are average MW over one week of 168 hours."},
     {"k": "Rule", "t": "Change in the stock each week, in GWh = (river in − release, in MW) × 168 ÷ 1,000."}],
    "steps": 52, "hours": 168, "stockUnit": "GWh", "flowUnit": "MW", "stepName": "week",
@@ -21,7 +21,7 @@
   "battery": {
    "label": "Battery", "icon": "battery", "color": "var(--lx-bat)",
    "about": [
-    {"k": "Setup", "t": "Prairie Town's battery from lesson 9 (illustrative): 25 MW, 100 MWh; it gives back 80% of the electricity bought to charge it."},
+    {"k": "Setup", "t": "Meridian Town's battery from lesson 9 (illustrative): 25 MW, 100 MWh; it gives back 80% of the electricity bought to charge it."},
     {"k": "Rule", "t": "The whole loss is taken on charging. It charges from 10:00 to 15:00, discharges from 18:00 to 22:00, and starts the day empty."}],
    "P": 25, "E": 100, "eta": 0.8, "start": 0,
    "charge": {"from": 10, "to": 15}, "discharge": {"from": 18, "to": 22},
@@ -163,7 +163,7 @@
      {"label": "Hours to days", "effects": [
       {"node": "mix", "dir": "shift", "from": "margin", "why": "[[peaker|Peakers]], plants used mainly in the hours of highest demand, and power from neighboring grids fill the gap."},
       {"node": "whp", "dir": "up", "from": "margin", "why": "Tight hours can bring [[scarcity-price|scarcity prices]]."},
-      {"node": "co2", "dir": "up", "from": "mix", "why": "In a grid like Prairie Town's, the extra MWh come from gas peakers (lesson 0)."}
+      {"node": "co2", "dir": "up", "from": "mix", "why": "In a grid like Meridian Town's, the extra MWh come from gas peakers (lesson 0)."}
      ]},
      {"label": "Months to years", "effects": [
       {"node": "bill", "dir": "up", "from": "whp", "why": "Higher costs can reach bills later; how much depends on the tariff."},

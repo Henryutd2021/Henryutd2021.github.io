@@ -58,7 +58,7 @@ D.dilemmas.forEach(d => {
 });
 { const w = D.dilemmas.find(d => d.id === "survey").options.find(o => o.verdict === "good").why;
   ok(/DOE Order 443\.1D/.test(w) && /§4\.a/.test(w), "survey: the DOE order and its section"); }
-ok(!/\b(Inc|LLC|Corp|University of|Co-op of)\b/.test(JSON.stringify(D.dilemmas)) && D.dilemmas.every(d => /Prairie Town|co-op|funder|scenario|survey|publication|co-author/i.test(d.case)), "cases are fictional and name no real organisation");
+ok(!/\b(Inc|LLC|Corp|University of|Co-op of)\b/.test(JSON.stringify(D.dilemmas)) && D.dilemmas.every(d => /Meridian Town|co-op|funder|scenario|survey|publication|co-author/i.test(d.case)), "cases are fictional and name no real organisation");
 ok(/illustrative/.test(D.dilemmas[0].case) && /illustrative/.test(D.dilemmas[3].case) && /illustrative/.test(D.dilemmas[5].case), "the cases with numbers or places say they are illustrative");
 
 // ---------------- scoring, map, statement
@@ -123,8 +123,8 @@ ok(/Draft three of the six parts here; finish all six on your own/.test(JS) && !
 ok(!/copyText\([^)]*\)\.then\([^;]*;\s*\}\);\s*api\.done\(\)/.test(JS) && !/\}\); api\.done\(\); \}\);/.test(JS), "statement step: copying an empty statement does not finish the step");
 // the strong exemplar uses only the fact sheet: every fact it states is on it
 { const fs2 = D.exemplars.facts.map(f => f.v).join(" ");
-  ok(/Prairie Utilities Association \(fictional\)/.test(fs2) && /saw the results one week before publication/.test(fs2) && /accessed 3 March 2026/.test(fs2) && /synthetic sample/.test(fs2) && /requests for the real data go to the co-op/.test(fs2), "fact sheet: the funder's name, the preview that took place, the access date, the posted code and sample and the request route");
-  ok(/Prairie Utilities Association funded/.test(EX.plain(M.exemplarsSpec(D).answers[1])) && /3 March 2026/.test(EX.plain(M.exemplarsSpec(D).answers[1])), "strong answer: names the funder and the access date from the fact sheet"); }
+  ok(/Meridian Utilities Association \(fictional\)/.test(fs2) && /saw the results one week before publication/.test(fs2) && /accessed 3 March 2026/.test(fs2) && /synthetic sample/.test(fs2) && /requests for the real data go to the co-op/.test(fs2), "fact sheet: the funder's name, the preview that took place, the access date, the posted code and sample and the request route");
+  ok(/Meridian Utilities Association funded/.test(EX.plain(M.exemplarsSpec(D).answers[1])) && /3 March 2026/.test(EX.plain(M.exemplarsSpec(D).answers[1])), "strong answer: names the funder and the access date from the fact sheet"); }
 ok(/after seeing the results/i.test(D.dilemmas.find(d => d.id === "scenario").case) && !/outlier/.test(JSON.stringify(D.dilemmas)), "the convenient scenario: chosen after the results, not called an outlier by count");
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const urls = (OWN + JSON.stringify(D)).match(/https?:\/\/[^\s"'<>)]+/g) || [];

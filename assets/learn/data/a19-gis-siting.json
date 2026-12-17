@@ -1,5 +1,5 @@
 {
- "about": "Lesson A19 (a19-gis-siting), 2026-11-06. The map of the region around Prairie City for siting a solar farm, a wind farm, a transmission corridor and a data-center campus. Prairie City is fictional; its numbers are illustrative. Every layer is generated from the seed and the recipe below by assets/learn/components/siting.js (and, the same way, by the lesson's notebook): nothing here was downloaded. Land per MW, setbacks, slope rules and the line cost come from the dated sources listed under sources; every other number is set for teaching and says so. The reference block holds the numbers the page states, computed from the seed by the same code. The data-center campus's size comes from the shared Prairie City data (prairie-city.json), read at run time; the region's geography (districts' extent, river, transmission substations) is this lesson's own.",
+ "about": "Lesson A19 (a19-gis-siting), 2026-11-06. The map of the region around Meridian City for siting a solar farm, a wind farm, a transmission corridor and a data-center campus. Meridian City is fictional; its numbers are illustrative. Every layer is generated from the seed and the recipe below by assets/learn/components/siting.js (and, the same way, by the lesson's notebook): nothing here was downloaded. Land per MW, setbacks, slope rules and the line cost come from the dated sources listed under sources; every other number is set for teaching and says so. The reference block holds the numbers the page states, computed from the seed by the same code. The data-center campus's size comes from the shared Meridian City data (meridian-city.json), read at run time; the region's geography (districts' extent, river, transmission substations) is this lesson's own.",
  "dataset": {
   "creator": "Honglin Li",
   "date": "2026-11-06",
@@ -8,7 +8,7 @@
   "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
  },
  "built": "2026-11-06",
- "fictional": "Prairie City is fictional; its numbers are illustrative.",
+ "fictional": "Meridian City is fictional; its numbers are illustrative.",
  "grid": {
   "W": 44,
   "H": 30,
@@ -18,7 +18,7 @@
   "note": "44 × 30 cells of 1 km × 1 km (1,320 km²); x runs east, y runs south from the north-west corner; each cell is checked for setbacks at 4 × 4 points."
  },
  "city": {
-  "name": "Prairie City",
+  "name": "Meridian City",
   "cx": 31,
   "cy": 15,
   "ax": 1.15,
@@ -35,7 +35,7 @@
   "note": "Built-up land is where a stretched distance from the center, plus a seeded wobble, is at most 6 km: the core within 2.6 km, the suburbs beyond; the rural fringe district runs out to 9.5 km. Illustrative."
  },
  "river": {
-  "name": "Prairie River",
+  "name": "Meridian River",
   "y0": 20.5,
   "amp": 3,
   "scale": 9,
@@ -71,7 +71,7 @@
   },
   {
    "id": "P3",
-   "name": "Prairie River Preserve",
+   "name": "Meridian River Preserve",
    "riparian": true,
    "x0": 5,
    "x1": 13
@@ -99,7 +99,7 @@
    "gain": 30,
    "xMax": 22
   },
-  "note": "Mean slope within each cell, in percent: gentle prairie, steeper river bluffs and the flanks of a ridge in the west, a few hills. Illustrative."
+  "note": "Mean slope within each cell, in percent: gentle grassland, steeper river bluffs and the flanks of a ridge in the west, a few hills. Illustrative."
  },
  "wind": {
   "east": 7.1,
@@ -209,7 +209,7 @@
    "headroomMW": 600
   }
  ],
- "substationNote": "S1 to S4 are transmission substations on the regional grid, where new plants and large loads connect. They are not the districts' own substations in prairie-city.json (one per district, serving homes and businesses, with their peak-hour limits). Spare capacity (headroom) is the MW a new plant or load could connect at one without an upgrade. Positions and spare capacity are set for teaching.",
+ "substationNote": "S1 to S4 are transmission substations on the regional grid, where new plants and large loads connect. They are not the districts' own substations in meridian-city.json (one per district, serving homes and businesses, with their peak-hour limits). Spare capacity (headroom) is the MW a new plant or load could connect at one without an upgrade. Positions and spare capacity are set for teaching.",
  "lines": [
   {
    "from": "S4",
@@ -364,7 +364,7 @@
   "dc": {
    "label": "Data-center campus",
    "short": "Data center",
-   "mwFrom": "prairie-city.json, dataCenter.contractMW",
+   "mwFrom": "meridian-city.json, dataCenter.contractMW",
    "blockKm": 1,
    "gap": 2,
    "needKm2": 0.5,
@@ -420,7 +420,7 @@
      1.8
     ]
    },
-   "note": "Prairie City's campus: its contract, the most it may draw from the grid, is read from prairie-city.json (dataCenter.contractMW) by A19.withCity, never typed here. It builds its own substation, joined by a new line to a transmission substation with that much spare capacity (prairie-city.json: its own substation on the transmission grid, not a district's). Set for teaching here: 0.5 km² (124 acres) of land, a 300 m noise buffer from homes, water from the river or the city's mains, and a road. A data center here is a load and a building, nothing more."
+   "note": "Meridian City's campus: its contract, the most it may draw from the grid, is read from meridian-city.json (dataCenter.contractMW) by A19.withCity, never typed here. It builds its own substation, joined by a new line to a transmission substation with that much spare capacity (meridian-city.json: its own substation on the transmission grid, not a district's). Set for teaching here: 0.5 km² (124 acres) of land, a 300 m noise buffer from homes, water from the river or the city's mains, and a road. A data center here is a load and a building, nothing more."
   }
  },
  "criteria": {
@@ -538,7 +538,7 @@
   "note": "Computed from the seed by the page's model; the lesson's notebook rebuilds these numbers from the seed and checks them.",
   "cityDataCenter": {
    "contractMW": 150,
-   "from": "prairie-city.json, dataCenter.contractMW (copied here, so the notebook needs only this file)"
+   "from": "meridian-city.json, dataCenter.contractMW (copied here, so the notebook needs only this file)"
   },
   "layers": {
    "sums": {

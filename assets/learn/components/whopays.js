@@ -1,5 +1,5 @@
 /* whopays.js — LX.A13: the accounting layer of lesson A13 ("Who pays and who benefits?"), written as a small pure model
-   (no DOM) so that sandbox SB3 (City Planner, engine E3) and capstone C3 (Prairie City 2040) can use it for their
+   (no DOM) so that sandbox SB3 (City Planner, engine E3) and capstone C3 (Meridian City 2040) can use it for their
    household and jobs outputs. jobs() and taxBase() take the inputs and give the outputs listed below; the outputs SB3,
    M12 and C3 read are the same as A13's.
    Browser: in the learn.js bundle; it sets window.LX.A13 (no page loads a separate file for it).
@@ -10,7 +10,7 @@
    caller's inputs, not predictions (transfers against real costs, job-years against permanent jobs, gross against net,
    and how households are grouped, each kept apart).
 
-   Households (Prairie City's groups, from assets/learn/data/prairie-city.json; never retyped)
+   Households (Meridian City's groups, from assets/learn/data/meridian-city.json; never retyped)
      rows = A13.groupsFrom(pc)            -> [{ key, label, households, income ($ a year), kWh (a year), spend ($ a year of
                                               home energy: electricity, gas, propane) }]
      a = A13.allocate(rows, cost, design, opts)

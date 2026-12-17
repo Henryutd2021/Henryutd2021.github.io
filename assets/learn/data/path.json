@@ -115,7 +115,7 @@
    "slot": 1,
    "slot2": null,
    "minutes": 15,
-   "does": "Run Prairie Town's power plants hour by hour for one day and keep supply equal to demand.",
+   "does": "Run Meridian Town's power plants hour by hour for one day and keep supply equal to demand.",
    "outcome": "Say what balancing means and why cheap plants run first.",
    "icon": "gauge",
    "form": "play",
@@ -179,7 +179,7 @@
     "starter": 0,
     "title": "How does the grid keep the lights on?",
     "short": "Be the grid operator",
-    "does": "Run Prairie Town's power plants hour by hour for one day and keep supply equal to demand.",
+    "does": "Run Meridian Town's power plants hour by hour for one day and keep supply equal to demand.",
     "href": "00-grid-operator.html",
     "ready": true
    },
@@ -293,7 +293,7 @@
      "starter": 0,
      "title": "How does the grid keep the lights on?",
      "short": "Be the grid operator",
-     "does": "Run Prairie Town's power plants hour by hour for one day and keep supply equal to demand.",
+     "does": "Run Meridian Town's power plants hour by hour for one day and keep supply equal to demand.",
      "href": "00-grid-operator.html",
      "ready": true
     }
@@ -584,7 +584,7 @@
    "total": 14,
    "code": null,
    "title": "Who runs, and what sets the price?",
-   "subtitle": "Build Prairie Town's supply stack and find the price",
+   "subtitle": "Build Meridian Town's supply stack and find the price",
    "short": "Merit order",
    "tier": "analyst",
    "tier2": null,
@@ -714,7 +714,7 @@
     "starter": 10,
     "title": "Write it down: what are the decisions, the goal and the rules?",
     "short": "Write it down",
-    "does": "Sort Prairie Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
+    "does": "Sort Meridian Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
     "href": "10-write-it-down.html",
     "ready": true
    }
@@ -734,7 +734,7 @@
    "slot": 2,
    "slot2": null,
    "minutes": 15,
-   "does": "Sort Prairie Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
+   "does": "Sort Meridian Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
    "outcome": "Formulate a small optimization problem in words and symbols.",
    "icon": "pencil",
    "form": "cards",
@@ -758,7 +758,7 @@
      "starter": 0,
      "title": "How does the grid keep the lights on?",
      "short": "Be the grid operator",
-     "does": "Run Prairie Town's power plants hour by hour for one day and keep supply equal to demand.",
+     "does": "Run Meridian Town's power plants hour by hour for one day and keep supply equal to demand.",
      "href": "00-grid-operator.html",
      "ready": true
     },
@@ -829,7 +829,7 @@
      "starter": 10,
      "title": "Write it down: what are the decisions, the goal and the rules?",
      "short": "Write it down",
-     "does": "Sort Prairie Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
+     "does": "Sort Meridian Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
      "href": "10-write-it-down.html",
      "ready": true
     }
@@ -839,7 +839,7 @@
     "starter": 10,
     "title": "Write it down: what are the decisions, the goal and the rules?",
     "short": "Write it down",
-    "does": "Sort Prairie Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
+    "does": "Sort Meridian Town's choices into decisions, goal and rules, then find the best plan for two plants on a graph.",
     "href": "10-write-it-down.html",
     "ready": true
    },
@@ -906,7 +906,7 @@
    "next": {
     "id": "13-capstone",
     "starter": 13,
-    "title": "What should Prairie Town build? Plan its power system",
+    "title": "What should Meridian Town build? Plan its power system",
     "short": "Capstone: plan the town",
     "does": "Choose how much wind, solar, gas, nuclear and battery to build, then ask the optimizer for the cheapest plan under a CO₂ cap.",
     "href": "13-capstone.html",
@@ -918,7 +918,7 @@
    "starter": 13,
    "total": 14,
    "code": null,
-   "title": "What should Prairie Town build? Plan its power system",
+   "title": "What should Meridian Town build? Plan its power system",
    "subtitle": "Choose what to build, run it on 2025's hourly demand, wind and sun, and ask the optimizer",
    "short": "Capstone: plan the town",
    "tier": "modeler",
@@ -1658,17 +1658,17 @@
   {
    "tier": "analyst",
    "code": "C3",
-   "title": "Prairie City 2040: write the city's energy plan",
+   "title": "Meridian City 2040: write the city's energy plan",
    "ready": true,
-   "href": "c3-prairie-city-2040.html",
+   "href": "c3-meridian-city-2040.html",
    "scales": [
     "S3"
    ],
-   "id": "c3-prairie-city-2040",
+   "id": "c3-meridian-city-2040",
    "tier2": "modeler",
    "minutes": 150,
    "form": "capstone",
-   "short": "Prairie City 2040"
+   "short": "Meridian City 2040"
   },
   {
    "tier": "modeler",
@@ -1881,16 +1881,16 @@
   {
    "tier": "modeler",
    "code": "C2",
-   "title": "The Plains Grid in a hard year",
+   "title": "The Meridian Grid in a hard year",
    "ready": true,
-   "href": "c2-plains-grid-hard-year.html",
+   "href": "c2-meridian-grid-hard-year.html",
    "scales": [
     "S2"
    ],
-   "id": "c2-plains-grid-hard-year",
+   "id": "c2-meridian-grid-hard-year",
    "minutes": 180,
    "form": "capstone",
-   "short": "The Plains Grid in a hard year"
+   "short": "The Meridian Grid in a hard year"
   },
   {
    "tier": "modeler",
@@ -1909,17 +1909,17 @@
   {
    "tier": "modeler",
    "code": "C4",
-   "title": "Prairieland 2050: design and defend a nation's pathway",
+   "title": "Meridia 2050: design and defend a nation's pathway",
    "ready": true,
-   "href": "c4-prairieland-2050.html",
+   "href": "c4-meridia-2050.html",
    "scales": [
     "S4"
    ],
-   "id": "c4-prairieland-2050",
+   "id": "c4-meridia-2050",
    "tier2": "researcher",
    "minutes": 240,
    "form": "capstone",
-   "short": "Prairieland 2050"
+   "short": "Meridia 2050"
   },
   {
    "tier": "modeler",

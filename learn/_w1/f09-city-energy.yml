@@ -22,5 +22,5 @@ glossary:
     term: Gigawatt-hour (GWh)
     def: "A unit of energy equal to a million kilowatt-hours, used for the yearly energy of a city, a large plant or a large customer."
 requests:
-  - "F9 reads prairie-city.json's flows, balance, supply, transport.engineEfficiency and sources; no change requested."
+  - "F9 reads meridian-city.json's flows, balance, supply, transport.engineEfficiency and sources; no change requested."
   - "F9's explain layer names A15, A18, F11, SB3 and A4 through LX.lessonRefHTML, so they link once live; no static links to upcoming lessons."

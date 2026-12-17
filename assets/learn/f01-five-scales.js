@@ -2,12 +2,12 @@
 //
 // Data: assets/learn/data/f01-five-scales.json (the five scales, each by its decisions, authority, physics, inputs and outputs, the card rounds, the predict and
 // apply questions, the lessons per scale), 01-power-energy.json (a U.S. home's year and the Lower 48 record hour, with
-// sources), town_days.json (the Southwest Power Pool's 2025 statistics, EIA-930) and town.json (Prairie Town's peak and
+// sources), town_days.json (the Southwest Power Pool's 2025 statistics, EIA-930) and town.json (Meridian Town's peak and
 // wind farm, illustrative).
 //
 // No optimization model (model mode "none"). The pure functions below:
 //   anchors(D)          the real and illustrative power numbers of the zoom: electricity bought per U.S. residential
-//                       customer as average power (EIA's yearly kWh ÷ 8,760 h), Prairie Town's highest hour of its
+//                       customer as average power (EIA's yearly kWh ÷ 8,760 h), Meridian Town's highest hour of its
 //                       illustrative year and its wind farm (town.json), SPP's 2025 peak, the Lower 48 record
 //   feedback(D, key, g, pred)  the sentence a card round shows after Check (score plus one or two sentences)
 //   zoomDone(W)         the sentence shown once all five scales are visited
@@ -96,7 +96,7 @@
     },
     S1: function () {
       return '<rect class="sky" x="0" y="0" width="400" height="230"/><rect class="ground" x="0" y="168" width="400" height="62"/>' +
-        '<rect class="bound" x="14" y="34" width="290" height="186" rx="14"/><text class="lbl" x="24" y="52">Prairie Campus microgrid</text>' +
+        '<rect class="bound" x="14" y="34" width="290" height="186" rx="14"/><text class="lbl" x="24" y="52">Meridian Campus microgrid</text>' +
         // college
         '<rect class="wall" x="30" y="100" width="82" height="68"/><path class="roof" d="M24 102 L71 74 L118 102 Z"/>' +
         '<path class="col" d="M42 108 V164 M58 108 V164 M74 108 V164 M90 108 V164 M104 108 V164"/>' +
@@ -132,9 +132,9 @@
         '<g class="turb"><path d="M60 110 V86 M60 86 V74 M60 86 L71 92 M60 86 L49 92"/></g><g class="turb"><path d="M84 104 V82 M84 82 V70 M84 82 L95 88 M84 82 L73 88"/></g>' +
         '<rect class="plantb" x="196" y="78" width="22" height="20" rx="2"/><path class="stack" d="M212 78 V64"/>' +
         '<path class="panel" d="M318 98 L332 88 L352 88 L338 98 Z"/>' +
-        // Prairie Town node, marked, and the operator
+        // Meridian Town node, marked, and the operator
         '<circle class="node" cx="96" cy="132" r="7"/><rect class="mark" x="24" y="144" width="98" height="34" rx="6"/>' +
-        '<text x="30" y="158" class="mini">Prairie Town</text><text x="30" y="171" class="mini">(S0 and S1 inside)</text>' +
+        '<text x="30" y="158" class="mini">Meridian Town</text><text x="30" y="171" class="mini">(S0 and S1 inside)</text>' +
         '<circle class="node" cx="206" cy="112" r="5"/><circle class="node" cx="318" cy="130" r="5"/>' +
         '<rect class="desk" x="164" y="176" width="84" height="30" rx="4"/><text x="172" y="195" class="mini">grid operator</text>' +
         '<text x="26" y="194" class="mini">yearly peak: ' + W.townPeakMW + ' MW</text>';
@@ -153,7 +153,7 @@
         '<text x="40" y="64" class="mini">substation</text><text x="24" y="212" class="mini">industrial park</text>' +
         '<text x="184" y="222" class="mini">data-center campus (a load)</text><text x="318" y="154" class="mini">farms</text>' +
         '<text x="300" y="116" class="mini">transit</text><text x="160" y="50" class="mini heatl">heat network</text>' +
-        '<text class="lbl" x="8" y="24">Prairie City, about 250,000 people</text><text x="8" y="40" class="mini">inside the area of the Plains Grid</text>';
+        '<text class="lbl" x="8" y="24">Meridian City, about 250,000 people</text><text x="8" y="40" class="mini">inside the area of the Meridian Grid</text>';
     },
     S4: function () {
       return '<rect class="sea" x="0" y="0" width="400" height="230"/>' +
@@ -168,17 +168,17 @@
         '<path class="star" d="M184 118 l3 6 6.5 1 -4.7 4.5 1.1 6.5 -5.9 -3.1 -5.9 3.1 1.1 -6.5 -4.7 -4.5 6.5 -1 z"/>' +
         '<circle class="node" cx="214" cy="140" r="5"/><circle class="node" cx="84" cy="110" r="4"/>' +
         '<text class="lbl" x="150" y="62">North</text><text class="lbl" x="268" y="130">East</text><text class="lbl" x="150" y="194">South</text>' +
-        '<text class="mini" x="196" y="110">capital</text><text class="mini" x="202" y="156">Prairie City</text><text class="mini" x="90" y="106">Prairie Town</text>' +
-        '<text class="mini" x="40" y="204">Ridge County (coal)</text><text class="mini gridl" x="34" y="84">the Plains Grid</text>' +
+        '<text class="mini" x="196" y="110">capital</text><text class="mini" x="202" y="156">Meridian City</text><text class="mini" x="90" y="106">Meridian Town</text>' +
+        '<text class="mini" x="40" y="204">Ridge County (coal)</text><text class="mini gridl" x="34" y="84">the Meridian Grid</text>' +
         '<text class="mini" x="396" y="226" text-anchor="end">the strait: oil imports</text>';
     }
   };
   var SCENE_ALT = {
-    S0: "A Prairie Town home with rooftop solar, lit windows, a meter, a heat pump, an electric car and its charger; on the ridge, the wind farm.",
-    S1: "Prairie Campus inside a dashed microgrid boundary: a college, the county hospital, a co-op, solar, a battery and a generator; a switch at the boundary to the host feeder; the home next door marked.",
-    S2: "The Plains Grid: three zones joined by transmission lines, with wind in the west, a gas plant in the center and solar in the east; Prairie Town is one node in the west; a grid operator's desk.",
-    S3: "Prairie City, inside the area of the Plains Grid: blocks of buildings ringed by a heat network, a transit line, a substation with feeders, an industrial park, farms and a data-center campus as a large load.",
-    S4: "Prairieland: five regions, coal-dependent Ridge County, the capital, Prairie City and Prairie Town, the Plains Grid's area outlined, and oil tankers arriving through a strait."
+    S0: "A Meridian Town home with rooftop solar, lit windows, a meter, a heat pump, an electric car and its charger; on the ridge, the wind farm.",
+    S1: "Meridian Campus inside a dashed microgrid boundary: a college, the county hospital, a co-op, solar, a battery and a generator; a switch at the boundary to the host feeder; the home next door marked.",
+    S2: "The Meridian Grid: three zones joined by transmission lines, with wind in the west, a gas plant in the center and solar in the east; Meridian Town is one node in the west; a grid operator's desk.",
+    S3: "Meridian City, inside the area of the Meridian Grid: blocks of buildings ringed by a heat network, a transit line, a substation with feeders, an industrial park, farms and a data-center campus as a large load.",
+    S4: "Meridia: five regions, coal-dependent Ridge County, the capital, Meridian City and Meridian Town, the Meridian Grid's area outlined, and oil tankers arriving through a strait."
   };
 
   // ---- ScaleZoom: a powers-of-ten zoom through the five scenes (lesson-local component)
@@ -203,7 +203,7 @@
     D.forEach(function (s) { H("li", { html: "<b>" + s.id + " · " + LX.esc(s.name) + "</b> (" + LX.esc(s.power) + "): " + LX.esc(SCENE_ALT[s.id]) + " " + LX.esc(power(s.id)) }, ul); });
     function power(id) {
       if (id === "S0") return "Electricity a U.S. home buys from its utility, as average power: about " + W.homeText + " (2022). The ridge's wind farm is " + W.windMW + " MW (illustrative).";
-      if (id === "S2") return "Prairie Town's highest hour of the year needs " + W.townPeakMW + " MW (illustrative); the real Southwest Power Pool peaked at " + W.sppText + " in 2025.";
+      if (id === "S2") return "Meridian Town's highest hour of the year needs " + W.townPeakMW + " MW (illustrative); the real Southwest Power Pool peaked at " + W.sppText + " in 2025.";
       if (id === "S4") return "The U.S. Lower 48 states' record hour needed " + W.usText + " (29 July 2025).";
       if (id === "S1") return "A campus or village: kilowatts to a few megawatts.";
       return "A city: hundreds of megawatts.";
@@ -261,7 +261,7 @@
     }
 
     var steps = [
-      { text: "Each frame is a [[system-scale|scale]]: a view where different people make different decisions. Zoom from a Prairie Town light switch out to a whole nation, and visit all five.",
+      { text: "Each frame is a [[system-scale|scale]]: a view where different people make different decisions. Zoom from a Meridian Town light switch out to a whole nation, and visit all five.",
         build: function (act, api) {
           ScaleZoom(act, { scales: D.scales, anchors: W, seen: zoomSeen, start: 0, onGo: function (i, n) {
             if (zoomSeen.indexOf(i) < 0) { zoomSeen.push(i); keep("zoom", zoomSeen); }

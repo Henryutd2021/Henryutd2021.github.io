@@ -1,4 +1,4 @@
-/* scene.js — LX.Scene: the flat SVG picture of Prairie Town (wind farm, solar farm, town, nuclear plant, two gas plants).
+/* scene.js — LX.Scene: the flat SVG picture of Meridian Town (wind farm, solar farm, town, nuclear plant, two gas plants).
    const sc = LX.Scene(host, { max: {wind: 150, solar: 200, cc: 150, pk: 100, demand: 360}, label: "text alternative" });
    sc.set({h: 14.5, demand, wind, solar, nuclear, cc, pk, unserved, cloud: 0..1}, instant)   eases to the new state
    sc.highlight(["cc", "town"]) | sc.labels(on, onlyKeys) | sc.reveal(key) | sc.tappable(on, onTap(key)) | sc.met(key)
@@ -27,7 +27,7 @@
     var box = H("div", { class: "lx-scenebox" }, host);
     var wrap = H("div", { class: "lx-scene" }, box);
     var svg = S("svg", { class: "lx-art", viewBox: "0 50 720 310", role: "img",
-      "aria-label": opts.label || "Prairie Town: a wind farm, a solar farm, the town, a nuclear plant and two gas plants, joined by power lines." }, wrap);
+      "aria-label": opts.label || "Meridian Town: a wind farm, a solar farm, the town, a nuclear plant and two gas plants, joined by power lines." }, wrap);
     var defs = S("defs", null, svg);
     var sky = S("linearGradient", { id: id + "sky", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
     var skyTop = S("stop", { offset: "0" }, sky), skyBot = S("stop", { offset: "1" }, sky);

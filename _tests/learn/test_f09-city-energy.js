@@ -1,6 +1,6 @@
-// test_f09-city-energy.js — Node tests for lesson F9 (assets/learn/f09-city-energy.js, its data file, prairie-city.json
+// test_f09-city-energy.js — Node tests for lesson F9 (assets/learn/f09-city-energy.js, its data file, meridian-city.json
 // and the page, learn/f09-city-energy.qmd):
-//   - Prairie City's flows are read from prairie-city.json, never copied: the lesson's data file holds no GWh value and
+//   - Meridian City's flows are read from meridian-city.json, never copied: the lesson's data file holds no GWh value and
 //     the script retypes none
 //   - the Sankey: the detailed spec is the file's own flows; the four-sector spec merges the users into groups and every
 //     node still balances; carriers, sectors, losses and the city's own electricity recomputed here from the links
@@ -22,7 +22,7 @@ const L = p => path.join(SITE, "assets/learn", p);
 const M = require(L(ID + ".js"));
 const RAW = fs.readFileSync(L("data/" + ID + ".json"), "utf8");
 const F = JSON.parse(RAW);
-const C = require(L("data/prairie-city.json"));
+const C = require(L("data/meridian-city.json"));
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
 const SIDE = fs.readFileSync(path.join(SITE, "learn/_w1/" + ID + ".yml"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
@@ -50,7 +50,7 @@ const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:
 const text = s => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 // ---------------- read, never retyped
-ok(!/"gwh"\s*:|\b[0-9],?[0-9]{3}\.[0-9]\b/i.test(RAW) && !/3,?477|3,?446|2,?859|3,?167|3,?994|3,?517|165\.6|30\.8/.test(JS.replace(/\/\/[^\n]*/g, "")), "no Prairie City flow copied into the data file or the script");
+ok(!/"gwh"\s*:|\b[0-9],?[0-9]{3}\.[0-9]\b/i.test(RAW) && !/3,?477|3,?446|2,?859|3,?167|3,?994|3,?517|165\.6|30\.8/.test(JS.replace(/\/\/[^\n]*/g, "")), "no Meridian City flow copied into the data file or the script");
 
 // ---------------- the Sankey from first principles
 const into = id => sum(C.flows.links.filter(l => l.to === id).map(l => l.value)), outOf = id => sum(C.flows.links.filter(l => l.from === id).map(l => l.value));
@@ -95,7 +95,7 @@ ok(near(P.gridMeters * P.lossShare, P.lost, 0.1) && near(P.gridMeters, P.meters 
 {
   // the useful-energy convention beside the first Sankey, the losses step, the no-JS table and the explain layer
   ok(/electricity delivered counts as useful; their own losses are not estimated, so a sector's loss share is not its efficiency/.test(M.CONV) && /useful energy[\s\S]*the energy delivered counts as useful \(a convention\)/i.test(C.flows.note), "the convention is the city data's own (flows.note), said in words");
-  ok((JS.match(/conv\((res|c1)\)/g) || []).length === 3 && /sankey\(res, "Prairie City's energy in 2025, sources to carriers[^\n]*conv\(res\)/.test(JS) && /lossLine\(C, F\)\) \}, res\); conv\(res\)/.test(JS), "the convention under the first Sankey (step 1), the losses line (step 3) and the explain Sankey");
+  ok((JS.match(/conv\((res|c1)\)/g) || []).length === 3 && /sankey\(res, "Meridian City's energy in 2025, sources to carriers[^\n]*conv\(res\)/.test(JS) && /lossLine\(C, F\)\) \}, res\); conv\(res\)/.test(JS), "the convention under the first Sankey (step 1), the losses line (step 3) and the explain Sankey");
   const fb = M.staticFallback(C, F), dc = M.sectors(C, F).filter(x => x.key === "datacenter")[0];
   ok(dc.lost === 0 && M.lostCell(dc) === "not estimated (its electricity counts as useful)" && fb.indexOf("0 GWh (0%)") < 0 && fb.indexOf(M.CONV) > 0 && /Counted as lost/.test(fb), "the campus's losses read 'not estimated', never 0%; the table says 'counted as lost'");
   M.sectors(C, F).filter(x => x.lost > 0).forEach(x => ok(M.lostCell(x) === M.gwh(x.lost) + " (" + M.pct(x.lossShare) + ")", x.key + ": its counted losses"));
@@ -137,8 +137,8 @@ Object.entries(F.sources).forEach(([k, s]) => {
 });
 ok(F.roles.rows.map(r => r.key).join() === ACT.join() && F.roles.rows.every(r => F.roles.cols.every(c => r.cells[c.key] && ["yes", "part", "no"].includes(r.cells[c.key].v))), "the roles table: every actor, every sector");
 ok(/Typical U\.S\. roles, not universal/.test(F.roles.note) && /typical/i.test(OWN) && /not universal/.test(OWN), "roles are labelled typical, not universal");
-ok(/^Roles for a Kansas city served by an investor-owned utility/.test(F.roles.note) && /Kansas city served by an investor-owned utility/.test(M.STEPS[4].replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1")) && /Kansas city served by an investor-owned utility/.test(M.SORT_NOTE) && /Kansas city served by an investor-owned utility/.test(M.staticFallback(C, F)) && /Roles for a Kansas city/.test(OWN), "the sort is framed as Prairie City's case (Kansas, an investor-owned utility), not as the national default");
-{ const code = F.levers.filter(l => l.id === "code")[0]; ok(/in Prairie City/.test(code.text) && /Kansas leaves/.test(code.why) && /in many states the state adopts/.test(code.why) && code.src.includes("energycodes-ks") && code.src.includes("doe-codes101"), "the energy-code lever: local adoption is Kansas's rule (home rule), state adoption elsewhere"); }
+ok(/^Roles for a Kansas city served by an investor-owned utility/.test(F.roles.note) && /Kansas city served by an investor-owned utility/.test(M.STEPS[4].replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1")) && /Kansas city served by an investor-owned utility/.test(M.SORT_NOTE) && /Kansas city served by an investor-owned utility/.test(M.staticFallback(C, F)) && /Roles for a Kansas city/.test(OWN), "the sort is framed as Meridian City's case (Kansas, an investor-owned utility), not as the national default");
+{ const code = F.levers.filter(l => l.id === "code")[0]; ok(/in Meridian City/.test(code.text) && /Kansas leaves/.test(code.why) && /in many states the state adopts/.test(code.why) && code.src.includes("energycodes-ks") && code.src.includes("doe-codes101"), "the energy-code lever: local adoption is Kansas's rule (home rule), state adoption elsewhere"); }
 ok(F.roles.rows.filter(r => r.key === "regulator")[0].cells.transport.v === "part" && /chargers pay/.test(F.roles.rows.filter(r => r.key === "regulator")[0].cells.transport.t), "the state regulator has a part in transport: the utility rates chargers pay");
 ok(/In 2017, 1,958 publicly owned utilities served about 12,100 customers each/.test(F.muni.extra) && /1,958 publicly owned utilities averaging 12,100 customers/.test(F.sources["eia-iou-2019"].where), "step 7's EIA fact matches its source line");
 ok(/72% in 2017/.test(F.facts[0].what) && /three out of every four/.test(F.sources["eia-iou-2019"].where), "the IOU share fact matches its source");
@@ -157,8 +157,8 @@ const ALLOW = /^https:\/\/([a-z0-9.-]+\.)?(eia\.gov|energy\.gov|ferc\.gov|dot\.g
 ok(hrefs.every(h => ALLOW.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h)), "links on the allow-list (" + hrefs.filter(h => !(ALLOW.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h))).join(", ") + ")");
 ok(F.sources["dot-cafe"].url === "no link", "a source off the allow-list (DOT's CAFE page) is cited by name without a link");
 ok(["kcc-role", "kcc-rate-study", "energycodes-ks"].every(k => ALLOW.test(F.sources[k].url)), "the KCC and DOE codes sources are linked (kcc.ks.gov and energycodes.gov allow-listed)");
-ok((JS.match(/fictional\((act|res)\)/g) || []).length === 5 && (JS.match(/text: C\.about\.line/g) || []).length >= 2, "the fictional line on every interactive that shows Prairie City (steps 1-4, 6 and the explain Sankey; steps 5 and 7 show none of its numbers), read from prairie-city.json");
-ok(/Prairie City is fictional; its numbers are illustrative\./.test(PAGE), "the page's data note and fallback carry the fictional line");
+ok((JS.match(/fictional\((act|res)\)/g) || []).length === 5 && (JS.match(/text: C\.about\.line/g) || []).length >= 2, "the fictional line on every interactive that shows Meridian City (steps 1-4, 6 and the explain Sankey; steps 5 and 7 show none of its numbers), read from meridian-city.json");
+ok(/Meridian City is fictional; its numbers are illustrative\./.test(PAGE), "the page's data note and fallback carry the fictional line");
 ok(!/\(via [a-z0-9_.-]+\.json/.test(PAGE), "no internal file names in the page's source lines");
 ["A15", "A18", "F11", "SB3", "A4"].forEach(c => ok(new RegExp('\\["' + c + '",').test(JS), c + " is named through LX.lessonRefHTML"));
 

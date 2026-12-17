@@ -81,7 +81,7 @@ ok(near(w.A[0], 234) && near(w.A[1], 414) && near(w.B[0], 366.1840) && near(w.B[
 ok(es.range[0] === Math.round(w.lo) && es.range[1] === Math.round(w.hi) && es.show[0] <= es.range[0] && es.show[1] >= es.range[1] - 0, "worked: range 234-648 MWh shown as about 230-650");
 ok(Math.round(w.mid / 10) * 10 === 440 && Math.round(w.homes) === 41 && near(w.share * 100, 0.02, 0.005) && near(w.daily, 115, 1e-9), "worked: about 440 MWh, 41 homes, 0.02% of the town, 115 kWh a day");
 const townGWh = year.demand.reduce((a, b) => a + b, 0) / 1000 * 450 / 1000;
-ok(Math.round(townGWh) === D.worked.townGWh, "Prairie Town's year: about " + Math.round(townGWh) + " GWh");
+ok(Math.round(townGWh) === D.worked.townGWh, "Meridian Town's year: about " + Math.round(townGWh) + " GWh");
 ok(near(D.worked.routeB.milesPerYear * D.worked.buses, 281680) && D.worked.routeA.milesPerDay * D.worked.routeA.days * D.worked.buses === 180000, "worked: 281,680 and 180,000 miles");
 ok(near(D.worked.routeB.milesPerYear / (D.worked.routeA.milesPerDay * D.worked.routeA.days), 1.6, 0.05), "worked: route B's miles about 1.6 times route A's");
 let e = C.checkEstimate(es, 300, 600, "MWh per year");

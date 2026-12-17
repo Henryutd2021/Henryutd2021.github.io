@@ -1,7 +1,7 @@
 // 11-solver.js — Lesson 11, "Ask the solver, then check its answer" (model lab, Modeler tier).
 //
 // Data: assets/learn/data/11-solver.json (slider ranges, the unserved penalty, lesson 0's cheapest-first totals and a
-// precomputed answer used only if the solver cannot load), town.json (Prairie Town's fleet; illustrative), town_year.json
+// precomputed answer used only if the solver cannot load), town.json (Meridian Town's fleet; illustrative), town_year.json
 // (real 2025 SPP shapes) and 10-write-it-down.json (the hour of lesson 10, for the "peek inside the solver" box, drawn
 // with LX.LPPlane and walked with LX.lp2.simplexWalk); its equation card is LX.EquationCard.
 //

@@ -1,8 +1,8 @@
 // r05-build-validate.js — Research studio R5, "Can you trust your analysis? Verification, validation and
 // reproducibility" (studio form).
 //
-// The study under test: "How much would a 50 MW, 200 MWh battery have saved Prairie Town on Wednesday 20 August 2025?"
-// One day of dispatch with a battery, as a linear program: Prairie Town's five plants (lesson 0's fleet and costs), a
+// The study under test: "How much would a 50 MW, 200 MWh battery have saved Meridian Town on Wednesday 20 August 2025?"
+// One day of dispatch with a battery, as a linear program: Meridian Town's five plants (lesson 0's fleet and costs), a
 // battery that charges, stores and discharges (85% round trip, counted on charging), unserved energy at $10,000/MWh
 // (illustrative), the gas combined-cycle plant's 40 MW-an-hour ramp from 115 MW, and the battery ending the day with the
 // 100 MWh it started with. Demand, wind and solar follow the real hourly shapes of 20 August 2025 on the Southwest Power
@@ -282,7 +282,7 @@
   // LX.rich does it in the page (the attribute is split so the build's glossary scan does not read "$1" as an id)
   var TERM_SPAN = '<span class="lx-term" data-term=' + '"$1">$2</span>';
   function rich(t) { return esc(t).replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, TERM_SPAN).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
-  // Prairie Town's plants as a table's rows: [name, size MW, running cost $/MWh, how it runs]
+  // Meridian Town's plants as a table's rows: [name, size MW, running cost $/MWh, how it runs]
   function fleetRows(J) {
     var f = J.fleet;
     return ["nuclear", "wind", "solar", "cc", "peaker"].map(function (k) {
@@ -300,7 +300,7 @@
       '<p class="lx-hint">' + rich(J.study.savingNote) + "</p>",
       '<ul class="r5-static-rules">' + J.rules.map(function (r) { return "<li><b>" + esc(r.name) + ":</b> " + rich(r.words) + " <span class=\"lx-hint\">(" + esc(r.rows) + ")</span></li>"; }).join("") + "</ul>",
       '<p class="lx-hint">' + rich(J.study.rowsNote) + "</p>",
-      '<p class="r5-sym-k">Prairie Town\'s plants (lesson 0):</p><div class="lx-scroll-x"><table class="lx-facts r5-fleet" aria-label="Prairie Town\'s plants"><thead><tr>' + FLEET_HEAD.map(function (x) { return '<th scope="col">' + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>"
+      '<p class="r5-sym-k">Meridian Town\'s plants (lesson 0):</p><div class="lx-scroll-x"><table class="lx-facts r5-fleet" aria-label="Meridian Town\'s plants"><thead><tr>' + FLEET_HEAD.map(function (x) { return '<th scope="col">' + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>"
         + fleetRows(J).map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td class="n" data-l="' + FLEET_HEAD[1] + '">' + r[1] + '</td><td class="n" data-l="' + esc(FLEET_HEAD[2]) + '">' + r[2] + '</td><td data-l="' + FLEET_HEAD[3] + '">' + esc(r[3]) + "</td></tr>"; }).join("") + "</tbody></table></div>",
       '<p class="r5-sym-k">In the code:</p><ul class="r5-sym">' + J.study.symbols.map(function (s) { return "<li><code>" + esc(s[0]) + "</code>: " + rich(s[1]) + "</li>"; }).join("") + "</ul>",
       '<ol class="r5-static">'];
@@ -507,11 +507,11 @@
           H("p", { class: "lx-hint", text: J.study.rowsNote }, act);
           H("p", { class: "lx-hint", text: J.study.dataNote }, act);
         } },
-      { free: true, text: "Before the first version runs: Prairie Town's plants, the code's names for the battery, and three words this studio keeps apart.",
+      { free: true, text: "Before the first version runs: Meridian Town's plants, the code's names for the battery, and three words this studio keeps apart.",
         build: function (act) {
           // the plants (lesson 0's fleet): the sizes and running costs the benchmark below is worked from
-          H("p", { class: "r5-sym-k", text: "Prairie Town's plants (lesson 0):" }, act);
-          var ft = H("table", { class: "lx-facts r5-fleet", "aria-label": "Prairie Town's plants" }, H("div", { class: "lx-scroll-x" }, act));
+          H("p", { class: "r5-sym-k", text: "Meridian Town's plants (lesson 0):" }, act);
+          var ft = H("table", { class: "lx-facts r5-fleet", "aria-label": "Meridian Town's plants" }, H("div", { class: "lx-scroll-x" }, act));
           var fh = H("tr", null, H("thead", null, ft)); FLEET_HEAD.forEach(function (h0) { H("th", { scope: "col", text: h0 }, fh); });
           var fb0 = H("tbody", null, ft);
           fleetRows(J).forEach(function (r) { var tr = H("tr", null, fb0); H("th", { scope: "row", text: r[0] }, tr); H("td", { class: "n", "data-l": FLEET_HEAD[1], text: r[1] }, tr); H("td", { class: "n", "data-l": FLEET_HEAD[2], text: r[2] }, tr); H("td", { "data-l": FLEET_HEAD[3], text: r[3] }, tr); });
@@ -628,7 +628,7 @@
 
   // the reader's log as plain text
   function logText(J, v, picks, C) {
-    var L = ["Verification log · " + J.study.question, "Data: " + J.study.dateLabel + " (SPP shapes, EIA-930, scaled to Prairie Town); model: one-day dispatch LP with a " + J.study.battery.label + " battery.", ""];
+    var L = ["Verification log · " + J.study.question, "Data: " + J.study.dateLabel + " (SPP shapes, EIA-930, scaled to Meridian Town); model: one-day dispatch LP with a " + J.study.battery.label + " battery.", ""];
     L.push("Checks run, and what each caught on this page:");
     J.bugs.forEach(function (b) {
       var p = picks[b.id];

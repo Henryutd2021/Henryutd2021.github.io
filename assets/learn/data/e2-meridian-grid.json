@@ -1,5 +1,5 @@
 {
- "about": "Data of engine E2 (assets/learn/components/engine-e2.js): the Plains Grid of Learn's regional scale (S2), used by the Grid Room (SB2) and capstone C2. The Plains Grid, its three zones, its plants, its links and every size, cost and outage rate are fictional and illustrative. Hourly demand, wind and solar follow the real 2025 shapes of the Southwest Power Pool grid (town_year.json, EIA-930), scaled per zone; wind and solar per MW use LX.townProfile with EIA's 2025 monthly capacity factors (cf_targets.json). The three zones share one weather: real zones' wind and sun would not move together hour by hour. A second weather year (2024, m03-capacity-expansion-2024.json, 29 February left out) is scaled to 2025's yearly demand energy and used only for the checks. The precomputed block holds the default runs (shown when JavaScript is off) and the checks, solved with this engine and HiGHS 1.15.1 and checked against fresh runs.",
+ "about": "Data of engine E2 (assets/learn/components/engine-e2.js): the Meridian Grid of Learn's regional scale (S2), used by the Grid Room (SB2) and capstone C2. The Meridian Grid, its three zones, its plants, its links and every size, cost and outage rate are fictional and illustrative. Hourly demand, wind and solar follow the real 2025 shapes of the Southwest Power Pool grid (town_year.json, EIA-930), scaled per zone; wind and solar per MW use LX.townProfile with EIA's 2025 monthly capacity factors (cf_targets.json). The three zones share one weather: real zones' wind and sun would not move together hour by hour. A second weather year (2024, m03-capacity-expansion-2024.json, 29 February left out) is scaled to 2025's yearly demand energy and used only for the checks. The precomputed block holds the default runs (shown when JavaScript is off) and the checks, solved with this engine and HiGHS 1.15.1 and checked against fresh runs.",
  "dollarYear": 2025,
  "zones": [
   {
@@ -13,7 +13,7 @@
   },
   {
    "id": "T",
-   "name": "Prairie Town",
+   "name": "Meridian Town",
    "short": "Town",
    "peak": 450,
    "wind": 150,
@@ -403,14 +403,14 @@
  },
  "precomputed": {
   "sb2": {
-   "head": "Result: summer peak day, 29 July 2025 (the default plan, then a 300 MW data center at Prairie Town)",
+   "head": "Result: summer peak day, 29 July 2025 (the default plan, then a 300 MW data center at Meridian Town)",
    "rows": [
     [
      "Today's grid: production cost (running, no-load and start-up; 2025 dollars)",
      "$1,676,000"
     ],
     [
-     "Today's grid: average price per MWh served, Wind Ridge · Prairie Town · Metro (energy payments over the MWh used, so busy hours weigh more; conditional on the commitment)",
+     "Today's grid: average price per MWh served, Wind Ridge · Meridian Town · Metro (energy payments over the MWh used, so busy hours weigh more; conditional on the commitment)",
      "$27 · $27 · $29 /MWh"
     ],
     [
@@ -434,7 +434,7 @@
      "$1,895,000"
     ],
     [
-     "With the 300 MW load: average price per MWh served, Wind Ridge · Prairie Town · Metro (energy payments over the MWh used, so busy hours weigh more; conditional on the commitment)",
+     "With the 300 MW load: average price per MWh served, Wind Ridge · Meridian Town · Metro (energy payments over the MWh used, so busy hours weigh more; conditional on the commitment)",
      "$32 · $32 · $32 /MWh"
     ],
     [
@@ -772,7 +772,7 @@
       "parts": [
        "Recommendation: connect ",
        {
-        "text": "the full 300 MW this year with 6 new 50 MW peakers at Prairie Town and 300 MW more on Town–Metro",
+        "text": "the full 300 MW this year with 6 new 50 MW peakers at Meridian Town and 300 MW more on Town–Metro",
         "note": "Sizes with units and places: a plan the planners can check and cost."
        },
        ".\n",

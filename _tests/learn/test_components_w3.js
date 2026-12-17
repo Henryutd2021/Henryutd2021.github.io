@@ -97,7 +97,7 @@ ok(/id="exemplars"/.test(tc) && /LX\.ReportNote/.test(tc) && /LX\.Rubric/.test(t
 const SS = require(L("components/sharestate.js"));
 const SCH = { key: "sb0", version: 3, title: "Site Bench plan",
   fields: [
-    { id: "site", short: "s", type: "enum", values: ["home", "farm"], names: { home: "Prairie Town home", farm: "Ridge wind farm" }, def: "home", label: "Site" },
+    { id: "site", short: "s", type: "enum", values: ["home", "farm"], names: { home: "Meridian Town home", farm: "Ridge wind farm" }, def: "home", label: "Site" },
     { id: "pv", short: "pv", type: "num", min: 0, max: 20, step: 0.5, def: 6, label: "Solar PV", unit: "kW" },
     { id: "bat", short: "b", type: "int", min: 0, max: 40, def: 10, label: "Battery", unit: "kWh" },
     { id: "t", short: "t", type: "num", min: -10, max: 10, step: 0.25, def: -2.5, label: "Shift", unit: "h" },
@@ -191,7 +191,7 @@ const badSchemas = [
 badSchemas.forEach(([s, rx], i) => { let m = ""; try { SS.checkSchema(s); } catch (e) { m = e.message; } ok(rx.test(m), `bad schema ${i + 1} throws (${m || "no throw"})`); });
 ok(SS.TYPES.indexOf("text") < 0, "no free-text type: a link never carries what a reader typed");
 const sh = SS.staticHTML(SCH);
-ok(/<td>Site<\/td><td class="n">Prairie Town home<\/td><td>one of: Prairie Town home, Ridge wind farm<\/td>/.test(sh) && /<td>Solar PV<\/td><td class="n">6 kW<\/td><td>0 to 20 kW, in steps of 0.5 kW<\/td>/.test(sh)
+ok(/<td>Site<\/td><td class="n">Meridian Town home<\/td><td>one of: Meridian Town home, Ridge wind farm<\/td>/.test(sh) && /<td>Solar PV<\/td><td class="n">6 kW<\/td><td>0 to 20 kW, in steps of 0.5 kW<\/td>/.test(sh)
   && /<td>Heat pump<\/td><td class="n">off<\/td><td>on or off<\/td>/.test(sh) && /an order of: hospital, dorms, labs, offices/.test(sh), "staticHTML: the bench's no-JS table, from the schema");
 
 // ---------------------------------------------------------------- the plan link: view
@@ -303,7 +303,7 @@ ok(/<td>Site<\/td><td class="n">Prairie Town home<\/td><td>one of: Prairie Town 
   // ---------------------------------------------------------------- the report: pure
   const RN = require(L("components/reportnote.js"));
   const FIELDS = [{ key: "recommend", label: "Recommendation", rows: 3, need: true, at: "top", min: 8 }, { key: "alone", label: "What the site cannot do alone", need: true }];
-  const NOTE = { heading: "The Prairie Town home: solar and a battery", link: "https://example.org/learn/c0.html#sb0-v3-s0-pv6",
+  const NOTE = { heading: "The Meridian Town home: solar and a battery", link: "https://example.org/learn/c0.html#sb0-v3-s0-pv6",
     made: "the Site Bench (engine E0, a linear program)", run: { ok: true, stale: false, text: "one year, hour by hour" },
     plan: [{ label: "Solar PV", value: "6 kW" }, { label: "Battery", value: "10 kWh" }],
     results: [{ label: "Net present value, 20 years", value: "$4,210", note: "2025 dollars" }, { label: "Grid | export", value: "1,200 kWh" }],
@@ -316,14 +316,14 @@ ok(/<td>Site<\/td><td class="n">Prairie Town home<\/td><td>one of: Prairie Town 
   ok(RN.sensitivityLine(NOTE.sensitivity) === SL, "sensitivity line from its parts");
   ok(RN.sensitivityLine("NPV moves by $900 per $100/kWh") === "NPV moves by $900 per $100/kWh." && RN.sensitivityLine(null) === "" && RN.sensitivityLine({ metric: "x", base: { at: 1, value: 2 }, cases: [] }) === "", "sensitivity line: a sentence, nothing, an incomplete one");
   const T = RN.compose(NOTE, WORDS, FIELDS, { format: "text", date: "2026-11-03", code: "C0" });
-  const TX = ["C0 · The Prairie Town home: solar and a battery", "", "Plan link: https://example.org/learn/c0.html#sb0-v3-s0-pv6",
+  const TX = ["C0 · The Meridian Town home: solar and a battery", "", "Plan link: https://example.org/learn/c0.html#sb0-v3-s0-pv6",
     "Made with the Site Bench (engine E0, a linear program) on 2026-11-03. Results: one year, hour by hour.", "", "RECOMMENDATION", WORDS.recommend, "",
     "THE PLAN", "- Solar PV: 6 kW", "- Battery: 10 kWh", "", "RESULTS", "- Net present value, 20 years: $4,210 (2025 dollars)", "- Grid | export: 1,200 kWh", "",
     "ASSUMPTIONS", "- All money in 2025 dollars.", "- Prices are illustrative.", "", "SENSITIVITY", SL, "", "WHAT THE SITE CANNOT DO ALONE", WORDS.alone, "",
     "LIMITS OF THIS ANALYSIS", "- It leaves out battery wear.", "", RN.FOOTER].join("\n") + "\n";
   ok(T === TX, "the note as plain text, part by part" + (T === TX ? "" : "\n---got---\n" + T));
   const M = RN.compose(NOTE, WORDS, FIELDS, { format: "md", date: "2026-11-03", code: "C0" });
-  ok(M.indexOf("## C0 · The Prairie Town home: solar and a battery\n") === 0 && M.indexOf("**Plan link:** https://example.org/learn/c0.html#sb0-v3-s0-pv6  \n") > 0, "Markdown: title and plan link");
+  ok(M.indexOf("## C0 · The Meridian Town home: solar and a battery\n") === 0 && M.indexOf("**Plan link:** https://example.org/learn/c0.html#sb0-v3-s0-pv6  \n") > 0, "Markdown: title and plan link");
   ok(M.indexOf("| Choice | Value |\n|---|---|\n| Solar PV | 6 kW |\n| Battery | 10 kWh |") > 0 && M.indexOf("| Grid \\| export | 1,200 kWh |") > 0, "Markdown: plan and results tables, pipes escaped");
   ok(M.indexOf("### Sensitivity\n| Battery price | Net present value |\n|---|---|\n| $400/kWh (this plan) | $4,210 |\n| $300/kWh | $5,000 |\n| $500/kWh | $3,100 |\n\n" + SL) > 0, "Markdown: the sensitivity table and line");
   ok(M.indexOf("### Assumptions\n- All money in 2025 dollars.\n- Prices are illustrative.") > 0 && M.trim().endsWith("*" + RN.FOOTER + "*"), "Markdown: assumptions as sentences, the footer");
@@ -343,7 +343,7 @@ ok(/<td>Site<\/td><td class="n">Prairie Town home<\/td><td>one of: Prairie Town 
   ok(cu.total === 2 && cu.items[1].id === "own" && !cu.items[1].ok, "checks: a page's own check");
   ok(RN.countWords(T) < RN.PAGE_WORDS && RN.countWords("a b | c --- d") === 4, "one page: the sample note fits; Markdown marks are not words");
   const HT = RN.html(NOTE, WORDS, FIELDS, { date: "2026-11-03", code: "C0" });
-  ok(/<h4 class="lx-rn-title">C0 · The Prairie Town home/.test(HT) && /<code>https:\/\/example\.org\/learn\/c0\.html#sb0-v3-s0-pv6<\/code>/.test(HT) && HT.indexOf(RN.sensitivityLine(NOTE.sensitivity).replace(/\$/g, "$")) > 0
+  ok(/<h4 class="lx-rn-title">C0 · The Meridian Town home/.test(HT) && /<code>https:\/\/example\.org\/learn\/c0\.html#sb0-v3-s0-pv6<\/code>/.test(HT) && HT.indexOf(RN.sensitivityLine(NOTE.sensitivity).replace(/\$/g, "$")) > 0
     && !/<a /.test(HT) && /<th scope="row">Grid \| export<\/th>/.test(HT), "preview HTML: title, the link as text (not a link), the sensitivity line, tables");
   const XS = RN.html(Object.assign({}, NOTE, { heading: "<script>x</script>" }), { recommend: '<img onerror="x">' }, FIELDS, {});
   ok(!/<script|<img/.test(XS) && XS.indexOf("&lt;img onerror=&quot;x&quot;&gt;") > 0, "preview HTML escapes the reader's words and the page's text");
@@ -386,10 +386,10 @@ ok(/<td>Site<\/td><td class="n">Prairie Town home<\/td><td>one of: Prairie Town 
     ok(host.querySelectorAll(".lx-rn-list li.ok").length === 7 && /In place: /.test(host.querySelector(".lx-rn-list li").innerHTML), "report view: each check says its state in words too");
     buttons(host, /^Copy as Markdown$/)[0].click(); await tick();
     const area = host.querySelector(".lx-rn-copy textarea");
-    ok(!host.querySelector(".lx-rn-copy").hidden && area.value.indexOf("## C0 · The Prairie Town home") === 0 && /did not allow copying: select the text below and copy it \(Markdown\)/.test(host.querySelector(".lx-rn-msg").textContent),
+    ok(!host.querySelector(".lx-rn-copy").hidden && area.value.indexOf("## C0 · The Meridian Town home") === 0 && /did not allow copying: select the text below and copy it \(Markdown\)/.test(host.querySelector(".lx-rn-msg").textContent),
       "report view: without a clipboard the Markdown shows to select, and the line says so");
     ok(!RN.CLAIMS.test(host.textContent), "report view: no claim of saving or sending on the page");
-    ok(v.text("text").indexOf("C0 · The Prairie Town home") === 0 && v.checks().all, "report view: text() and checks()");
+    ok(v.text("text").indexOf("C0 · The Meridian Town home") === 0 && v.checks().all, "report view: text() and checks()");
     v.set({ recommend: "Short." }); ok(tas[0].value === "Short." && !v.checks().all, "report view: set() fills the fields and re-checks");
   }
 

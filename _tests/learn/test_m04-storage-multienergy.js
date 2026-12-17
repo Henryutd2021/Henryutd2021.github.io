@@ -1,5 +1,5 @@
 // test_m04-storage-multienergy.js — Node tests for M4 (assets/learn/m04-storage-multienergy.js) with the vendored HiGHS.
-//   - the weeks: 9-15 December and 14-20 July 2025 read like lesson 9's day; Prairie Town's price is $0, $40 or $100 and
+//   - the weeks: 9-15 December and 14-20 July 2025 read like lesson 9's day; Meridian Town's price is $0, $40 or $100 and
 //     no hour is short; heat demand follows the town's shape to its stated peaks
 //   - the LP: every configuration optimal; the power, hydrogen and heat balances, levels (each ending where it starts),
 //     the tank's limits and the heat network's limit hold in every hour of the solved plan
@@ -123,7 +123,7 @@ const DAYN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "F
   // ---------------- the weeks
   ok(Wk.winter.i0 === M.startIndex(year, D.weeks[0]) && Wk.winter.T === 168 && Wk.summer.T === 168, "two weeks of 168 hours, read by local date");
   D.weeks.forEach(w => { const W = Wk[w.id];
-    ok(W.price.every(p => p === 0 || p === 40 || p === 100) && W.short === 0, `${w.id}: Prairie Town's price is $0, $40 or $100 in every hour, and no hour is short`);
+    ok(W.price.every(p => p === 0 || p === 40 || p === 100) && W.short === 0, `${w.id}: Meridian Town's price is $0, $40 or $100 in every hour, and no hour is short`);
     ok(near(Math.max(...W.heat), w.heatPeakMW, 0.01) && W.heat.every(h => h > 0), `${w.id}: heat demand peaks at ${w.heatPeakMW} MW`);
   });
   ok(R.priceHours.zero === Wk.winter.price.filter(x => x === 0).length && R.priceHours.zero + R.priceHours.cc + R.priceHours.pk === 168, "the winter week's price hours");

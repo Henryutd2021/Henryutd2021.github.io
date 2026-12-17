@@ -1,6 +1,6 @@
 // test_e3-full-year.js — Node tests for engine E3's full-year check (assets/learn/components/engine-e3.js: fullYear,
 // fixedSys, fullView and the words; data/e3-full-year.json). What it checks:
-//   - the year: prairie-city.json's fullYear rule rebuilt here from town_year.json and cf_targets.json (_tests/learn/
+//   - the year: meridian-city.json's fullYear rule rebuilt here from town_year.json and cf_targets.json (_tests/learn/
 //     e3_harness.js yearCity) gives the builder's constants and sums: 365 days of 24 hours; the design and heat-wave days
 //     (the 3 days of December to February and the 10 of July and August with SPP's highest 2025 hourly demand, the named
 //     days among them); the eight representative days are days of this year, their demand, wind and solar unchanged;
@@ -147,8 +147,8 @@ const FPATH = X.L("data/e3-full-year.json");
   }
 
   // ---------------- no full-year solve in a page
-  const pages = ["sb3-city-planner.js", "m12-city-model.js", "c3-prairie-city-2040.js"].map(f => fs.readFileSync(L(f), "utf8"));
-  ok(pages.every(t => !/fullYear\s*\(/.test(t)) && ["sb3-city-planner", "m12-city-model", "c3-prairie-city-2040"].every(id => /data\/e3-full-year\.json/.test(fs.readFileSync(path.join(X.SITE, "learn/" + id + ".qmd"), "utf8"))), "the pages read data/e3-full-year.json and never solve the year");
+  const pages = ["sb3-city-planner.js", "m12-city-model.js", "c3-meridian-city-2040.js"].map(f => fs.readFileSync(L(f), "utf8"));
+  ok(pages.every(t => !/fullYear\s*\(/.test(t)) && ["sb3-city-planner", "m12-city-model", "c3-meridian-city-2040"].every(id => /data\/e3-full-year\.json/.test(fs.readFileSync(path.join(X.SITE, "learn/" + id + ".qmd"), "utf8"))), "the pages read data/e3-full-year.json and never solve the year");
 
   console.log(fails ? fails + " of " + checks + " checks FAILED" : "test_e3-full-year: all " + checks + " checks pass");
   process.exit(fails ? 1 : 0);

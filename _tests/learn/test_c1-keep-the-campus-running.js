@@ -21,7 +21,7 @@ const X = require("./e1_harness.js");
 const PRIV = require("./private_sources.js");
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
-const QPATH = path.join(X.SITE, "learn/c1-keep-the-campus-running.qmd"), DPATH = X.L("data/e1-prairie-campus.json");
+const QPATH = path.join(X.SITE, "learn/c1-keep-the-campus-running.qmd"), DPATH = X.L("data/e1-meridian-campus.json");
 const APPROVED_SNAPSHOT = {
   "E8.2": "From the course author's research: in the modeled supply chains, each open factory or warehouse could run its own microgrid, with on-site wind, solar and storage, an energy balance every hour, and energy bought from and sold to the grid.",
   "E8.7": "Holds when: stylized networks with synthetic distances and costs, candidate sites in California, Arizona and Nevada, and one year, planned week by week for products and hour by hour for energy. Leaves out: grid outages, which the studies do not model.",

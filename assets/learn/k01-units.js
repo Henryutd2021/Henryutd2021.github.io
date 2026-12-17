@@ -4,7 +4,7 @@
 // ($ per kW against $ per MWh). Six step cards, an explain layer and a practice drill.
 //
 // Data (read through data-src, so the numbers stay in step with the lessons that use them):
-//   assets/learn/data/town.json, town_year.json  Prairie Town's day, 3 September 2025: the real SPP shape (EIA-930) cut
+//   assets/learn/data/town.json, town_year.json  Meridian Town's day, 3 September 2025: the real SPP shape (EIA-930) cut
 //                                               and scaled exactly as lesson 0's prepare() does (the test checks it), so
 //                                               the day's demand adds up to 6,957 MWh, as in K7; busiest hour of 2025 =
 //                                               450 MW (the town's scale, illustrative); gas running cost $40/MWh
@@ -81,7 +81,7 @@
     s.items = [
       { id: "phone", label: "Charging a smartphone once", short: "Phone charge", given: num(A.phone_charge.value, 3) + " kWh", wh: A.phone_charge.value * 1000, src: "EPA", url: A.phone_charge.url, asOf: "checked 2 Nov 2026" },
       { id: "home", label: "Electricity an average U.S. home buys in a year", short: "Home's year", given: num(A.home_year.value) + " kWh", wh: A.home_year.value * 1000, src: "EIA", url: A.home_year.url, asOf: "2022 data" },
-      { id: "town", label: "Prairie Town's day, 3 September 2025", short: "Town's day", given: num(s.dayMWh) + " MWh", wh: s.dayMWh * 1e6, src: "this page", url: null, asOf: "EIA-930 shape, scaled" },
+      { id: "town", label: "Meridian Town's day, 3 September 2025", short: "Town's day", given: num(s.dayMWh) + " MWh", wh: s.dayMWh * 1e6, src: "this page", url: null, asOf: "EIA-930 shape, scaled" },
       { id: "spp", label: "The Southwest Power Pool's year, 2025", short: "SPP's year", given: st.annual_demand_TWh + " TWh", wh: st.annual_demand_TWh * 1e12, src: "EIA-930", url: "https://www.eia.gov/electricity/gridmonitor/", asOf: "2025 data" },
       { id: "us", label: "The United States' year, 2025", short: "U.S. year", given: "about " + num(A.us_year.value / 1e9) + " TWh", wh: A.us_year.value * 1000, src: "EIA", url: A.us_year.url, asOf: "2025 data" }];
     s.items.forEach(function (it) { it.exp = expOf(it.wh); it.mant = mant(it.wh); it.sci = sci(it.wh) + " Wh"; });
@@ -151,7 +151,7 @@
     if (kind === "energy") {
       if (r() < 0.5) {
         var t = Math.floor(r() * 24), mw = D.demand[t];
-        return { kind: kind, q: "At " + hh(t) + " on " + D.dateLabel + ", Prairie Town drew " + mw + " MW for the whole hour. Energy in that hour, in kWh?", answer: mw * 1000, unit: "kWh",
+        return { kind: kind, q: "At " + hh(t) + " on " + D.dateLabel + ", Meridian Town drew " + mw + " MW for the whole hour. Energy in that hour, in kWh?", answer: mw * 1000, unit: "kWh",
                  why: mw + " MW × 1 h = " + mw + " MWh = " + num(mw * 1000) + " kWh." };
       }
       var w = pick([500, 1000, 1500, 2000, 3000]), mins = pick([15, 30, 45, 60, 90, 120]), kwh = w / 1000 * mins / 60;
@@ -172,7 +172,7 @@
     }
     if (kind === "average") {
       var len = 3 + Math.floor(r() * 4), t0 = Math.floor(r() * (24 - len)), e2 = sum(D.demand.slice(t0, t0 + len)), avg = e2 / len;
-      return { kind: kind, q: "From " + hh(t0) + " to " + hh(t0 + len) + " on " + D.dateLabel + ", Prairie Town used " + num(e2) + " MWh. Its average power over those " + len + " hours, to the nearest MW?",
+      return { kind: kind, q: "From " + hh(t0) + " to " + hh(t0 + len) + " on " + D.dateLabel + ", Meridian Town used " + num(e2) + " MWh. Its average power over those " + len + " hours, to the nearest MW?",
                answer: Math.round(avg), tol: 0.5, unit: "MW", why: num(e2) + " MWh ÷ " + len + " h " + eqNum(avg, 1) + " MW: MWh ÷ h leaves MW." };
     }
     // apart: two numbers in scientific notation; how many powers of ten apart (mantissas close, so the count is clear)
@@ -217,7 +217,7 @@
 
     // ---- step 1: the prefix ladder
     steps.push({
-      text: "Each prefix is 1,000 times the one below: kilo (k), mega (M), giga (G), tera (T). Write " + s.peak + " [[megawatt|MW]], the busiest hour Prairie Town's demand is scaled to in 2025, in [[kilowatt|kW]] and in [[gigawatt|GW]].",
+      text: "Each prefix is 1,000 times the one below: kilo (k), mega (M), giga (G), tera (T). Write " + s.peak + " [[megawatt|MW]], the busiest hour Meridian Town's demand is scaled to in 2025, in [[kilowatt|kW]] and in [[gigawatt|GW]].",
       build: function (act, api) {
         var lad = H("ol", { class: "k1-ladder", "aria-label": "The prefix ladder for " + s.peak + " MW" }, act), cells = {};
         var vals = [s.peakW, s.peakKW, s.peak, s.peakGW, s.peakTW];
@@ -255,7 +255,7 @@
           ro.innerHTML = h === 0 ? "Slide to add the hours." : "First " + h + (h === 1 ? " hour" : " hours") + ": <b>" + num(so) + " MWh</b>" + (h === 24 ? ", the whole day." : ".");
           P.render({ x: { min: 0, max: 24, ticks: [[0, "00:00"], [6, "06:00"], [12, "12:00"], [18, "18:00"], [24, "24:00"]], ticksN: [[0, "0"], [6, "6"], [12, "12"], [18, "18"], [24, "24 h"]] },
             y: { min: 0, max: 400, step: 100, unit: "MW" }, height: 210, heightN: 180, bars: bars, legend: false,
-            aria: "Prairie Town's demand each hour of " + D.dateLabel + ", from " + s.loMW + " MW to " + s.hiMW + " MW; the first " + h + " hours add up to " + num(so) + " MWh.",
+            aria: "Meridian Town's demand each hour of " + D.dateLabel + ", from " + s.loMW + " MW to " + s.hiMW + " MW; the first " + h + " hours add up to " + num(so) + " MWh.",
             text: { head: ["Hour", "MW", "MWh in that hour"], rows: D.demand.map(function (v, t) { return [hh(t), String(v), String(v)]; }), note: "All 24 hours: " + num(s.dayMWh) + " MWh." } });
         }
         draw();
@@ -359,7 +359,7 @@
         var right = {}, list = H("div", { class: "k1-rows" }, act);
         s.claims.forEach(function (c, i) {
           var row = H("div", { class: "k1-row" }, list);
-          H("p", { html: "“Prairie Town used <b>" + LX.esc(c.text) + "</b> on " + LX.esc(D.dateLabel) + ".”" }, row);
+          H("p", { html: "“Meridian Town used <b>" + LX.esc(c.text) + "</b> on " + LX.esc(D.dateLabel) + ".”" }, row);
           var mark = H("span", { class: "k1-mark", "aria-live": "polite" }, row);
           seg(row, ["Fits", "Off"], function (k) {
             right[i] = (k === 0) === c.ok;
@@ -393,7 +393,7 @@
       rows: [
         { key: "k", color: "var(--lx-tier-1)", name: "k, kilo", note: "10³", times: "1,000", ex: s.peak + " MW = " + num(s.peakKW) + " kW" },
         { key: "M", color: "var(--lx-tier-2)", name: "M, mega", note: "10⁶", times: "1,000,000", ex: s.hiMW + " MW: the busiest hour of " + s.D.dateLabel },
-        { key: "G", color: "var(--lx-tier-3)", name: "G, giga", note: "10⁹", times: "1,000,000,000", ex: plain(s.dayGWh) + " GWh: Prairie Town's day" },
+        { key: "G", color: "var(--lx-tier-3)", name: "G, giga", note: "10⁹", times: "1,000,000,000", ex: plain(s.dayGWh) + " GWh: Meridian Town's day" },
         { key: "T", color: "var(--lx-tier-4)", name: "T, tera", note: "10¹²", times: "1,000,000,000,000", ex: s.byId.spp.given + ": the Southwest Power Pool's year" }]
     });
     // the reader's own pair from step 5 (else a home's year against the town's day); "≈" because the leading numbers are rounded
@@ -403,7 +403,7 @@
     function drawPair() {
       var o = LX.store.get("k1-pair"), p = o && pairText(s, o.a, o.b), own = !!p;
       if (!p) p = pairText(s, "town", "home");
-      lede.textContent = (own ? "Your pair from step 5: " : "Prairie Town's day against a U.S. home's year of purchases: ") + "divide the leading numbers, subtract the exponents. " + nearestWhy(p);
+      lede.textContent = (own ? "Your pair from step 5: " : "Meridian Town's day against a U.S. home's year of purchases: ") + "divide the leading numbers, subtract the exponents. " + nearestWhy(p);
       uc.set([{ v: p.big.sci, u: p.big.short }, { op: "÷" }, { v: p.small.sci, u: p.small.short }, { op: "≈" },
               { v: "(" + sig(p.big.mant, 3) + " ÷ " + sig(p.small.mant, 3) + ") × 10" + sup(p.dexp), u: "leading numbers, exponents" }, { op: "≈" },
               { v: p.ratioText, u: "nearest power of ten: 10" + sup(p.apart), out: true }]);

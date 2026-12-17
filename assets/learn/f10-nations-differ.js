@@ -2,15 +2,15 @@
 // D2, closed-form).
 //
 // Data: data/f10-nations-differ.json (seven real balances as their statistics publishers published them, one data year each,
-// with the rows, units and conversions; the conventions; the four lenses; the numbers to remember), data/prairieland.json
-// (Prairieland's 2025 balance, read at run time, never retyped: primary energy, final and useful energy, its conventions,
+// with the rows, units and conversions; the conventions; the four lenses; the numbers to remember), data/meridia.json
+// (Meridia's 2025 balance, read at run time, never retyped: primary energy, final and useful energy, its conventions,
 // import dependence), data/regions.json (the regional cards the last step opens) and data/path.json (lesson links).
 //
 // The model is arithmetic on the published rows:
 //   to PJ          each country's rows × its unit's PJ (UN IRES conventional factors; Brazil's tep from EPE's manual)
 //   conventions    physical energy content (as published by all but China): nuclear = reactor heat, hydro, wind and solar
 //                  = their electricity (TWh × 3.6); substitution: every TWh from nuclear, hydro, wind and solar × 3.6 ÷ η
-//                  (η = 40% for the real countries, set for teaching; Prairieland's own fleet efficiency from its file);
+//                  (η = 40% for the real countries, set for teaching; Meridia's own fleet efficiency from its file);
 //                  direct equivalent: every such TWh × 3.6. What is not electricity in a row (solar heat, imported power)
 //                  stays as published. China publishes coal equivalent; its physical-content figures are the page's
 //                  estimate (fossil fuels as published plus the four sources' TWh; NBS's unsplit "other energy" left out).
@@ -25,7 +25,7 @@
 //   before meter   primary − final − non-energy use − international shipping fuel (conversion, own use, grid losses and
 //                  statistical differences; boundaries differ by publisher, said on the page; the U.S. end-use sectors
 //                  keep some of the energy industry's own use, its finalNote)
-//   useful         a what-if: final energy by sector × Prairieland's sector efficiencies (its useful ÷ its final, by
+//   useful         a what-if: final energy by sector × Meridia's sector efficiencies (its useful ÷ its final, by
 //                  sector); official statistics stop at final energy. China: not drawn (its final energy counts
 //                  electricity at the coal burned to make it). Step 3 and the no-JS block show the efficiencies and
 //                  the multiplication (usefulTableHTML)
@@ -104,19 +104,19 @@
     N.prodShare = c.production ? rows(P, c.production.rows) / den(c.production.of) : null;
     return N;
   }
-  // Prairieland from its own file (every number read here at run time)
-  function prairie(D, PL) {
-    var b = PL.balance, m = D.prairieland.map, src = {};
+  // Meridia from its own file (every number read here at run time)
+  function meridian(D, PL) {
+    var b = PL.balance, m = D.meridia.map, src = {};
     Object.keys(m.primary).forEach(function (s) { src[s] = sum(m.primary[s].map(function (p) { return get(b.primary, p); })); });
     var fin = {}, use = {};
     SECTORS.forEach(function (s) { var x = b.final[PL_SECTOR[s]] || {}; fin[s] = sum(Object.keys(x).map(function (q) { return x[q]; })); use[s] = b.useful.bySector[PL_SECTOR[s]] || 0; });
     var total = PL.nation.primaryPJ, listed = sum(Object.keys(src).map(function (s) { return src[s]; })), other = total - listed;
     if (Math.abs(other) < 1e-6) other = 0;
     var dep = PL.imports.dependence;
-    return { key: D.prairieland.key, name: D.prairieland.name, year: String(b.year), card: null, fictional: PL.about.line, src: src, other: other, total: total, published: total,
+    return { key: D.meridia.key, name: D.meridia.name, year: String(b.year), card: null, fictional: PL.about.line, src: src, other: other, total: total, published: total,
              final: fin, finalTotal: sum(SECTORS.map(function (s) { return fin[s]; })), nonEnergy: 0, bunkers: 0, useful: use,
              twh: { nuclear: b.conventions.directEquivalent.nuclearPJ / D.pjPerTWh, hydro: src.hydro / D.pjPerTWh, wind: src.wind / D.pjPerTWh, solar: src.solar / D.pjPerTWh },
-             subEff: b.conventions.substitutionEfficiency, noFinal: null, negOther: null, coverage: null, finalNote: null, sectorLabels: D.prairieland.sectorLabels || {},
+             subEff: b.conventions.substitutionEfficiency, noFinal: null, negOther: null, coverage: null, finalNote: null, sectorLabels: D.meridia.sectorLabels || {},
              importDep: dep.share, importKind: "file", prodShare: (dep.primaryPJ - dep.netImportsPJ) / dep.primaryPJ, PL: PL };
   }
   // a sector's name for one country (Norway's 'buildings' are households only; U.S. industry holds farms and mining)
@@ -129,11 +129,11 @@
   function countWord(n, cap) { var w = WORDS[n] || String(n); return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }
   function nations(D, PL) {
     var out = D.countries.map(function (c) { return nation(D, c); });
-    if (PL) out.push(prairie(D, PL));
+    if (PL) out.push(meridian(D, PL));
     return out;
   }
   function byKey(L, key) { return L.filter(function (n) { return n.key === key; })[0]; }
-  // sector efficiencies for the useful-energy estimate: Prairieland's useful ÷ its final, by sector
+  // sector efficiencies for the useful-energy estimate: Meridia's useful ÷ its final, by sector
   function effs(PL) {
     if (!PL) return null;
     var e = {}, b = PL.balance;
@@ -202,7 +202,7 @@
       links.push({ from: "final", to: "s_" + s, value: N.final[s] });
       if (U) { links.push({ from: "s_" + s, to: "useful", value: U.bySector[s] }); links.push({ from: "s_" + s, to: "endloss", value: N.final[s] - U.bySector[s] }); }
     });
-    if (U) {   // a real country's useful energy is a what-if at Prairieland's sector efficiencies, named so on the drawing
+    if (U) {   // a real country's useful energy is a what-if at Meridia's sector efficiencies, named so on the drawing
       nodes.push({ id: "useful", label: U.estimate ? "Useful energy (what-if)" : "Useful energy", short: "Useful", col: 2, color: "var(--lx-good)" });
       nodes.push({ id: "endloss", label: U.estimate ? "Lost at the point of use (what-if)" : "Lost at the point of use", short: "Lost in use", col: 2, kind: "loss" });
     }
@@ -248,23 +248,23 @@
     if (N.noFinal) return N.noFinal;
     var P = primaryAs(D, N, "pec"), U = useful(N, E);
     return "**" + nameOf(N) + "**: primary " + ej(P.total) + "; final " + ej(N.finalTotal) + " (" + pct(N.finalTotal / P.total) + " of primary); useful " +
-      (U.estimate ? "at Prairieland's efficiencies, about " : "") + ej(U.total) + " (" + pct(U.share) + " of final" + (U.estimate ? ", a what-if" : "") + ").";
+      (U.estimate ? "at Meridia's efficiencies, about " : "") + ej(U.total) + " (" + pct(U.share) + " of final" + (U.estimate ? ", a what-if" : "") + ").";
   }
   function accountSaw(D, L, E) {
     var F = L.filter(function (N) { return !N.noFinal; });
     var bm = F.map(function (N) { return beforeOf(N, primaryAs(D, N, "pec")) / N.total; }), us = F.map(function (N) { return useful(N, E).share; });
-    return "Before the meter " + pct(Math.min.apply(null, bm)) + " to " + pct(Math.max.apply(null, bm)) + " of primary energy is lost or used. At Prairieland's sector efficiencies, about " +
+    return "Before the meter " + pct(Math.min.apply(null, bm)) + " to " + pct(Math.max.apply(null, bm)) + " of primary energy is lost or used. At Meridia's sector efficiencies, about " +
       pct(1 - Math.max.apply(null, us)) + " to " + pct(1 - Math.min.apply(null, us)) + " of final energy would then be lost at the point of use (a what-if).";
   }
   var NOVIEW_HINT = "Switch country to see this view.";
-  // Prairieland's useful energy is its own: each fuel at an end-use efficiency set for teaching, read from its file
+  // Meridia's useful energy is its own: each fuel at an end-use efficiency set for teaching, read from its file
   function plUsefulNote(PL) {
     var ef = PL.balance.useful.efficiency, heat = [];
     ["industry", "buildings"].forEach(function (s) { Object.keys(ef[s]).forEach(function (f) { if (f !== "el") heat.push(ef[s][f]); }); });
-    return "Prairieland's useful energy is its own, set for teaching: engines " + pct(ef.transport.oil) + ", EVs " + pct(ef.transport.el) + ", furnaces and boilers " +
+    return "Meridia's useful energy is its own, set for teaching: engines " + pct(ef.transport.oil) + ", EVs " + pct(ef.transport.el) + ", furnaces and boilers " +
       pct(Math.min.apply(null, heat)) + " to " + pct(Math.max.apply(null, heat)) + "; electricity's other uses count at " + pct(ef.buildings.el) + " by convention.";
   }
-  var EFF_NOTE = "Prairieland's sector efficiencies are its useful energy ÷ its final energy, sector by sector, from its own fuel mix: illustrative averages, not measurements.";
+  var EFF_NOTE = "Meridia's sector efficiencies are its useful energy ÷ its final energy, sector by sector, from its own fuel mix: illustrative averages, not measurements.";
   // how the useful view is computed for one country: final energy by sector × the sector efficiency = useful energy
   function usefulRows(D, N, E) {
     var U = useful(N, E); if (!U) return null;
@@ -273,7 +273,7 @@
   function usefulTableHTML(D, N, E) {
     var R = usefulRows(D, N, E); if (!R) return "";
     var U = useful(N, E), own = !U.estimate;
-    return "<table class=\"lx-mini-table f10-fbt\"><caption>" + esc(own ? "Prairieland's own useful energy: final energy × its sector efficiency" : "How the what-if is computed for " + theName(N) + ": final energy × Prairieland's sector efficiency") + "</caption>" +
+    return "<table class=\"lx-mini-table f10-fbt\"><caption>" + esc(own ? "Meridia's own useful energy: final energy × its sector efficiency" : "How the what-if is computed for " + theName(N) + ": final energy × Meridia's sector efficiency") + "</caption>" +
       "<thead><tr><th scope=\"col\">Sector</th><th scope=\"col\">Final energy</th><th scope=\"col\">× efficiency</th><th scope=\"col\">= useful energy</th></tr></thead><tbody>" +
       R.map(function (r) { return "<tr><td>" + esc(r.label) + "</td><td>" + ej(r.final) + "</td><td>" + pct(r.eff, 1) + "</td><td>" + ej(r.useful) + "</td></tr>"; }).join("") +
       "<tr><td><b>All sectors</b></td><td>" + ej(N.finalTotal) + "</td><td>" + pct(U.share, 1) + "</td><td>" + ej(U.total) + "</td></tr></tbody></table>";
@@ -283,7 +283,7 @@
     var r = R.filter(function (x) { return x.s === "transport"; })[0];
     return "**Worked example:** " + poss(N) + " transport, " + ej(r.final) + " × " + pct(r.eff, 1) + " ≈ " + ej(r.useful) + " of useful energy" + (useful(N, E).estimate ? " (a what-if)." : ".");
   }
-  var USEFUL_NOTE = "Official statistics stop at final energy. For the real countries, useful energy here is a what-if: their final energy by sector at Prairieland's sector efficiencies (illustrative), not a measurement.";
+  var USEFUL_NOTE = "Official statistics stop at final energy. For the real countries, useful energy here is a what-if: their final energy by sector at Meridia's sector efficiencies (illustrative), not a measurement.";
   var FINAL_NOTE = "Final energy here leaves out [[non-energy-use|non-energy use]] (feedstocks); the energy industry's own use sits before the meter unless the country's note says otherwise.";
   var BEFORE_NOTE = "\"Before the meter\" holds conversion losses, the energy industry's own use, grid losses and statistical differences; publishers draw these boundaries differently.";
   var Q_CONV = { options: [{ value: "falls", label: "It falls" }, { value: "same", label: "It stays about the same" }, { value: "rises", label: "It rises sharply" }] };
@@ -375,7 +375,7 @@
     }
     return pct(s) + " of final energy goes to buildings" + extra;
   }
-  function institutionsText(D, N) { return N.PL ? D.prairieland.institutions : N.c.institutions; }
+  function institutionsText(D, N) { return N.PL ? D.meridia.institutions : N.c.institutions; }
   function lensCell(D, N, key) {
     return key === "imports" ? importText(N) : key === "resources" ? resourcesText(D, N) : key === "climate" ? climateText(N) : institutionsText(D, N);
   }
@@ -462,7 +462,7 @@
     return "<div class=\"lx-myths\" data-quiz=\"f10-myth\">" +
       q("share", "myth", "A country's renewable share of primary energy is a single, fixed number.", "Myth. Norway's is " + pct(a.renewable) + " by physical energy content and " + pct(b.renewable) + " by substitution, for the same plants in the same year.") +
       q("exporter", "myth", "A country that produces more energy than it uses imports none.", "Myth. Norway produced " + fmtN(no.P.production) + " TWh in 2025 and still imported " + fmtN(no.P.imports) + " TWh, while exporting " + fmtN(no.P.exports) + " TWh.") +
-      q("useful", "myth", "If every country used energy at Prairieland's sector efficiencies, most of its primary energy would end up as useful heat, motion and light.", "Myth, in this what-if: for the " + countWord(F.length) + " real countries drawn here, " + pct(Math.min.apply(null, op)) + " to " + pct(Math.max.apply(null, op)) + " of primary energy would become useful energy. Their real efficiencies differ and are not in official statistics.") +
+      q("useful", "myth", "If every country used energy at Meridia's sector efficiencies, most of its primary energy would end up as useful heat, motion and light.", "Myth, in this what-if: for the " + countWord(F.length) + " real countries drawn here, " + pct(Math.min.apply(null, op)) + " to " + pct(Math.max.apply(null, op)) + " of primary energy would become useful energy. Their real efficiencies differ and are not in official statistics.") +
       "</div><div class=\"lx-quiz\" data-quiz=\"f10\">" +
       qq("which", "a", "Which of the " + countWord(L.length) + " gets " + pct(iP.v.coal / iP.total) + " of its primary energy from coal and lignite and imports " + pct(ind.importDep) + " of its supply?", [["a", "India"], ["b", "The European Union"], ["c", "Brazil"]],
         "India (fiscal year " + esc(ind.year.replace(/^fiscal year /, "").replace(/ \(provisional\)$/, "")) + "): coal and lignite " + pct(iP.v.coal / iP.total) + " of the sources its balance covers (" + esc(ind.coverage) + "); net import dependency " + pct(ind.importDep, 2) + ", as MoSPI publishes it.") +
@@ -509,7 +509,7 @@
   var LNG_NOTE = "[[lng|LNG]] is liquefied natural gas, carried by ship.";
   function plFullHTML(PL) {
     var sp = PL.balance.sankey, lab = {}; sp.nodes.forEach(function (n) { lab[n.id] = n.label; });
-    return "<p class=\"lx-eyebrow\">Prairieland's 2025 energy in full, flow by flow, in PJ</p><div class=\"lx-scroll-x\"><table class=\"lx-mini-table f10-fbt\"><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To</th><th scope=\"col\">PJ</th></tr></thead><tbody>" +
+    return "<p class=\"lx-eyebrow\">Meridia's 2025 energy in full, flow by flow, in PJ</p><div class=\"lx-scroll-x\"><table class=\"lx-mini-table f10-fbt\"><thead><tr><th scope=\"col\">From</th><th scope=\"col\">To</th><th scope=\"col\">PJ</th></tr></thead><tbody>" +
       sp.links.map(function (l) { return "<tr><td>" + esc(lab[l.from]) + "</td><td>" + esc(lab[l.to]) + "</td><td>" + fmtN(l.value, l.value % 1 ? 1 : 0) + "</td></tr>"; }).join("") +
       "</tbody></table></div><p class=\"lx-hint\">" + esc(PL.about.line) + " " + esc(sp.note) + " " + richStatic(LNG_NOTE) + " With JavaScript on, these flows are drawn as a six-column Sankey.</p>";
   }
@@ -523,10 +523,10 @@
     var keys = Object.keys(D.sources), bal = keys.filter(function (k) { return !D.sources[k].group; }), lens = keys.filter(function (k) { return D.sources[k].group === "lens"; });
     return "<p class=\"lx-hint\">The " + countWord(D.countries.length) + " balances, as published (one data year each):</p><ul>" + bal.map(function (k) { return srcItem(D.sources[k]); }).join("") + "</ul>" +
       (lens.length ? "<p class=\"lx-hint\">The institutions lens, beyond the regional cards:</p><ul>" + lens.map(function (k) { return srcItem(D.sources[k]); }).join("") + "</ul>" : "") +
-      (PL ? "<p class=\"lx-hint\">Prairieland (fictional; the course's shared national data), the parts used here:</p><ul>" + PL_SRC.map(function (k) { return srcItem(PL.sources[k]); }).join("") + "</ul>" : "");
+      (PL ? "<p class=\"lx-hint\">Meridia (fictional; the course's shared national data), the parts used here:</p><ul>" + PL_SRC.map(function (k) { return srcItem(PL.sources[k]); }).join("") + "</ul>" : "");
   }
 
-  var model = { SECTORS: SECTORS, nation: nation, prairie: prairie, nations: nations, byKey: byKey, effs: effs, useful: useful, primaryAs: primaryAs, largest: largest,
+  var model = { SECTORS: SECTORS, nation: nation, meridian: meridian, nations: nations, byKey: byKey, effs: effs, useful: useful, primaryAs: primaryAs, largest: largest,
     primarySpec: primarySpec, finalSpec: finalSpec, balanceOf: balanceOf, beforeOf: beforeOf, pubOf: pubOf,
     STEPS: STEPS, mysteryQ: mysteryQ, viewLine: viewLine, largestSaw: largestSaw, COMPARE_MIN: COMPARE_MIN, countLine: countLine, accountLine: accountLine, accountSaw: accountSaw,
     USEFUL_NOTE: USEFUL_NOTE, BEFORE_NOTE: BEFORE_NOTE, FINAL_NOTE: FINAL_NOTE, Q_CONV: Q_CONV, convQ: convQ, convRows: convRows, convLine: convLine, chinaLine: chinaLine, CONV_SAW: CONV_SAW, CARD_SAW: CARD_SAW, COMPARE_NOTE: COMPARE_NOTE,
@@ -543,7 +543,7 @@
   function bold(t) { return LX.rich(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
   LX.mount("f10", function (live, data, root) {
-    var D = data[KEY], PL = data.prairieland || null, R = data.regions || null, Pth = data.path, demo = [];
+    var D = data[KEY], PL = data.meridia || null, R = data.regions || null, Pth = data.path, demo = [];
     var L = nations(D, PL), E = effs(PL), last = { key: "us", view: "primary", conv: "pec", lenses: {} };
     var opts = { unit: "EJ", fmt: ejNum, textHead: ["From", "To", "EJ"], colNames: ["Sources", "Primary", "Uses"] };
     var UNIT_LEDE = "In [[exajoule|EJ]]: 1 EJ = 1,000 PJ, about 278 TWh.";
@@ -707,13 +707,13 @@
       if (PL) H("p", { class: "lx-hint", text: PL.about.line }, nx);
     }
     buildExplain();
-    // Go deeper: Prairieland in full (its own file's Sankey: refinery, power plants, carriers, sectors, useful energy)
+    // Go deeper: Meridia in full (its own file's Sankey: refinery, power plants, carriers, sectors, useful energy)
     var full = document.getElementById("f10-pl-full");
     if (full && PL) {
       full.innerHTML = "";
       var sp = PL.balance.sankey;
       // six columns: numbered badges and a key at every width, so no label crosses a column
-      LX.Sankey(full, { label: "Prairieland's 2025 energy in full, in PJ", unit: "PJ", badges: true, fmt: function (v) { return fmtN(v); }, height: 380, heightN: 460, textHead: ["From", "To", "PJ"],
+      LX.Sankey(full, { label: "Meridia's 2025 energy in full, in PJ", unit: "PJ", badges: true, fmt: function (v) { return fmtN(v); }, height: 380, heightN: 460, textHead: ["From", "To", "PJ"],
         colNames: ["Sources", "Primary", "Conversion", "Carriers", "Sectors", "Becomes"] }).set({ nodes: sp.nodes.map(function (n) { return { id: n.id, label: n.label, short: n.short, col: n.col, kind: n.kind === "loss" ? "loss" : n.kind, color: n.kind === "loss" ? null : "var(--lx-ink-2)" }; }), links: sp.links });
       H("p", { class: "lx-hint", html: LX.esc(PL.about.line + " " + sp.note) + " " + LX.rich(LNG_NOTE) }, full);
     }

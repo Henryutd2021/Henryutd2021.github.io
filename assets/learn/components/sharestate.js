@@ -17,7 +17,7 @@
      { key: "sb0", version: 2, title: "Site Bench plan",        title names the plan in the announcements
        fields: [
          { id: "site", short: "s",  type: "enum",  values: ["home", "farm"], def: "home", label: "Site",
-           names: { home: "Prairie Town home", farm: "Ridge wind farm" } },   names: shown words (optional)
+           names: { home: "Meridian Town home", farm: "Ridge wind farm" } },   names: shown words (optional)
          { id: "pv",   short: "pv", type: "num",   min: 0, max: 20, step: 0.5, def: 6, label: "Solar PV", unit: "kW" },
          { id: "bat",  short: "b",  type: "int",   min: 0, max: 40, def: 10, label: "Battery", unit: "kWh" },
          { id: "hp",   short: "h",  type: "bool",  def: false, label: "Heat pump" },

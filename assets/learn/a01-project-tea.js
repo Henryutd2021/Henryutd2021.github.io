@@ -7,7 +7,7 @@
 //                                         AEO2026 assumptions, Table 3, 2025 dollars), capacity factor 33.8% (EIA, 2025
 //                                         fleet), 4% real over 30 years (2025 ATB), the illustrative loan (5%) and owner
 //                                         (10%) rates with 2.5% inflation, and the tornado ranges
-//   assets/learn/data/a01-project-tea.json the farm's size (150 MW, Prairie Town's wind farm), the illustrative sale price
+//   assets/learn/data/a01-project-tea.json the farm's size (150 MW, Meridian Town's wind farm), the illustrative sale price
 //                                         ($50/MWh), slider ranges, the timeline's illustrative calendar and the myth's
 //                                         smaller farm
 //   assets/learn/data/path.json           the course's lessons: step 1 names case file CF4 through LX.lessonRefHTML

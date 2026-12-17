@@ -1,12 +1,12 @@
 // test_a18-city-plan.js — Node tests for A18 (assets/learn/a18-city-plan.js, its data file and page).
-//   - sources and units: the deflator (BEA, 2025 = prairie-city.json's), the costs read from e0.json, every measure's
-//     source key and teaching label; nothing of Prairie City retyped (the page's numbers are recomputed here)
+//   - sources and units: the deflator (BEA, 2025 = meridian-city.json's), the costs read from e0.json, every measure's
+//     source key and teaching label; nothing of Meridian City retyped (the page's numbers are recomputed here)
 //   - physics and arithmetic from first principles: the COP curve and the seasonal COP, the capital recovery factor, each
 //     bar's tonnes and cost per tonne recomputed by hand for two measures, the 2025 district peaks reproduced exactly
 //   - the inventory: scope 1 from fuels in their own units, scope 2 = grid-supplied electricity x eGRID's rate (within
-//     1 t; rooftop solar used on site comes off homes' and businesses' electricity, as prairie-city.json does), scope 3 =
+//     1 t; rooftop solar used on site comes off homes' and businesses' electricity, as meridian-city.json does), scope 3 =
 //     losses; every row and the totals add up; the page calls them CO2-only teaching subtotals, never BASIC or BASIC+
-//   - the baseline: A18's no-plan homes reproduce prairie-city.json's residential gas and heating electricity by district
+//   - the baseline: A18's no-plan homes reproduce meridian-city.json's residential gas and heating electricity by district
 //     (same heat per home within a district, as its data build step derives them); the target counts the grid's own change
 //   - the program: rebates are 40% of positive extra up-front costs only, charges never below zero (heat pumps with the
 //     air conditioner due: no rebate, no charge, no double minus sign)
@@ -29,7 +29,7 @@ const SITE = path.resolve(__dirname, "..", "..");
 const L = p => path.join(SITE, "assets/learn", p);
 const M = require(L(ID + ".js"));
 const J = p => JSON.parse(fs.readFileSync(L("data/" + p), "utf8"));
-const A = J(ID + ".json"), PC = J("prairie-city.json"), E0 = J("e0.json"), PATH = J("path.json");
+const A = J(ID + ".json"), PC = J("meridian-city.json"), E0 = J("e0.json"), PATH = J("path.json");
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
 const PAGE = fs.readFileSync(path.join(SITE, "learn", ID + ".qmd"), "utf8"), SIDE = fs.readFileSync(path.join(SITE, "learn/_w1", ID + ".yml"), "utf8");
 let checks = 0, fails = 0;
@@ -44,7 +44,7 @@ const words = s => String(s).replace(/\*\*/g, "").trim().split(/\s+/).length;
 const sentences = t => String(t).replace(/\*\*/g, "").split(/(?<=[.?!])\s+(?=[A-Z0-9“"])/).filter(x => /[A-Za-z]/.test(x)).length;
 
 // ---------------- sources and units
-ok(A.deflator.index["2025"] === PC.city.anchors.gdpDeflator["2025"] && A.deflator.index["2025"] === 128.893, "deflator: 2025 = 128.893, the value prairie-city.json and lesson 13 use");
+ok(A.deflator.index["2025"] === PC.city.anchors.gdpDeflator["2025"] && A.deflator.index["2025"] === 128.893, "deflator: 2025 = 128.893, the value meridian-city.json and lesson 13 use");
 ok(near(W.defl(2022), 128.893 / 118.026) && W.defl(2022).toFixed(3) === "1.092", "a 2022 dollar is 1.092 2025 dollars");
 ok(W.r === 0.04 && E0.finance.rate === 4, "the 4% real rate is read from e0.json (lessons 7, 13, SB0)");
 ok(E0.home.hp.high.capex === 8620 && E0.home.hp.capexYear === 2022 && E0.home.pv.capex === 4336 && E0.home.pv.life === 25 && E0.home.pv.fom === 20, "the heat pump's and rooftop solar's costs are e0.json's (EIA AEO2026)");
@@ -55,7 +55,7 @@ ok(/ORNL\/TM-2014\/338/.test(W.M.weather.note) && W.M.weather.costPerHome === 46
 ok(W.M.comm.cse === 0.045 && W.M.comm.cseYear === 2012 && W.M.comm.cseRate === 0.06, "shops and offices: LBNL's $0.045 per kWh, 2012 dollars, 6% real");
 ok(W.M.furnace.life === 22.5 && W.M.hp.life === 15.3 && W.M.hpwh.life === 15.1, "average lives from EIA's equipment report (22.5, 15.3, 15.1 years)");
 ok(W.M.hpwh.baseCost === 905 && W.M.hpwh.newCost === 1715 && W.M.furnace.baseCost === 3690 && W.M.furnace.newCost === 4320 && W.M.hp.acCost === 5250, "EIA AEO2026 RDM Table 2 costs");
-ok(PC.about.line === "Prairie City is fictional; its numbers are illustrative.", "the fictional line, from prairie-city.json");
+ok(PC.about.line === "Meridian City is fictional; its numbers are illustrative.", "the fictional line, from meridian-city.json");
 ok(/PC\.about\.line/.test(JS) && PAGE.includes("<b>" + PC.about.line + "</b>"), "the interactive and the data note carry the fictional line");
 
 // ---------------- physics and arithmetic from first principles
@@ -64,7 +64,7 @@ ok(near(W.COP(-15), 2.4) && near(W.COP(0), 144 / 45) && W.COP(-25) === 1, "COP c
   ok(near(W.scop, q / e, 1e-12) && W.scop > 3 && W.scop < 3.6, "seasonal COP = heat over electricity on the eight days: " + W.scop.toFixed(3)); }
 ok(near(M.crf(0.04, 15), 0.04 / (1 - Math.pow(1.04, -15)), 1e-15) && near(M.crf(0, 10), 0.1), "capital recovery factor");
 ok(near(W.grid23, 861.999 * 0.45359237 / 1000, 1e-12) && W.grid23.toFixed(3) === "0.391", "grid factor: eGRID2023 SPP North, 0.391 t per MWh");
-// the 2025 peaks reproduced exactly (prairie-city.json's peak2025MW, rounded to 0.1 MW)
+// the 2025 peaks reproduced exactly (meridian-city.json's peak2025MW, rounded to 0.1 MW)
 const P0 = M.peaks(W, null);
 P0.forEach((x, i) => ok(Math.round(x.mw * 10) / 10 === PC.districts[i].peak2025MW && x.day === "winter_design" && x.h === 7, "2025 peak of " + x.key + " reproduced: " + x.mw.toFixed(2)));
 // the water-heater bar by hand
@@ -83,7 +83,7 @@ for (const ac of [false, true]) {
   const bill = el * 144.4 - gas * PC.prices.gasPerMMBtu.residential, t = gas * 0.05291 - el * W.grid23 * 1.05, R = M.evaluate(W, ["hp"], Object.assign({}, o0, { ac }));
   ok(near(R.t, t, 1e-6) && near(R.net, ann + keep + bill, 1e-3), "heat pumps by hand" + (ac ? ", air conditioner due" : "") + ": tonnes " + Math.round(t) + ", cost per tonne " + Math.round(R.per));
 }
-// the no-plan homes are prairie-city.json's homes: same heat per home within a district, as its data build step derives the gas,
+// the no-plan homes are meridian-city.json's homes: same heat per home within a district, as its data build step derives the gas,
 // propane and heating electricity (district heat.share mixes homes with businesses, 80% of whose heat is gas)
 { const mm = PC.units.mwhPerMMBtu, R0 = M.evaluate(W, [], o0);
   W.D.forEach((d, i) => { const src = PC.districts[i], H = src.households; let hw = 0; Object.keys(src.dwellings).forEach(k => { hw += src.dwellings[k] * PC.dwellingTypes[k].hotWaterFactor; });
@@ -111,8 +111,8 @@ onPage(`The inventory: ${fm.t(I.tot.total)} of CO₂ in 2025; scope 1 (burned in
 onPage(`Scopes 1 and 2: ${fm.t(I.s12)}. With the losses (scope 3): ${fm.t(I.tot.total)}, the inventory the targets use.`, "Go deeper: the subtotals");
 onPage("teaching subtotals, not GPC reporting totals", "Go deeper: the subtotals are not BASIC or BASIC+");
 ok(!/\d t in BASIC|BASIC is|BASIC\+ \d/.test(PAGE + JS) && !/BASIC/.test(M.lineInventory(I)), "no total is labelled BASIC or BASIC+");
-onPage("Prairie City's scope 2 leaves it out", "Go deeper: scope 2 is grid-supplied electricity, net of rooftop solar used on site");
-onPage(`Prairie City's ${fm.t(I.tot.s2)} of scope 2`, "myth 1: scope 2");
+onPage("Meridian City's scope 2 leaves it out", "Go deeper: scope 2 is grid-supplied electricity, net of rooftop solar used on site");
+onPage(`Meridian City's ${fm.t(I.tot.s2)} of scope 2`, "myth 1: scope 2");
 { const sh = PC.inventory2025.sectors.transport / PC.inventory2025.total; ok(PAGE.includes(`Transport, ${Math.round(sh * 100)}% of the inventory`), "leaves out: transport's share of the inventory, " + (sh * 100).toFixed(1) + "%"); }
 ok(A.scopeSort.cards.length === 8 && A.scopeSort.cards.every(c => ["s1", "s2", "s3"].indexOf(c.bin) >= 0 && words(c.why) <= 30), "scope sort: eight cards with short reasons");
 ok(A.barrierSort.cards.length === 8 && A.barrierSort.cards.every(c => ["in", "out"].indexOf(c.bin) >= 0 && words(c.why) <= 30), "barrier sort: eight cards with short reasons");
@@ -190,7 +190,7 @@ ok(over.length === 0, "inventory and target lines are short: " + over.join(" | "
   ok(M.peaks(W, all).every(x => x.over < 0), "all six measures: every district within its limit");
   const sol = M.peaks(W, M.evaluate(W, ["solar"], o0)); ok(sol.every((x, i) => P0[i].mw - x.mw < 0.1 && P0[i].mw - x.mw >= 0 && x.h === 7 && x.day === "winter_design"), "myth 4: 60 MW of panels lower each highest hour (07:00, design day) by under 0.1 MW");
   onPage("On the eight representative days, each district's highest hour is 07:00 on the cold design day, before the sun is up enough: 60 MW of new panels lower it by under 0.1 MW.", "myth 4: on the eight days, not the year");
-  onPage("Myth or fact? “New rooftop solar substantially lowers Prairie City's highest hour.”", "myth 4 asks about a substantial cut, which the model does not find"); }
+  onPage("Myth or fact? “New rooftop solar substantially lowers Meridian City's highest hour.”", "myth 4 asks about a substantial cut, which the model does not find"); }
 ok(W.M.solar.addMW === 60 && W.M.weather.share === 0.4 && A.programme.share === 0.4 && JS.includes("a program paying 40% of the extra cost up front") && /60 MW of rooftop panels/.test(W.M.solar.what) && /40% of the homes built before 1980/.test(W.M.weather.what), "teaching settings named on the page: 60 MW, 40%, 40%");
 // the program's rebates by hand: 40% of each home measure's positive extra up-front cost, over the item's life
 { const lifeOf = { hpwh: 15.1, furnace: 22.5, weather: 20, solar: E0.home.pv.life, hp: 15.3 };
@@ -273,7 +273,7 @@ ok(!/\b(always|never)\b/i.test(JS.replace(/\/\/[^\n]*/g, "") + OWN), "no 'always
   vm.runInNewContext(JS, { window: E.window, document: E.document, location: E.location, navigator: {}, console, module: { exports: {} }, performance: E.window.performance, setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0 });
   const root = E.LX.H("div", { class: "lx-interactive", "data-learn": ID }, E.body), live = E.LX.H("div", { class: "lx-live" }, root);
   let threw = null;
-  try { init(live, { a18_city_plan: A, prairie_city: PC, e0: E0, path: PATH }, root); } catch (e) { threw = e.stack; }
+  try { init(live, { a18_city_plan: A, meridian_city: PC, e0: E0, path: PATH }, root); } catch (e) { threw = e.stack; }
   ok(!threw && demo && demo.cards, "the page mounts on the stub document" + (threw ? ": " + threw : ""));
   try {
     const card = () => demo.cards.el, btns = (re, host) => (host || card()).querySelectorAll("button").filter(b => re.test(b.textContent));

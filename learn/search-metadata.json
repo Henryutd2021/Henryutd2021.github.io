@@ -411,7 +411,7 @@
         "cost-of-capital"
       ]
     },
-    "c2-plains-grid-hard-year.qmd": {
+    "c2-meridian-grid-hard-year.qmd": {
       "pagetitle": "Grid Planning for a Large Data Center · C2",
       "description-meta": "Connect a data center to a fictional grid using the Grid Room; compare build plans, adequacy, conditional prices and who pays.",
       "concepts": [
@@ -421,7 +421,7 @@
         "large-load"
       ]
     },
-    "c3-prairie-city-2040.qmd": {
+    "c3-meridian-city-2040.qmd": {
       "pagetitle": "City Energy Planning Capstone · C3",
       "description-meta": "Plan a fictional city's 2040 energy system with the City Planner; test budgets, solar siting, grid peaks and household costs.",
       "concepts": [
@@ -431,7 +431,7 @@
         "linearized-feeder-limit"
       ]
     },
-    "c4-prairieland-2050.qmd": {
+    "c4-meridia-2050.qmd": {
       "pagetitle": "National Energy Pathway Capstone · C4",
       "description-meta": "Use the Pathway Explorer to defend a fictional 2050 energy plan; test carbon budgets, security shocks and affordability screens.",
       "concepts": [

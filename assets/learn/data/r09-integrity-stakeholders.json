@@ -1,7 +1,7 @@
 {
  "meta": {
   "title": "Research studio R9: research integrity and stakeholders (the studio's own text)",
-  "note": "The six dilemmas are fictional, set around Prairie Town; their numbers are illustrative and no real person or organization is described. Norms are named with their primary sources and sections, checked on 3 November 2026.",
+  "note": "The six dilemmas are fictional, set around Meridian Town; their numbers are illustrative and no real person or organization is described. Norms are named with their primary sources and sections, checked on 3 November 2026.",
   "as_of": "2026-11-03",
   "license": "CC BY 4.0"
  },
@@ -104,7 +104,7 @@
    "id": "funder",
    "title": "A funder wants a headline",
    "norm": "coi",
-   "case": "A regional utility association funds your study of a battery for Prairie Town. Across four scenarios, bills fall by 2 to 9% (illustrative). Its draft press release says “Batteries cut bills by 9%”.",
+   "case": "A regional utility association funds your study of a battery for Meridian Town. Across four scenarios, bills fall by 2 to 9% (illustrative). Its draft press release says “Batteries cut bills by 9%”.",
    "options": [
     {
      "id": "a",
@@ -200,7 +200,7 @@
    "id": "meeting",
    "title": "A community meeting",
    "norm": "stakeholders",
-   "case": "Your model ranks three sites for a solar farm near Prairie Town (illustrative). At a public meeting, residents ask why their concern about losing farmland is not in the model.",
+   "case": "Your model ranks three sites for a solar farm near Meridian Town (illustrative). At a public meeting, residents ask why their concern about losing farmland is not in the model.",
    "options": [
     {
      "id": "b",
@@ -397,7 +397,7 @@
   }
  ],
  "exemplars": {
-  "task": "Write the integrity statement for this fictional Prairie Town study, using only the facts on its fact sheet.",
+  "task": "Write the integrity statement for this fictional Meridian Town study, using only the facts on its fact sheet.",
   "weak": [
    "The authors declare ",
    {
@@ -424,7 +424,7 @@
   "good": [
    "Funding: ",
    {
-    "text": "the Prairie Utilities Association funded the study; under its contract it saw the results one week before publication and could not change them",
+    "text": "the Meridian Utilities Association funded the study; under its contract it saw the results one week before publication and could not change them",
     "note": "The funder is named, with its role and its limits."
    },
    ".\nCompeting interests: ",
@@ -480,11 +480,11 @@
   "facts": [
    {
     "k": "Study",
-    "v": "Would a battery at Prairie Town's co-op lower members' bills? A model on public grid data and the co-op's meter data, plus a household survey."
+    "v": "Would a battery at Meridian Town's co-op lower members' bills? A model on public grid data and the co-op's meter data, plus a household survey."
    },
    {
     "k": "Funding",
-    "v": "The Prairie Utilities Association (fictional), a regional utility association. Under its contract it saw the results one week before publication; it could not change them."
+    "v": "The Meridian Utilities Association (fictional), a regional utility association. Under its contract it saw the results one week before publication; it could not change them."
    },
    {
     "k": "Team",

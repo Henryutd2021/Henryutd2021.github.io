@@ -15,4 +15,4 @@ glossary:
     term: Transfer
     def: "A payment that moves money from one group to another, such as a carbon payment to the government or a credit to a plant owner, without using anything up."
 requests:
-  - "_tests/learn/plains_face.js is a shared test helper (not a test): it loads the planning LP with the vendored HiGHS and proves a number unique by minimizing and maximizing it over the LP's optimal face."
+  - "_tests/learn/meridian_face.js is a shared test helper (not a test): it loads the planning LP with the vendored HiGHS and proves a number unique by minimizing and maximizing it over the LP's optimal face."

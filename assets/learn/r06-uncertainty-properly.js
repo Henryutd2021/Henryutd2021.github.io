@@ -5,7 +5,7 @@
    links through LX.lessonRef).
    Page: learn/r06-uncertainty-properly.qmd (studio form: Task, Exemplars, Self-check, Sources).
 
-   The fictional study: Prairie Town's peak demand in 2035 (the town's 2025 peak hour is 450 MW, lesson 0's scale).
+   The fictional study: Meridian Town's peak demand in 2035 (the town's 2025 peak hour is 450 MW, lesson 0's scale).
    Model (closed form; every input illustrative except the 2025 hourly pattern):
      year k = 1 ... 10 after 2025:  c = (1 + g)^k × w        g: growth a year apart from cars; w: a weather multiplier on background demand
      added cars  n = (cars2035 − cars2025) × k / 10           a scenario (slow, central, fast); 2025's cars are in the 450
@@ -461,7 +461,7 @@
           });
           var head = ["Year", "Single number"].concat(V.bands.map(function (bd) { return M.sc[bd.scen].short + ": P10 / median / P90"; })).concat(V.what ? ["What-if median"] : []);
           plot.render({
-            caption: "Prairie Town's peak demand, MW: " + (S.params ? FORMS[S.form].toLowerCase() + ", " + F.runs + " runs (seed " + F.seed + ")" : "the study's one line") + ". Illustrative inputs on 2025's real hourly pattern.",
+            caption: "Meridian Town's peak demand, MW: " + (S.params ? FORMS[S.form].toLowerCase() + ", " + F.runs + " runs (seed " + F.seed + ")" : "the study's one line") + ". Illustrative inputs on 2025's real hourly pattern.",
             x: { min: M.m.y0 - 0.6, max: M.m.y1 + 0.6, ticks: [[2025, "2025"], [2027, "2027"], [2029, "2029"], [2031, "2031"], [2033, "2033"], [2035, "2035"]], ticksN: [[2025, "2025"], [2030, "2030"], [2035, "2035"]] },
             y: { min: 400, max: 620, step: 50, fmt: function (v) { return String(v); }, unit: "MW" },
             bars: specBars, lines: lines, marks: marks, legend: legend, height: 280, heightN: 240,

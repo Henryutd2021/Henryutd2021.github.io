@@ -1,15 +1,15 @@
 {
- "about": "Engine E1 (assets/learn/components/engine-e1.js): the Microgrid Workbench (SB1), capstone C1 and Modeler lesson M5. Prairie Campus and its county hospital are fictional; the loads and the microgrid as built are lesson F7's. Equipment costs, the generator's fuel curve, the export credit, the fuel tank's cost and the three owners' costs of capital are illustrative, in 2025 dollars. Real: the solar shapes (SPP's 2025 hourly solar from EIA-930, assets/learn/data/town_year.json, turned into output per kW of panels with LX.townProfile, method 'scale', monthlyCF: EIA's 2025 monthly capacity factors, exactly as F7 does), the tariff's level (EIA's 2025 U.S. commercial average), the diesel price (EIA, 2025) and the CO2 factors (EIA).",
+ "about": "Engine E1 (assets/learn/components/engine-e1.js): the Microgrid Workbench (SB1), capstone C1 and Modeler lesson M5. Meridian Campus and its county hospital are fictional; the loads and the microgrid as built are lesson F7's. Equipment costs, the generator's fuel curve, the export credit, the fuel tank's cost and the three owners' costs of capital are illustrative, in 2025 dollars. Real: the solar shapes (SPP's 2025 hourly solar from EIA-930, assets/learn/data/town_year.json, turned into output per kW of panels with LX.townProfile, method 'scale', monthlyCF: EIA's 2025 monthly capacity factors, exactly as F7 does), the tariff's level (EIA's 2025 U.S. commercial average), the diesel price (EIA, 2025) and the CO2 factors (EIA).",
  "dataset": {
   "creator": "Honglin Li",
   "date": "2026-11-07",
-  "status": "Illustrative: Prairie Campus, its hospital, the equipment costs and the owners are fictional; the solar shapes, the tariff level and the diesel price are EIA's 2025 data; the grid's CO2 factor is EIA's U.S. average for 2023, and the diesel CO2 coefficient comes from EIA's release of 18 September 2024.",
+  "status": "Illustrative: Meridian Campus, its hospital, the equipment costs and the owners are fictional; the solar shapes, the tariff level and the diesel price are EIA's 2025 data; the grid's CO2 factor is EIA's U.S. average for 2023, and the diesel CO2 coefficient comes from EIA's release of 18 September 2024.",
   "source": "Prepared for engine E1 from lesson F7's campus and the cited EIA sources; the reference results are solved with HiGHS.",
   "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
  },
  "built": "2026-11-03",
  "campus": {
-  "name": "Prairie Campus",
+  "name": "Meridian Campus",
   "loads": [
    {
     "key": "hospital",
@@ -108,7 +108,7 @@
    }
   },
   "exportCredit": 4,
-  "exportNote": "Illustrative: 4¢ per kWh sent back to the feeder, the running cost of Prairie Town's combined-cycle plant ($40/MWh, lesson 0).",
+  "exportNote": "Illustrative: 4¢ per kWh sent back to the feeder, the running cost of Meridian Town's combined-cycle plant ($40/MWh, lesson 0).",
   "co2": 0.367,
   "co2Note": "0.367 kg of CO2 per kWh bought: EIA's U.S. average for utility-scale generation in 2023 (about 0.81 pounds per kWh), an average, operating-only factor.",
   "srcRate": "eia-epa-2-4",

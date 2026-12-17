@@ -2,14 +2,14 @@
 // the page, learn/f11-air-climate-people.qmd):
 //   - the model from first principles: a tonne's heat and CO2 from the IPCC defaults (CO2 = carbon x 44/12), CO2 per MWh
 //     of heat, leaked methane L/(1-L) x GWP, AP-42's factors in kg per tonne (lb per short ton x 0.5; the gas density; the
-//     oil density), the controls, EPA's benefit per ton per short ton, the spreading toy (shares and doses), Prairie
-//     City's burdens recomputed from prairie-city.json (never retyped)
+//     oil density), the controls, EPA's benefit per ton per short ton, the spreading toy (shares and doses), Meridian
+//     City's burdens recomputed from meridian-city.json (never retyped)
 //   - every reveal and feedback line is true over its whole input range (the leak slider, the fuel and controls, every
 //     distance, every income on the slider, every prediction); rounded numbers agree with the unrounded ones
 //   - every number stated on the page (ideas, Go deeper, myths, questions, numbers to remember) matches the model or the
 //     data file; the no-JS block equals what the model writes (--write rewrites it)
 //   - sources: the burden lines are called conventions; estimates are called estimates; the toy is called illustrative;
-//     "Prairie City is fictional" appears with every Prairie City interactive; WHO is cited by name without a link
+//     "Meridian City is fictional" appears with every Meridian City interactive; WHO is cited by name without a link
 //   - scope: no nuclear term, no "AI", no named people or companies blamed, links on the allow-list
 //   - the details: exposure is the toy's, counted from 10 km out; no claim about the nearest people;
 //     CO2 per MWh of fuel heat is not the finished service; the required questions read the page's displays (the
@@ -27,7 +27,7 @@ const L = p => path.join(SITE, "assets/learn", p);
 const M = require(L(ID + ".js"));
 const RAW = fs.readFileSync(L("data/" + ID + ".json"), "utf8");
 const D = JSON.parse(RAW);
-const PC = require(L("data/prairie-city.json"));
+const PC = require(L("data/meridian-city.json"));
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
 const SIDE = fs.readFileSync(path.join(SITE, "learn/_w1/" + ID + ".yml"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
@@ -152,11 +152,11 @@ ok(!/all the breathing|all exposure|the highest dose|Neighbou?rs get/.test(PAGE 
 ok(/Nearby downwind communities/.test(JS) && /the peak depends on the stack, the plume and the weather/.test(JS), "explain layer: nearby communities, the peak depends on the plume");
 ok(/A spreading toy, not an air-quality model/.test(JS) && /illustrative/.test(M.staticFallback(D, PC)), "the toy is labelled a toy and illustrative");
 
-// ---------------- Prairie City's groups (read from prairie-city.json, never retyped)
+// ---------------- Meridian City's groups (read from meridian-city.json, never retyped)
 const G = M.groups(PC);
-ok(G.length === 5 && G.every((g, i) => g.key === PC.groups[i].key && g.spend === PC.groups[i].homeEnergy && g.income === PC.groups[i].income), "groups read from prairie-city.json");
+ok(G.length === 5 && G.every((g, i) => g.key === PC.groups[i].key && g.spend === PC.groups[i].homeEnergy && g.income === PC.groups[i].income), "groups read from meridian-city.json");
 G.forEach(g => ok(near(g.burden, g.spend / g.income) && Math.abs(g.burden - g.data) < 5e-5, g.key + ": burden = home energy / income, as the shared data says (" + M.pct(g.burden, 1) + ")"));
-ok(!/(?<![\d,$])(1,?940|2,?702|13,?000|145,?000|16,?225|101,?410)(?![\d,])/.test(JS + RAW), "no Prairie City number is retyped in the script or the data file");
+ok(!/(?<![\d,$])(1,?940|2,?702|13,?000|145,?000|16,?225|101,?410)(?![\d,])/.test(JS + RAW), "no Meridian City number is retyped in the script or the data file");
 const A6 = M.above(G, 0.06);
 ok(A6.groups === 2 && A6.households === PC.groups[0].households + PC.groups[1].households && A6.total === PC.city.households && M.pct(A6.share) === "29%", "two groups above 6%: 29,409 of 101,410 households (29%)");
 ok(M.HOWMANY.answer === String(A6.groups) && M.HOWMANY.options.every(o => M.HOWMANY.feedback[o.value]), "step 8: the answer is the count; feedback for every choice");
@@ -176,16 +176,16 @@ for (let inc = IN.min; inc <= IN.max; inc += IN.step) {
 }
 ok(M.burdenLine(D, G, 33000) === "Income $33,000 a year, home energy $2,131 (its group's average): a burden of **6.5%**, above the 6% line ACEEE calls high.", "step 7 at the default income");
 // the slider's household is a what-if household with its group's average bill, not the group's representative household
-ok(/Slide a what-if household's income: it pays its income group's average home energy bill/.test(JS) && /label: "What-if household's income a year"/.test(JS) && !/visit Prairie City's representative households/.test(JS), "step 7 calls the slider's household a what-if household paying its group's average bill");
+ok(/Slide a what-if household's income: it pays its income group's average home energy bill/.test(JS) && /label: "What-if household's income a year"/.test(JS) && !/visit Meridian City's representative households/.test(JS), "step 7 calls the slider's household a what-if household paying its group's average bill");
 ok(M.burdenLine(D, G, 20000).indexOf("$1,940 (its group's average)") >= 0 && M.pct(M.burdenAt(G, 20000).burden, 1) === "9.7%" && M.pct(G[0].burden, 1) === "14.9%", "at $20,000 the what-if household's 9.7% is not the lowest group's representative 14.9%");
 ok(/conventions/.test(M.LINES_NOTE) && /LEAD tool calls 6% or more high/.test(M.LINES_NOTE) && /ACEEE/.test(M.LINES_NOTE), "the 6% and 10% lines are called conventions, with ACEEE and LEAD");
 ok(D.burden.high === 0.06 && D.burden.severe === 0.10, "lines at 6% and 10%");
-ok(M.groupsSaw(D, G) === "**29,409** of Prairie City's 101,410 households (29%) are in groups whose representative burden is above 6%. Group figures can hide households above the line in the other groups.", "step 8 reveal");
+ok(M.groupsSaw(D, G) === "**29,409** of Meridian City's 101,410 households (29%) are in groups whose representative burden is above 6%. Group figures can hide households above the line in the other groups.", "step 8 reveal");
 ok(/average spending ÷ its average income: a representative household, not an average of households' own burdens/.test(M.REP_NOTE) && /REP_NOTE \}, res\)/.test(JS) && /representative household \(its average spending ÷ its average income\)/.test(M.staticFallback(D, PC)) && /representative households/.test(M.HOWMANY.q), "a group's burden is its representative household's: step 8, the question and the fallback");
 // the burden slider: spending jumps at a group's edge, so the burden can rise with income there; the note says so
 { const e = G[0].hi, lo = M.burdenAt(G, e - IN.step), hi = M.burdenAt(G, e);
   ok(hi.burden > lo.burden && M.burdenNote(G).indexOf("just above $" + M.fmtN(e) + " the burden rises") >= 0 && /burdenNote\(G\)/.test(JS), "step 7: just above $" + M.fmtN(e) + " the burden rises (" + M.pct(lo.burden, 1) + " to " + M.pct(hi.burden, 1) + "), and the note says so"); }
-// "Prairie City is fictional" with every Prairie City interactive (steps 7 and 8, the fallback, the data note)
+// "Meridian City is fictional" with every Meridian City interactive (steps 7 and 8, the fallback, the data note)
 ok(M.FICTION === PC.about.line && (JS.match(/FICTION/g) || []).length >= 4 && M.staticFallback(D, PC).indexOf(PC.about.line) >= 0 && PAGE.indexOf("<b>" + PC.about.line + "</b>") >= 0, "the fictional line, word for word, on the steps, the fallback and the data note");
 
 // ---------------- numbers on the page
@@ -196,13 +196,13 @@ ok(/Comparing useful heat or electricity also needs the equipment's efficiency/.
 has("Coal types vary much more per tonne than per unit of heat", "Go deeper: coal types"); ok(!/Coal varies per tonne, not per unit of heat/.test(PAGE), "no absolute heading on coal");
 has("A 2.3% leak adds about 0.70 t of CO₂e to a tonne of gas over 100 years", "ideas: leak");
 has("Controls cut coal's SO₂ from 38 to 3.8 kg a tonne", "ideas: controls");
-has("Prairie City's lowest-income group spends less than the highest, yet its representative household carries 14.9% against 1.9%", "ideas: burden");
+has("Meridian City's lowest-income group spends less than the highest, yet its representative household carries 14.9% against 1.9%", "ideas: burden");
 ok(M.pct(G[0].burden, 1) === "14.9%" && M.pct(G[4].burden, 1) === "1.9%", "14.9% and 1.9%");
 has("Sub-bituminous coal holds 18.9 GJ a tonne: 1.82 t of CO₂ a tonne, yet 346 kg per MWh of heat, close to bituminous coal's 341", "Go deeper: sub-bituminous");
 has("A tonne of oil makes 3.19 t and gas 2.69 t against coal's 2.44 t; per MWh of heat, coal's 341 kg is the most", "myth: coal");
 has("They cut SO₂ from 38 to 3.8 kg and fine particles from 5.2 to 0.4 kg a tonne, but the 2.44 t of CO₂ is unchanged", "myth: scrubber");
 has("Nearby downwind communities can be heavily exposed, but in the spreading toy 74% of the exposure beyond 10 km happens more than 100 km away", "myth: near");
-has("Prairie City's lowest-income group spends $1,940 a year, less than the highest group's $2,702, yet its burden is 14.9% against 1.9%", "myth: bill");
+has("Meridian City's lowest-income group spends $1,940 a year, less than the highest group's $2,702, yet its burden is 14.9% against 1.9%", "myth: bill");
 ok(PC.groups[0].homeEnergy === 1940 && PC.groups[4].homeEnergy === 2702, "myth: $1,940 and $2,702 are the shared data's");
 has("7.0%: 2,100 ÷ 30,000 = 0.070", "question: burden"); ok((2100 / 30000).toFixed(3) === "0.070", "question: burden arithmetic");
 has("2 × 44 ÷ 12 = 7.33", "Go deeper: carbon"); ok((2 * 44 / 12).toFixed(2) === "7.33", "Go deeper: carbon arithmetic");

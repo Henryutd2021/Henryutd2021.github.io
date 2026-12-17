@@ -209,7 +209,7 @@ body.lx-totop-off .to-top { opacity: 0 !important; pointer-events: none !importa
 /* narrow phones (under 360 px): the four section tabs no longer fit one row, so they wrap as whole labels */
 @media (max-width: 359.98px) { .lx-steps ol { flex-wrap: wrap; justify-content: flex-start; } }
 
-/* scene.css — the Prairie Town picture (scene.js): callouts on wide scenes, numbered legend on narrow ones. */
+/* scene.css — the Meridian Town picture (scene.js): callouts on wide scenes, numbered legend on narrow ones. */
 .lx-scene { position: relative; border-radius: var(--lx-r); overflow: hidden; border: 1px solid var(--lx-line); background: var(--lx-sky-day-bot); }
 .lx-scene svg.lx-art { display: block; width: 100%; height: auto; }
 .lx-scene .plant { transition: opacity .3s ease; }

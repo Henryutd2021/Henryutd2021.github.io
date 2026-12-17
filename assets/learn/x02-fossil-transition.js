@@ -171,7 +171,7 @@
     var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
     return "<ul>" + Object.keys(D.sources).map(function (k) { var s = D.sources[k];
       return "<li>" + esc(s.publisher) + ". <a href=\"" + esc(s.url) + "\">" + esc(s.title) + "</a>. " + esc(cap(s.date)) + ".<br><span class=\"x2-where\">" + esc(cap(s.where)) + ".</span></li>"; }).join("") +
-      "<li>Ridge County and Prairieland are fictional; their numbers are illustrative, read from lesson A13's data.</li></ul>";
+      "<li>Ridge County and Meridia are fictional; their numbers are illustrative, read from lesson A13's data.</li></ul>";
   }
   function mapSpec(D) {
     var M = D.map;

@@ -220,7 +220,7 @@ ok(/the input that moves it most\)\.$/.test(task("log").prompt), "task 9 no long
   const tr = M.tornadoRows(D, F), pr = tr.find(x => /price/.test(x.label)), dm = tr.find(x => /Demand/.test(x.label));
   ok(pr.loText === "$0.0894/kWh" && pr.hiText === "$0.134/kWh" && dm.loText === "$5/kW-month" && dm.hiText === "$20/kW-month", "the tornado's labels keep their units");
   ok(["kw-dc", "residual-value", "annuity-factor", "real-rate", "islanding", "elective-pay", "full-cycle"].every(k => PAGE.includes('data-term="' + k + '"')), "kW-DC, residual value, annuity factor, real rate, islanding, elective pay and full cycles are glossary terms on the page"); }
-has("Prairie Town is fictional; its numbers are illustrative where the log says so.", "the fictional line");
+has("Meridian Town is fictional; its numbers are illustrative where the log says so.", "the fictional line");
 // the task section's notes: one idea each, within the text budget (the workbook, the refreshers, the data, privacy)
 { const sec = OWN.slice(OWN.indexOf('<div class="lx-card cka-intro">'), OWN.indexOf("::: {#solution"));
   const notes = [...sec.matchAll(/<p class="lx-(?:hint|datanote)">([\s\S]*?)<\/p>/g)].map(m => text(m[1])).filter(x => !/^Without JavaScript/.test(x));

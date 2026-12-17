@@ -1,6 +1,6 @@
 // e4_harness.js — shared setup for the tests of engine E4 and its pages (SB4, M13, C4). Not a test itself (the test
 // runner runs test_*.js only).
-//   load()   the engine, its prepared data (prairieland.json and e4-pathways.json), the solver core with the vendored
+//   load()   the engine, its prepared data (meridia.json and e4-pathways.json), the solver core with the vendored
 //            HiGHS, LX.ShareState's pure part; solveSync(model, opts) and solver (a Promise-returning wrapper for E4.solve)
 //   face(model, r, terms, sense, solveSync, slack)   the min or max of a linear expression over the optimal face (every
 //            plan whose cost is within slack, default $1M, of the best): the uniqueness check of a reported number
@@ -22,7 +22,7 @@ async function load() {
   const highs = await require(L(`vendor/highs-${VERSION}/highs.js`))();
   const E4 = require(L("components/engine-e4.js"));
   const J = p => JSON.parse(fs.readFileSync(L("data/" + p), "utf8"));
-  const PL = J("prairieland.json"), cfg = J("e4-pathways.json");
+  const PL = J("meridia.json"), cfg = J("e4-pathways.json");
   const P = E4.prepare(PL, cfg);
   const SS = require(L("components/sharestate.js"));
   const solveSync = (m, o) => core.solveWith(highs, m, { timeLimit: (o && o.timeLimit) || 120 });
@@ -76,7 +76,7 @@ function libText(plans) {
       "Each entry holds the plan's view (every number a page shows), C4's four shocks re-planned, and the full-year checks of 2030 and 2050 in 2025's and 2024's weather (52 weeks and 31 December, an LP each; fuels at the slice run's marginal values, or as bought where its window missed a limit). " +
       "Solved with engine E4 in HiGHS on " + LIB_DATE + ", each LP optimal within its 120 s limit. The pages show it before the reader's first run and read the full-year checks from it, since those are too slow for a click; every run a reader starts solves in the browser.",
     dataset: { creator: "Honglin Li", date: LIB_ISO,
-      status: "Simulated: engine E4's runs of Prairieland, a fictional nation with illustrative inputs (prairieland.json and e4-pathways.json); the full-year checks use SPP's 2025 and 2024 hourly shapes (EIA-930).",
+      status: "Simulated: engine E4's runs of Meridia, a fictional nation with illustrative inputs (meridia.json and e4-pathways.json); the full-year checks use SPP's 2025 and 2024 hourly shapes (EIA-930).",
       source: "Solved with engine E4's linear programs in HiGHS on " + LIB_DATE + ", for the plans listed in `plans`.",
       license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. The underlying EIA-930 data are U.S. government works in the public domain." },
     date: LIB_DATE, timeLimit: 120, plans: plans });

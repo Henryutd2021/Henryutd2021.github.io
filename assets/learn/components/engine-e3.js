@@ -1,11 +1,11 @@
-/* engine-e3.js — LX.E3: engine E3 of Learn, Prairie City's energy hub (one of the course's sandbox engines). Used by
+/* engine-e3.js — LX.E3: engine E3 of Learn, Meridian City's energy hub (one of the course's sandbox engines). Used by
    the City Planner (SB3, learn/sb3-city-planner.qmd), Modeler lesson M12 (learn/m12-city-model.qmd)
-   and capstone C3 (learn/c3-prairie-city-2040.qmd): one model, three pages.
+   and capstone C3 (learn/c3-meridian-city-2040.qmd): one model, three pages.
 
-   Data: assets/learn/data/prairie-city.json (the city: districts, heat, loads, days, COP, prices, emission factors,
+   Data: assets/learn/data/meridian-city.json (the city: districts, heat, loads, days, COP, prices, emission factors,
    household groups; shared, read only) and assets/learn/data/e3-city-hub.json (what the engine adds: costs, plant and
    store settings, the tie rule, the ranges; written by its data build step; its `precomputed` block from the tests'
-   --write). Prairie City is fictional; its numbers are illustrative. Every dollar is a 2025 dollar.
+   --write). Meridian City is fictional; its numbers are illustrative. Every dollar is a 2025 dollar.
 
    The hub (a linear program, LP), over the eight representative days of 2025 (weights w_k, summing to 365), hour by hour:
      districts d (dense core, suburbs, rural fringe), each behind its substation limit L_d (linearized feeder limit):
@@ -18,7 +18,7 @@
        hour's COP; district heat in the core). heatEl = sum Q_dkh (1 - saving e) (y[e].res + y[e].hp / COP_kh).
        In a run the shares are fixed by the plan (bounds lb = ub); in sizing (M12) they are decisions with
        sum y = 1, fuel and resistance no more than in 2025, retrofits and district heat up to stated maxima.
-     EV charging: unmanaged, each day's charge follows prairie-city.json's evening profile (fixed); managed, the same daily
+     EV charging: unmanaged, each day's charge follows meridian-city.json's evening profile (fixed); managed, the same daily
        energy in any hours of the same day, at most a sixth of it in one hour.
      batteries (4 hours) at the substations: q_h = q_(h-1) + 0.85 in - out, cyclic within each day.
      district heat (core): plant heat pump (COP 3, up to its size) + gas boiler + store out - store in = connected heat
@@ -162,7 +162,7 @@
   // C3: the same plan for 2040, plus the industrial park and local supply (sited with the map: A19's hook)
   function c3Schema(cfg) {
     var S = sb3Schema(cfg), av = cfg.c3.avoided;
-    S.key = "c3"; S.version = 1; S.title = "Prairie City 2040 plan";
+    S.key = "c3"; S.version = 1; S.title = "Meridian City 2040 plan";
     S.fields = S.fields.concat([
       { id: "ihp", short: "i", type: "int", min: 0, max: 100, step: 10, def: 0, label: "Food plants' heat below 100 °C from heat pumps", unit: "%" },
       { id: "ely", short: "y", type: "int", min: 0, max: 100, step: 10, def: 0, label: "Fertilizer plant's hydrogen from electrolysis", unit: "%" },
@@ -540,11 +540,11 @@
   // shared costs (substation upgrades and batteries, by their share of the districts' electricity) recovered by the
   // plan's design (per kWh, a fixed charge, or by income). Burden = home energy spending / income (DOE LEAD); it leaves
   // transport out, so the charging the plan adds goes with motor fuel (at the residential price plus the shared costs'
-  // rate per kWh), shown apart as transport. 2025's bills keep the few EVs charged at home in 2025, as prairie-city.json
+  // rate per kWh), shown apart as transport. 2025's bills keep the few EVs charged at home in 2025, as meridian-city.json
   // counts them.
   // the 2025 cars' gasoline by district (rows) and income group (columns), gallons a year: each group's households times
   // its gasoline index, fitted by iterative proportional fitting so that each row adds to the district's non-electric
-  // cars' gasoline and each column to the group's gasoline in prairie-city.json (scaled to the districts' total; the two
+  // cars' gasoline and each column to the group's gasoline in meridian-city.json (scaled to the districts' total; the two
   // agree within rounding). Cached on P.
   function fuelMatrix(P) {
     if (P._fuelM) return P._fuelM;
@@ -766,7 +766,7 @@
     }).then(null, function (e) { return { status: "error", ok: false, kind: "lp", message: "The run failed: " + (e && e.message || e), ms: Date.now() - t0 }; });
   }
   // ---------------------------------------------------------------- the full-year check (Node and the tests only)
-  // A plan run on the eight days, re-run on all 8,760 hours of 2025 (PY: E3.prepare of prairie-city.json with its days
+  // A plan run on the eight days, re-run on all 8,760 hours of 2025 (PY: E3.prepare of meridian-city.json with its days
   // replaced by the 365 days of fullYear's rule; the tests build it, _tests/learn/e3_harness.js yearCity). The same LP
   // and the same constraints (storage and managed charging within each day, the tie rule), with what the eight days
   // decided kept: the building shares and sizes (fixedSys, for a plan the LP sized), and each district's upgrade
@@ -843,7 +843,7 @@
       unserved: rnd(A.unserved), shortDays: short, batteryMW: rnd(bat, 1), batteryOut: rnd(A.batOut), storeMWh: rnd(R.raw.sizes.sto || 0), storeOut: rnd(A.storeOut),
       contractGWh: c3 ? rnd(A.contract.mwh / 1000, 1) : null, rebuyCost: q ? rnd(q.total / 1e6, 3) : null };
   }
-  // the words of the check (pure; the pages and their tests read them). FY: data/e3-full-year.json; FYc: prairie-city.json
+  // the words of the check (pure; the pages and their tests read them). FY: data/e3-full-year.json; FYc: meridian-city.json
   // fullYear (the year's rule and sums); P: the eight days' prepared data (for the days' and districts' names)
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function fdate(iso) { return +iso.slice(8, 10) + " " + MON[+iso.slice(5, 7) - 1]; }
@@ -934,7 +934,7 @@
     if (c3) res.splice(1, 0, { label: "Up-front spending, 2026 to 2040", value: millions(A.upfrontTotal, 0), note: "against a budget of " + millions(P.cfg.c3.budget.def * 1e6, 0) + "; equipment and grid only" });
     if (c3 && A.contract && A.contract.mwh > 0) res.splice(3, 0, { label: "Wind and solar output the city used", value: kilo(A.contract.mwh / 1000) + " GWh a year",
       note: "not deducted from the location-based CO₂; an illustrative grid-average comparison: ≈ " + kilo(A.contract.t) + " t" });
-    return { heading: o.heading || (c3 ? "Prairie City 2040: the energy plan" : "Prairie City: a plan for the three districts"),
+    return { heading: o.heading || (c3 ? "Meridian City 2040: the energy plan" : "Meridian City: a plan for the three districts"),
       made: o.made || "the City Planner (engine E3, a linear program)", plan: planRows(state, R.sys).map(function (r) { return { label: r[0], value: r[1] }; }),
       results: res,
       assumptions: assumptions(state, R, P),
@@ -945,7 +945,7 @@
   // the run's assumptions, one sentence each: the model's, then the plan's own (managed charging, the boiler, the
   // city's wind and solar), then the household table's (hhAssume)
   function assumptions(state, R, P) {
-    var c3 = R.sys.c3, out = ["Prairie City is fictional; its numbers are illustrative.", "2025 dollars, prices, people and homes; synthetic weather (NOAA's 1991-2020 normals on SPP's 2025 days).",
+    var c3 = R.sys.c3, out = ["Meridian City is fictional; its numbers are illustrative.", "2025 dollars, prices, people and homes; synthetic weather (NOAA's 1991-2020 normals on SPP's 2025 days).",
       "Eight representative days stand for the year, the design and peak days kept; full-year checks cover the presets.",
       "One substation per district (a teaching simplification), its limit a ceiling on each hour's flow.",
       "CO₂ location-based: eGRID's 2023 SPP North rate plus 5% losses; fuels at EIA's coefficients."];
@@ -975,7 +975,7 @@
     var head = P.D.map(function (D) { return Math.round((D.L / c.districts[D.i].peak2025MW - 1) * 100) + "%"; });
     var where = o.fixed ? "set for teaching (illustrative); fixed here at the defaults: change them in the City Planner or the notebook" : "set for teaching (illustrative): the defaults, which you change on the bench";
     var rows = [
-      ["Substation limits: core · suburbs · fringe", P.D.map(function (D) { return kilo(D.L); }).join(" · ") + " MW", "prairie-city.json: each district's 2025 busiest hour × 1.15, rounded up to the next 10 MW (" + head.slice(0, 2).join(", ") + " and " + head[2] + " above it; teaching)"],
+      ["Substation limits: core · suburbs · fringe", P.D.map(function (D) { return kilo(D.L); }).join(" · ") + " MW", "meridian-city.json: each district's 2025 busiest hour × 1.15, rounded up to the next 10 MW (" + head.slice(0, 2).join(", ") + " and " + head[2] + " above it; teaching)"],
       ["Electricity, Kansas 2025: homes · businesses", (P.price.res / 10).toFixed(2) + "¢ · " + (P.price.com / 10).toFixed(2) + "¢ per kWh", c.sources[c.prices.electricitySrc].title + " (EIA)"],
       ["Gas, Kansas 2025: homes · businesses", "$" + c.prices.gasPerMcf.residential.toFixed(2) + " · $" + c.prices.gasPerMcf.commercial.toFixed(2) + " per thousand cubic feet", c.sources["eia-ng-ks"].title + " (EIA)"],
       ["Grid CO₂", kilo(c.emissions.gridLbPerMWh.sppNorth) + " lb per MWh, plus " + pct(P.ef.loss) + " losses", "EPA eGRID2023, SPP North"],
@@ -1167,7 +1167,7 @@
       }), cls: "e3-hh" });
     var ul = H("ul", { class: "e3-notes e3-hh-assume", "aria-label": "Assumptions of the household table" }, host);
     [h.screening + " An energy model does not produce these outcomes by itself: this accounting layer (lesson A13's) does, after the LP."].concat(hhAssume(R),
-      ["2025's bills keep the few EVs charged at home in 2025, as prairie-city.json counts them; use does not respond to the charge."]).forEach(function (t) { H("li", { text: t }, ul); });
+      ["2025's bills keep the few EVs charged at home in 2025, as meridian-city.json counts them; use does not respond to the charge."]).forEach(function (t) { H("li", { text: t }, ul); });
     return tb;
   }
   // short labeled lines, one idea each: [[label, text], ...] (text may carry glossary marks)

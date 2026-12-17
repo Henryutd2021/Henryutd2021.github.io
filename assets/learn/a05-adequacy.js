@@ -5,7 +5,7 @@
 //   assets/learn/data/town_year.json                    SPP's 2025 hourly shapes (EIA-930), local standard time
 //   assets/learn/data/m03-capacity-expansion-2024.json  SPP's 2024 shapes, 29 February left out (M3's second weather year)
 //   assets/learn/data/cf_targets.json                   EIA's 2025 monthly and annual capacity factors (wind, solar)
-//   assets/learn/data/a05-adequacy.json                 the Plains Grid, its units, the resources added, the seeded
+//   assets/learn/data/a05-adequacy.json                 the Meridian Grid, its units, the resources added, the seeded
 //                                                       simulation, PJM's class ratings and a reference block (test)
 //   assets/learn/data/path.json                         live lessons, for LX.lessonRef
 //
@@ -131,7 +131,7 @@
 
     var steps = [
       // 1 one year
-      { text: "The Plains Grid has 4,000 MW of coal and gas units, 3,000 MW of wind and 1,200 MW of solar for a 4,000 MW peak. Roll three simulated years; look for days that run short.",
+      { text: "The Meridian Grid has 4,000 MW of coal and gas units, 3,000 MW of wind and 1,200 MW of solar for a 4,000 MW peak. Roll three simulated years; look for days that run short.",
         build: function (act, api) {
           var row = H("div", { class: "a5-row" }, act), go = H("button", { type: "button", class: "lx-btn small", html: LX.icon("play") + "Roll a year" }, row);
           var count = H("span", { class: "a5-note", "aria-live": "polite", text: "0 of 3 years rolled" }, row);

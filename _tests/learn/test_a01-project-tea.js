@@ -1,5 +1,5 @@
 // test_a01-project-tea.js — Node tests for Analyst lesson A1 (assets/learn/a01-project-tea.js): the inputs agree with
-// lesson 7, lesson 13, toolbox K3 and Prairie Town; the formulas agree with lesson 7's (crf, pv, realRate, blend, lcoe, npv)
+// lesson 7, lesson 13, toolbox K3 and Meridian Town; the formulas agree with lesson 7's (crf, pv, realRate, blend, lcoe, npv)
 // and K3's; the identities hold (NPV at the break-even price is zero, the break-even price is lesson 7's LCOE, 1 MW is
 // $133,575 a year, NPV falls as the rate rises so the IRR is unique); the drill's answers are right; and every number the
 // page states matches the model (statements one by one, a whitelist scan of the visible text, and every printed calculation
@@ -42,12 +42,12 @@ const near = (a, b, tol) => Math.abs(a - b) <= (tol === undefined ? 1e-9 : tol);
 const has = (str, msg) => ok(QMD.indexOf(str) >= 0, "page states " + (msg || JSON.stringify(str)));
 const { usd, musd, signed, pct } = A;
 
-// ---------------- inputs: the same wind farm, rate and life as lessons 7 and 13 and K3; the farm is Prairie Town's
+// ---------------- inputs: the same wind farm, rate and life as lessons 7 and 13 and K3; the farm is Meridian Town's
 {
   const w = D7.techs.wind;
   ok(p.capex === 1712 && p.fom === 34.57 && p.cf === 33.8 && p.rate === 4 && p.life === 30, "inputs: $1,712/kW, $34.57/kW-yr, 33.8%, 4% real, 30 years from 07-cost.json");
   ok(D13.techs.wind.capex === w.capex && D13.techs.wind.fom === w.fom && D13.finance.wacc === D7.finance.wacc && D13.finance.life === D7.finance.life, "inputs: lesson 13 uses the same wind farm and finance");
-  ok(DA.farm.mw === TOWN.fleet.wind.mw && p.mw === 150, "inputs: 150 MW, Prairie Town's wind farm (town.json)");
+  ok(DA.farm.mw === TOWN.fleet.wind.mw && p.mw === 150, "inputs: 150 MW, Meridian Town's wind farm (town.json)");
   ok(D7.finance.debtRate === 5 && D7.finance.equityRate === 10 && D7.finance.debtShare === 60 && D7.finance.inflation === 2.5, "inputs: lesson 7's illustrative blend: 5% loans, 10% owners, 60% loans, 2.5% inflation");
   ok(DA.priceYear === 2025 && /real 2025 dollars/.test(DA.about) && /one price year/i.test(DA.about), "price year: one, 2025, stated in the data file");
   ok(/data-src="\.\.\/assets\/learn\/data\/07-cost\.json \.\.\/assets\/learn\/data\/a01-project-tea\.json \.\.\/assets\/learn\/data\/path\.json"/.test(QMD) && /data\["07_cost"\]/.test(JS) && /data\["a01_project_tea"\]/.test(JS), "inputs: the page reads lesson 7's data file and its own");

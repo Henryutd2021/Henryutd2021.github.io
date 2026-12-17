@@ -1,5 +1,5 @@
 {
-  "about": "Lesson F10's own inputs: seven real energy balances (the United States, the European Union, China, India, Japan, Brazil and Norway), each as its national statistics publisher or the EU's statistics office published it, one data year per country, with the rows used, the units and the conversions; the accounting conventions; the four lenses; the regional card each country opens; the numbers to remember. Every value here was read on the cited page or table between 2 and 8 November 2026. Prairieland's numbers are read from prairieland.json at run time, never copied here.",
+  "about": "Lesson F10's own inputs: seven real energy balances (the United States, the European Union, China, India, Japan, Brazil and Norway), each as its national statistics publisher or the EU's statistics office published it, one data year per country, with the rows used, the units and the conversions; the accounting conventions; the four lenses; the regional card each country opens; the numbers to remember. Every value here was read on the cited page or table between 2 and 8 November 2026. Meridia's numbers are read from meridia.json at run time, never copied here.",
   "pjPerTWh": 3.6,
   "nuclearHeatEff": 0.33,
   "geoHeatEff": 0.1,
@@ -7,7 +7,7 @@
   "subEffNotes": [
     "The rule: each MWh from nuclear, hydro, wind and solar counts as the fuel a thermal plant would burn to make it.",
     "The assumption: publishers have used different plant efficiencies in different years; this page uses one round value, 40%, for every real country.",
-    "The exception: Prairieland uses its own fleet's efficiency, read from its file."
+    "The exception: Meridia uses its own fleet's efficiency, read from its file."
   ],
   "units": {
     "quad": {
@@ -858,9 +858,9 @@
       ]
     }
   ],
-  "prairieland": {
+  "meridia": {
     "key": "pl",
-    "name": "Prairieland",
+    "name": "Meridia",
     "card": null,
     "sectorLabels": {
       "other": {

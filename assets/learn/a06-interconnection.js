@@ -1,13 +1,13 @@
 // a06-interconnection.js — Lesson A6, "Why does it take years to connect a power plant or a data center?" (step cards,
 // Analyst tier). Data centers appear only as loads.
 //
-// Data: assets/learn/data/a06-interconnection.json (the two paths through the queue, Prairie Town's cluster, the east
+// Data: assets/learn/data/a06-interconnection.json (the two paths through the queue, Meridian Town's cluster, the east
 // substation, ERCOT's large-load numbers, the ladder, the numbers to remember and the sources), cf7-cost-of-waiting.json
 // (case file CF7's toy, used unchanged for the money: a 100 MW load, invented round numbers, not the study's inputs,
 // equations or results) and path.json (lesson links that appear once a lesson is live).
 //
 // Model (closed form; no solver):
-//   cluster(C, {forced, readiness})   Prairie Town's cluster study (illustrative). Each generator request i has MW m_i and
+//   cluster(C, {forced, readiness})   Meridian Town's cluster study (illustrative). Each generator request i has MW m_i and
 //       an impact factor d_i: the share of its output that would flow on one line (a distribution factor, as in M1's
 //       PTDFs). The cluster's added flow is F = sum m_i d_i (every project at full output). If F exceeds the line's
 //       headroom H, one upgrade costing U is needed, split by proportional impact: share_i = U m_i d_i / F (Order 2023's
@@ -205,7 +205,7 @@
   function staticSteps(D, I7) {
     var C = D.cluster, P = byId(C.projects), run = cluster(C), N = D.n1, nn = n1(N, N.campusMW, false), E = D.ercot, T = D.toy;
     var L = ledgers(I7, T.startWait, 0, false), S = staged(I7, T.startWait, 0, false, T.staged), av = avoided(I7, T.startWait, T.shorter, 0, false, null);
-    var out = "<p class=\"lx-eyebrow\">Two paths through the queue (Prairie Town, illustrative)</p><div class=\"lx-scroll-x\"><table class=\"lx-mini-table a6-fbt\"><thead><tr><th scope=\"col\">Step</th>" +
+    var out = "<p class=\"lx-eyebrow\">Two paths through the queue (Meridian Town, illustrative)</p><div class=\"lx-scroll-x\"><table class=\"lx-mini-table a6-fbt\"><thead><tr><th scope=\"col\">Step</th>" +
       D.walk.tracks.map(function (t) { return "<th scope=\"col\">" + esc(t.name) + "</th>"; }).join("") + "</tr></thead><tbody>";
     var n = Math.max.apply(null, D.walk.tracks.map(function (t) { return t.stages.length; }));
     for (var k = 0; k < n; k++) {
@@ -456,7 +456,7 @@
     // ---------- step cards
     var hooks = {};
     var steps = [
-      { text: "Prairie Town gets two requests: a 200 MW wind farm wants to send power in, and a 300 MW data center campus wants to draw power out. First, a guess about the U.S. queue.",
+      { text: "Meridian Town gets two requests: a 200 MW wind farm wants to send power in, and a 300 MW data center campus wants to draw power out. First, a guess about the U.S. queue.",
         build: function (act, api) {
           var g = LX.Guess(act, { id: "a6-wait", q: "For projects built in 2025, what was the median time from interconnection request to commercial operation?", ticks: D.guess.ticks, answer: D.guess.answer, start: D.guess.start,
             onLock: function (v, out) {

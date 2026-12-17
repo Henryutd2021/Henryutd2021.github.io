@@ -1,7 +1,7 @@
 // test_a21-security-minerals.js — Node tests for lesson A21 (assets/learn/a21-security-minerals.js, its data file and
 // learn/a21-security-minerals.qmd):
 //   - the measures from first principles: import dependence (both conventions) and the strait's share against
-//     Prairieland's own figures; each HHI against Prairieland's; a cap keeps shares summing to 1, none above the cap
+//     Meridia's own figures; each HHI against Meridia's; a cap keeps shares summing to 1, none above the cap
 //   - the stress tests by hand at the defaults and over every lever: the price spike's money (abroad and at home), the
 //     closure against the shock's lost PJ, the restriction's scarcest mineral, the fire with a second site; every line and
 //     "saw" true over the levers' whole ranges; combined shocks: a restriction and a fire counted month by month:
@@ -13,7 +13,7 @@
 //   - the one-country benchmark over the whole need, recycling included, single countries only; steps 5 and 8 show their
 //     inputs and a worked line that balances; the board's rows read as separate tests; terms spelled out in the no-JS block
 //   - the excerpt: E8.3 word for word against the approved wording, E8.7 under it, the AMM citation; no other research wording
-//   - the page: generated blocks up to date (--write rewrites them); no Prairieland number retyped; the fictional line;
+//   - the page: generated blocks up to date (--write rewrites them); no Meridia number retyped; the fictional line;
 //     links on the allow-list; no nuclear term; text budget; the sidecar's terms
 // Usage (from the site folder):  node _tests/learn/test_a21-security-minerals.js [--write]
 "use strict";
@@ -26,7 +26,7 @@ const L = p => path.join(SITE, "assets/learn", p);
 const M = require(L(ID + ".js"));
 const RAW = fs.readFileSync(L("data/" + ID + ".json"), "utf8");
 const D = JSON.parse(RAW);
-const PL = require(L("data/prairieland.json"));
+const PL = require(L("data/meridia.json"));
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
 const SIDE = fs.readFileSync(path.join(SITE, "learn/_w1/" + ID + ".yml"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
@@ -56,10 +56,10 @@ const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:
 const I = PL.imports, S0 = M.defaults(PL, D);
 { const d = M.dependence(PL), s = M.dependence(PL, "substitution");
   ok(near(d.total, I.dependence.share) && near(d.total, PL.nation.importDependence) && near(d.straitPJ, I.dependence.throughStraitPJ) && near(d.oil, I.oil.importShare) && near(d.gas, I.lng.shareOfGas) && d.coal === 0, "dependence: 40%, oil 80%, gas 40%, coal 0%; 1,085 PJ through the strait");
-  ok(near(s.total, I.dependence.netImportsPJ / PL.balance.conventions.substitution.primaryPJ) && s.total < d.total, "dependence by the substitution method uses Prairieland's substitution total");
+  ok(near(s.total, I.dependence.netImportsPJ / PL.balance.conventions.substitution.primaryPJ) && s.total < d.total, "dependence by the substitution method uses Meridia's substitution total");
   ok(near(M.straitAnswer(PL), Math.round(1000 * I.dependence.throughStraitPJ / I.dependence.primaryPJ) / 10), "the strait answer: " + M.straitAnswer(PL) + "%"); }
-{ const Mn = M.minerals(PL); ok(Mn.every(m => near(m.hhi, I.minerals.items[m.key].hhi, 0.5)), "each HHI equals Prairieland's");
-  ok(near(Mn.reduce((s, m) => s + m.shares[0], 0) / Mn.length, I.minerals.leadingShareAverage), "Country R's average share is Prairieland's leadingShareAverage");
+{ const Mn = M.minerals(PL); ok(Mn.every(m => near(m.hhi, I.minerals.items[m.key].hhi, 0.5)), "each HHI equals Meridia's");
+  ok(near(Mn.reduce((s, m) => s + m.shares[0], 0) / Mn.length, I.minerals.leadingShareAverage), "Country R's average share is Meridia's leadingShareAverage");
   let good = true, prev = null;
   range(D.levers.cap).slice().reverse().forEach(cap => { const R = M.minerals(PL, cap);
     R.forEach(m => { if (!near(m.shares.reduce((a, b) => a + b, 0), 1, 1e-9) || Math.max.apply(null, m.shares) > cap / 100 + 1e-9 || m.hhi < 10000 / m.shares.length - 1e-6) good = false; });
@@ -148,8 +148,8 @@ if (R && quotes.length) {
 }
 
 // ---------------- the page: numbers read, labels, links, scope
-ok(!/(?<![\d.,$])(980|420|630|3,?500|1,?400|1,?085|161\.1|166\.5|8,?138|4,?658|3,?150|5,?850|7,?200|12,?000|2,?500 jobs|57\.3|21\.6)(?![\d,])/.test(RAW + JS.replace(/\/\/[^\n]*/g, "")), "no Prairieland number is retyped in the data file or the script");
-ok(OWN.indexOf("<b>" + PL.about.line + "</b>") >= 0 && /LINE = PL\.about\.line/.test(JS) && M.staticFallback(PL, D).indexOf(PL.about.line) >= 0 && M.practice(PL, D).indexOf(PL.about.line) >= 0, "the fictional line, read from Prairieland, on the page, the fallback and the practice set");
+ok(!/(?<![\d.,$])(980|420|630|3,?500|1,?400|1,?085|161\.1|166\.5|8,?138|4,?658|3,?150|5,?850|7,?200|12,?000|2,?500 jobs|57\.3|21\.6)(?![\d,])/.test(RAW + JS.replace(/\/\/[^\n]*/g, "")), "no Meridia number is retyped in the data file or the script");
+ok(OWN.indexOf("<b>" + PL.about.line + "</b>") >= 0 && /LINE = PL\.about\.line/.test(JS) && M.staticFallback(PL, D).indexOf(PL.about.line) >= 0 && M.practice(PL, D).indexOf(PL.about.line) >= 0, "the fictional line, read from Meridia, on the page, the fallback and the practice set");
 ok((JS.match(/LINE/g) || []).length >= 9, "the interactive steps carry the fictional line");
 const ALL = OWN + "\n" + RAW + "\n" + JS + "\n" + SIDE;
 ok(!/nuclear|reactor|\bSMR\b|small modular|fission|uranium/i.test(ALL), "no nuclear term anywhere in A21");
@@ -160,7 +160,7 @@ const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/&amp;/
 const okHref = h => /^https:\/\/(www\.iea\.org|www\.eia\.gov|ec\.europa\.eu|single-market-economy\.ec\.europa\.eu|www\.usgs\.gov|doi\.org)\//.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h);
 ok(hrefs.every(okHref), "links: IEA, EIA, the European Commission, USGS, doi.org and learn pages (" + hrefs.filter(h => !okHref(h)).join(", ") + ")");
 ok(Object.values(D.sources).every(s => s.url === "no link" || okHref(s.url)), "the data file's sources are allow-listed or cited without a link");
-ok(/f10-nations-differ\.html/.test(OWN) && /m13-national-pathway\.html/.test(OWN) && /c4-prairieland-2050\.html/.test(OWN) && !/\(upcoming\)/.test(OWN) && /cf1-supply-chain-microgrids\.html/.test(OWN), "F10, M13 and C4 linked now they are live; CF1 linked");
+ok(/f10-nations-differ\.html/.test(OWN) && /m13-national-pathway\.html/.test(OWN) && /c4-meridia-2050\.html/.test(OWN) && !/\(upcoming\)/.test(OWN) && /cf1-supply-chain-microgrids\.html/.test(OWN), "F10, M13 and C4 linked now they are live; CF1 linked");
 
 // ---------------- the practice set balances as displayed
 { const P = M.practice(PL, D), num = s => Number(s.replace(/,/g, "")); ok((P.match(/<li>/g) || []).length === 6, "six worked exercises");
@@ -321,7 +321,7 @@ ok(/id: import-dependence\b/.test(F10SIDE) && !/id: import-dependence\b/.test(SI
   E.LX.demo = (root, fn, cards) => { demo = { fn, cards }; };
   const ctx = { window: E.window, document: E.document, location: E.location, navigator: {}, console, module: undefined, require: undefined, setTimeout: f => { f(); return 0; }, clearTimeout: () => {} };
   const ex = E.LX.H("div", { id: "a21-explain" }, E.body);
-  try { vm.runInNewContext(JS, ctx); const root = E.LX.H("div", null, E.body); init(E.LX.H("div", null, root), { prairieland: PL, a21_security_minerals: D }, root); } catch (e) { threw = e.stack || e.message; }
+  try { vm.runInNewContext(JS, ctx); const root = E.LX.H("div", null, E.body); init(E.LX.H("div", null, root), { meridia: PL, a21_security_minerals: D }, root); } catch (e) { threw = e.stack || e.message; }
   ok(!threw && demo && demo.cards, "stub: the page mounts" + (threw ? ": " + threw : ""));
   if (!threw && demo) {
     const xt = ex.textContent, card = () => demo.cards.el.textContent;

@@ -1,15 +1,15 @@
-// test_f10-nations-differ.js — Node tests for lesson F10 (assets/learn/f10-nations-differ.js, its data file, prairieland.json,
+// test_f10-nations-differ.js — Node tests for lesson F10 (assets/learn/f10-nations-differ.js, its data file, meridia.json,
 // regions.json and the page, learn/f10-nations-differ.qmd):
 //   - the published rows: each country's primary rows add to its published total (or the gap is its stated 'other'); the
 //     conversions to PJ are the UN's conventional factors; electricity rows agree with the published primary values where
 //     the publisher counts them at their electricity (hydro, wind, solar), and with ÷ 0.33 for nuclear where it says so;
 //     Japan's rows as METI's fiscal year 2024 balance gives them, its kWh at the table's 8.4884 MJ, and the page's
 //     conversion back to physical energy content
-//   - Prairieland is read from prairieland.json, never copied: the lesson's data file and script hold none of its numbers;
+//   - Meridia is read from meridia.json, never copied: the lesson's data file and script hold none of its numbers;
 //     its three conventions reproduce the file's own totals and shares
 //   - the conventions from first principles: physical content, substitution (× 1/η) and direct equivalent recomputed here
 //   - every Sankey balances (sources = primary = uses); before-the-meter is never negative; the useful estimate uses
-//     Prairieland's sector efficiencies
+//     Meridia's sector efficiencies
 //   - every prediction, reveal, line and lens text true against the data (mystery country, conventions, largest sources,
 //     import dependence, production shares)
 //   - the no-JS block, ideas, notes, check, facts and sources equal what the model writes (--write rewrites them); every
@@ -24,9 +24,9 @@
 //   - the no-JS block carries every lens (imports, resources, climate, institutions); dated sources for the institutions
 //     lens; units, heat rate and LNG explained where they appear
 //   - scope (the course's scope rules, copied below; the scope scan is the canonical judge): the deny-list
-//     and the nuclear-plus-risk rule over every string the page loads (its data, the regional cards, the Prairieland
+//     and the nuclear-plus-risk rule over every string the page loads (its data, the regional cards, the Meridia
 //     strings it shows, the path entries it names) and its own text; links only to the allowed domains (others "no link"); the
-//     fictional line wherever Prairieland is drawn; the text budget (35 words) of every note, line, preview, feedback and cell
+//     fictional line wherever Meridia is drawn; the text budget (35 words) of every note, line, preview, feedback and cell
 // Usage (from the site folder):  node _tests/learn/test_f10-nations-differ.js [--write]
 "use strict";
 const fs = require("fs");
@@ -37,7 +37,7 @@ const L_ = p => path.join(SITE, "assets/learn", p);
 const M = require(L_(ID + ".js"));
 const RAW = fs.readFileSync(L_("data/" + ID + ".json"), "utf8");
 const D = JSON.parse(RAW);
-const PL = require(L_("data/prairieland.json"));
+const PL = require(L_("data/meridia.json"));
 const R = require(L_("data/regions.json"));
 const JS = fs.readFileSync(L_(ID + ".js"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
@@ -130,17 +130,17 @@ const C = k => D.countries.filter(c => c.key === k)[0];
   ok(near(Pj.prodCoal + Pj.prodOil + Pj.prodGas + 793520.534 + 1968200.133 + 573930.037, Pj.production, 0.01), "Japan: production is fossil fuels, nuclear, renewables and waste and recovered energy");
 }
 
-// ---------------- Prairieland: read, never retyped
-ok(!/3500|2710\.9|1805|980\.0|836\.5|0\.4184|214\.9/.test(RAW) && !/\b(3500|2710\.9|1805|836\.5|0\.4184)\b/.test(JS.replace(/\/\/[^\n]*/g, "")), "no Prairieland number copied into the lesson's data file or script");
+// ---------------- Meridia: read, never retyped
+ok(!/3500|2710\.9|1805|980\.0|836\.5|0\.4184|214\.9/.test(RAW) && !/\b(3500|2710\.9|1805|836\.5|0\.4184)\b/.test(JS.replace(/\/\/[^\n]*/g, "")), "no Meridia number copied into the lesson's data file or script");
 {
   const N = byKey("pl"), cv = PL.balance.conventions;
-  ok(N.fictional === PL.about.line && N.fictional === "Prairieland is fictional; its numbers are illustrative.", "Prairieland's line is read from its file");
+  ok(N.fictional === PL.about.line && N.fictional === "Meridia is fictional; its numbers are illustrative.", "Meridia's line is read from its file");
   ["physicalContent", "substitution", "directEquivalent"].forEach((k, i) => {
     const P = M.primaryAs(D, N, ["pec", "sub", "de"][i]);
-    ok(near(P.total, cv[k].primaryPJ, 0.3) && near(P.renewable, cv[k].renewablesShare, 0.0005) && near(P.v.nuclear, cv[k].nuclearPJ, 0.15), "Prairieland " + k + ": total " + P.total.toFixed(1) + " PJ and shares as its file gives them");
+    ok(near(P.total, cv[k].primaryPJ, 0.3) && near(P.renewable, cv[k].renewablesShare, 0.0005) && near(P.v.nuclear, cv[k].nuclearPJ, 0.15), "Meridia " + k + ": total " + P.total.toFixed(1) + " PJ and shares as its file gives them");
   });
-  ok(near(N.finalTotal, PL.nation.finalPJ, 0.05) && near(M.useful(N, E).total, PL.nation.usefulPJ, 0.05), "Prairieland: final and useful energy from its balance match its nation block");
-  ok(near(N.importDep, PL.nation.importDependence, 1e-12), "Prairieland: import dependence from its file");
+  ok(near(N.finalTotal, PL.nation.finalPJ, 0.05) && near(M.useful(N, E).total, PL.nation.usefulPJ, 0.05), "Meridia: final and useful energy from its balance match its nation block");
+  ok(near(N.importDep, PL.nation.importDependence, 1e-12), "Meridia: import dependence from its file");
 }
 
 // ---------------- the conventions from first principles
@@ -186,9 +186,9 @@ L.forEach(N => {
   const f = M.finalSpec(D, N, E, true), b = M.balanceOf(f);
   M.SECTORS.forEach(s => { if (b["s_" + s]) ok(near(b["s_" + s].inn, b["s_" + s].out, 1e-9), N.key + ": sector " + s + " balances in the useful view"); });
   const U = M.useful(N, E);
-  ok(N.PL ? !U.estimate : M.SECTORS.every(s => near(U.bySector[s], N.final[s] * E[s], 1e-9)), N.key + ": useful energy = final × Prairieland's sector efficiencies" + (N.PL ? " (Prairieland: its own file)" : ""));
+  ok(N.PL ? !U.estimate : M.SECTORS.every(s => near(U.bySector[s], N.final[s] * E[s], 1e-9)), N.key + ": useful energy = final × Meridia's sector efficiencies" + (N.PL ? " (Meridia: its own file)" : ""));
 });
-M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport", buildings: "buildings", other: "agriculture" }[s], x = PL.balance.final[k]; ok(near(E[s], PL.balance.useful.bySector[k] / sum(Object.values(x)), 1e-12), "the " + s + " efficiency is Prairieland's useful ÷ final"); });
+M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport", buildings: "buildings", other: "agriculture" }[s], x = PL.balance.final[k]; ok(near(E[s], PL.balance.useful.bySector[k] / sum(Object.values(x)), 1e-12), "the " + s + " efficiency is Meridia's useful ÷ final"); });
 
 // ---------------- predictions, reveals and lines
 {
@@ -209,7 +209,7 @@ M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport
   ok(M.resourcesText(D, jp).indexOf("Produces 20% of its supply at home; electricity from nuclear and renewables counted at METI's 8.49 MJ per kWh.") > 0 && M.resourcesText(D, jp).indexOf("Coal, oil and gas: 3% of its production.") > 0, "Japan: its own production, and how little of it is fossil");
   L.forEach(N => ["imports", "resources", "climate", "institutions"].forEach(k => ok(typeof M.lensCell(D, N, k) === "string" && M.lensCell(D, N, k).length > 3, N.key + ": lens " + k)));
   ok(M.resourcesText(D, byKey("br")).indexOf("Hydro: 52% of its electricity") > 0, "Brazil: hydro 401,415 of 775,896 GWh");
-  ok(M.climateText(byKey("pl")).indexOf("degree days") > 0, "Prairieland's climate lens reads its regions' degree days");
+  ok(M.climateText(byKey("pl")).indexOf("degree days") > 0, "Meridia's climate lens reads its regions' degree days");
   // each country opens a card that exists
   L.forEach(N => ok(N.PL ? N.card === null : !!M.cardOf(R, N.card), N.key + " opens its regional card"));
 }
@@ -266,8 +266,8 @@ M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport
   ok(M.primarySpec(D, us, "pec").nodes.filter(n => n.id === "s_industry")[0].label === "Industry (with farms and mining)", "US: industry holds farms and mining");
   ok(M.primarySpec(D, byKey("jp"), "pec").nodes.filter(n => n.id === "s_industry")[0].label === "Industry (with farms and fishing)" && /farms and fishing sit in industry/.test(C("jp").prov.adjust), "Japan: industry holds farms and fishing, said in its provenance");
   // useful energy: a what-if for the real countries, never an 'estimate' of their own
-  ok(M.finalSpec(D, us, E, true).nodes.filter(n => n.id === "useful")[0].label === "Useful energy (what-if)" && M.finalSpec(D, byKey("pl"), E, true).nodes.filter(n => n.id === "useful")[0].label === "Useful energy", "useful node: what-if for real countries, Prairieland's own");
-  ok(/what-if/.test(M.USEFUL_NOTE) && /what-if/.test(M.accountLine(D, us, E)) && /what-if/.test(M.accountSaw(D, L, E)) && /in this what-if/.test(M.checkHTML(D, L, E)) && /If every country used energy at Prairieland's sector efficiencies/.test(M.checkHTML(D, L, E)), "useful energy named a what-if in the line, summary, note and myth");
+  ok(M.finalSpec(D, us, E, true).nodes.filter(n => n.id === "useful")[0].label === "Useful energy (what-if)" && M.finalSpec(D, byKey("pl"), E, true).nodes.filter(n => n.id === "useful")[0].label === "Useful energy", "useful node: what-if for real countries, Meridia's own");
+  ok(/what-if/.test(M.USEFUL_NOTE) && /what-if/.test(M.accountLine(D, us, E)) && /what-if/.test(M.accountSaw(D, L, E)) && /in this what-if/.test(M.checkHTML(D, L, E)) && /If every country used energy at Meridia's sector efficiencies/.test(M.checkHTML(D, L, E)), "useful energy named a what-if in the line, summary, note and myth");
   ok(!/useful[^.]*\(an estimate\)|Useful energy \(estimate\)/.test(JS + PAGE), "no useful energy called an estimate of a real country");
   // the substitution box: nuclear's share recomputed, not "barely moves"
   const sa = M.primaryAs(D, us, "pec"), sb = M.primaryAs(D, us, "sub"), sh = M.substHTML(D, L);
@@ -292,17 +292,17 @@ M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport
   ok(!/Primary energy\]\] enters/.test(M.STEPS[2]) && /home-grown or imported, before conversion/.test(M.STEPS[2]), "step 3: primary energy is energy as found in nature, home-grown or imported");
   {   // the useful view: the efficiencies applied and one multiplication, in step 3 and the no-JS block
     const ur = M.usefulRows(D, us, E), ut = M.usefulTableHTML(D, us, E), wl = M.workedLine(D, us, E), U = M.useful(us, E);
-    ok(ur.every(r => near(r.eff, E[r.s], 1e-12) && near(r.useful, r.final * E[r.s], 1e-9)) && near(sum(ur.map(r => r.useful)), U.total, 1e-9), "useful table: each sector's final × Prairieland's efficiency is its useful energy");
+    ok(ur.every(r => near(r.eff, E[r.s], 1e-12) && near(r.useful, r.final * E[r.s], 1e-9)) && near(sum(ur.map(r => r.useful)), U.total, 1e-9), "useful table: each sector's final × Meridia's efficiency is its useful energy");
     ok(["85.5%", "30.7%", "89.8%"].every(x => ut.indexOf("<td>" + x + "</td>") > 0) && ut.indexOf("<td>" + M.ej(U.total) + "</td>") > 0 && /How the what-if is computed for the United States/.test(ut), "useful table: the U.S. at industry 85.5%, transport 30.7%, buildings 89.8%; total " + M.ej(U.total));
     const tr = ur.filter(r => r.s === "transport")[0]; ok(wl.indexOf(M.ej(tr.final) + " × " + M.pct(tr.eff, 1) + " ≈ " + M.ej(tr.useful)) > 0 && /a what-if/.test(wl), "worked example: " + wl.replace(/\*\*/g, ""));
-    ok(near(M.effs(PL).other, PL.balance.useful.bySector.agriculture / sum(Object.values(PL.balance.final.agriculture)), 1e-12) && M.pct(E.other, 1) === "47.8%", "the farms efficiency, 47.8%, is Prairieland's own");
-    ok(M.usefulTableHTML(D, byKey("pl"), E).indexOf("Prairieland's own useful energy") > 0 && !/what-if/.test(M.workedLine(D, byKey("pl"), E)) && M.usefulTableHTML(D, byKey("cn"), E) === "", "useful table: Prairieland's own, not a what-if; none for China");
+    ok(near(M.effs(PL).other, PL.balance.useful.bySector.agriculture / sum(Object.values(PL.balance.final.agriculture)), 1e-12) && M.pct(E.other, 1) === "47.8%", "the farms efficiency, 47.8%, is Meridia's own");
+    ok(M.usefulTableHTML(D, byKey("pl"), E).indexOf("Meridia's own useful energy") > 0 && !/what-if/.test(M.workedLine(D, byKey("pl"), E)) && M.usefulTableHTML(D, byKey("cn"), E) === "", "useful table: Meridia's own, not a what-if; none for China");
     const fbu = M.staticFallback(D, L, E); ok(fbu.indexOf(ut) > 0 && fbu.indexOf(M.richStatic(wl)) > 0 && fbu.indexOf(M.EFF_NOTE) > 0 && /illustrative averages, not measurements/.test(M.EFF_NOTE), "no-JS: the efficiencies, the table and the worked example");
     ok(/how\.innerHTML = spec && last\.view === "useful" \? "<div class=\\"lx-scroll-x\\">" \+ usefulTableHTML\(D, N, E\)/.test(JS) && /bold\(workedLine\(D, N, E\)\)/.test(JS) && /LX\.esc\(EFF_NOTE\)/.test(JS), "step 3: the useful view shows the table, the worked example and the efficiencies' note");
-    // Prairieland's useful note is the page's own, its numbers read from Prairieland's file; no attribution the page cannot date
+    // Meridia's useful note is the page's own, its numbers read from Meridia's file; no attribution the page cannot date
     const ef = PL.balance.useful.efficiency, pn = M.plUsefulNote(PL);
-    ok(pn.indexOf("engines " + M.pct(ef.transport.oil)) > 0 && pn.indexOf("EVs " + M.pct(ef.transport.el)) > 0 && pn.indexOf("75% to 80%") > 0 && /set for teaching/.test(pn) && !/DOE|\.json/.test(pn), "Prairieland's useful note: " + pn.slice(0, 70));
-    ok(/N\.PL \? plUsefulNote\(N\.PL\)/.test(JS) && !/balance\.useful\.note/.test(JS), "step 3 shows the page's own Prairieland note, not the shared file's");
+    ok(pn.indexOf("engines " + M.pct(ef.transport.oil)) > 0 && pn.indexOf("EVs " + M.pct(ef.transport.el)) > 0 && pn.indexOf("75% to 80%") > 0 && /set for teaching/.test(pn) && !/DOE|\.json/.test(pn), "Meridia's useful note: " + pn.slice(0, 70));
+    ok(/N\.PL \? plUsefulNote\(N\.PL\)/.test(JS) && !/balance\.useful\.note/.test(JS), "step 3 shows the page's own Meridia note, not the shared file's");
   }
   // step 6: Ember keeps its label as a compiler; system and number are separate short elements
   L.filter(N => M.cardOf(R, N.card)).forEach(N => {
@@ -334,7 +334,7 @@ M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport
     ok(nh.indexOf("<p class=\"lx-eyebrow\">Units as published</p>") === 0 && uk.length === 6 && uk.every(u => nh.indexOf(M.richStatic(D.units[u].key)) > 0), "the provenance box opens with a key to the six published units");
     ok(D.units.quad.key.indexOf("1 quad = 1.05506 EJ") > 0 && D.units.ktoe.key.indexOf("1 toe = 41.868 GJ") > 0 && D.units.mtep.key.indexOf("41.868 GJ") > 0 && D.units.tce4.key.indexOf("29.3076 GJ") > 0 && D.units.twh.key.indexOf("3.6 PJ") > 0, "the units key agrees with the conversion factors");
     ok(/\[\[quad\|quads\]\]/.test(C("us").prov.published) && /\[\[heat-rate\|heat rate\]\]/.test(C("us").prov.method) && /\[\[oil-equivalent\|ktoe\]\]/.test(C("in").prov.published) && /\[\[oil-equivalent\|Mtep\]\]/.test(C("br").prov.published) && !/\[\[/.test(nh), "quads, heat rate, ktoe and Mtep marked where they first show; marks rendered");
-    ok(/data-term="heat-rate">heat rate<\/span> \(the U\.S\.\)/.test(M.substHTML(D, L)) && M.plFullHTML(PL).indexOf(M.richStatic(M.LNG_NOTE)) > 0 && /LX\.rich\(LNG_NOTE\)/.test(JS), "heat rate marked in the substitution box; LNG explained under Prairieland's full balance");
+    ok(/data-term="heat-rate">heat rate<\/span> \(the U\.S\.\)/.test(M.substHTML(D, L)) && M.plFullHTML(PL).indexOf(M.richStatic(M.LNG_NOTE)) > 0 && /LX\.rich\(LNG_NOTE\)/.test(JS), "heat rate marked in the substitution box; LNG explained under Meridia's full balance");
   }
   // provenance: one field per cell; its numbers agree with the data
   D.countries.forEach(c => ok(M.PROV_COLS.every(p => c.prov[p[0]] && c.prov[p[0]].split(/\s+/).length <= 35), c.key + ": provenance in four short fields"));
@@ -359,7 +359,7 @@ M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport
   // the scope scan's deny-list and nuclear-plus-risk rule (copied; the scope scan runs the canonical copy on the rendered site)
   const NUC = /nuclear|reactor|\bSMR\b|small modular/i, RISK = /cost (trajector|decline|reduction|fall)|learning|commerciali|subsid|credit|threshold|break[- ]even|parity|siting|site selection|suitab|screen|deliver|timing|order|anchor|buyer|data[- ]cent/i;
   const DENY = [/\bFOAK\b/, /\bNOAK\b/i, /first[- ]of[- ]a[- ]kind/i, /nth[- ]of[- ]a[- ]kind/i, /learning[- ](curve|rate)/i, /order[- ]book/i, /anchor[- ](customer|buyer)/i, /subsidy[- ]free/i, /parity capital/i, /break[- ]even capital/i, /smr-dc/i, /smr-datacenter/i, /projects\//, /research\.(html|qmd)/, /\bAI\b/, /artificial intelligence/i];
-  // every string the page loads: its own data, the regional cards, the Prairieland strings it shows, the path entries it names
+  // every string the page loads: its own data, the regional cards, the Meridia strings it shows, the path entries it names
   const PATHJ = require(L_("data/path.json")), named = new Set(["A20", "A21", "M13", "X3", "X2", "F4", "F3"]);
   const pathStrs = []; (function walk(x) { if (x && typeof x === "object") { if (named.has(x.code) || named.has(x.id)) pathStrs.push(x); Object.keys(x).forEach(k => walk(x[k])); } })(PATHJ);
   const plUsed = [PL.about.line, PL.balance.sankey, PL.regions.map(r => r.climate), M.PL_SRC.map(k => PL.sources[k])];
@@ -388,9 +388,9 @@ M.SECTORS.forEach(s => { const k = { industry: "industry", transport: "transport
   // step 3: only a view drawn for the chosen country counts toward the step (China has no final or useful view)
   ok(/if \(spec\) tried\[last\.view\] = true/.test(JS) && !/last\.view = v; tried\[v\] = true/.test(JS) && /N\.noFinal \+ " " \+ NOVIEW_HINT/.test(JS), "step 3 counts only views it has drawn, and says to switch country");
   ok(/has not converted its final energy/.test(C("cn").noFinal) && !/cannot be drawn/.test(RAW), "China: no final view because this page has not converted it, not because it cannot be");
-  ok(M.plFullHTML(PL).split("<tr>").length - 2 === PL.balance.sankey.links.length && M.plFullHTML(PL).indexOf(PL.about.line) > 0, "no-JS: Prairieland's full balance, every flow");
-  ok(/\nsubtitle: "Draw eight national energy balances/.test(PAGE) && /the European Union, China, India, Japan, Brazil, Norway and the fictional Prairieland/.test(PAGE.split("\n---")[0]), "the subtitle and description count and name Japan");
-  ok(M.staticFallback(D, L, E).indexOf(PL.about.line) >= 0 && /fictional\(host, N\)|PL\.about\.line/.test(JS), "the fictional line with every Prairieland drawing (fallback, steps, lens table, explain)");
+  ok(M.plFullHTML(PL).split("<tr>").length - 2 === PL.balance.sankey.links.length && M.plFullHTML(PL).indexOf(PL.about.line) > 0, "no-JS: Meridia's full balance, every flow");
+  ok(/\nsubtitle: "Draw eight national energy balances/.test(PAGE) && /the European Union, China, India, Japan, Brazil, Norway and the fictional Meridia/.test(PAGE.split("\n---")[0]), "the subtitle and description count and name Japan");
+  ok(M.staticFallback(D, L, E).indexOf(PL.about.line) >= 0 && /fictional\(host, N\)|PL\.about\.line/.test(JS), "the fictional line with every Meridia drawing (fallback, steps, lens table, explain)");
 }
 
 // ---------------- text budget

@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "R6 research studio: uncertainty done properly. A fictional study of Prairie Town's 2035 peak, its uncertainties, treatments, exemplars and rubric line",
+    "title": "R6 research studio: uncertainty done properly. A fictional study of Meridian Town's 2035 peak, its uncertainties, treatments, exemplars and rubric line",
     "version": "r6-v2",
     "as_of": "2026-11-05",
-    "note": "Prairie Town, its utility and the study are fictional. Every range, car count, charging profile and the 60 MW customer is illustrative, and each input is drawn independently with equal odds across its range: an assumption of this illustration, not a finding. The 2025 hourly shape of demand is real: SPP's 2025 demand from EIA-930 (town_year.json), scaled so the town's 2025 peak hour is 450 MW, as in lesson 0. Text in braces, such as {c90}, is filled from the model on the page, so the words and the numbers cannot drift apart.",
+    "note": "Meridian Town, its utility and the study are fictional. Every range, car count, charging profile and the 60 MW customer is illustrative, and each input is drawn independently with equal odds across its range: an assumption of this illustration, not a finding. The 2025 hourly shape of demand is real: SPP's 2025 demand from EIA-930 (town_year.json), scaled so the town's 2025 peak hour is 450 MW, as in lesson 0. Text in braces, such as {c90}, is filled from the model on the page, so the words and the numbers cannot drift apart.",
     "license": "CC BY 4.0"
   },
   "model": {
@@ -33,9 +33,9 @@
     "round": 5
   },
   "study": {
-    "question": "How high could Prairie Town's peak demand be in 2035, as electric cars spread?",
-    "claim": "Prairie Town's peak demand will reach {claim} MW in 2035.",
-    "who": "Prairie Town's municipal utility, which the city council oversees",
+    "question": "How high could Meridian Town's peak demand be in 2035, as electric cars spread?",
+    "claim": "Meridian Town's peak demand will reach {claim} MW in 2035.",
+    "who": "Meridian Town's municipal utility, which the city council oversees",
     "assume": "In this exercise the town accepts three car-uptake storylines but no odds for them, and no one can agree on a new customer's size or arrival. With other facts, a card could move pile."
   },
   "kinds": [
@@ -137,7 +137,7 @@
     "lines": true,
     "answers": [
       { "key": "weak", "label": "Weak answer", "level": "Developing", "parts": [
-        "Our model shows that ", { "text": "Prairie Town's peak demand will reach {claim} MW in 2035", "note": "One number, to the megawatt, with “will”: no range and no conditions." },
+        "Our model shows that ", { "text": "Meridian Town's peak demand will reach {claim} MW in 2035", "note": "One number, to the megawatt, with “will”: no range and no conditions." },
         ". ", { "text": "We tested the sensitivity of the results and found them robust", "note": "Which inputs, over what ranges? “Robust” is asserted, not shown." },
         ". ", { "text": "Electric cars add {evA} MW to the peak", "note": "Only if charging and the peak come in the same hour: a structural choice left unstated." },
         ". ", { "text": "Uncertainties remain, such as future policy", "note": "Not classified and not treated: which ones matter, and what was done about them?" },

@@ -1,11 +1,11 @@
-/* engine-e4.js — LX.E4: engine E4 of Learn, Prairieland's pathway to 2050 (one of the course's sandbox engines). Used
+/* engine-e4.js — LX.E4: engine E4 of Learn, Meridia's pathway to 2050 (one of the course's sandbox engines). Used
    by the Pathway Explorer (SB4, learn/sb4-pathway-explorer.qmd), Modeler lesson M13 (learn/m13-national-pathway.qmd)
-   and capstone C4 (learn/c4-prairieland-2050.qmd): one model, three pages.
+   and capstone C4 (learn/c4-meridia-2050.qmd): one model, three pages.
 
-   Data: assets/learn/data/prairieland.json (the nation: regions, fleet with vintages, links, fuels, cost ranges, the
+   Data: assets/learn/data/meridia.json (the nation: regions, fleet with vintages, links, fuels, cost ranges, the
    carbon budget, time slices, shocks, demand; shared, read only) and assets/learn/data/e4-pathways.json (what the
    engine adds: levers, the existing fleet's operating settings, penalties, the tie rule, presets, the precomputed runs).
-   Prairieland is fictional; its numbers are illustrative. Every dollar is a 2025 dollar.
+   Meridia is fictional; its numbers are illustrative. Every dollar is a 2025 dollar.
 
    The model (a linear program, LP): five regions r, model years p = 2030, 2035, 2040, 2045, 2050 (each standing for the
    five years ending in it), twelve time slices s of 2025's weather (hours h_s, summing to 8,760), six representative
@@ -43,7 +43,7 @@
                                      and batteries still open (the new plants' coefficients): a constant no decision
                                      changes, so it sits outside the LP and leaves every pathway difference as it was.
                                      Existing hydro and the existing steady plants have no fixed O&M in the data: left out
-     the fleet: an existing unit counts in a model year only if its retire year is later (P.on, prairieland.json
+     the fleet: an existing unit counts in a model year only if its retire year is later (P.on, meridia.json
                                      capacityByYearMW), so it leaves the plan in the five-year period that contains its
                                      retire year: a conservative simplification (up to five years less of each plant)
    Limits first: the budget and the import cap are limits, not prices. Each window's LP
@@ -65,7 +65,7 @@
    LP's own coefficients), the import cap's duals, each region's marginal cost of electricity. Screening outputs (kept
    apart from the model's costs: affordability and Ridge County jobs) come from LX.A13 (components/whopays.js) after the LP, never from it.
 
-   Costs: the learner-set fixed ranges from prairieland.json, the same in every period; no cost changes with how much is
+   Costs: the learner-set fixed ranges from meridia.json, the same in every period; no cost changes with how much is
    built; the firm clean option is one generic option with constant cost and the generic build limits, with no timeline
    of its own and no location.
 
@@ -150,7 +150,7 @@
     // the stress hours' seasons (the summer hour carries a drought's thermal derating, as the summer slices do)
     P.stressSummer = (cfg.stress || []).map(function (H) { return (H.season || seasonOfDay(Math.floor(H.i / 24))) === "summer"; });
     // electricity's 2025 share of each sector's useful energy, and the range the plan may set for 2050: at most 15 points a
-    // period (75 by 2050), at most 100%, industry at most 60% (prairieland.json demand.electrification)
+    // period (75 by 2050), at most 100%, industry at most 60% (meridia.json demand.electrification)
     P.sigma0 = {}; P.elRange = {};
     var FB = PL.balance.final, EF = P.useful, Ld = cfg.levers.electrification;
     SEC.forEach(function (k) {
@@ -562,7 +562,7 @@
     });
   }
 
-  // ---------------------------------------------------------------- the hourly year (prairieland.json timeSlices.hourRule)
+  // ---------------------------------------------------------------- the hourly year (meridia.json timeSlices.hourRule)
   // Yr: { demand, wind, solar } (8,760 values each: town_year.json for 2025, m03-capacity-expansion-2024.json for 2024)
   function hourly(P, Yr) {
     var TS = P.PL.timeSlices, N = Yr.demand.length, mean = sum(Yr.demand) / N;
@@ -570,7 +570,7 @@
       wind: REG.map(function (k) { var a = TS.windScale[k], lag = TS.windLagHours[k]; return Yr.demand.map(function (d, i) { return a * Yr.wind[((i - lag) % N + N) % N] / 1000; }); }),
       solar: REG.map(function (k) { var a = TS.solarScale[k]; return Yr.solar.map(function (v) { return a * v / 1000; }); }) };
   }
-  // the two stress hours of the reserve rule, from 2025's hours: the peak net-load hour prairieland.json names, and the hour
+  // the two stress hours of the reserve rule, from 2025's hours: the peak net-load hour meridia.json names, and the hour
   // of the highest national net load inside the scarce-wind week (net load: load less the 2025 fleet's wind and solar)
   function stressHours(P, y25) {
     var H = hourly(P, y25), ex = P.PL.timeSlices.extremes, y0 = Date.UTC(2025, 0, 1);
@@ -688,7 +688,7 @@
   // fixed O&M of fossil plants kept open, the upkeep of the existing wind, solar and batteries still open, variable O&M of
   // what ran, fuels bought; pv = sum_p D_p x yearly_p
   // upkeep: the existing wind, solar and batteries online in model year y (their retirement years, never decided) at the
-  // new plants' fixed O&M ($ per kW-year, prairieland.json costs.technologies), $M a year: the same in every pathway
+  // new plants' fixed O&M ($ per kW-year, meridia.json costs.technologies), $M a year: the same in every pathway
   var UPKEEP = ["wind", "solar", "battery"];
   function upkeepYear(P, y) { var t = 0; UPKEEP.forEach(function (k) { P.R.forEach(function (R, r) { t += P.exist(k, r, y) * P.tech[k].fom / 1000; }); }); return t; }
   function upkeepPV(P, S) { var t = 0; S.Y.forEach(function (y, p) { t += S.D[p] * upkeepYear(P, y); }); return t; }
@@ -795,7 +795,7 @@
       });
     }).then(null, function (e) { return { status: "error", ok: false, kind: "lp", message: "The run failed: " + (e && e.message || e), ms: Date.now() - t0 }; });
   }
-  // C4's test: the plan once, then each of the four shocks (C4's list in prairieland.json) re-planned in turn
+  // C4's test: the plan once, then each of the four shocks (C4's list in meridia.json) re-planned in turn
   function c4Shocks(P) { return P.PL.shocks.filter(function (s) { return s.in.indexOf("C4") >= 0; }).map(function (s) { return s.key; }); }
   function shockTest(state, P, o) {
     o = o || {};
@@ -838,7 +838,7 @@
     }
     return t;
   }
-  // a full-year check's verdict (prairieland.json timeSlices.fullYearCheck.survives, a teaching rule): survives when all
+  // a full-year check's verdict (meridia.json timeSlices.fullYearCheck.survives, a teaching rule): survives when all
   // demand is served and the year's CO2 is within 10% of the slices' estimate; why, in words. It checks the dispatch of one
   // model year, not the cumulative budget and not adequacy
   // A year whose window missed a limit (fuelAt "price") has no marginal values: its check buys fuels at their prices, with
@@ -1007,7 +1007,7 @@
         lngShare: gas > 0 ? f.lng / gas : 0, stockDays: f.crudeImp > 0 ? im.oil.stocksPJ / (f.crudeImp / 365) : null,
         firmMargin: firmCap / peak - 1, peakMW: peak, firmMW: firmCap, batteryGWh: c.battery * P.tech.battery.hours / 1000 };
     });
-    // Ridge County: Ridge Station's capacity kept open; the coal mined (all of Prairieland's)
+    // Ridge County: Ridge Station's capacity kept open; the coal mined (all of Meridia's)
     var rs = P.units.filter(function (u) { return u.id === "rg-ridge"; })[0];
     R.ridge = { station: Y.map(function (y, p) { return raw.k[rs.j][p]; }), coal: Y.map(function (y, p) { return raw.per[p].fuel.coal; }),
       closes: (function () { for (var p = 0; p < Y.length; p++) if (raw.k[rs.j][p] < 1) return p === 0 ? "by 2030" : "between " + Y[p - 1] + " and " + Y[p]; return "after 2050"; })() };
@@ -1181,7 +1181,7 @@
       ["The budget's marginal value (the LP's dual: what one more tonne allowed would save)", V.carbonValue.map(cvText).join(", ") + (V.carbonValue.some(function (x) { return x != null; }) ? " a tonne, present value in 2025" : "")],
       ["Ridge Station (2,400 MW of coal)", V.ridge.closeP === null ? "open to 2050" : "closed by " + V.Y[V.ridge.closeP]]];
   }
-  // what passes the strait, from prairieland.json imports (all crude, a quarter of LNG)
+  // what passes the strait, from meridia.json imports (all crude, a quarter of LNG)
   function straitText(P) { var o = P.imports.oil.throughStraitShare, g = P.imports.lng.throughStraitShare, w = function (x) { return x >= 1 ? "all" : pct(x); };
     return w(o) + " imported crude and " + w(g) + " of LNG through the strait"; }
   // a budget's marginal value as text: none when the budget (or the window's share) is out of reach
@@ -1309,7 +1309,7 @@
       if (!V) return;
       var NS = "http://www.w3.org/2000/svg", y = P.Y[p];
       var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 640 470"); svg.setAttribute("class", "e4-svg"); svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", "Prairieland's five regions and seven links in " + y + ": each region's mix of electricity and the transfer limit of each link; " + straitText(P) + " (details in the text version).");
+      svg.setAttribute("aria-label", "Meridia's five regions and seven links in " + y + ": each region's mix of electricity and the transfer limit of each link; " + straitText(P) + " (details in the text version).");
       var mk = function (tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (par || svg).appendChild(e); return e; };
       // sea and the strait
       mk("path", { d: "M0 448 Q160 432 320 446 T640 436 L640 470 L0 470 Z", class: "e4-sea" });

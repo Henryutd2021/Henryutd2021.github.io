@@ -1,5 +1,5 @@
 {
-  "about": "A17 (Will it work on the wires?), step cards. Five checks of a plan that balances on paper: a line's heating (apparent power and current), a feeder's voltage drop in the evening and its rise under midday rooftop solar (hosting capacity), a ramp an hourly schedule assumes, and the first second after a plant trips (inertia; grid-following and grid-forming inverters). Closed-form, first-estimate formulas only: no power-flow solving beyond M1's DC flows. M1's precomputed 12:00 dispatch (m01-dispatch-to-lmp.json, 'reference') and its day (lesson 0's real day, 3 September 2025, Southwest Power Pool shapes from EIA-930) and lesson 3's Plains Grid (03-balancing.json) are read from their own data files. Every network value below (voltages, ratings, ohms, set points, loads, delays) is illustrative; the voltage band and the real-world anchors carry their sources.",
+  "about": "A17 (Will it work on the wires?), step cards. Five checks of a plan that balances on paper: a line's heating (apparent power and current), a feeder's voltage drop in the evening and its rise under midday rooftop solar (hosting capacity), a ramp an hourly schedule assumes, and the first second after a plant trips (inertia; grid-following and grid-forming inverters). Closed-form, first-estimate formulas only: no power-flow solving beyond M1's DC flows. M1's precomputed 12:00 dispatch (m01-dispatch-to-lmp.json, 'reference') and its day (lesson 0's real day, 3 September 2025, Southwest Power Pool shapes from EIA-930) and lesson 3's Meridian Grid (03-balancing.json) are read from their own data files. Every network value below (voltages, ratings, ohms, set points, loads, delays) is illustrative; the voltage band and the real-world anchors carry their sources.",
   "built": "2026-11-05",
   "line": {
     "about": "M1's Ridge–Town line at 12:00 with its limit set to 110 MW (M1's precomputed case). Here it is taken to be a 138 kV line whose wires can carry 120 MVA (illustrative).",
@@ -9,7 +9,7 @@
     "q": { "min": 0, "max": 60, "step": 5, "start": 0, "unit": "Mvar" }
   },
   "feeder": {
-    "about": "Prairie Town's north feeder (illustrative): 12.47 kV (F6's feeder voltage), 8 km of overhead wire, all load and all rooftop solar lumped at the far end (a simple worst case). The substation's regulator holds 1.03 per unit, set so the far end stays in the band at the evening peak. Voltages in per unit of nominal; the drop through the last transformer and the service wires is left out.",
+    "about": "Meridian Town's north feeder (illustrative): 12.47 kV (F6's feeder voltage), 8 km of overhead wire, all load and all rooftop solar lumped at the far end (a simple worst case). The substation's regulator holds 1.03 per unit, set so the far end stays in the band at the evening peak. Voltages in per unit of nominal; the drop through the last transformer and the service wires is left out.",
     "kV": 12.47,
     "km": 8,
     "rOhmPerKm": 0.25,
@@ -38,7 +38,7 @@
     "start": 14
   },
   "inertia": {
-    "about": "Lesson 3's Plains Grid: 60 Hz, a 100 MW trip, stored rotational energy 6 to 30 GW·s (03-balancing.json). A 50 MW battery's headroom (lesson 3's fast response) answers in one of two assumed response profiles: through a grid-following inverter after it has measured the fall (0.5 s here, illustrative), or through a grid-forming inverter at once (a system view: both limited to the battery's 50 MW). These are assumptions, not properties of the inverter types: real responses depend on controls, available power and current limits. The first-second lines are a sketch at the swing equation's starting slope, before load relief and governors bend them.",
+    "about": "Lesson 3's Meridian Grid: 60 Hz, a 100 MW trip, stored rotational energy 6 to 30 GW·s (03-balancing.json). A 50 MW battery's headroom (lesson 3's fast response) answers in one of two assumed response profiles: through a grid-following inverter after it has measured the fall (0.5 s here, illustrative), or through a grid-forming inverter at once (a system view: both limited to the battery's 50 MW). These are assumptions, not properties of the inverter types: real responses depend on controls, available power and current limits. The first-second lines are a sketch at the swing equation's starting slope, before load relief and governors bend them.",
     "delayS": 0.5,
     "sketchS": 1,
     "modes": [

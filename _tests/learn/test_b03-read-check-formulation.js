@@ -116,7 +116,7 @@ const has = (s, msg) => ok(QMD.indexOf(s) >= 0, "page states " + (msg || JSON.st
     T.forEach(t => ok(inst.d[t] === W.demand[t] && inst.a.wind[t] === W.wind[t] && inst.a.solar[t] === W.solar[t], `data: hour ${t} equals lesson 0's day`));
     ok(inst.start === plan[16].cc && plan[16].cc === 45, "data: the combined-cycle plant starts from lesson 0's 45 MW at 16:00");
     ok(JSON.stringify(ref.hours) === JSON.stringify(T), "data: hours 17-20");
-    ok(inst.c.nuc === 10 && inst.c.cc === 40 && inst.c.pk === 100 && inst.cap.nuc === 100 && inst.cap.cc === 150 && inst.cap.pk === 100 && inst.ramp === 40, "data: Prairie Town's fleet");
+    ok(inst.c.nuc === 10 && inst.c.cc === 40 && inst.c.pk === 100 && inst.cap.nuc === 100 && inst.cap.cc === 150 && inst.cap.pk === 100 && inst.ramp === 40, "data: Meridian Town's fleet");
   }
 
   // ---------------- the correct model

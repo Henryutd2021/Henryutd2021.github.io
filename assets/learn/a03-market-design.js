@@ -3,7 +3,7 @@
 //
 // Data (read through data-src): town_year.json (SPP's 2025 hourly shapes, EIA-930), cf_targets.json (EIA's 2025 capacity
 // factors), 07-cost.json (lesson 7: gas heat rates, upkeep and building costs, the gas price, 4% real over 30 years) and
-// assets/learn/data/a03-market-design.json (the Plains market, the two designs, two hours, five arrangements around the
+// assets/learn/data/a03-market-design.json (the Meridian market, the two designs, two hours, five arrangements around the
 // world with their sources, a reference block written by the test).
 //
 // The model (closed-form: one year of hourly clearing, no solver, no randomness; pure, exported for Node):
@@ -185,7 +185,7 @@
 
     var steps = [
       // 1 one hour on the stack
-      { text: "Every hour, offers stack up from cheapest to dearest and the last one needed sets the price for all. Look at two hours of the Plains market.",
+      { text: "Every hour, offers stack up from cheapest to dearest and the last one needed sets the price for all. Look at two hours of the Meridian market.",
         build: function (act, api) {
           var row = H("div", { class: "a3-row", role: "group", "aria-label": "Hour" }, act), host = H("div", null, act), note = H("p", { class: "a3-note", "aria-live": "polite" }, act), seen = {};
           var NM = { ren: ["Wind and solar", "var(--lx-wind)"], coal: ["Coal steam", "var(--lx-steel)"], cc: ["Gas combined cycle", "var(--lx-cc)"], ct: ["Gas peakers", "var(--lx-pk)"] };
@@ -247,7 +247,7 @@
             if (v >= 2800 && first.solarCapture != null) { reached = true; api.done(); remember("solar", v); api.saw(solarText(first, r)); }
             else if (reached) api.saw(solarAtText(r), true);
           }
-          LX.Slider(act, { label: "Solar on the Plains market", min: G.solar.min, max: G.solar.max, step: G.solar.step, value: ST.solar3, fmt: function (v) { return int(v) + " MW"; }, onChange: function (v) { show(v); } });
+          LX.Slider(act, { label: "Solar on the Meridian market", min: G.solar.min, max: G.solar.max, step: G.solar.step, value: ST.solar3, fmt: function (v) { return int(v) + " MW"; }, onChange: function (v) { show(v); } });
           show(ST.solar3);
           H("p", { class: "a3-note", text: "Real: " + D.solarValue.what + " (" + D.solarValue.source.label + ")." }, act);
           H("p", { class: "a3-note", text: D.solarValue.measure }, act);
@@ -348,10 +348,10 @@
     LX.CompareTable(H("div", { class: "lx-xcard" }, x), {
       title: "Three ways to pay for enough capacity", text: true,
       columns: [{ key: "name", label: "Design", main: true }, { key: "who", label: "How much capacity: set by" }, { key: "pays", label: "What pays a peaker" }, { key: "risk", label: "Trade-off" }, { key: "ex", label: "Where" }],
-      rows: rows, sorts: [{ label: "As listed", order: ["eo", "cm", "res"], note: R.eo ? "Default Plains market (" + int(R.solar) + " MW of solar, " + int(R.ct) + " MW of peakers): wholesale payments are " + usd(R.eo.consumer) + " per MWh demanded energy-only and " + usd(R.cm.consumer) + " with the simplified capacity market." : "" }]
+      rows: rows, sorts: [{ label: "As listed", order: ["eo", "cm", "res"], note: R.eo ? "Default Meridian market (" + int(R.solar) + " MW of solar, " + int(R.ct) + " MW of peakers): wholesale payments are " + usd(R.eo.consumer) + " per MWh demanded energy-only and " + usd(R.cm.consumer) + " with the simplified capacity market." : "" }]
     });
     LX.Flowchart(H("div", { class: "lx-xcard" }, x), {
-      title: "How one hour's price forms", lede: "Trace two hours of the default Plains market (1,200 MW of solar, 700 MW of peakers).",
+      title: "How one hour's price forms", lede: "Trace two hours of the default Meridian market (1,200 MW of solar, 700 MW of peakers).",
       nodes: {
         s: { t: "Stack the offers", tN: ["Stack the", "offers"], s: "cheapest first", sN: "cheapest first" },
         m: { t: "Find the last one needed", tN: ["Last one", "needed"], s: "it sets the price", sN: "sets the price" },

@@ -133,7 +133,7 @@ twitter-card: {"description": "Analyze 2,716 SPP forecast errors from 2025; expl
 <li>Source: the Southwest Power Pool's hourly demand and day-ahead demand forecast (<a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a>, accessed 2 November 2026), January–April 2025, as in <a href="04-forecasts.html">lesson 4</a>.</li>
 <li>Our calculation: error = (actual − forecast) ÷ forecast for each of the 2,716 valid hours, rounded to 0.1 percentage point.</li>
 <li>May–December is left out: from May the reported forecast runs 8–15% above reported demand every month, cause unverified.</li>
-<li>Gas plants A and B have the sizes of Prairie Town's two gas plants (150 MW and 100 MW, <a href="00-grid-operator.html">lesson 0</a>); their 5% outage chances are illustrative.</li>
+<li>Gas plants A and B have the sizes of Meridian Town's two gas plants (150 MW and 100 MW, <a href="00-grid-operator.html">lesson 0</a>); their 5% outage chances are illustrative.</li>
 </ul></div>
 ```
 :::

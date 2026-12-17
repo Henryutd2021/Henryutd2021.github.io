@@ -2,7 +2,7 @@
 //
 // Data: assets/learn/data/07-cost.json (the calculator's inputs with sources and dates: EIA AEO2026 cost assumptions in 2025
 // dollars, EIA's 2025 capacity factors and gas cost, the 2025 ATB's financial assumptions), assets/learn/data/town.json
-// (Prairie Town's fleet; illustrative) and assets/learn/data/town_days.json (real SPP days from EIA-930, as shapes).
+// (Meridian Town's fleet; illustrative) and assets/learn/data/town_days.json (real SPP days from EIA-930, as shapes).
 //
 // Model (closed form; everything in real 2025 dollars, so the discount rate is a real rate):
 //   capital recovery factor  CRF(r, n) = r / (1 - (1 + r)^-n), and 1/n when r = 0
@@ -15,7 +15,7 @@
 //                            (no tax shield: a teaching simplification, named in Go deeper)
 //   NPV per kW at a price p  -capex + sum over t = 1..n of (p x E - FOM - (fuel + VOM) x E) / (1 + r)^t;  NPV = 0 at p = LCOE
 //   tornado                  one input at a time, low and high, the others at their defaults; rows sorted by swing
-//   "when the energy arrives" one real day, Prairie Town's fleet: each hour, one more MWh saves the running cost of the most
+//   "when the energy arrives" one real day, Meridian Town's fleet: each hour, one more MWh saves the running cost of the most
 //                            expensive plant still needed (cheapest first, no ramp limits): $0 if wind and sun are spilled,
 //                            the combined-cycle plant's $40 or the peaker's $100. A plant's average value per MWh is its
 //                            output-weighted average of those hourly values ("round the clock" = 1 MW every hour): a marginal
@@ -307,7 +307,7 @@
           }
         } },
       // 8 when the energy arrives
-      { text: "LCOE prices every MWh the same, whatever the hour; on Prairie Town's summer peak-demand day, one more MWh saves $0, $40 or $100. Grow the solar farm and watch what its MWh are worth.",
+      { text: "LCOE prices every MWh the same, whatever the hour; on Meridian Town's summer peak-demand day, one more MWh saves $0, $40 or $100. Grow the solar farm and watch what its MWh are worth.",
         build: function (act, api) { arrivalStep(act, api); } }
     ];
 
@@ -356,7 +356,7 @@
       var tS = tile("Solar: value per MWh", T.solar.color), tW = tile("Wind: value per MWh", T.wind.color), tF = tile("Round the clock: value per MWh", "var(--lx-ink-3)");
       var tX = tile("Sun and wind spilled", "var(--lx-line-2)");
       var sl = LX.Slider(act, { label: "Solar farm size", color: T.solar.color, min: B.solarMW, max: B.solarMax, step: B.solarStep, value: B.solarMW, fmt: function (v) { return v + " MW"; },
-        hint: function (lo, hi, max, v) { return v === B.solarMW ? "Prairie Town's solar farm today." : "Same panels, same sun: the cost per MWh it can make stays fixed. Spilled MWh raise the cost per MWh actually used."; }, onChange: function () { draw(true); } });
+        hint: function (lo, hi, max, v) { return v === B.solarMW ? "Meridian Town's solar farm today." : "Same panels, same sun: the cost per MWh it can make stays fixed. Spilled MWh raise the cost per MWh actually used."; }, onChange: function () { draw(true); } });
       var legend = H("div", { class: "lx-legend", "aria-hidden": "true" }, act);
       [["Solar output", T.solar.color], ["Wind output", T.wind.color], ["Saves $40 (combined-cycle last)", "var(--lx-cc)"], ["Saves $100 (peaker last)", "var(--lx-pk)"], ["Saves $0 (sun or wind spilled)", "var(--lx-line-2)"]]
         .forEach(function (l) { var s = H("span", null, legend); H("i", { style: "--c:" + l[1] }, s); H("span", { text: l[0] }, s); });

@@ -2,12 +2,12 @@
 // LX.A13, also for SB3 and C3), the lesson's words (assets/learn/a13-fairness-jobs.js), its data file and the page
 // (learn/a13-fairness-jobs.qmd):
 //   - the accounting from first principles: each design recovers exactly the cost; transfers between designs sum to zero;
-//     merged groups' burden = total spending / total income and matches prairie-city.json's own LEAD-band figures; the
+//     merged groups' burden = total spending / total income and matches meridian-city.json's own LEAD-band figures; the
 //     options SB3 and C3 need (use after the plan, other spending changes); jobs and tax recomputed by hand
 //   - every reveal and line is true over its whole input range (every cost, design, grouping, multiplier, MW, cost per kW,
 //     job-years per $M, jobs per 100 MW, displacement, tax rate and taxable share on the sliders); rounded values agree
-//   - Ridge County keeps Prairieland's anchors (20 million people, 3% of the workforce, coal 40% of the county's tax
-//     revenue) and carries its note that SB4 and C4 reuse these numbers; Prairie City's numbers are read, never retyped
+//   - Ridge County keeps Meridia's anchors (20 million people, 3% of the workforce, coal 40% of the county's tax
+//     revenue) and carries its note that SB4 and C4 reuse these numbers; Meridian City's numbers are read, never retyped
 //   - every number stated on the page matches the model; the no-JS block and the practice set equal what the model writes
 //     (--write rewrites them); every output is labelled a screening estimate with assumptions; both fictional lines appear
 //   - the jobs accounting: displacement comes off building and running alike, on one
@@ -26,7 +26,7 @@ const M = require(L(ID + ".js"));
 const A13 = require(L("components/whopays.js"));
 const RAW = fs.readFileSync(L("data/" + ID + ".json"), "utf8");
 const D = JSON.parse(RAW);
-const PC = require(L("data/prairie-city.json"));
+const PC = require(L("data/meridian-city.json"));
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
 const ACC = fs.readFileSync(L("components/whopays.js"), "utf8");
 const SIDE = fs.readFileSync(path.join(SITE, "learn/_w1/" + ID + ".yml"), "utf8");
@@ -58,7 +58,7 @@ const has = (s, msg) => ok(T_PAGE.indexOf(s) >= 0, msg + ": '" + s + "'");
 
 // ---------------- the accounting layer (LX.A13), from first principles
 const R = A13.groupsFrom(PC);
-ok(R.length === 5 && R.every((r, i) => r.households === PC.groups[i].households && r.income === PC.groups[i].income && r.kWh === PC.groups[i].use.electricityKWh && r.spend === PC.groups[i].homeEnergy), "groups read from prairie-city.json");
+ok(R.length === 5 && R.every((r, i) => r.households === PC.groups[i].households && r.income === PC.groups[i].income && r.kWh === PC.groups[i].use.electricityKWh && r.spend === PC.groups[i].homeEnergy), "groups read from meridian-city.json");
 ok(R.reduce((s, r) => s + r.households, 0) === PC.city.households, "the groups' households add up to the city's");
 const E = R.reduce((s, r) => s + r.households * r.kWh, 0), Hh = R.reduce((s, r) => s + r.households, 0), Y = R.reduce((s, r) => s + r.households * r.income, 0);
 range(D.plan.costM).forEach(cM => {
@@ -76,9 +76,9 @@ range(D.plan.costM).forEach(cM => {
 ok(true, "every design recovers the cost and every transfer sums to zero over the cost slider");
 { const a = A13.allocate(R, 24e6, "income"); ok(a.rows.every(r => near(r.delta, a.rows[0].delta, 1e-12)), "by income, every group's burden rises by the same share"); }
 { const a = A13.allocate(R, 24e6, "fixed"); ok(a.rows.every(r => near(r.charge, a.rows[0].charge)) && a.rows[0].delta > a.rows[4].delta, "a fixed charge: same dollars, the largest burden for the lowest income"); }
-// regrouping: total spending over total income; matches prairie-city.json's LEAD-band figures
+// regrouping: total spending over total income; matches meridian-city.json's LEAD-band figures
 { const a = A13.allocate(R, 0, "kwh"), g = A13.regroup(a, D.bands.two.groups, D.bands.two.labels);
-  ok(near(g[0].burden, PC.groupsNote.lowIncomeBurden, 5e-5) && near(g[1].burden, PC.groupsNote.otherBurden, 5e-5), "two bands: 6.1% and 2.0%, as prairie-city.json's groupsNote says");
+  ok(near(g[0].burden, PC.groupsNote.lowIncomeBurden, 5e-5) && near(g[1].burden, PC.groupsNote.otherBurden, 5e-5), "two bands: 6.1% and 2.0%, as meridian-city.json's groupsNote says");
   ok(g[0].households + g[1].households === Hh && g[0].keys.join() === "g1,g2,g3", "the bands cover every household once"); }
 { const a = A13.allocate(R, 24e6, "kwh"), g = A13.regroup(a, D.bands.five.groups); ok(g.every((x, i) => near(x.burden, a.rows[i].burden, 1e-12) && near(x.burdenAfter, a.rows[i].burdenAfter, 1e-12)), "five single-group bands reproduce the groups"); }
 // the options SB3 and C3 need: use after the plan, and other changes in spending
@@ -133,13 +133,13 @@ const T0 = A13.taxBase(M.taxInputs(D, S0));
 ok(T0.plantTaxM === 60 && near(T0.newTaxM, 30) && near(T0.changeM, -30) && T0.revenueBeforeM === 900 && near(T0.changeShare, -30 / 900), "tax at the defaults: $60M lost, $30M gained, −$30M of $900M");
 ok(near(T0.ifMinesCloseM, -30 - 300) && near(T0.ifMinesCloseShare, -330 / 900) && near(T0.coalShareAfter, 300 / 870), "tax: the mines' $300M held fixed (coal 34% after); if it ended too, −$330M (−36.7%)");
 ok(/mineCoalTaxM/.test(D.tax.mines) && /plant-property-tax comparison/.test(D.tax.mines) && /plant-property-tax comparison/.test(A13.ASSUME.tax.join(" ")), "the data and the layer say the mines' taxes are held fixed");
-// Ridge County's anchors (Prairieland's parameter card) and its note on reuse by SB4 and C4
-ok(RC.prairielandPeople === 20000000 && RC.workforceShare === 0.03 && near(T0.coalShareBefore, RC.coalTaxShare) && RC.coalTaxShare === 0.40, "Ridge County: 20 million people in Prairieland, 3% of its workforce, coal 40% of the county's tax revenue at the default rate");
+// Ridge County's anchors (Meridia's parameter card) and its note on reuse by SB4 and C4
+ok(RC.meridiaPeople === 20000000 && RC.workforceShare === 0.03 && near(T0.coalShareBefore, RC.coalTaxShare) && RC.coalTaxShare === 0.40, "Ridge County: 20 million people in Meridia, 3% of its workforce, coal 40% of the county's tax revenue at the default rate");
 ok(/SB4/.test(RC.note) && /C4/.test(RC.note) && /fictional/.test(RC.fiction), "Ridge County carries its note on reuse by SB4 and C4, and its fictional line");
 
 // ---------------- every line, over its whole input range
 const SH = M.shortOf(PC);
-ok(SH.join() === "0–30%,30–50%,50–80%,80–100%,100%+", "group short labels from prairie-city.json's AMI bands");
+ok(SH.join() === "0–30%,30–50%,50–80%,80–100%,100%+", "group short labels from meridian-city.json's AMI bands");
 range(D.plan.costM).forEach(cM => {
   ["kwh", "fixed", "income"].forEach(k => {
     const a = M.split(D, PC, cM, k), line = M.designLine(D, PC, cM, k);
@@ -230,11 +230,11 @@ ok(/CPUC Decision 24-05-028/.test(PAGE) && !/cpuc\.ca\.gov/.test(PAGE + RAW + JS
 // ---------------- labels: screening estimates, assumptions, fiction
 ok((JS.match(/assume\(act/g) || []).length >= 4 && /Assumptions behind this screening estimate/.test(JS), "assumptions beside the split, the jobs and the tax");
 ok(/Screening estimate/.test(JS) && (JS.match(/[Ss]creening estimate/g) || []).length >= 5, "outputs labelled screening estimates");
-ok(M.FICTION_PC === PC.about.line && PAGE.indexOf("<b>" + PC.about.line + "</b>") >= 0 && M.staticFallback(D, PC).indexOf(PC.about.line) >= 0 && /FICTION_PC/.test(JS), "Prairie City's fictional line, word for word");
+ok(M.FICTION_PC === PC.about.line && PAGE.indexOf("<b>" + PC.about.line + "</b>") >= 0 && M.staticFallback(D, PC).indexOf(PC.about.line) >= 0 && /FICTION_PC/.test(JS), "Meridian City's fictional line, word for word");
 ok(PAGE.indexOf("<b>" + RC.fiction + "</b>") >= 0 && (JS.match(/ridgeCounty\.fiction/g) || []).length >= 2, "Ridge County's fictional line on the page and with its steps");
 ok(/An energy model does not produce these outcomes by itself/.test(PAGE) && /An energy model gives costs and MW/.test(JS), "the page says the accounting layer, not the energy model, produces these outcomes");
 ok(/not predictions/.test(PAGE) && /\(illustrative\)/.test(JS), "coefficients are learner inputs, not predictions");
-ok(!/(?<![\d,$])(13,?000|145,?000|16,?225|101,?410|9,?295|13,?012|1,?940|2,?702)(?![\d,])/.test(JS + RAW + ACC), "no Prairie City number is retyped in the scripts or the data file");
+ok(!/(?<![\d,$])(13,?000|145,?000|16,?225|101,?410|9,?295|13,?012|1,?940|2,?702)(?![\d,])/.test(JS + RAW + ACC), "no Meridian City number is retyped in the scripts or the data file");
 
 // ---------------- scope and links
 const ALL = PAGE + "\n" + RAW + "\n" + JS + "\n" + ACC + "\n" + SIDE;

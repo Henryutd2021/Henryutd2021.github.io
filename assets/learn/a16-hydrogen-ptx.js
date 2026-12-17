@@ -29,7 +29,7 @@
 //   difference between production and delivery. It starts at the level that never runs dry (the start fill), loses
 //   nothing and ends the year where it started: the minimum working storage for 2025's known hours, not a guarantee
 //   for other weather years.
-//   CO2 of grid hours (annual rule): grid MWh x 0.37 t/MWh (illustrative: Prairie Town's gas plant), per kg.
+//   CO2 of grid hours (annual rule): grid MWh x 0.37 t/MWh (illustrative: Meridian Town's gas plant), per kg.
 // Every number on the page is checked by _tests/learn/test_a16-hydrogen-ptx.js.
 (function () {
   "use strict";

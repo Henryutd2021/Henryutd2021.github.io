@@ -19,7 +19,7 @@ async function load() {
   const { core, VERSION } = ctx.module.exports;
   const highs = await require(L(`vendor/highs-${VERSION}/highs.js`))();
   const E1 = require(L("components/engine-e1.js"));
-  const cfg = JSON.parse(fs.readFileSync(L("data/e1-prairie-campus.json"), "utf8"));
+  const cfg = JSON.parse(fs.readFileSync(L("data/e1-meridian-campus.json"), "utf8"));
   const P = E1.prepare(cfg);
   const SS = require(L("components/sharestate.js"));
   const solveSync = (m, o) => core.solveWith(highs, m, { timeLimit: (o && o.timeLimit) || 30, gap: o && o.gap });

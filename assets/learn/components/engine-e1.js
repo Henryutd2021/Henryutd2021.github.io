@@ -3,7 +3,7 @@
    (learn/c1-keep-the-campus-running.qmd) and Modeler lesson M5 (learn/m05-microgrid-size-and-run.qmd). No prices: a MILP
    gives none (prices come from LPs, never from MILPs), so nothing here reads a dual; any "value" is the difference between two solved plans, said so.
 
-   Data: assets/learn/data/e1-prairie-campus.json (written by its data build step): lesson F7's Prairie Campus (fictional;
+   Data: assets/learn/data/e1-meridian-campus.json (written by its data build step): lesson F7's Meridian Campus (fictional;
    flat loads: hospital 300 kW, water and heating plant 100 kW, dorms 250 kW, labs 550 kW), illustrative costs in 2025
    dollars, a teaching solar profile per kW of panels (SPP's observed 2025 hourly shape scaled to EIA's monthly capacity
    factors; not measured campus output), EIA's tariff level, diesel price and CO2 factors, the outage scenarios (the grid
@@ -447,7 +447,7 @@
     var p = R.plan, cls = R.cls;
     var names = function (ks) { return ks.map(function (k) { return P ? P.loads[k].short.toLowerCase() : k; }).join(", ") || "none"; };
     return {
-      heading: "Prairie Campus: " + kilo(p.pv) + " kW of solar, a " + kilo(p.bat) + " kWh battery and " + p.gen + " generator set" + (p.gen === 1 ? "" : "s"),
+      heading: "Meridian Campus: " + kilo(p.pv) + " kW of solar, a " + kilo(p.bat) + " kWh battery and " + p.gen + " generator set" + (p.gen === 1 ? "" : "s"),
       made: "the Microgrid Workbench (engine E1, a small mixed-integer program)",
       plan: [{ label: "Solar panels", value: kilo(p.pv) + " kW" }, { label: "Battery", value: kilo(p.bat) + " kWh (" + kilo(p.bat / 4) + " kW)" },
         { label: "Generator sets", value: p.gen + " × 200 kW" }, { label: "Diesel on site", value: kilo(p.fuel) + " gallons" },
@@ -457,7 +457,7 @@
         .concat([{ label: "The year's bill with nothing built", value: money(R.base) }]).concat(R.outages.map(function (o) {
           return { label: "Unserved must-stay-on load, " + o.short.toLowerCase(), value: kilo(o.must) + " kWh", note: fuelWords(o, R) + ", " + (o.co2 / 1000).toFixed(1) + " t CO2" };
         })).concat([{ label: "CO2 from grid electricity in a normal year", value: kilo(R.year.co2) + " t", note: "U.S. average CO2 per kWh, from operation only" }]),
-      assumptions: ["Prairie Campus and its loads are fictional (lesson F7's), each load flat in every hour",
+      assumptions: ["Meridian Campus and its loads are fictional (lesson F7's), each load flat in every hour",
         "Costs are illustrative 2025 dollars; the tariff is set to EIA's 2025 U.S. commercial average",
         "The annual cost leaves out the diesel burned in an outage and refilling the tank; no outage frequency is assumed",
         "The battery and the diesel tank are full when an outage starts; no fuel arrives during it",

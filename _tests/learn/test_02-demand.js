@@ -37,7 +37,7 @@ const n0 = v => M.num(v);
   ok(W0.rawDemand.every((v, t) => near(v, year.demand[ix[t]] / 1000 * town.scenarios.lesson0.demandPeakMW)), "clock: agrees with lesson 0's day slice");
 }
 
-// ---------------- scale: Prairie Town's 2025 peak is lesson 0's
+// ---------------- scale: Meridian Town's 2025 peak is lesson 0's
 ok(D.town_peak_mw === town.scenarios.lesson0.demandPeakMW && W.peak === 450 && Math.max(...year.demand) === 1000, "scale: the year's top hour is 450 MW, as in lesson 0");
 
 // ---------------- step 1-2: the hot day and the cold day
@@ -85,7 +85,7 @@ ok(h90 === 180 && (h90 / W.n * 100).toFixed(1) === "2.1" && (e90 * 100).toFixed(
 }
 ok(has("only 180 of 8,760 hours needed more than 90% of the peak") && has("180 of the year's 8,760 hours need more than 405 MW") && has("2.1%: 180 ÷ 8,760 = 0.021") && has(">180 hours<"), "page: load-duration numbers");
 ok(n0(W.mean) === "282" && W.loadFactor.toFixed(2) === "0.63" && near(W.loadFactor, W.mean / W.peak) && n0(W.totalMWh / 1000) === "2,469", "ldc: mean 282 MW, load factor 0.63, 2,469 GWh");
-ok(has("\\frac{282\\ \\text{MW}}{450\\ \\text{MW}} = 0.63") && has("Prairie Town averages 282 MW but peaks at 450 MW"), "page: load factor numbers");
+ok(has("\\frac{282\\ \\text{MW}}{450\\ \\text{MW}} = 0.63") && has("Meridian Town averages 282 MW but peaks at 450 MW"), "page: load factor numbers");
 
 // ---------------- step 7: the duck curve
 for (let S = 0; S <= D.solar.max; S += D.solar.step) {

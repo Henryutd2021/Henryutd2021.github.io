@@ -11,7 +11,7 @@
 // reported numbers move (annual demand energy, the lowest hour of demand, the clock time of the peak hour, annual wind
 // energy). A sensitivity table then varies one choice at a time, the log writes itself from the choices, and the reader
 // finishes a data note. The rules are the course's own documented example (the data build step that
-// makes Prairie Town's shapes): spikes under half the median, runs of 3 or more identical non-zero readings, gaps filled
+// makes Meridian Town's shapes): spikes under half the median, runs of 3 or more identical non-zero readings, gaps filled
 // from the same hour on nearby valid days (7, then 21, then 45 days each side). The course's build fills demand from the
 // rescaled day-ahead forecast, which this raw file does not carry, so here every column uses the same-hour rule.
 //

@@ -1,10 +1,10 @@
 // test_e3-engine.js — Node tests for engine E3 (assets/learn/components/engine-e3.js, LX.E3) with the vendored HiGHS, the
 // solver core the pages run in a Web Worker. What it checks:
-//   - the data: e3-city-hub.json's costs read from other course files (e0.json, e2-plains-grid.json, 13-capstone.json)
-//     and converted as those lessons convert them; the fictional line is prairie-city.json's; no nuclear term
+//   - the data: e3-city-hub.json's costs read from other course files (e0.json, e2-meridian-grid.json, 13-capstone.json)
+//     and converted as those lessons convert them; the fictional line is meridian-city.json's; no nuclear term
 //   - the plan links: SB3's and C3's schemas valid; defaults and presets valid and round-trip
 //   - 2025 as it is: each district buys its 2025 electricity less the rooftop solar it uses; its busiest hour is
-//     prairie-city.json's peak2025MW; the city's CO2 agrees with the 2025 inventory (both count grid-supplied
+//     meridian-city.json's peak2025MW; the city's CO2 agrees with the 2025 inventory (both count grid-supplied
 //     electricity, and both take distribution losses on it): row by row and in total, within the rounding of the
 //     hourly data
 //   - the model as built, for every preset of SB3 and C3: every district-hour balances; imports within the limit plus the
@@ -23,7 +23,7 @@
 //   - heat pumps bought: counted from the plan's own transitions (district heat does not cancel new heat pumps); in
 //     sizing, the LP's own; the same when a sized plan is run again with its shares fixed
 //   - the household layer's carriers reconcile with the homes' physical change, for the presets and the LP's plans
-//   - the household layer (kept apart from the model's costs): 2025 as it is reproduces prairie-city.json's group bills
+//   - the household layer (kept apart from the model's costs): 2025 as it is reproduces meridian-city.json's group bills
 //     and burdens; each measure's changes add up to the engine's district changes; no group's use goes below zero for
 //     any preset, rule or slider end; the fitted gasoline table adds up both ways; the charging the plan adds is
 //     transport, not home energy; lower incomes first puts the first adopters in the lowest group
@@ -44,7 +44,7 @@ const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
   const S3 = E3.sb3Schema(cfg), C3S = E3.c3Schema(cfg), def = E3.defaults(S3), c3d = E3.defaults(C3S);
 
   // ---------------- data read from other course files
-  const e0 = J("e0.json"), e2 = J("e2-plains-grid.json"), t13 = J("13-capstone.json");
+  const e0 = J("e0.json"), e2 = J("e2-meridian-grid.json"), t13 = J("13-capstone.json");
   const k22 = e0.deflator.index["2025"] / e0.deflator.index["2022"], k24 = e2.c2.deflator["2025"] / e2.c2.deflator["2024"];
   ok(cfg.heatPump.capex === Math.round(e0.home.hp.standard.capex * k22), "heat pump: E0's 2022 cost x EIA's deflator");
   ok(cfg.rooftop.capex === Math.round(e0.home.pv.capex * k22) && cfg.rooftop.fom === e0.home.pv.fom && cfg.rooftop.life === e0.home.pv.life, "rooftop solar: E0's");
@@ -53,7 +53,7 @@ const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
   ok(near(E3.yearly(cfg.battery.capex, cfg.battery.life, cfg.finance.rate, cfg.battery.fomShare), b2.def, 0.6), "battery's yearly cost is C2's $" + b2.def + "/kW-year (rounded)");
   ok(cfg.c3.wind.capex === t13.techs.wind.capex && cfg.c3.solarFarm.capex === t13.techs.solar.capex && cfg.finance.rate === t13.finance.wacc / 100, "wind, solar farm and the rate: lesson 13's");
   ok(cfg.c3.electrolyzer.capex === Math.round(e0.farm.electrolyzer.capex * k22), "electrolyzer: E0's DOE cost x EIA's deflator");
-  ok(cfg.about.line === city.about.line && cfg.about.line === "Prairie City is fictional; its numbers are illustrative.", "the fictional line, word for word");
+  ok(cfg.about.line === city.about.line && cfg.about.line === "Meridian City is fictional; its numbers are illustrative.", "the fictional line, word for word");
   ok(near(E3.copAt(city.cop, -15), 2.4, 1e-9) && near(E3.copAt(city.cop, 0), 3.2, 1e-9) && city.cop.cutoutC === -23 && E3.copAt(city.cop, -23.5) === 1, "the COP the inputs table states: 2.4 at -15 C, 3.2 at 0 C, 1 below -23 C");
   const inp = E3.inputsHTML(P), inpF = E3.inputsHTML(P, { fixed: true }), inpC = E3.inputsHTML(P, { c3: true });
   ok(/an illustrative curve/.test(inp) && /anchored to DOE&#39;s|anchored to DOE's/.test(inp) && /resistance backup assumed below −23 °C/.test(inp) && /24 Sep 2021/.test(inp), "COP: an illustrative curve anchored to DOE's dated target, backup assumed");
@@ -102,13 +102,13 @@ const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
   // (0.1 MW) and of the file's yearly figures
   const inv = city.inventory2025, pvUsed0 = R0.acc.d.reduce((s, o) => s + o.pvUsed, 0);
   const lossE3 = (A0c.d.reduce((s, o) => s + o.imp, 0) + A0c.outside.el) * P.ef.grid * P.ef.loss, roofLoss = pvUsed0 * P.ef.grid * P.ef.loss;
-  ok(near(pvUsed0, city.supply.rooftopMWh, 1), "2025: the rooftop solar used is prairie-city.json's rooftop MWh (" + Math.round(pvUsed0) + ")");
+  ok(near(pvUsed0, city.supply.rooftopMWh, 1), "2025: the rooftop solar used is meridian-city.json's rooftop MWh (" + Math.round(pvUsed0) + ")");
   ok(near(A0c.city.co2 - lossE3, inv.total - inv.sectors.grid_losses, 100), "the city's CO2 without the losses row = the inventory's (" + Math.round(A0c.city.co2 - lossE3) + " vs " + (inv.total - inv.sectors.grid_losses) + ")");
   ok(near(inv.sectors.grid_losses, lossE3, 30) && roofLoss > 500, "the losses rows agree: both 5% of grid-supplied electricity, none on the rooftop solar used on site (" + Math.round(inv.sectors.grid_losses - lossE3) + " t apart; the rooftop MWh would add " + Math.round(roofLoss) + " t)");
   ok(Math.abs(inv.total - A0c.city.co2) <= 100, "E3's 2025 city CO2 is the inventory's within 100 t, as the README says (" + Math.round(inv.total - A0c.city.co2) + " t)");
   const g0 = R0.hh;
-  g0.rows.forEach((x, j) => ok(near(x.home0, city.groups[j].homeEnergy, 0.01) && near(x.home, x.home0, 1e-6) && near(x.fuel, x.fuel0, 1e-6) && near(x.burden, city.groups[j].burden, 1e-4), "households " + x.key + ": 2025 bills and burden as prairie-city.json (" + Math.round(x.home) + ")"));
-  ok(near(g0.low.burden0, city.groupsNote.lowIncomeBurden, 1e-4) && near(g0.other.burden0, city.groupsNote.otherBurden, 1e-4), "0-80% and other groups' burden as prairie-city.json");
+  g0.rows.forEach((x, j) => ok(near(x.home0, city.groups[j].homeEnergy, 0.01) && near(x.home, x.home0, 1e-6) && near(x.fuel, x.fuel0, 1e-6) && near(x.burden, city.groups[j].burden, 1e-4), "households " + x.key + ": 2025 bills and burden as meridian-city.json (" + Math.round(x.home) + ")"));
+  ok(near(g0.low.burden0, city.groupsNote.lowIncomeBurden, 1e-4) && near(g0.other.burden0, city.groupsNote.otherBurden, 1e-4), "0-80% and other groups' burden as meridian-city.json");
 
   // ---------------- the model as built, every preset
   const plans = E3.presets.map(p => ({ id: "sb3 " + p.id, st: E3.withPreset(def, p) }))
@@ -301,7 +301,7 @@ const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
     const others = ["fixed", "income"].map(rec => E3.households(P, Object.assign({}, S, { rec }), A, R0.acc));
     others.forEach(o => { const t = A13.transfers(h.a13, o.a13); ok(Math.abs(t.sum) < 1e-6 && near(o.cost, h.cost, 1e-9), o.design + ": the same cost moved between groups (a transfer, sum " + t.sum.toExponential(1) + ")"); });
     ok(others[1].rows[0].charge < h.rows[0].charge && others[0].rows[0].charge > others[1].rows[0].charge, "by income the lowest group pays least; a fixed charge more than by income");
-    // the fitted gasoline table: rows are the districts' non-electric cars' gasoline, columns the groups' (prairie-city.json)
+    // the fitted gasoline table: rows are the districts' non-electric cars' gasoline, columns the groups' (meridian-city.json)
     const FM = E3.fuelMatrix(P), colSum = j => FM.M.reduce((t, r) => t + r[j], 0);
     ok(FM.M.every((r, i) => near(r.reduce((a, b) => a + b, 0), (P.D[i].ldv - P.D[i].evs0) * P.galPerCar, 1e-3)) && city.groups.every((g, j) => near(colSum(j), g.households * g.use.gasolineGal, 0.01 * g.households)) && FM.M.every(r => r.every(x => x > 0)),
       "the gasoline table adds up to each district's cars and to each group's gasoline (within the file's rounding)");

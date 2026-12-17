@@ -141,7 +141,7 @@ const QPATH = path.join(X.SITE, "learn/m13-national-pathway.qmd");
 
   // ---------------- the page frame
   ["steps", "explain", "check", "sources"].forEach(id => ok(new RegExp("::: \\{#" + id + " \\.lx-sec\\}").test(PAGE), "section #" + id));
-  ok(/data-learn="m13" data-src="\.\.\/assets\/learn\/data\/prairieland\.json \.\.\/assets\/learn\/data\/e4-pathways\.json \.\.\/assets\/learn\/data\/e4-library\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the nation, the engine's settings, the library, the course map");
+  ok(/data-learn="m13" data-src="\.\.\/assets\/learn\/data\/meridia\.json \.\.\/assets\/learn\/data\/e4-pathways\.json \.\.\/assets\/learn\/data\/e4-library\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the nation, the engine's settings, the library, the course map");
   ok(/m13-national-pathway\.js/.test(PAGE) && /learn\.js/.test(PAGE), "scripts");
   // the engine's rules as the page and the notebook state them: the cap's base less battery and link losses; winter in
   // order, its days paying back the scarce-wind week; the budget's verdicts from the LP's flag (0.4 Mt over is over)
@@ -155,9 +155,9 @@ const QPATH = path.join(X.SITE, "learn/m13-national-pathway.qmd");
       "M13's verdicts on the budget read the LP's flag (E4.missB, or its Node copy), never a rounded overshoot");
     ok(/the security-first plan \(its import cap out of reach in 2030\)/.test(NBX), "the notebook checks a run that misses a limit (security first) against the library"); }
   const NB = path.join(X.SITE, "learn/notebooks/m13-national-pathway.ipynb");
-  ok(fs.existsSync(NB) && /href="notebooks\/m13-national-pathway\.ipynb" download/.test(PAGE) && /e4-library\.json" download/.test(PAGE) && /prairieland\.json" download/.test(PAGE) && /e4-pathways\.json" download/.test(PAGE), "the notebook and its three data files are offered for download");
+  ok(fs.existsSync(NB) && /href="notebooks\/m13-national-pathway\.ipynb" download/.test(PAGE) && /e4-library\.json" download/.test(PAGE) && /meridia\.json" download/.test(PAGE) && /e4-pathways\.json" download/.test(PAGE), "the notebook and its three data files are offered for download");
   const NBT = fs.existsSync(NB) ? fs.readFileSync(NB, "utf8") : "";
-  ok(/assert/.test(NBT) && /e4-library\.json/.test(NBT) && /Prairieland is fictional/.test(NBT), "the notebook asserts the browser's numbers from the library and carries the fictional line");
+  ok(/assert/.test(NBT) && /e4-library\.json/.test(NBT) && /Meridia is fictional/.test(NBT), "the notebook asserts the browser's numbers from the library and carries the fictional line");
   ok(/divided by 0\.94 \(grid losses are 6% of what enters the grid\)/.test(NBT) && /Y\[p\] − Y\[q\] < its life/.test(NBT) && /final oil products ÷ 0\.945, the refinery's yield/.test(NBT) && !/plus 6% grid losses|refinery input ÷|p − q < its life/.test(NBT),
     "the notebook's words match its equations: load ÷ 0.94, vintages by calendar years, crude = final oil products ÷ the refinery's yield");
   ok(/short = SUR\[\\"reserveShort\\"\]\[sp\]/.test(NBT) && /does not show that peak demand goes unserved/.test(NBT) && !/cannot meet the larger peak/.test(NBT), "the notebook computes the demand surprise's stress-hour shortfall from its own solution and reads it as a missed 10% margin");

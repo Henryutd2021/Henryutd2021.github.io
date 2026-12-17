@@ -27,7 +27,7 @@ body-classes: "page-learn page-lesson lx-form-cards"
 <p class="lx-hint">With JavaScript on, you work through this step by step.</p>
 </div>
 </div>
-<p class="lx-datanote"><span>Where the numbers come from, with a date (or: Prairie Town is fictional; its numbers are illustrative).</span></p>
+<p class="lx-datanote"><span>Where the numbers come from, with a date (or: Meridian Town is fictional; its numbers are illustrative).</span></p>
 ```
 :::
 

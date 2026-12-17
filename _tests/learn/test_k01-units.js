@@ -47,7 +47,7 @@ const num = K.num;
     const f = town.fleet, yr = year.demand.map((v, t) => { const w = Math.round(year.wind[t] / 1000 * f.wind.mw), so = Math.round(year.solar[t] / 1000 * f.solar.mw);
       return Math.round((v / 1000 * sc.demandPeakMW - f.nuclear.mw - w - so) / sc.step) * sc.step + f.nuclear.mw + w + so; });
     ok(Math.max(...yr) === 452 && /before lesson 0's rounding/.test(QMD), `data: the rounded year peaks at ${Math.max(...yr)} MW, so 450 MW is named as the peak before rounding`); }
-  ok(/the busiest hour Prairie Town's demand is scaled to in 2025, in \[\[kilowatt/.test(JS) && !/Write Prairie Town's busiest hour of 2025/.test(JS), "step 1: 450 MW is named as the scale, not as a rounded hour");
+  ok(/the busiest hour Meridian Town's demand is scaled to in 2025, in \[\[kilowatt/.test(JS) && !/Write Meridian Town's busiest hour of 2025/.test(JS), "step 1: 450 MW is named as the scale, not as a rounded hour");
   ok(s.dayMWh === 6957 && s.gasMWh === 1965 && s.gasCost === 40 && s.gasDollars === 78600, "data: the day 6,957 MWh, gas need 1,965 MWh at a flat $40 = $78,600 (as K7)");
   // $78,600 is a flat-price product, not a schedule: lesson 0's cheapest-first day (ramp limits, curtailment, the peaker) differs
   const EX = G0.expert(W).totals, schedGas = EX.cc * town.fleet.cc.cost + EX.pk * town.fleet.peaker.cost;
@@ -98,7 +98,7 @@ const num = K.num;
 
 // ---------------- the page: statements one by one
 {
-  has("Prairie Town's demand is scaled so its busiest hour of 2025 is 450 MW, which is 450,000 kW or 0.45 GW");
+  has("Meridian Town's demand is scaled so its busiest hour of 2025 is 450 MW, which is 450,000 kW or 0.45 GW");
   has("on 3 September 2025 the town's 24 hourly values add up to 6,957 MWh, or 6.957 GWh");
   has("at a flat $40/MWh, 1,965 MWh × $40/MWh = $78,600; and 6,957 MWh ÷ 24 h ≈ 289.9 MW, the day's average power");
   has("Scientific notation writes a number as a × 10ⁿ, with a at least 1 and less than 10: 1,000 = 10³, and the day's 6,957,000,000 Wh ≈ 6.96 × 10⁹ Wh");
@@ -128,7 +128,7 @@ const num = K.num;
   ok(a && b > a.index && QMD.slice(a.index + a[0].length, b).trim() === T.trim(), "page: the k1-table equals staticTable() (run with --write)");
   // links back to the lessons that need this, and dated primary sources
   ["01-power-energy.html", "05-capacity-factor.html", "07-cost.html", "00-grid-operator.html"].forEach(h => ok(QMD.indexOf('href="' + h + '"') >= 0, "links to " + h));
-  ok(/<b>Source\.<\/b> Prairie Town's day is the real hourly demand shape of 3 September 2025 on the Southwest Power Pool grid \(<a href="https:\/\/www\.eia\.gov\/electricity\/gridmonitor\/">EIA-930<\/a>\)/.test(QMD) && /<b>Illustrative\.<\/b> Scaled as in <a href="00-grid-operator\.html">lesson 0<\/a>: 450 MW in 2025's busiest hour, before lesson 0's rounding \(at most 2\.5 MW an hour\)\./.test(QMD) && /checked 2 November 2026/.test(QMD) && /\(2022 data\)/.test(QMD) && /\(2025 data\)/.test(QMD), "sources: the day, the anchors and their dates, source and assumptions in separate entries");
+  ok(/<b>Source\.<\/b> Meridian Town's day is the real hourly demand shape of 3 September 2025 on the Southwest Power Pool grid \(<a href="https:\/\/www\.eia\.gov\/electricity\/gridmonitor\/">EIA-930<\/a>\)/.test(QMD) && /<b>Illustrative\.<\/b> Scaled as in <a href="00-grid-operator\.html">lesson 0<\/a>: 450 MW in 2025's busiest hour, before lesson 0's rounding \(at most 2\.5 MW an hour\)\./.test(QMD) && /checked 2 November 2026/.test(QMD) && /\(2022 data\)/.test(QMD) && /\(2025 data\)/.test(QMD), "sources: the day, the anchors and their dates, source and assumptions in separate entries");
   ok(/The town, its scale and the flat \$40\/MWh gas running cost are illustrative/.test(QMD), "the illustrative values are labelled");
   // each data-note entry is one labelled idea, within the text budget
   const notes = ((QMD.match(/<div class="lx-datanote">[\s\S]*?<\/ul><\/div>/) || [""])[0].match(/<li>[\s\S]*?<\/li>/g) || []).map(t => t.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length);
@@ -201,14 +201,14 @@ const num = K.num;
       ok(m && m[3] === m[5] && m[2] !== m[4] && near(it.answer, +m[1].replace(/,/g, "") * Math.pow(10, E[m[2] || ""] - E[m[4] || ""]), Math.abs(it.answer) * 1e-12) && K.close(it.answer, it.answer) && !K.close(it.answer * 1.001, it.answer), `drill ${i}: prefix ${it.q} = ${it.answer}`);
     }
     if (it.kind === "energy") {
-      let m = /^At (\d\d):00 on 3 September 2025, Prairie Town drew (\d+) MW/.exec(it.q);
+      let m = /^At (\d\d):00 on 3 September 2025, Meridian Town drew (\d+) MW/.exec(it.q);
       if (m) ok(+m[2] === D.demand[+m[1]] && it.answer === +m[2] * 1000, `drill ${i}: energy of one hour`);
       else { m = /^A ([\d,]+) W heater runs for (\d+) minutes/.exec(it.q); ok(m && near(it.answer, +m[1].replace(/,/g, "") / 1000 * +m[2] / 60, 1e-12), `drill ${i}: heater kWh`); }
     }
     if (it.kind === "unit") { const u = K.UNITS.find(x => it.q === "What unit is left after " + x[0] + "?"); ok(u && it.choices[it.answer] === u[1] && new Set(it.choices).size === 4, `drill ${i}: unit`); }
     if (it.kind === "sci") { const m = /, ([\d,.]+) Wh has n = \?$/.exec(it.q), x = +m[1].replace(/,/g, ""); ok(K.expOf(x) === it.answer && x / Math.pow(10, it.answer) >= 1 && x / Math.pow(10, it.answer) < 10, `drill ${i}: sci ${m[1]} → ${it.answer}`); }
     if (it.kind === "average") {
-      const m = /^From (\d\d):00 to (\d\d):00 on 3 September 2025, Prairie Town used ([\d,]+) MWh\. Its average power over those (\d+) hours/.exec(it.q), a = +m[1], b = +m[2];
+      const m = /^From (\d\d):00 to (\d\d):00 on 3 September 2025, Meridian Town used ([\d,]+) MWh\. Its average power over those (\d+) hours/.exec(it.q), a = +m[1], b = +m[2];
       ok(m && b - a === +m[4] && K.sum(D.demand.slice(a, b)) === +m[3].replace(/,/g, "") && it.answer === Math.round(+m[3].replace(/,/g, "") / +m[4]) && b <= 24, `drill ${i}: average`);
     }
     if (it.kind === "apart") {

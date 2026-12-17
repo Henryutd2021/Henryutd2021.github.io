@@ -16,7 +16,7 @@ twitter-card: {"description": "Control a simulated chain reaction, follow heat t
 <!-- F5 (Foundations) in the step-card form. Text budget: one idea and one action per card, about 35 words; depth
      lives in the Go deeper boxes. Steps and explain layer: assets/learn/f05-nuclear-basics.js with
      assets/learn/data/f05-nuclear-basics.json (the illustrative chain-reaction toy; the plant, the designs and the heat
-     uses, every real number with its source, place in the document and date; Prairie Town's 100 MW plant, illustrative,
+     uses, every real number with its source, place in the document and date; Meridian Town's 100 MW plant, illustrative,
      is the same size as in town.json, which the page does not load). Tests: node _tests/learn/test_f05-nuclear-basics.js checks every number
      on this page against those files and runs the scope rules (physics and technology only; research only through
      approved sources).
@@ -184,7 +184,7 @@ button.f5-lad-row[aria-pressed="true"] { border-color: var(--lx-accent); box-sha
 <tr><td>Boiling water (BWR)</td><td>about 7 MPa</td><td>about 288 °C</td><td>in the vessel itself</td></tr>
 </tbody>
 </table></div>
-<p>Prairie Town's 100 MW plant (illustrative), at the 32.7% efficiency implied by EIA's 2025 tested heat rate: its core makes about 306 MW of heat. About 206 MW is rejected heat and other losses, mostly through the condenser.</p>
+<p>Meridian Town's 100 MW plant (illustrative), at the 32.7% efficiency implied by EIA's 2025 tested heat rate: its core makes about 306 MW of heat. About 206 MW is rejected heat and other losses, mostly through the condenser.</p>
 <p class="lx-eyebrow">Designs compared by size, outlet temperature and uses</p>
 <div class="lx-scroll-x"><table class="lx-mini-table f5-fbt wide">
 <thead><tr><th scope="col">Design</th><th scope="col">Size</th><th scope="col">Coolant</th><th scope="col">Outlet temperature</th><th scope="col">Uses</th></tr></thead>
@@ -202,7 +202,7 @@ button.f5-lad-row[aria-pressed="true"] { border-color: var(--lx-accent); box-sha
 <p class="lx-hint">With JavaScript on, you work through this step by step: fire a neutron, steady a chain reaction, open a plant, sort its parts, guess its heat and line designs up against heat uses.</p>
 </div>
 </div>
-<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Illustrative.</b> The chain-reaction toy (its k values and generations are chosen to show the idea, not taken from a real core) and Prairie Town's 100 MW plant.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Illustrative.</b> The chain-reaction toy (its k values and generations are chosen to show the idea, not taken from a real core) and Meridian Town's 100 MW plant.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Real numbers, designs.</b> Pressures, temperatures, sizes and heat uses: U.S. Department of Energy, <a href="https://www.energy.gov/sites/prod/files/2016/01/f28/QTR2015-4M-Light-Water-Reactors.pdf">Quadrennial Technology Review 2015</a> and its companion assessments (2015), read 3 November 2026.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Real numbers, efficiency.</b> EIA's 2025 <a href="https://www.eia.gov/electricity/annual/html/epa_08_01.html">tested heat rate for nuclear units</a>, 10,443 <span class="lx-term" data-term="btu">Btu</span> (British thermal units, a unit of heat) per kWh, against 3,412 Btu in a kWh; read 3 November 2026.</span></p>
 <p class="lx-hint" style="margin-top:10px">Need a refresher? <a href="f04-power-plants.html">F4</a> (how heat turns into electricity) and <a href="05-capacity-factor.html">lesson 5</a> (why 1 MW is not always 1 MW).</p>
@@ -221,7 +221,7 @@ button.f5-lad-row[aria-pressed="true"] { border-color: var(--lx-accent); box-sha
 <dt>Fission</dt><dd>A neutron splits a uranium-235 nucleus into two smaller atoms, a few new neutrons and heat.</dd>
 <dt>A steady chain</dt><dd>Control rods absorb neutrons and a moderator slows them; a reactor is held so each split leads to exactly one more (critical, k = 1).</dd>
 <dt>Fuel to steam</dt><dd>A pressurized-water plant keeps its core water liquid at about 15 MPa and boils a second loop; a boiling-water plant boils in the vessel at about 7 MPa.</dd>
-<dt>A heat source first</dt><dd>At the 32.7% efficiency implied by EIA's 2025 tested heat rate, Prairie Town's 100 MW plant makes about 306 MW of heat; about 206 MW is rejected heat and losses, mostly through the condenser.</dd>
+<dt>A heat source first</dt><dd>At the 32.7% efficiency implied by EIA's 2025 tested heat rate, Meridian Town's 100 MW plant makes about 306 MW of heat; about 206 MW is rejected heat and losses, mostly through the condenser.</dd>
 <dt>After shutdown</dt><dd>Stopping the chain reaction does not stop decay heat from the fission products, so cooling must go on.</dd>
 <dt>Temperature limits the uses</dt><dd>Water-cooled designs reach about 300 °C; high-temperature designs reach 700 to 950 °C, which overlaps the 650 to 950 °C band many industrial processes need. Overlap is not capability: the design and its heat exchangers decide.</dd>
 </dl>

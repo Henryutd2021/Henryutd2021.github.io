@@ -6,14 +6,14 @@
 //                                           cleaning (extraction only sums each fuel's generation columns and sets
 //                                           negative values to zero);
 //                                           index i = the hour ENDING at start_utc + i hours, in UTC (EIA-930 convention)
-//   assets/learn/data/town_year.json        the cleaned shapes Prairie Town uses (thousandths of each series' 2025 maximum)
+//   assets/learn/data/town_year.json        the cleaned shapes Meridian Town uses (thousandths of each series' 2025 maximum)
 //   assets/learn/data/town_days.json        the data build's counts of flagged hours (stats), to compare with the reader's
-//   assets/learn/data/town.json             Prairie Town's farm sizes and peak demand (illustrative), as in lesson 0
+//   assets/learn/data/town.json             Meridian Town's farm sizes and peak demand (illustrative), as in lesson 0
 //
 // What the reader does: load the raw year, find the impossible number in its summary, fix the time stamps (UTC, hour
 // ending -> U.S. Central, hour beginning; daylight saving gives 23- and 25-hour days), find the run length the data build
 // used to flag frozen telemetry, plot the worst week, run a physics check (solar at night) on the raw and cleaned files,
-// resample Prairie Town's wind farm, read a duration curve and capacity factors, and run five asserts on both files.
+// resample Meridian Town's wind farm, read a duration curve and capacity factors, and run five asserts on both files.
 // Each step shows the same step in pandas; learn/notebooks/b02-python-data.ipynb runs that code for real.
 //
 // Local time is computed here from the U.S. rule (since 2007): Central daylight time (UTC-5) from 08:00 UTC on the second
@@ -151,7 +151,7 @@
       { id: "night", ok: nb === 0, detail: nb + " night hours" }
     ];
   }
-  function prairie(town, year) {
+  function meridian(town, year) {
     var f = town.fleet, peak = town.scenarios.lesson0.demandPeakMW;
     return { sizes: { demand: peak, wind: f.wind.mw, solar: f.solar.mw },
              demand: scale(year.demand, peak), wind: scale(year.wind, f.wind.mw), solar: scale(year.solar, f.solar.mw) };
@@ -159,7 +159,7 @@
   var model = { HOUR: HOUR, NIGHT_END: NIGHT_END, NIGHT_FRAC: NIGHT_FRAC, SPIKE_FRAC: SPIKE_FRAC, MAX_REPEAT: MAX_REPEAT, ASSERTS: ASSERTS,
     frame: frame, ending: ending, beginning: beginning, dstBounds: dstBounds, centralOffset: centralOffset, local: local, hoursPerDay: hoursPerDay,
     describe: describe, runs: runs, flagged: flagged, longestRun: longestRun, mask: mask, nightBad: nightBad, cluster: cluster, resample: resample, localDays: localDays, perDay: perDay,
-    scale: scale, sortedDesc: sortedDesc, hoursAbove: hoursAbove, capacityFactor: capacityFactor, checks: checks, prairie: prairie };
+    scale: scale, sortedDesc: sortedDesc, hoursAbove: hoursAbove, capacityFactor: capacityFactor, checks: checks, meridian: meridian };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
   if (typeof window === "undefined" || !window.LX) return;
 
@@ -273,7 +273,7 @@
   // ---------------------------------------------------------------- the steps
   function view(live, data) {
     var R = frame(data["b02-python-data"] || data.b02_python_data), C = frame(data.town_year), stats = data.town_days.stats;
-    var P = prairie(data.town, data.town_year);
+    var P = meridian(data.town, data.town_year);
     var steps = [];
 
     // 1 load
@@ -333,7 +333,7 @@
 
     // 3 time stamps
     var ways = [["utc-end", "UTC date, stamp at hour end"], ["local-end", "Local date, stamp at hour end"], ["local-start", "Local date, stamp at hour start"]];
-    steps.push({ text: "EIA stamps each hour in [[utc|UTC]], at the [[hour-ending|hour's end]]; Prairie Town runs on Central time. Count the hours in each day three ways, and see which way is right.",
+    steps.push({ text: "EIA stamps each hour in [[utc|UTC]], at the [[hour-ending|hour's end]]; Meridian Town runs on Central time. Count the hours in each day three ways, and see which way is right.",
       build: function (act, api) {
         var out = H("div", { "aria-live": "polite" }, act);
         var sg = seg(act, "How to group hours into days", ways, show);
@@ -448,19 +448,19 @@
     P.wind.forEach(function (v, i) { var r = hRange[local(beginning(C, i)).m - 1]; r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v); });
     dWind.forEach(function (x) { var r = dRange[+x.key.slice(5, 7) - 1]; r[0] = Math.min(r[0], x.value); r[1] = Math.max(r[1], x.value); });
     hRange = hRange.map(function (r, k) { return [MONTHS[k], int(r[0]), int(r[1])]; }); dRange = dRange.map(function (r, k) { return [MONTHS[k], int(r[0]), int(r[1])]; });
-    steps.push({ text: "Switch to the cleaned file, scaled to Prairie Town's " + P.sizes.wind + " MW wind farm. 8,760 points are too many to read: [[resample|resample]] to daily averages, then to monthly energy.",
+    steps.push({ text: "Switch to the cleaned file, scaled to Meridian Town's " + P.sizes.wind + " MW wind farm. 8,760 points are too many to read: [[resample|resample]] to daily averages, then to monthly energy.",
       build: function (act, api) {
         var seen = {}, host = H("div", null, act);
         var sg = seg(act, "Time step", [["h", "Hourly MW"], ["d", "Daily MW"], ["m", "Monthly GWh"]], show);
         act.insertBefore(act.lastChild, host);
         function show(k) {
           host.innerHTML = ""; seen[k] = true;
-          if (k === "h") chart(host, { n: C.n, yMax: nice(P.sizes.wind).max, yStep: nice(P.sizes.wind).step, series: [{ values: P.wind, color: "var(--lx-wind)", width: 0.6 }], ticks: ticksH, title: "Wind farm output, every hour (MW)", label: "Prairie Town's wind farm, 8,760 hourly values: a dense band.",
+          if (k === "h") chart(host, { n: C.n, yMax: nice(P.sizes.wind).max, yStep: nice(P.sizes.wind).step, series: [{ values: P.wind, color: "var(--lx-wind)", width: 0.6 }], ticks: ticksH, title: "Wind farm output, every hour (MW)", label: "Meridian Town's wind farm, 8,760 hourly values: a dense band.",
             alt: "<p>8,760 values, too many to list: the hourly range in each month, in MW.</p>" + htable(["Month", "Lowest hour", "Highest hour"], hRange) });
-          else if (k === "d") chart(host, { n: dWind.length, yMax: nice(P.sizes.wind).max, yStep: nice(P.sizes.wind).step, series: [{ values: dWind.map(function (x) { return x.value; }), color: "var(--lx-wind)", width: 1.4 }], ticks: monthTicks(C, dWind.length, "day"), title: "Daily mean output (MW)", label: "Daily mean output of Prairie Town's wind farm, 365 values.",
+          else if (k === "d") chart(host, { n: dWind.length, yMax: nice(P.sizes.wind).max, yStep: nice(P.sizes.wind).step, series: [{ values: dWind.map(function (x) { return x.value; }), color: "var(--lx-wind)", width: 1.4 }], ticks: monthTicks(C, dWind.length, "day"), title: "Daily mean output (MW)", label: "Daily mean output of Meridian Town's wind farm, 365 values.",
             alt: "<p>365 daily means: the lowest and highest day in each month, in MW.</p>" + htable(["Month", "Lowest day", "Highest day"], dRange) });
           else chart(host, { n: 12, bars: true, yMax: nice(best.value / 1000).max, yStep: nice(best.value / 1000).step, yFmt: function (v) { return int(v); }, series: [{ values: mWind.map(function (x) { return x.value / 1000; }), color: "var(--lx-wind)" }],
-            ticks: MON.map(function (m, i) { return [i, m.charAt(0)]; }), title: "Energy each month (GWh)", label: "Monthly wind energy of Prairie Town's farm, in GWh.",
+            ticks: MON.map(function (m, i) { return [i, m.charAt(0)]; }), title: "Energy each month (GWh)", label: "Monthly wind energy of Meridian Town's farm, in GWh.",
             alt: "<table class='b2-tbl'><thead><tr><th scope='col'>Month</th><th scope='col'>GWh</th><th scope='col'>Hours</th></tr></thead><tbody>" + mWind.map(function (x, i) { return "<tr><td class='l'>" + MONTHS[i] + "</td><td>" + (x.value / 1000).toFixed(1) + "</td><td>" + x.hours + "</td></tr>"; }).join("") + "</tbody></table>" });
           if (seen.h && seen.d && seen.m) { api.done(); api.saw("Average power uses the mean; energy uses the sum, since each hour's MW × 1 h is its MWh. Most wind energy: " + MONTHS[+best.key.slice(5) - 1] + " (" + (best.value / 1000).toFixed(1) + " GWh); least: " + MONTHS[+worst.key.slice(5) - 1] + " (" + (worst.value / 1000).toFixed(1) + " GWh)."); }
         }
@@ -488,15 +488,15 @@
           host.innerHTML = "";
           var sv = sortedDesc(P[col]), ranks = [1, 100, 500, 1000, 2000, 4380, 6000, 8000, 8760];
           // the text version follows the chart: sorted levels for the duration curve, each month's average in calendar order
-          var alt = sorted ? "<p>" + COLS[col].label + " of Prairie Town, MW: the level reached in at least this many hours of 2025.</p>" + htable(["Hours", "MW"], ranks.map(function (r) { return [int(r), int(sv[r - 1])]; }))
-                           : "<p>" + COLS[col].label + " of Prairie Town in calendar order: each month's average, MW.</p>" + htable(["Month", "MW"], resample(C, P[col], "month", "mean").map(function (x, i) { return [MONTHS[i], int(x.value)]; }));
+          var alt = sorted ? "<p>" + COLS[col].label + " of Meridian Town, MW: the level reached in at least this many hours of 2025.</p>" + htable(["Hours", "MW"], ranks.map(function (r) { return [int(r), int(sv[r - 1])]; }))
+                           : "<p>" + COLS[col].label + " of Meridian Town in calendar order: each month's average, MW.</p>" + htable(["Month", "MW"], resample(C, P[col], "month", "mean").map(function (x, i) { return [MONTHS[i], int(x.value)]; }));
           chart(host, { n: v.length, yMax: nice(size).max, yStep: nice(size).step, series: [{ values: v, color: COLS[col].color, area: col !== "demand" && sorted, width: sorted ? 2 : 0.6 }],
             alt: alt,
             ticks: sorted ? function (W) { return W < 480 ? [[0, "1", "start"], [4380, "4,380"], [8759, "8,760 h", "end"]] : [[0, "1", "start"], [2190, "2,190"], [4380, "4,380"], [6570, "6,570"], [8759, "8,760 h", "end"]]; } : ticksH,
             level: col === "demand" ? 0.9 * size : null, levelLabel: col === "demand" ? "90% of peak" : null,
-            title: (sorted ? "Hours sorted from highest to lowest" : "Calendar order") + " (MW)", label: COLS[col].label + " of Prairie Town, " + (sorted ? "as a duration curve." : "in calendar order.") });
+            title: (sorted ? "Hours sorted from highest to lowest" : "Calendar order") + " (MW)", label: COLS[col].label + " of Meridian Town, " + (sorted ? "as a duration curve." : "in calendar order.") });
           res.innerHTML = "";
-          if (col === "demand") { H("p", { class: "b2-big", text: h90 + " hours above 90% of the peak" }, res); H("p", { class: "k", text: h95 + " hours above 95%; peak " + size + " MW (Prairie Town, illustrative)." }, res); }
+          if (col === "demand") { H("p", { class: "b2-big", text: h90 + " hours above 90% of the peak" }, res); H("p", { class: "k", text: h95 + " hours above 95%; peak " + size + " MW (Meridian Town, illustrative)." }, res); }
           else { var cf = col === "wind" ? cfW : cfS; H("p", { class: "b2-big", text: "Capacity factor " + pct1(cf) }, res); H("p", { class: "k", text: "Energy ÷ (" + size + " MW × 8,760 h). Illustrative: the farm is sized to reach full output in SPP's best hour of 2025." }, res); }
         }
         sg.set(col); draw();

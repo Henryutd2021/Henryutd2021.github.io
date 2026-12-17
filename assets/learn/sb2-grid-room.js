@@ -1,5 +1,5 @@
 // sb2-grid-room.js — SB2, "Grid Room" (sandbox), on engine E2 (assets/learn/components/engine-e2.js,
-// LX.E2, in the bundle; data assets/learn/data/e2-plains-grid.json with SPP's 2025 shapes from town_year.json).
+// LX.E2, in the bundle; data assets/learn/data/e2-meridian-grid.json with SPP's 2025 shapes from town_year.json).
 //
 // The page: the brief (static), the bench (the period, a large load, the two links' limits, the reserve and the gas price;
 // Run the period; readouts; the plan link), the results (what the run says, the zone map hour by hour, prices conditional
@@ -58,7 +58,7 @@
   // the readouts beside the controls: [label, value, tone]
   function readouts(R, P) {
     var T = R.tot, ti = P.zix.T;
-    return [["Production cost", moneyK(T.prod), ""], ["Average price per MWh served, Prairie Town", price(R.avgPrice[ti]) + "/MWh", ""],
+    return [["Production cost", moneyK(T.prod), ""], ["Average price per MWh served, Meridian Town", price(R.avgPrice[ti]) + "/MWh", ""],
       ["Unserved", kilo(T.shed) + " MWh", T.shed > 0.5 ? "bad" : "good"], ["Town–Metro at its limit", R.sys.caps.TM === 0 ? "open (0 MW)" : kilo(T.cong.TM) + " h", ""]];
   }
   var page = { says: says, notes: notes, spread: spread, readouts: readouts, kilo: kilo, price: price, moneyK: moneyK,
@@ -75,7 +75,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E2 = LX.E2, U = E2.ui;
   LX.mount("sb2", function (live, data, root) {
-    var P = E2.prepare(data.e2_plains_grid, { y2025: data.town_year, targets: data.cf_targets }, LX.townProfile), S = E2.schema, stub = null;
+    var P = E2.prepare(data.e2_meridian_grid, { y2025: data.town_year, targets: data.cf_targets }, LX.townProfile), S = E2.schema, stub = null;
     var rh = document.getElementById("sb2-results"), fb = rh.querySelector(".lx-fallback"); if (fb) fb.hidden = true;
     var wrap = H("div", { class: "lx-sb e2-sb" }, live);
     var ctr = H("div", { class: "lx-sb-controls" }, wrap), side = H("div", { class: "lx-sb-side" }, wrap);
@@ -157,7 +157,7 @@
     LX.Boundary(H("div", { class: "lx-xcard" }, x), { title: "Where the engine's answer holds",
       holds: ["the three zones share 2025's weather and the loads follow SPP's 2025 shapes, scaled", "each link carries any flow up to its limit (a [[transport-model|transport model]])", "each day is committed alone, knowing its own load, wind and sun exactly", "the first day starts with any units already on, their earlier start-ups not counted", "units never fail and fuel is always there"],
       leaves: ["power-flow physics, losses and voltage (M1 and A17)", "ramp limits, and the next day when a day is committed", "forecast errors and outages: adequacy needs another tool (A5; C2's check)", "whether the reserve could reach a zone after a failure: it is one region-wide total", "prices from the mixed-integer program itself"],
-      source: "The Plains Grid is fictional; plant data illustrative; fuel prices EIA 2025; 2025 dollars." });
+      source: "The Meridian Grid is fictional; plant data illustrative; fuel prices EIA 2025; 2025 dollars." });
 
     // ---- the first run, once the bench is in view (the solver loads then: about 3.5 MB, once)
     var started = false;

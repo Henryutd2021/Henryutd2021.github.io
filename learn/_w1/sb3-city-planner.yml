@@ -1,4 +1,4 @@
-# Sidecar for SB3 (sb3-city-planner), M12 (m12-city-model) and C3 (c3-prairie-city-2040).
+# Sidecar for SB3 (sb3-city-planner), M12 (m12-city-model) and C3 (c3-meridian-city-2040).
 # Read by the course build step.
 id: sb3-city-planner
 lesson: SB3

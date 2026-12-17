@@ -1,12 +1,12 @@
 // test_sb4-pathway-explorer.js — Node tests for SB4, the Pathway Explorer (learn/sb4-pathway-explorer.qmd,
 // assets/learn/sb4-pathway-explorer.js), on engine E4 (its own tests, and the library's: test_e4-engine.js). What it checks:
-//   - the no-JS blocks: the people (prairieland.json), the bench's table (LX.ShareState.staticHTML of the defaults), the
+//   - the no-JS blocks: the people (meridia.json), the bench's table (LX.ShareState.staticHTML of the defaults), the
 //     results (E4.fallbackHTML of the library's default plan, with the library's date), the inputs (E4.inputsHTML)
 //   - every number the page states (the tie rule, the penalties, the near-tie sentence) against e4-pathways.json and the
 //     engine
 //   - the run's words (says), for every library entry and each of its shocks: true and never more than the run shows (the
 //     budget "binds" only when the cumulative CO2 is at the budget; "out of reach" only with an overshoot; imports above
-//     the cap only with an overshoot; Ridge Station's line as run); the full-year verdict is prairieland.json's rule
+//     the cap only with an overshoot; Ridge Station's line as run); the full-year verdict is meridia.json's rule
 //   - the library on the page: only the first view is drawn from it (when the plan on load is a library entry's, shock set
 //     aside), labelled "precomputed with this engine on <date>"; every run the reader starts solves live; the full-year
 //     checks stay precomputed
@@ -33,7 +33,7 @@ const QPATH = path.join(X.SITE, "learn/sb4-pathway-explorer.qmd");
   const LIB = JSON.parse(fs.readFileSync(L("data/e4-library.json"), "utf8")), def = SS.defaults(S);
   const e0 = PG.libEntry(LIB, SS, S, def);
   ok(e0 && e0.preset === "central" && e0.foresight === "perfect", "the default plan is a library entry (central, perfect foresight)");
-  ok(PL.nation.people === 20e6, "20 million people (prairieland.json)");
+  ok(PL.nation.people === 20e6, "20 million people (meridia.json)");
   const BLOCKS = { "sb4-bench": () => SS.staticHTML(S, def),
     "sb4-results": () => E4.fallbackHTML(e0.view, P, { date: LIB.date, label: "the default plan (" + cfg.presets.find(p => p.id === "central").label + ")" }), "sb4-inputs": () => E4.inputsHTML(P) };
   if (process.argv.includes("--write")) { const b = {}; Object.keys(BLOCKS).forEach(k => { b[k] = BLOCKS[k](); }); X.writeBlocks(QPATH, b); console.log("wrote the sb4 blocks"); }
@@ -54,7 +54,7 @@ const QPATH = path.join(X.SITE, "learn/sb4-pathway-explorer.qmd");
   ok(/\["wind", "solar", "gasCC", "gasCT", "firm"\]\.forEach\(t => \[0, 2, 4\]/.test(fs.readFileSync(path.join(X.SITE, "_tests/learn/test_e4-engine.js"), "utf8")), "the engine test's face check covers exactly those technologies and years (2030, 2040, 2050)");
   ok(/X\.face\(m, r, t, "min", solveSync, 0\.001\)/.test(fs.readFileSync(path.join(X.SITE, "_tests/learn/test_e4-engine.js"), "utf8")), "the engine test checks the face at $1,000 (0.001 $M) with 10 MW, as the page says");
   has("a plan that electrifies more looks cheaper here than it would be");
-  has("Prairieland is fictional; its numbers are illustrative.");
+  has("Meridia is fictional; its numbers are illustrative.");
   ok(PAGE.split(PL.about.line).length >= 3 && JS.indexOf("P.line") >= 0, "the fictional line in the brief, the bench's fallback and the live results");
 
   // ---------------- the run's words, for every library entry and its shocks
@@ -75,11 +75,11 @@ const QPATH = path.join(X.SITE, "learn/sb4-pathway-explorer.qmd");
       if (V.ridge.closeP === null) ok(/stays open/.test(rl), tag + ": Ridge Station open"); else if (/on its schedule/.test(rl)) ok(V.ridge.closeP === 2 && V.ridge.station[1] > 0, tag + ": on its schedule (end of 2037: gone in the 2040 model year)"); else ok(V.ridge.closeP < 2, tag + ": closes early");
       if (Xs) { const l = s[s.length - 1].text; ok(l.indexOf(Xs.label) >= 0 && l.indexOf("$" + PG.fix(Math.abs(Xs.dPV) / 1000, 1) + " billion " + (Xs.dPV >= 0 ? "more" : "less")) >= 0, tag + " " + Xs.key + ": the shock line as run"); }
     }
-    // the full-year verdict: prairieland.json's rule (all demand served, CO2 within 10%)
+    // the full-year verdict: meridia.json's rule (all demand served, CO2 within 10%)
     PG.fullRows(e.full, E4).forEach((row, i) => { const c = e.full[i], priced = c.fuelAt === "price", want = c.unservedMWh < 0.5 && (priced || Math.abs(c.gap) <= 0.1);
       ok(/^survives/.test(row[4]) === want && (want || /\(/.test(row[4])) && priced === /CO₂ not compared/.test(row[4]), tag + " " + c.year + " " + c.weather + ": verdict " + row[4]); });
   }
-  ok(/survives if it holds in both years: all demand served, CO2 within 10%/.test(PL.timeSlices.fullYearCheck.survives), "the page's verdict follows prairieland.json's survives rule");
+  ok(/survives if it holds in both years: all demand served, CO2 within 10%/.test(PL.timeSlices.fullYearCheck.survives), "the page's verdict follows meridia.json's survives rule");
 
   // ---------------- what "out of reach" proves: only the budget missed, no plan within the cap emits less; both missed,
   // the least combined overshoot (weighed as their penalties), never "emits less" (a cap of 10% and 2,600 Mt misses both)
@@ -100,7 +100,7 @@ const QPATH = path.join(X.SITE, "learn/sb4-pathway-explorer.qmd");
   // ---------------- the sweep's fixes: terms at first use, the slices' wording, the strait, batteries, the dated correction
   ["mmbtu", "primary-energy", "firm-capacity", "combined-cycle"].forEach(id => ok(PAGE.indexOf('data-term="' + id + '"') >= 0 && PAGE.indexOf('data-term="' + id + '"') < PAGE.indexOf('{#bench'), "the brief marks " + id + " before the bench"));
   ok(!/kept whole/.test(JS + PAGE) && /get their own average day and night, not their hourly sequence/.test(JS), "the extreme periods are averaged slices, never 'kept whole'");
-  ok(E4.straitText(P) === "all imported crude and 25% of LNG through the strait" && /E4\.straitText\(P\)/.test(JS), "the strait carries all imported crude and a quarter of LNG (prairieland.json), on the map and in the imports key");
+  ok(E4.straitText(P) === "all imported crude and 25% of LNG through the strait" && /E4\.straitText\(P\)/.test(JS), "the strait carries all imported crude and a quarter of LNG (meridia.json), on the map and in the imports key");
   ok(/storage, not a source/.test(JS) && /batteries store, so they are not a source/.test(JS), "batteries are storage, not a source, in the map's and the mix chart's keys");
   { const sec = LIB.plans.find(x => x.preset === "secure" && x.foresight === "perfect"); has("Corrected 8 Nov 2026: the import cap's base now leaves out what batteries and links lose, so electricity lost there no longer helps meet it. Security first: " + E4.bn(sec.view.pv.total) + ", was $520.4 billion.");
     ok(E4.bn(sec.view.pv.total) === "$438.2 billion", "the 8 Nov correction's number is the library's (" + E4.bn(sec.view.pv.total) + ")"); }
@@ -136,7 +136,7 @@ const QPATH = path.join(X.SITE, "learn/sb4-pathway-explorer.qmd");
 
   // ---------------- the page frame
   ["brief", "bench", "results", "explain", "sources"].forEach(id => ok(new RegExp("::: \\{#" + id + " \\.lx-sec\\}").test(PAGE), "section #" + id));
-  ok(/data-learn="sb4" data-src="\.\.\/assets\/learn\/data\/prairieland\.json \.\.\/assets\/learn\/data\/e4-pathways\.json \.\.\/assets\/learn\/data\/e4-library\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the nation, the engine's settings, the library, the course map");
+  ok(/data-learn="sb4" data-src="\.\.\/assets\/learn\/data\/meridia\.json \.\.\/assets\/learn\/data\/e4-pathways\.json \.\.\/assets\/learn\/data\/e4-library\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the nation, the engine's settings, the library, the course map");
   ok(/sb4-pathway-explorer\.js/.test(PAGE) && /learn\.js/.test(PAGE), "scripts");
   const BUNDLE = fs.readFileSync(L("learn.js"), "utf8");
   ok(BUNDLE.indexOf("window.LX.E4 = E4") >= 0, "engine E4 is in the bundle (the build step's component order)");

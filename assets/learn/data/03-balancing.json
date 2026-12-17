@@ -1,11 +1,11 @@
 {
  "meta": {
-  "title": "Lesson 3: the Plains Grid frequency model (illustrative) and the Winter Storm Uri timeline (real)",
-  "note": "The Plains Grid and every model parameter below are illustrative, chosen so that the trace shows the textbook stages at sizes a reader can follow. The Uri timeline and the reference numbers are real, from the primary sources listed with each item.",
+  "title": "Lesson 3: the Meridian Grid frequency model (illustrative) and the Winter Storm Uri timeline (real)",
+  "note": "The Meridian Grid and every model parameter below are illustrative, chosen so that the trace shows the textbook stages at sizes a reader can follow. The Uri timeline and the reference numbers are real, from the primary sources listed with each item.",
   "checked": "2026-11-02"
  },
  "grid": {
-  "about": "One aggregate frequency for the whole Plains Grid (no network, no voltage). Prairie Town's combined-cycle plant (lesson 0) trips while making tripMW. Swing equation with load relief, governor droop with a first-order lag (upward output capped by the reserve), AGC as integral control on the frequency error (also within the reserve), one block of under-frequency load shedding, and an optional battery with fast droop. Integrated with 10 ms steps.",
+  "about": "One aggregate frequency for the whole Meridian Grid (no network, no voltage). Meridian Town's combined-cycle plant (lesson 0) trips while making tripMW. Swing equation with load relief, governor droop with a first-order lag (upward output capped by the reserve), AGC as integral control on the frequency error (also within the reserve), one block of under-frequency load shedding, and an optional battery with fast droop. Integrated with 10 ms steps.",
   "f0": 60,
   "loadMW": 4000,
   "tripMW": 100,

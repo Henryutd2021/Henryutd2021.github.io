@@ -141,7 +141,7 @@ const RUN_DATE = "6 November 2026";
   const NB = fs.readFileSync(path.join(X.SITE, "learn/notebooks/m12-city-model.ipynb"), "utf8");
   ok(NB.indexOf('MY = dict(DEFAULT, hp=70, ret=40, dh=30, dhp=100, sto=800, ev=60, evm=\\"managed\\", pv=100, bat=20)') >= 0 && /REF\[\\"my\\"\]/.test(NB) && /city_planner_link/.test(NB), "the notebook's plan is the one in precomputed.m12.ref.my, checked against it; it prints the City Planner link");
   ok(/weight against constraints/.test(NB) && /Now remove the day itself/.test(NB), "practice 1 separates a day's weight from its constraints");
-  ok(/prairie-city\.json" download/.test(PAGE) && /e3-city-hub\.json" download/.test(PAGE), "both data files offered with the notebook");
+  ok(/meridian-city\.json" download/.test(PAGE) && /e3-city-hub\.json" download/.test(PAGE), "both data files offered with the notebook");
   ok(PAGE.indexOf("<td>Each district's busiest hour</td><td class=\"n\">$" + cfg.tie.peak + " a year per MW</td>") >= 0 && PAGE.indexOf("together</td><td class=\"n\">$" + cfg.tie.cityPeak + " per MW</td>") >= 0 &&
     T.indexOf("$" + cfg.tie.wear + " per MWh") >= 0 && T.indexOf("$" + cfg.tie.storeWear.toFixed(2) + " per MWh") >= 0 && T.indexOf("$" + cfg.tie.ev.toFixed(2) + " per MWh") >= 0, "the tie costs as a table, from the data");
   has("under $30 a year, in the engine's test");

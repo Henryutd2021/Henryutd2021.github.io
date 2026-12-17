@@ -9,7 +9,7 @@
 //                                           9.142 MMBtu per MWh) and fuel.gas ($3.85 per MMBtu, EIA, 2025)
 //   assets/learn/data/13-capstone.json      fuel.co2PerMMBtu (EIA: 52.91 kg CO2 per MMBtu) and techs.battery.rte (85%,
 //                                           NREL 2025)
-//   assets/learn/data/town.json             fleet.wind.mw (Prairie Town's 150 MW wind farm, illustrative)
+//   assets/learn/data/town.json             fleet.wind.mw (Meridian Town's 150 MW wind farm, illustrative)
 //   assets/learn/data/cf_targets.json       targets.wind.cf (EIA: U.S. wind 33.8% in 2025)
 //   assets/learn/data/k02-rates-efficiencies.json   the one new constant: 3,412 Btu per kWh (EIA FAQ, checked 3 Nov 2026), and
 //                                           the cited 82% U.S. battery benchmark (EIA, 2019 data) behind the battery note
@@ -287,7 +287,7 @@
 
     // ---- step 5: capacity factor is a ratio
     steps.push({
-      text: "A [[capacity-factor|capacity factor]] is energy made ÷ the most possible over the same period. In a year, Prairie Town's " + num(s.windMW) + " MW wind farm could make " + num(s.windMax) + " MWh: at U.S. wind's " + pct(s.windCF) + " in 2025, how many MWh?",
+      text: "A [[capacity-factor|capacity factor]] is energy made ÷ the most possible over the same period. In a year, Meridian Town's " + num(s.windMW) + " MW wind farm could make " + num(s.windMax) + " MWh: at U.S. wind's " + pct(s.windCF) + " in 2025, how many MWh?",
       build: function (act, api) {
         var rows = H("div", { class: "k2-cf" }, act);
         var r1 = H("div", { class: "k2-effrow" }, rows); H("span", { class: "k2-effnm", text: "Most possible" }, r1);

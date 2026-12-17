@@ -1,7 +1,7 @@
 {
  "meta": {
-  "title": "F6: from plant to plug, and a storm on Prairie Town's east side",
-  "note": "Prairie Town, its plant, its east-side substation, feeders, homes, the 5-ohm line and the repair hours are illustrative. The voltage classes, U.S. losses and reliability numbers are real, from the primary sources listed with each item (checked in the documents themselves on 3 November 2026).",
+  "title": "F6: from plant to plug, and a storm on Meridian Town's east side",
+  "note": "Meridian Town, its plant, its east-side substation, feeders, homes, the 5-ohm line and the repair hours are illustrative. The voltage classes, U.S. losses and reliability numbers are real, from the primary sources listed with each item (checked in the documents themselves on 3 November 2026).",
   "checked": "2026-11-03"
  },
  "sources": {
@@ -21,7 +21,7 @@
   "service": { "text": "240/120 V", "src": "pnnl", "page": 38, "quote": "Residential customers are typically provided with 240/120 V service from a local distribution feeder." }
  },
  "town": {
-  "about": "Illustrative values for Prairie Town, each inside the sourced U.S. range of its stop.",
+  "about": "Illustrative values for Meridian Town, each inside the sourced U.S. range of its stop.",
   "genKV": 18, "txKV": 345, "distKV": 12.47, "serviceV": 240, "socketV": 120, "plant": "the gas combined-cycle plant"
  },
  "stops": [
@@ -41,8 +41,8 @@
   "real_quote": "EIA estimates that annual electricity transmission and distribution (T&D) losses averaged about 5% of the electricity transmitted and distributed in the United States in 2018 through 2022."
  },
  "net": {
-  "about": "Illustrative: Prairie Town's east-side substation on a high-voltage loop, with two radial feeders and 30 homes. Protection is assumed coordinated, so the closest device upstream of a fault (a fuse, a recloser or a breaker) opens first. The loop is checked for connection only: its remaining lines are assumed able to carry the load (no loading or operating limits are checked), and the rest of the Plains Grid and the plant are assumed to have enough power (balancing is lesson 3).",
-  "sources": [ { "id": "G", "name": "Prairie Town's gas plant" }, { "id": "N", "name": "Rest of the Plains Grid" } ],
+  "about": "Illustrative: Meridian Town's east-side substation on a high-voltage loop, with two radial feeders and 30 homes. Protection is assumed coordinated, so the closest device upstream of a fault (a fuse, a recloser or a breaker) opens first. The loop is checked for connection only: its remaining lines are assumed able to carry the load (no loading or operating limits are checked), and the rest of the Meridian Grid and the plant are assumed to have enough power (balancing is lesson 3).",
+  "sources": [ { "id": "G", "name": "Meridian Town's gas plant" }, { "id": "N", "name": "Rest of the Meridian Grid" } ],
   "lines": [
    { "id": "GS", "name": "The plant–substation line", "short": "Plant–substation line", "from": "G", "to": "S" },
    { "id": "NS", "name": "The grid–substation line", "short": "Grid–substation line", "from": "N", "to": "S" },

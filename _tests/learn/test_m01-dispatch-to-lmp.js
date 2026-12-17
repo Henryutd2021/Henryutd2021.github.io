@@ -163,7 +163,7 @@ const has = (s, msg) => ok(PAGE.indexOf(s) >= 0, "page states " + JSON.stringify
   const mR = M.build(D, oA); mR.constraints.find(c => c.name === "ramp_14").ub += 1;
   ok(near(A.r.objective - core.solveWith(highs, mR).objective, 40), "part A: 1 MW more ramp at 14:00 saves $40");
   ok(M.noonText(D, B.day).indexOf("At noon the town pays $80 per MWh, yet no plant offers that.") === 0, "step 9 at 110 MW: " + M.noonText(D, B.day));
-  ok(M.noonText(D, B140.day) === "At 140 MW the line has room at noon: the town pays $40, the gas combined-cycle plant's offer. Lower the limit in step 8 until the line fills, or tap Prairie Town.", "step 9 at 140 MW: " + M.noonText(D, B140.day));
+  ok(M.noonText(D, B140.day) === "At 140 MW the line has room at noon: the town pays $40, the gas combined-cycle plant's offer. Lower the limit in step 8 until the line fills, or tap Meridian Town.", "step 9 at 140 MW: " + M.noonText(D, B140.day));
   ok(M.noonText(D, B200.day).indexOf("At 200 MW the line has room at noon: the town pays $40, the gas combined-cycle plant's offer") === 0, "step 9 at 200 MW");
 
   // ---------------- the notebook's practice tasks, solved with the page's model

@@ -4,7 +4,7 @@
 // Everything is simulated in the browser: no repository is created and nothing is fetched. Commands are shown
 // as text, and a small state machine plays what each one does to the working folder, the staging area and the history.
 //
-// The project is a tiny model of Prairie Town's day (3 September 2025, cut and scaled exactly as in lesson 0 and K7, from
+// The project is a tiny model of Meridian Town's day (3 September 2025, cut and scaled exactly as in lesson 0 and K7, from
 // town.json and town_year.json): gas MW each hour = demand − wind − solar − the 100 MW plant that runs flat all day; the
 // day's gas is 1,965 MWh and at $40/MWh it costs $78,600 (K7's numbers). run(files) reads the project's own files (the
 // CSV, params.yml and the gas_mw line of model.py, parsed by a tiny expression evaluator) and returns the result and the
@@ -77,7 +77,7 @@
   var CHECK3 = ["from model import day, gas_mwh, p", 'supply = 24 * p["flat_mw"] + day.wind_mw.sum() + day.solar_mw.sum() + gas_mwh',
                 'assert day.demand_mw.sum() == supply, "energy balance is off"', 'print("balance OK")'].join("\n");
   function readme(R, v) {
-    var L = ["# Prairie Town's gas day", "Run: python model.py, then python check.py", "Data: data/town_day.csv, the town's 3 September 2025",
+    var L = ["# Meridian Town's gas day", "Run: python model.py, then python check.py", "Data: data/town_day.csv, the town's 3 September 2025",
              "Expected: " + R.gasMWh + " MWh of gas, " + usd(R.cost) + " a day"];
     if (v >= 2) L.splice(2, 0, "Chart: python plot.py (writes gas_day.png)");
     if (v >= 3) L.splice(1, 0, "Install: pip install -r requirements.txt");
@@ -346,7 +346,7 @@
 
   // ---------------------------------------------------------------- the story: the project's history, step by step
   var MSG = {
-    c1: "Add Prairie Town's day and the gas model", c2: "Add a README: how to run, expected numbers",
+    c1: "Add Meridian Town's day and the gas model", c2: "Add a README: how to run, expected numbers",
     c3: "Read the gas cost and flat output from params.yml", c4: "Tidy the model: net demand in one line",
     c5: "Add a chart of the gas hours", c6: "README: how to make the chart",
     c8: "Pin versions, ignore secrets and raw data, add the notebook"
@@ -624,7 +624,7 @@
       why: "The commit comes last, on the new branch. Staging before or after creating the branch both work: staged changes move with you." },
     { q: "Look at an older version of the project, then come back to main. You do not know its id yet.", a: ["git log --oneline", "git switch --detach 1a2b3c4", "git switch main"], also: [],
       why: "git log finds the id, --detach visits that commit, and git switch main brings you back to the branch." },
-    { q: "Rerun a shared project on a new laptop.", a: ["git clone ../prairie-day && cd prairie-day", "pip install -r requirements.txt", "jupyter nbconvert --to notebook --execute day.ipynb"], also: [],
+    { q: "Rerun a shared project on a new laptop.", a: ["git clone ../meridian-day && cd meridian-day", "pip install -r requirements.txt", "jupyter nbconvert --to notebook --execute day.ipynb"], also: [],
       why: "The clone brings requirements.txt, the install needs it, and the notebook needs the installed packages." },
     { q: "Undo a bad commit that others already have. You do not know its id yet.", a: ["git log --oneline", "git diff 1a2b3c4 5d6e7f8", "git revert 5d6e7f8"], also: [[0, 2, 1]],
       why: "git log finds the ids, which both other commands need. Checking the diff before the revert is the usual order; after it also works." }];
@@ -1073,7 +1073,7 @@
           return cloned ? "A fresh copy, nothing installed or run yet." : "Your project, committed and ready to share.";
         } });
         H("p", { class: "k8-prog", html: "<b>pip</b> installs Python packages, ready-made code libraries, from the list in requirements.txt; a pin such as pandas==2.2.3 asks for one exact version. <b>nbconvert</b> runs a notebook without a browser." }, act);
-        var CMD = ["git clone ../prairie-day fresh-copy && cd fresh-copy", "pip install -r requirements.txt", "jupyter nbconvert --to notebook --execute day.ipynb"];
+        var CMD = ["git clone ../meridian-day fresh-copy && cd fresh-copy", "pip install -r requirements.txt", "jupyter nbconvert --to notebook --execute day.ipynb"];
         g.draw(F);
         var bs = CMD.map(function (c, i) {
           var b = g.button(c, function () {

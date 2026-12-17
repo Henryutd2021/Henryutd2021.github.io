@@ -172,7 +172,7 @@ Nuclear dips in spring and fall, the seasons when many reactors stop to refuel.
 
 - **Availability is not capacity factor.** A solar farm can be ready all night and still make nothing.
 - **Curtailment lowers it.** A wind farm turned down by the grid makes less than its weather allowed ([lesson 0](00-grid-operator.qmd)).
-- **Sites differ.** The U.S. averages hide windy plains and sunny deserts; Prairie Town's shapes come from one region.
+- **Sites differ.** The U.S. averages hide windy plains and sunny deserts; Meridian Town's shapes come from one region.
 
 [Lesson 7](07-cost.qmd) uses capacity factor to spread a plant's building cost over the MWh it makes.
 

@@ -116,7 +116,7 @@ ok(/Citizens Utility Ratepayer Board \(CURB\)/.test(D.rateCase.filter(c => c.id 
 { const retail = D.chain.tracks[1].text, fed = D.chain.tracks[0].text;
   ok(/investor-owned utilities but not most electric cooperatives or city-run utilities/.test(retail) && D.chain.tracks[1].src.indexOf("kcc-role") >= 0 && /does not regulate most electric cooperatives or municipalities/.test(TXT("kcc-role")), "the retail track states the KCC's jurisdiction as the KCC does (not every Kansas utility)");
   ok(/\[\[ferc\|FERC\]\]/.test(fed) && /\[\[rto\|RTO\]\]/.test(fed) && /its tariff, its service rules and prices/.test(fed) && /data-term="ferc"/.test(M.chainHTML(D)), "FERC, RTO and the filed tariff explained at first use, in the reveal and the no-JS block");
-  ok(/investor-owned/.test(D.project) && /\[\[investor-owned-utility\|/.test(M.STEPS[2]) && /investor-owned utility \(fictional\)/.test(M.STEPS[4]), "Prairie Town's utility is investor-owned from the outset");
+  ok(/investor-owned/.test(D.project) && /\[\[investor-owned-utility\|/.test(M.STEPS[2]) && /investor-owned utility \(fictional\)/.test(M.STEPS[4]), "Meridian Town's utility is investor-owned from the outset");
   ok(/\[\[settlement\|settlement\]\], a joint proposal/.test(M.STEPS[3]) && /id: settlement\b/.test(SIDE), "a settlement is explained where it first appears, and defined in the sidecar");
   ok(/Southwest Power Pool \(SPP\)/.test(D.cards[0].text) && /North American Electric Reliability Corporation \(NERC\)/.test(D.cards.filter(c => c.id === "nerc")[0].why), "SPP and NERC are spelled out");
   ok(/Guess the order/.test(M.STEPS[1]) && /dates come with the answer/.test(M.STEPS[1]) && /Tap the one you think came first/.test(JS) && !/Tap the milestone that came first/.test(JS), "the ordering task is framed as a guess, answered with the dates");
@@ -135,7 +135,7 @@ ok(!/\bRM(19|2[0-9])-|\bER2[3-9]-|\bEL2[3-9]-/.test(ALL), "no docket number late
 const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&")).concat(Object.values(SRC).map(s => s.url).filter(Boolean));
 ok(hrefs.every(h => S.linkOK(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h)), "links on the allow-list (" + hrefs.filter(h => !(S.linkOK(h) || /^[0-9a-z-]+\.html/.test(h) || /^#/.test(h))).join(", ") + ")");
 ["A3", "A4", "A12", "F9", "A6"].forEach(c => ok(new RegExp('\\["' + c + '",').test(JS), c + " is named through LX.lessonRefHTML"));
-ok(/fictional/.test(D.project) && /fictional/.test(PAGE), "Prairie Town's utility is labelled fictional");
+ok(/fictional/.test(D.project) && /fictional/.test(PAGE), "Meridian Town's utility is labelled fictional");
 
 // ---------------- text budget
 ok(M.STEPS.length === 6, "six step cards");

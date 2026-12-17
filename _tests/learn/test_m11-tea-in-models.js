@@ -3,7 +3,7 @@
 //     read from lesson 13's data and 57 kWh per kg from A16's (cross-page numbers), the credit's tiers as the IRS states
 //     them for 2025 (each with the wage rules' x5), its dates, the counting rules and their dates
 //   - finance from first principles: CRF and the annuity factor against the sum of discounted years; the periods' weights
-//   - the year: Prairie Town's prices as lesson 9's merit order, its 2025 average CO2 rate recomputed hour by hour, the 36
+//   - the year: Meridian Town's prices as lesson 9's merit order, its 2025 average CO2 rate recomputed hour by hour, the 36
 //     representative days (three per month by daily wind, each the medoid of its third) recomputed independently
 //   - the LP: every default plan optimal; every hour's rules hold in the solved plan; the tier's cap holds; the reported
 //     annual equivalent equals minus the LP objective (hair costs and constants accounted for); NPV = annual x AF; the
@@ -87,7 +87,7 @@ const fm = M.fm, r1 = v => Math.round(v * 10) / 10, r3 = v => Math.round(v * 100
   };
 
   if (process.argv.includes("--write")) {
-    const ref = { about: "Reference results, solved with the lesson's model in HiGHS. Defaults: $" + D.hydrogen.price.def + " per kg, $" + D.charge.def + " per MWh charge, DOE's middle installed cost, lesson 13's rate and life, Prairie Town's grid rate, hourly matching, construction in 2027 with the wage rules met. Money in real 2025 dollars; NPV over the life, annual = NPV / annuity factor; kg a year in the credit years." };
+    const ref = { about: "Reference results, solved with the lesson's model in HiGHS. Defaults: $" + D.hydrogen.price.def + " per kg, $" + D.charge.def + " per MWh charge, DOE's middle installed cost, lesson 13's rate and life, Meridian Town's grid rate, hourly matching, construction in 2027 with the wage rules met. Money in real 2025 dollars; NPV over the life, annual = NPV / annuity factor; kg a year in the credit years." };
     ref.days = Y.days.map(d => ({ date: d.date, weight: d.weight }));
     ref.repCF = r3(Y.days.reduce((s, d) => s + d.weight * M.sum(d.w), 0) / (365 * 24 * D.plant.windMW));
     ref.townRate = r3(Y.rate); ref.ccRate = Y.ccRate;
@@ -160,7 +160,7 @@ const fm = M.fm, r1 = v => Math.round(v * 10) / 10, r3 = v => Math.round(v * 100
       const cc = Math.min(Math.max(g, 0), f.cc.mw), pk = Math.min(Math.max(g - f.cc.mw, 0), f.peaker.mw); co2 += 0.37 * cc + 0.55 * pk; use += d;
       if (Y.p[i] !== (g <= 0 ? 0 : g <= 150 ? 40 : 100)) z++;
     }
-    ok(z === 0 && near(Y.rate, co2 / use, 1e-12), "Prairie Town's price and its 2025 average CO2 rate recomputed hour by hour (" + (co2 / use).toFixed(4) + " t/MWh)");
+    ok(z === 0 && near(Y.rate, co2 / use, 1e-12), "Meridian Town's price and its 2025 average CO2 rate recomputed hour by hour (" + (co2 / use).toFixed(4) + " t/MWh)");
     ok(near(Y.cf, 0.338, 1e-4), "the plant's wind averages EIA's 33.8% over 2025");
     ok(Y.days.length === 36 && M.sum(Y.days.map(d => d.weight)) === 365, "36 days, weights add to 365");
     const MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; let k0 = 0, bad = 0;
@@ -297,7 +297,7 @@ const fm = M.fm, r1 = v => Math.round(v * 10) / 10, r3 = v => Math.round(v * 100
   onPage("within $" + REF.fullYear.maxNpvGapM + "M", "the full-year check's NPV gap"); onPage("within " + REF.fullYear.maxKgGapPct + "%", "the full-year check's hydrogen gap");
   onPage(fm.mw(d.sized.S), "the model's size without a credit"); onPage(fm.mw(d.t1.S), "the top tier's size");
   onPage("$" + Math.round(d.capexKW).toLocaleString("en-US") + " per kW", "the installed cost in 2025 dollars");
-  onPage(REF.townRate.toFixed(3), "Prairie Town's grid rate");
+  onPage(REF.townRate.toFixed(3), "Meridian Town's grid rate");
   onPage("here, " + (5 - REF.defaults.solved) + " of 5 skipped", "LPs the bound skips at the defaults"); onPage("About " + (Math.round(REF.size.cols / 100) * 100).toLocaleString("en-US") + " columns and " + (Math.round(REF.size.rows / 100) * 100).toLocaleString("en-US") + " rows", "the LP's size");
   onPage("$" + d.wear.toFixed(2), "stack wear per MWh");
   onPage("\\text{(each hour, across the grid)}", "the across-the-grid hours in the algebra"); onPage("**Two connections.**", "the two connections");

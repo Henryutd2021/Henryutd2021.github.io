@@ -77,7 +77,7 @@ const QPATH = path.join(SITE, "learn/c0-behind-one-meter.qmd");
   // and no other numbers: every figure in the exemplars' text is one of the above (or the plan's 6 kW)
   const figs = (EXT.match(/−?\$\d[\d,.]*\d|\d[\d,.]* ?(t|hours|years|% real|%|¢|kW)\b/g) || []).map(x => x.trim());
   ok(figs.every(x => x === "6 kW" || Object.keys(NUMS).some(k => k.indexOf(x) >= 0)), "the exemplars hold no other figures: " + figs.filter(x => x !== "6 kW" && !Object.keys(NUMS).some(k => k.indexOf(x) >= 0)).join(", "));
-  ok(E0.heading(D0) === "The Prairie Town home: 6 kW of rooftop solar" && /6 kW of rooftop solar/.test(C.exemplars.lede), "the exemplars are about the default plan");
+  ok(E0.heading(D0) === "The Meridian Town home: 6 kW of rooftop solar" && /6 kW of rooftop solar/.test(C.exemplars.lede), "the exemplars are about the default plan");
 
   // ---------------- the sensitivity the note carries and the note's checks
   const sl = C0.sensLine(D0, sens, E0);

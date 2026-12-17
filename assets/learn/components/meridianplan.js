@@ -1,12 +1,12 @@
-/* plainsplan.js — LX.plainsPlan: the Plains Grid's planning linear program (a year on four representative days: new wind,
+/* meridianplan.js — LX.meridianPlan: the Meridian Grid's planning linear program (a year on four representative days: new wind,
    solar and a 4-hour battery against the existing gas fleet), with the carbon and policy options that edit it.
    Shared by Modeler lesson M6 (whose page script is assets/learn/m06-carbon-in-models.js) and Analyst lesson A12
    (policy instruments), which runs the same LP. Pure: no DOM; the page passes in its data
-   and solves the models with LX.solver. Node: require("assets/learn/components/plainsplan.js"); tests:
+   and solves the models with LX.solver. Node: require("assets/learn/components/meridianplan.js"); tests:
    _tests/learn/test_m06-carbon-in-models.js, test_a12-policy-instruments.js (each number proved the same on every best
-   plan by _tests/learn/plains_face.js), test_components_w4_int.js (the shared component in the bundle).
+   plan by _tests/learn/meridian_face.js), test_components_w4_int.js (the shared component in the bundle).
 
-   Data: assets/learn/data/a10-emissions-questions.json (the Plains Grid's existing fleet: a 4,000 MW peak, 3,000 MW of
+   Data: assets/learn/data/a10-emissions-questions.json (the Meridian Grid's existing fleet: a 4,000 MW peak, 3,000 MW of
    wind, 600 MW of solar, 2,000 MW of gas combined-cycle plants and 2,300 MW of gas peakers, with EIA's 2025 heat rates,
    gas price and CO2 coefficient), assets/learn/data/m06-carbon-in-models.json (what may be built and at what cost, in
    2025 dollars; the four representative days and their weights; the tie rule; the reference block written by the test),
@@ -44,7 +44,7 @@
    of the overnight capital cost. Existing plants' fixed costs are sunk and left out.
    Ties (stated in advance, data "tie"): the pages solve the LP as written, with no tie-breaking costs, and report only
    numbers that are the same for every best plan: the tests minimize and maximize each over the LP's optimal face
-   (_tests/learn/plains_face.js). Which plant is curtailed in a spilled hour, and how a battery cycles surplus it cannot
+   (_tests/learn/meridian_face.js). Which plant is curtailed in a spilled hour, and how a battery cycles surplus it cannot
    use, can differ between best plans, so the pages show no such split. build(Y, {tie: true}) adds the hair costs in
    "tie" (kept for the notebook's practice task on ties); no page uses it.
 */
@@ -232,5 +232,5 @@
   var model = { HOURS: HOURS, crf: crf, startIndex: startIndex, offsetOf: offsetOf, gas: gas, profiles: profiles, dayOf: dayOf, calendar: calendar,
     medoids: medoids, prepare: prepare, build: build, faceModel: faceModel, read: read, sum: sum, fm: fm };
   if (typeof module !== "undefined" && module.exports) module.exports = model;
-  if (typeof window !== "undefined" && window.LX) window.LX.plainsPlan = model;
+  if (typeof window !== "undefined" && window.LX) window.LX.meridianPlan = model;
 })();

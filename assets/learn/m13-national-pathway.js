@@ -1,6 +1,6 @@
 // m13-national-pathway.js — M13, "Build a nation's pathway: a multi-region, multi-decade model" (Modeler, model-lab in
 // the cards form), on engine E4 (assets/learn/components/engine-e4.js, LX.E4, in the bundle; the
-// Pathway Explorer SB4 and capstone C4 run the same model). Data: prairieland.json, e4-pathways.json, e4-library.json.
+// Pathway Explorer SB4 and capstone C4 run the same model). Data: meridia.json, e4-pathways.json, e4-library.json.
 //
 // Steps: predict whether the budget of a straight-line decline to zero is in reach; vintages and residual value; the twelve slices and their
 // chronology; the model in four parts; solve the central pathway; the budget's dual as a carbon value and a budget sweep;
@@ -9,7 +9,7 @@
 // Then the explain layer (the equation card,
 // the flowchart of a run, a comparison table) built from the reader's runs.
 // Every number comes from E4 or its library; _tests/learn/test_m13-national-pathway.js checks the words against them.
-// Prairieland is fictional; its numbers are illustrative.
+// Meridia is fictional; its numbers are illustrative.
 (function () {
   "use strict";
   // ---------------------------------------------------------------- pure (Node: the test reads it)
@@ -95,7 +95,7 @@
   // ---------------------------------------------------------------- view
   var LX = window.LX, H = LX.H, E4 = LX.E4, U = E4.ui;
   LX.mount("m13", function (live, data, root) {
-    var P = E4.prepare(data.prairieland, data.e4_pathways), S = E4.schema(P), DEF = E4.defaults(S), LIB = data.e4_library, rate = DEF.dr / 100;
+    var P = E4.prepare(data.meridia, data.e4_pathways), S = E4.schema(P), DEF = E4.defaults(S), LIB = data.e4_library, rate = DEF.dr / 100;
     var PRE = function (id) { return E4.withPreset(DEF, E4.presetsOf(P).filter(function (p) { return p.id === id; })[0]); };
     var DEEP = PRE("deep"), B = P.PL.carbon.budget, LINE = B.presets.filter(function (x) { return x.key === "line2050"; })[0];
     var lib = function (preset, fs) { for (var i = 0; i < LIB.plans.length; i++) if (LIB.plans[i].preset === preset && (!fs || LIB.plans[i].foresight === fs)) return LIB.plans[i]; return null; };
@@ -112,7 +112,7 @@
     var live1 = function (st, ctx) { return E4.solve(st, P, { signal: ctx.signal, attempt: ctx.attempt, solver: solver() }); };
     var steps = [
       // 1 the scene and a prediction
-      { text: "Prairieland: five regions; oil and [[lng|liquefied natural gas (LNG)]] arrive through one strait. A [[carbon-budget|cumulative budget]] of " + kilo(LINE.mt) + " Mt equals a straight-line decline from 2025's CO₂ to zero in 2050. Predict: can any pathway meet it?",
+      { text: "Meridia: five regions; oil and [[lng|liquefied natural gas (LNG)]] arrive through one strait. A [[carbon-budget|cumulative budget]] of " + kilo(LINE.mt) + " Mt equals a straight-line decline from 2025's CO₂ to zero in 2050. Predict: can any pathway meet it?",
         build: function (act, api) {
           var c = H("div", { class: "lx-xcard m13-map" }, act); U.Map(c, P, { p: 0 }).set(lib("central", "perfect").view, 0);
           LX.Predict(act, { id: "m13-reach", q: "With the most electrification the data allows…", options: [{ value: "easy", label: "yes, cheaply: power is easy to clean" }, { value: "dear", label: "yes, but only at a high carbon value" }, { value: "no", label: "no: some fuel use is out of the model's reach" }],

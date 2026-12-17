@@ -6,14 +6,14 @@
 //   no string in the file reads as an instruction to the course's maintainers: no test or script paths, no "--write",
 //   no "node <file>.js", no "never this block", no "do not edit by hand", no "written by the test"
 // Also: the data files of A3, A5, A8, A9 and A12, read by their pages but not offered, carry no maintenance wording either.
-// Not covered here: the shared data of Prairie City and of engine E3, whose `about` blocks are written by their own data
-// builders. Prairieland's data and engine E4's files are covered.
+// Not covered here: the shared data of Meridian City and of engine E3, whose `about` blocks are written by their own data
+// builders. Meridia's data and engine E4's files are covered.
 // Run from the site folder: node _tests/learn/test_learn_downloads.js
 "use strict";
 const fs = require("fs"), path = require("path");
 const SITE = path.resolve(__dirname, "..", "..");
 const LEARN = path.join(SITE, "learn"), DATA = path.join(SITE, "assets/learn/data");
-const NOT_COVERED = /^(e3-|prairie-city)/;
+const NOT_COVERED = /^(e3-|meridian-city)/;
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
 

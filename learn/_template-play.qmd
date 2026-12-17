@@ -30,7 +30,7 @@ body-classes: "page-learn page-lesson lx-form-play"
 <p class="lx-hint">With JavaScript on, you play this yourself.</p>
 </div>
 </div>
-<p class="lx-datanote"><span>Where the numbers come from, with a date. Prairie Town, its plants and its prices are illustrative.</span></p>
+<p class="lx-datanote"><span>Where the numbers come from, with a date. Meridian Town, its plants and its prices are illustrative.</span></p>
 ```
 :::
 

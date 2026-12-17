@@ -1,5 +1,5 @@
 // test_components_w4_int.js — Node tests for four shared lesson components and two shared fixes:
-//   - four components first written for one lesson whose script a second page loaded (see the README): adequacy.js (LX.A5: A5, A9), gp.js (LX.M9: M9, CF8), plainsplan.js (LX.plainsPlan: M6, A12) and
+//   - four components first written for one lesson whose script a second page loaded (see the README): adequacy.js (LX.A5: A5, A9), gp.js (LX.M9: M9, CF8), meridianplan.js (LX.meridianPlan: M6, A12) and
 //     scenario.js (LX.m08: M8, CF3). Each is in the bundle and names itself; each sets its LX name on a page and exports
 //     the same object in Node; each lesson script re-exports the very same functions plus only its own page parts; no
 //     page (live or draft) loads another lesson's script for them; a few numbers agree between the component and the
@@ -26,7 +26,7 @@ const PROMO = [
     keys: ["sources", "simulate", "evaluate", "efc", "accredit", "study", "blocks", "mix", "fm"] },
   { file: "gp", lx: "M9", lesson: "m09-surrogates-uq", own: ["facts", "reference", "staticFallback"], users: ["m09-surrogates-uq", "_drafts/cf8-power-curves-from-scarce-data"], from: "m09-surrogates-uq.js",
     keys: ["fit", "predict", "covariance", "search", "fitStored", "pinball", "scores", "invPhi", "ZL", "maker", "field"] },
-  { file: "plainsplan", lx: "plainsPlan", lesson: "m06-carbon-in-models", own: [], users: ["m06-carbon-in-models", "a12-policy-instruments"], from: "m06-carbon-in-models.js",
+  { file: "meridianplan", lx: "meridianPlan", lesson: "m06-carbon-in-models", own: [], users: ["m06-carbon-in-models", "a12-policy-instruments"], from: "m06-carbon-in-models.js",
     keys: ["prepare", "build", "faceModel", "read", "medoids", "fm"] },
   { file: "scenario", lx: "m08", lesson: "m08-stochastic-robust", own: ["lockWords", "staticHTML"], users: ["m08-stochastic-robust", "_drafts/cf3-hydrogen-under-uncertainty"], from: "m08-stochastic-robust.js",
     keys: ["scen", "cost", "expected", "worst", "regret", "build", "read", "closedBest", "fm"] }

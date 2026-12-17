@@ -2,7 +2,7 @@
    price; lines carry flows with arrows, limits, and a red "full" when congested; a bus can be tapped; a text version lists
    every bus and line.
    var net = LX.Network(host, {
-     buses: [{ id: "T", name: "Prairie Town", short: "Town", color: "var(--lx-demand)", at: [180, 238],   box center, in the viewBox
+     buses: [{ id: "T", name: "Meridian Town", short: "Town", color: "var(--lx-demand)", at: [180, 238],   box center, in the viewBox
                note: "load + nuclear",                  small gray line in the box, after the plants' color squares
                desc: "all the demand and the nuclear plant",   the bus in the text version (default: its plants' labels)
                reference: true }],                      (kept for callers; no effect on the drawing)

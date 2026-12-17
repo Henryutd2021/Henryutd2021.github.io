@@ -1,7 +1,7 @@
 {
   "meta": {
     "lesson": "CK-R, the Researcher checkpoint, 7 November 2026",
-    "note": "The co-op study (Prairie Valley Co-op, its 112 irrigation pumps, its tariff and every number about them) is fictional and illustrative: no dataset was simulated or measured, so its results (6.2, 4.6, 4.3 and 4.1 kW, the intervals) are assumed example outputs, not computed. The reader's own study is their research capstone (CR). The page reads this file; its no-JS text is made from the same file."
+    "note": "The co-op study (Meridian Valley Co-op, its 112 irrigation pumps, its tariff and every number about them) is fictional and illustrative: no dataset was simulated or measured, so its results (6.2, 4.6, 4.3 and 4.1 kW, the intervals) are assumed example outputs, not computed. The reader's own study is their research capstone (CR). The page reads this file; its no-JS text is made from the same file."
   },
   "version": "ck-r v1 (7 Nov 2026)",
   "rule": { "auto": 7, "autoProficient": 5, "autoStrong": 6, "autoDeveloping": 3, "pointsProficient": 3,
@@ -18,9 +18,9 @@
     "why": "<b>Task 1 first.</b> The marked tasks name concerns about the co-op proposal, so your review finds its own before you see them. Tasks 6, 7, 8 and 12, on your own study, are open now." },
   "study": {
     "title": "Did a night-pumping tariff move irrigation out of the co-op's peak?",
-    "who": "A graduate student's proposal, with a first result, for the board of Prairie Valley Co-op.",
+    "who": "A graduate student's proposal, with a first result, for the board of Meridian Valley Co-op.",
     "fields": [
-      ["Question", "Did Prairie Valley Co-op's 2024 night-pumping tariff lower irrigation peak demand?"],
+      ["Question", "Did Meridian Valley Co-op's 2024 night-pumping tariff lower irrigation peak demand?"],
       ["Type", "Evaluative."],
       ["Audience", "The co-op's board, which votes in 2026 on keeping the tariff."], ["Billing", "The co-op's wholesale bill charges for its load in its 20 highest-load summer hours."],
       ["The tariff", "Cheaper energy from 22:00 to 06:00 and a higher price from 14:00 to 20:00 on summer weekdays. Each farm chose whether to join."],

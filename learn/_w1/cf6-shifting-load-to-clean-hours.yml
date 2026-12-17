@@ -8,7 +8,7 @@ glossary:
     def: "An hour's CO₂ from all the plants that ran, divided by all the electricity used in that hour."
   - id: marginal-emission-factor
     term: Marginal emission factor
-    def: "The change in a grid's total CO₂ caused by a small change in electricity demand; in Prairie Town, the CO₂ rate of the next plant that responds."
+    def: "The change in a grid's total CO₂ caused by a small change in electricity demand; in Meridian Town, the CO₂ rate of the next plant that responds."
   - id: attributed-emissions
     term: Attributed emissions
     def: "The share of a grid's CO₂ assigned to one user, for example each MWh it uses times that hour's average emission factor."

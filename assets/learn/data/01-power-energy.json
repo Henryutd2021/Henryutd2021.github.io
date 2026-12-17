@@ -3,7 +3,7 @@
     "title": "Lesson 1 numbers: the appliance board, the scale ladder and the real-world anchors",
     "lesson": "learn/01-power-energy.qmd (model and view: assets/learn/01-power-energy.js; tests: _tests/learn/test_01-power-energy.js)",
     "built": "2026-11-02",
-    "note": "Appliance powers are illustrative. Every other real-world number below carries its source URL and an 'as of' date. Prairie Town's day and the Southwest Power Pool's year are computed by the lesson from town.json, town_year.json and town_days.json (EIA-930, 2025)."
+    "note": "Appliance powers are illustrative. Every other real-world number below carries its source URL and an 'as of' date. Meridian Town's day and the Southwest Power Pool's year are computed by the lesson from town.json, town_year.json and town_days.json (EIA-930, 2025)."
   },
   "devices": {
     "basis": "Typical electrical power of each appliance, rounded; illustrative. The board holds each one constant; a label may state rated or maximum power, the actual draw depends on how the appliance runs, and many appliances (heaters, refrigerators) cycle on and off.",
@@ -71,7 +71,7 @@
       { "id": "phone", "label": "Charging a smartphone once", "from": "phone_charge" },
       { "id": "homeday", "label": "An average U.S. home's day", "from": "home_year", "per_day": true },
       { "id": "homeyear", "label": "An average U.S. home's year", "from": "home_year" },
-      { "id": "town", "label": "Prairie Town's day in lesson 0 (3 September 2025)", "from": "town_day" },
+      { "id": "town", "label": "Meridian Town's day in lesson 0 (3 September 2025)", "from": "town_day" },
       { "id": "spp", "label": "The Southwest Power Pool's year (2025)", "from": "spp_year" },
       { "id": "us", "label": "The whole United States' year (2025)", "from": "us_year" }
     ]

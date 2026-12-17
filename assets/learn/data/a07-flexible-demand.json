@@ -1,5 +1,5 @@
 {
- "about": "Lesson A7 (a07-flexible-demand). Prairie Town is fictional: the flexible share, the losses, the users' cost, the devices, their counts and ratings, the values, the coordination cost, Feeder 7 and the neighbors are illustrative. The day is 9 June 2025 on real Southwest Power Pool shapes (EIA-930 in town_year.json), cut and scaled as lesson 9, CF6 and A4 do; each hour is dispatched cheapest first (the town's 100 MW always-on plant, wind and sun, the combined-cycle plant at $40/MWh and 0.37 t CO2/MWh, the peaker at $100/MWh and 0.55 t CO2/MWh; CO2 at the plant only). The real-world box quotes two cited papers word for word.",
+ "about": "Lesson A7 (a07-flexible-demand). Meridian Town is fictional: the flexible share, the losses, the users' cost, the devices, their counts and ratings, the values, the coordination cost, Feeder 7 and the neighbors are illustrative. The day is 9 June 2025 on real Southwest Power Pool shapes (EIA-930 in town_year.json), cut and scaled as lesson 9, CF6 and A4 do; each hour is dispatched cheapest first (the town's 100 MW always-on plant, wind and sun, the combined-cycle plant at $40/MWh and 0.37 t CO2/MWh, the peaker at $100/MWh and 0.55 t CO2/MWh; CO2 at the plant only). The real-world box quotes two cited papers word for word.",
  "built": "2026-11-03",
  "day": {
   "date": "2025-06-09",
@@ -129,7 +129,7 @@
   },
   {
    "n": "968 MW · 1.8%",
-   "what": "Demand response in the Southwest Power Pool market, Prairie Town's real-data home, in 2024, and its share of SPP's peak demand.",
+   "what": "Demand response in the Southwest Power Pool market, Meridian Town's real-data home, in 2024, and its share of SPP's peak demand.",
    "source": "FERC staff, 2025 Assessment of Demand Response and Advanced Metering, pp. 15–16",
    "url": "https://www.ferc.gov/sites/default/files/2025-12/25_Annual%20Assessment%20of%20Demand%20Response_1212.pdf",
    "asof": "December 2025; data for 2024"

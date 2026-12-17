@@ -1,8 +1,8 @@
 /* siting.js — LX.A19: the siting map of lesson A19, its pure model (LX.A19) and its view (LX.SiteMap), shared by A19
-   and capstone C3; its styles are siting.css. Prairie City is fictional; its numbers are
+   and capstone C3; its styles are siting.css. Meridian City is fictional; its numbers are
    illustrative.
 
-   A seeded region around Prairie City as raster layers on a grid of 1 km cells (data/a19-gis-siting.json holds the
+   A seeded region around Meridian City as raster layers on a grid of 1 km cells (data/a19-gis-siting.json holds the
    recipe), and what a screening study does with them: exclusion masks, a weighted overlay (suitability), candidate sites
    in blocks, weight sensitivity, a cost surface with least-cost paths to substations, and a simple site-cost model.
    Every layer uses only + − × ÷, square roots, floor and a 32-bit seeded hash, so the lesson's NumPy notebook rebuilds
@@ -30,14 +30,14 @@
      A19.need(D, type), A19.place(R, i, j, k), A19.cellText(R, n)   helpers (cellText names a substation and the
                                         lines in a cell, from A19.gridAt(R, n))
      A19.gridRows(R)                    the grid layer as text: each substation's place, spare MW and lines
-     A19.withCity(D, PC)                D with Prairie City's shared numbers filled in (PC = data/prairie-city.json): the
+     A19.withCity(D, PC)                D with Meridian City's shared numbers filled in (PC = data/meridian-city.json): the
                                         data-center campus's MW is PC.dataCenter.contractMW, read here, never typed in D;
                                         call it first (the lesson, its test, C3)
      A19.usd(D, amount, year)           an amount of a given year in the page's dollars (2025), by BEA's GDP deflator
    Substations: S1 to S4 (D.substations) are transmission substations, where new plants and large loads connect, each with
-   its spare capacity (headroomMW, set for teaching). They are not the districts' own substations of prairie-city.json
+   its spare capacity (headroomMW, set for teaching). They are not the districts' own substations of meridian-city.json
    (districts[].substationMW, the peak-hour limits of distribution substations); the campus builds its own substation and
-   a line to one of S1 to S4, as prairie-city.json's dataCenter.connection says.
+   a line to one of S1 to S4, as meridian-city.json's dataCenter.connection says.
    Costs: 2025 dollars. NREL's line and mitigation costs (2022 dollars) are converted with D.costs.deflator; the teaching
    values (road, water main, land) are set in 2025 dollars. Each input names its year (lineYear, mitigationYear, ...).
    View (browser): LX.SiteMap(host, { R, D, label }) → { draw(state), cursor(n), el } — an SVG map with a keyboard
@@ -613,7 +613,7 @@
   LX.SiteMap = function (host, o) {
     var R0 = o.R, D = o.D, uid = "a19m" + Math.floor(Math.random() * 1e6);
     var wrap = H("div", { class: "a19-map" }, host);
-    var fig = H("div", { class: "a19-fig", tabindex: "0", role: "group", "aria-label": (o.label || "Map of the region around Prairie City") + ". Arrow keys move a cursor over the cells; the line under the map describes the cell." }, wrap);
+    var fig = H("div", { class: "a19-fig", tabindex: "0", role: "group", "aria-label": (o.label || "Map of the region around Meridian City") + ". Arrow keys move a cursor over the cells; the line under the map describes the cell." }, wrap);
     var svg = S("svg", { viewBox: "0 0 " + R0.W * VB + " " + R0.H * VB, class: "a19-svg", "aria-hidden": "true", focusable: "false" }, fig);
     var defs = S("defs", null, svg);
     // one hatch per kind of exclusion, so the reader can tell them apart (legend: "Out: protected land", ...)

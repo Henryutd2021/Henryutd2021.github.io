@@ -72,7 +72,7 @@
   ]
  },
  "spatial": {
-  "context": "Your study adds wind-turbine locations from the U.S. Wind Turbine Database for Prairie Town's county (illustrative). The file stores latitude and longitude in degrees ([[epsg-code|EPSG:4326]]).",
+  "context": "Your study adds wind-turbine locations from the U.S. Wind Turbine Database for Meridian Town's county (illustrative). The file stores latitude and longitude in degrees ([[epsg-code|EPSG:4326]]).",
   "systems": "The projected options: [[utm|UTM]] zones keep distances close to true locally; [[web-mercator|Web Mercator]] is for showing web maps; [[equal-area-projection|equal-area Albers]] keeps areas true across the contiguous U.S.",
   "questions": [
    {"id": "buffer", "q": "Which coordinate system for 1 km setback buffers (the zone within 1 km of each turbine)?", "answer": "utm",

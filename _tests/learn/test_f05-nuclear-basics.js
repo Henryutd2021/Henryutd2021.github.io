@@ -93,7 +93,7 @@ const fmt = v => v.toLocaleString("en-US");
 // ---------------- model validation: the plant, pressures and the designs' reach
 {
   const W = M.plant(F, D.plant.townMW);
-  ok(TOWN.fleet.nuclear.mw === 100 && D.plant.townMW === TOWN.fleet.nuclear.mw, "Prairie Town's plant: 100 MW, the same as town.json (illustrative)");
+  ok(TOWN.fleet.nuclear.mw === 100 && D.plant.townMW === TOWN.fleet.nuclear.mw, "Meridian Town's plant: 100 MW, the same as town.json (illustrative)");
   ok(/plant\(F, D\.plant\.townMW\)/.test(JS) && !/data\.town\b/.test(JS), "the page takes the plant's size from its own data, not from town.json");
   ok(F.heat_rate_btu_kwh.value === 10443 && F.heat_rate_btu_kwh.year === 2025 && F.btu_per_kwh.value === 3412, "EIA: 10,443 Btu/kWh (2025) and 3,412 Btu per kWh");
   ok(near(W.eff, 3412 / 10443) && M.pct1(W.eff) === "32.7%", `efficiency 3,412 ÷ 10,443 = ${M.pct1(W.eff)}`);

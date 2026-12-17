@@ -1,7 +1,7 @@
 // f07-microgrids.js — Lesson F7, "What is a microgrid? From a hospital that keeps its lights on to a village with no grid"
 // (Foundations, step cards).
 //
-// Data: assets/learn/data/f07-microgrids.json (Prairie Campus and the village, both fictional and illustrative; real 2025
+// Data: assets/learn/data/f07-microgrids.json (Meridian Campus and the village, both fictional and illustrative; real 2025
 // solar shapes from SPP, scaled per kW of panels as the data file's "about" says) and data/path.json (lesson links).
 //
 // The campus island (closed form, one rule, hour by hour over a 72-hour outage that starts at midnight):
@@ -647,7 +647,7 @@
       mineP.textContent = (own ? "Your island: " : "An island that keeps the hospital, the water plant and the dorms: ") + kw(jul.load) + " kept, " + bothText(jul, jan) + ". Tap a part to read about it.";
       dg.set({ grid: false, sw: "open", former: "battery", keep: keep });
       if (mine) {
-        mine.label = own ? "Prairie Campus, your loads" : "Prairie Campus, three loads kept";
+        mine.label = own ? "Meridian Campus, your loads" : "Meridian Campus, three loads kept";
         mine.path = jul.full ? ["start", "q1", "q2", "q3", "q4", "ok"] : ["start", "q1", "q2", "q3", "shed", "q4", "lasts"];
         mine.text = (own ? "You kept " : "Kept: ") + kw(jul.load) + " of the campus's " + kw(totalKW(C)) + ": " + bothText(jul, jan) + ".";
       }

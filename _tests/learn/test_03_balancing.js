@@ -106,7 +106,7 @@ has("building up gradually (an illustrative 8-second response time)"); ok(G.govT
 has("at 59.3 Hz relays cut one block of 5% of load"); ok(G.uflsPct === 5 && G.uflsHz === 59.3, "Modeler preview: 5% of load at 59.3 Hz");
 ok(!/T_g|\\beta|K_b|\\operatorname\{clip\}/.test(QMD), "Modeler preview: no implementation equations (depth)");
 has("[Lesson 10](10-write-it-down.qmd)"); has("[lesson 11](11-solver.qmd)");
-has("Plains Grid's 6–30 GW·s"); ok(G.inertia.min === 6 && G.inertia.max === 30, "Go deeper: the Plains Grid's inertia range 6-30 GW·s");
+has("Meridian Grid's 6–30 GW·s"); ok(G.inertia.min === 6 && G.inertia.max === 30, "Go deeper: the Meridian Grid's inertia range 6-30 GW·s");
 has("20 GW·s (20,000 MW·s)");
 has("a 4,000 MW region"); ok(G.loadMW === 4000, "data note: 4,000 MW");
 has("from 254 to 349 GW·s"); ok(U.inertiaRangeGWs.join() === "254,349" && U.inertiaMinOpsGWs === 100, "Go deeper: ERCOT inertia 254-349 GW·s, 100 GW·s minimum"); has("100 GW·s as a minimum");
@@ -170,7 +170,7 @@ function fallbackSvg() {
   const pr = sim({ inertia: G.inertia.start, reserve: G.reserve.start, gov: true, tEnd: T, sample: 0.25 });
   const path = pts => pts.map((p, i) => (i ? "L" : "M") + X(p[0]) + " " + Y(p[1])).join(" ");
   let s = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-labelledby="l3-static-title">\n`;
-  s += `<title id="l3-static-title">The Plains Grid's frequency after a ${G.tripMW} MW plant trips (illustrative). With no controls acting (inertia and load relief only) it would fall to ${G.uflsHz} Hz after ${only.stopT.toFixed(1)} s; with governors it stops at ${pr.nadir.f.toFixed(2)} Hz after ${pr.nadir.t.toFixed(1)} s and levels off near ${(60 - M.settleGap(G, G.reserve.start)).toFixed(2)} Hz.</title>\n<g>`;
+  s += `<title id="l3-static-title">The Meridian Grid's frequency after a ${G.tripMW} MW plant trips (illustrative). With no controls acting (inertia and load relief only) it would fall to ${G.uflsHz} Hz after ${only.stopT.toFixed(1)} s; with governors it stops at ${pr.nadir.f.toFixed(2)} Hz after ${pr.nadir.t.toFixed(1)} s and levels off near ${(60 - M.settleGap(G, G.reserve.start)).toFixed(2)} Hz.</title>\n<g>`;
   for (let f = 59.2; f <= 60.2001; f += 0.2) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(f)}" y2="${Y(f)}" stroke="var(--lx-line)"/><text x="${m.l - 6}" y="${(+Y(f) + 4).toFixed(1)}" text-anchor="end" font-size="13" fill="var(--lx-ink-3)">${f.toFixed(1)}</text>`;
   [0, 10, 20, 30].forEach((t, i) => { s += `<text x="${X(t)}" y="${Hh - 8}" text-anchor="${i === 0 ? "start" : i === 3 ? "end" : "middle"}" font-size="13" fill="var(--lx-ink-3)">${t} s</text>`; });
   s += `</g>\n<line x1="${m.l}" x2="${W - m.r}" y1="${Y(G.uflsHz)}" y2="${Y(G.uflsHz)}" stroke="var(--lx-bad)" stroke-dasharray="5 4"/><text x="${W - m.r - 4}" y="${(+Y(G.uflsHz) + 15).toFixed(1)}" text-anchor="end" font-size="13" fill="var(--lx-bad)">Relays cut customers · ${G.uflsHz} Hz</text>\n`;

@@ -43,7 +43,7 @@
     "The rule was FERC's Order No. 2222, which lets groups of small, distributed resources sell into the regional grid markets. Guess the order of six selected milestones; the dates come with the answer.",
     "Your electricity bill follows a different track, the state's: a Kansas [[investor-owned-utility|investor-owned utility]] asks the commission to change its rates in a [[rate-case|rate case]]. Tap each stage to see who may speak.",
     "Partway through, the utility, the commission's staff and the consumers' advocate sign a [[settlement|settlement]], a joint proposal for how the case should end. Must the commission accept it?",
-    "Prairie Town's investor-owned utility (fictional), in Kansas, plans a wind farm and a new 345 [[voltage|kV]] line about 40 miles long. Sort who decides each item: federal, state or local.",
+    "Meridian Town's investor-owned utility (fictional), in Kansas, plans a wind farm and a new 345 [[voltage|kV]] line about 40 miles long. Sort who decides each item: federal, state or local.",
     "Last, your own voice. Which of these can any member of the public do?"
   ];
   function hookFeedback(D) {

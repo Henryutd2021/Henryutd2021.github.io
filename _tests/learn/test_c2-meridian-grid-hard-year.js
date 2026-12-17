@@ -1,5 +1,5 @@
-// test_c2-plains-grid-hard-year.js — Node tests for capstone C2 (learn/c2-plains-grid-hard-year.qmd,
-// assets/learn/c2-plains-grid-hard-year.js), on engine E2 (its own tests: test_e2-engine.js). What it checks:
+// test_c2-meridian-grid-hard-year.js — Node tests for capstone C2 (learn/c2-meridian-grid-hard-year.qmd,
+// assets/learn/c2-meridian-grid-hard-year.js), on engine E2 (its own tests: test_e2-engine.js). What it checks:
 //   - the no-JS blocks: the plan's table (C2's schema defaults), the precomputed results of the default plan and the
 //     reference plan, the representative-day check, the note's outline, the exemplars, the rubric, the costs and inputs
 //   - the data file's precomputed blocks (`c2base`: today's grid a year for each reserve; `c2ex`: the reference plan;
@@ -18,7 +18,7 @@
 // the reference plan, and writes the marker blocks; with --full also today's grid for every reserve and the four plans on
 // every day of 2025 and 2024 (several more minutes); --keep-library writes the rest but keeps the library. --library:
 // checks every library entry against a fresh run.
-// Usage (from the site folder):  node _tests/learn/test_c2-plains-grid-hard-year.js [--write [--full]] [--library]
+// Usage (from the site folder):  node _tests/learn/test_c2-meridian-grid-hard-year.js [--write [--full]] [--library]
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -27,7 +27,7 @@ const PRIV = require("./private_sources.js");
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
 const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
-const QPATH = path.join(X.SITE, "learn/c2-plains-grid-hard-year.qmd"), DPATH = X.L("data/e2-plains-grid.json");
+const QPATH = path.join(X.SITE, "learn/c2-meridian-grid-hard-year.qmd"), DPATH = X.L("data/e2-meridian-grid.json");
 const RUN_DATE = "5 November 2026", WRITE = process.argv.includes("--write"), FULL = WRITE && process.argv.includes("--full");
 const APPROVED_SNAPSHOT = {
   "E7.2": "A late grid connection costs the developer lost margin and carrying costs; ratepayers face utility carrying and stranding costs; society bears external costs.",
@@ -37,7 +37,7 @@ const APPROVED_SNAPSHOT = {
 
 (async () => {
   const { E2, cfg, P, SS, solver, solveSync } = await X.load();
-  const C = require(X.L("c2-plains-grid-hard-year.js"));
+  const C = require(X.L("c2-meridian-grid-hard-year.js"));
   const EX = require(X.L("components/exemplars.js")), RB = require(X.L("components/rubric.js")), RN = require(X.L("components/reportnote.js"));
   const S = E2.c2Schema(cfg), def = SS.defaults(S), D0 = JSON.parse(fs.readFileSync(DPATH, "utf8"));
   const sum = a => a.reduce((s, v) => s + v, 0);
@@ -204,7 +204,7 @@ const APPROVED_SNAPSHOT = {
   ok(K.rows.every(r => r.f25 >= r.est + K.err25.lo - 1e-6 && r.f25 <= r.est + K.err25.hi + 1e-6) && FR.delta >= refL.delta + K.err25.lo && FR.delta <= refL.delta + K.err25.hi,
     "every checked plan's and the reference plan's full-2025 change (" + C.mil(FR.delta) + ") lies within the estimate plus the stated error (" + C.sgn(K.err25.lo) + " to " + C.sgn(K.err25.hi) + ")");
   ok(K.err25.hi > 0 && K.rows.some(r => near(r.f25 - r.est, K.err25.hi, 1)) && JSON.stringify(C.ledgerCheck(D)) === JSON.stringify(K), "the page's ledger check (data file) is the test's: 2025's error " + C.sgn(K.err25.lo) + " to " + C.sgn(K.err25.hi) + ", 2024's " + C.sgn(K.err24.lo) + " to " + C.sgn(K.err24.hi));
-  { const JS0 = fs.readFileSync(X.L("c2-plains-grid-hard-year.js"), "utf8"), fullR = C.checkedFull(ref, cfg, E2.c2Key), N = C.ledgerNotes(ref, refL, refCR, K, cfg, fullR).join(" ");
+  { const JS0 = fs.readFileSync(X.L("c2-meridian-grid-hard-year.js"), "utf8"), fullR = C.checkedFull(ref, cfg, E2.c2Key), N = C.ledgerNotes(ref, refL, refCR, K, cfg, fullR).join(" ");
     ok(near(fullR, FR.delta, 1e-6) && N.indexOf("this plan is one of the four checked: every day of 2025 gives " + C.sgn(FR.delta) + " (estimate " + C.sgn(refL.delta) + ")") >= 0 &&
       /\*\*Billing rule:\*\*/.test(N) && /\*\*Shortfall rule:\*\* a zone's unserved load is shared by its customers in proportion to their load/.test(N), "the who-pays notes: a checked plan (the reference plan) gets its own full year; the billing and shortfall rules apart");
     // a plan off the four checked: the four plans' observed range, never claimed as this plan's
@@ -236,14 +236,14 @@ const APPROVED_SNAPSHOT = {
   ok(PAGE.indexOf("<li>Li et al. (2026). Accepted paper on the cost of delayed energization for large loads, 2026 North American Power Symposium (NAPS), presented October 2026; DOI pending.</li>") >= 0, "the citation is CF7's (E7.14), word for word");
 
   ok(T.indexOf("the year of each of the 128 plans on the grid, solved with this engine on " + LIB.date + ", each day's status kept.") >= 0 && T.indexOf("The grid: half or all of the load, flexible or not, 0, 2, 4 or 6 new peakers, a battery or not, an uprate or not, a 150 or 250 MW reserve.") >= 0 && LIB.date === RUN_DATE, "the page states the grid and the library's date");
-  ok(/The choices step across a precomputed grid of " \+ LIB\.plans\.length \+ " plans/.test(fs.readFileSync(X.L("c2-plains-grid-hard-year.js"), "utf8")) && /Precomputed with this engine on/.test(fs.readFileSync(X.L("c2-plains-grid-hard-year.js"), "utf8")), "the bench labels the year as precomputed with this engine, with its date");
+  ok(/The choices step across a precomputed grid of " \+ LIB\.plans\.length \+ " plans/.test(fs.readFileSync(X.L("c2-meridian-grid-hard-year.js"), "utf8")) && /Precomputed with this engine on/.test(fs.readFileSync(X.L("c2-meridian-grid-hard-year.js"), "utf8")), "the bench labels the year as precomputed with this engine, with its date");
   // ---------------- the brief, the time, the frame and the guards
-  const PY = fs.readFileSync(path.join(X.SITE, "learn/path.yml"), "utf8"), row = PY.slice(PY.indexOf("id: c2-plains-grid-hard-year"), PY.indexOf("after: [SB2, M2, A5, A6, A9]"));
+  const PY = fs.readFileSync(path.join(X.SITE, "learn/path.yml"), "utf8"), row = PY.slice(PY.indexOf("id: c2-meridian-grid-hard-year"), PY.indexOf("after: [SB2, M2, A5, A6, A9]"));
   ok(/minutes: 180/.test(row) && /About 180 minutes: 70 to build and test plans, 70 to write the note, 40 to check it\./.test(T), "the time: 180 minutes = 70 + 70 + 40, as path.yml and the curriculum give it");
   ok(/sandbox: SB2/.test(row) && /lab_minutes: 45/.test(row) && /lab_minutes: 45/.test(PY.slice(PY.indexOf("id: m02-unit-commitment"), PY.indexOf("id: m02-unit-commitment") + 800)), "built on SB2; the Modeler version's 45 minutes are M2's notebook lab");
   ["brief", "plan", "note", "selfcheck", "sources"].forEach(id => ok(new RegExp("::: \\{#" + id + " \\.lx-sec\\}").test(PAGE), "section #" + id));
-  ok(/data-learn="c2" data-src="\.\.\/assets\/learn\/data\/e2-plains-grid\.json \.\.\/assets\/learn\/data\/e2-c2-library\.json \.\.\/assets\/learn\/data\/town_year\.json \.\.\/assets\/learn\/data\/m03-capacity-expansion-2024\.json \.\.\/assets\/learn\/data\/cf_targets\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the engine's data, the precomputed library, both weather years, the capacity factors");
-  const JS = fs.readFileSync(X.L("c2-plains-grid-hard-year.js"), "utf8"), ENG = fs.readFileSync(X.L("components/engine-e2.js"), "utf8"), DATA = fs.readFileSync(DPATH, "utf8");
+  ok(/data-learn="c2" data-src="\.\.\/assets\/learn\/data\/e2-meridian-grid\.json \.\.\/assets\/learn\/data\/e2-c2-library\.json \.\.\/assets\/learn\/data\/town_year\.json \.\.\/assets\/learn\/data\/m03-capacity-expansion-2024\.json \.\.\/assets\/learn\/data\/cf_targets\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the engine's data, the precomputed library, both weather years, the capacity factors");
+  const JS = fs.readFileSync(X.L("c2-meridian-grid-hard-year.js"), "utf8"), ENG = fs.readFileSync(X.L("components/engine-e2.js"), "utf8"), DATA = fs.readFileSync(DPATH, "utf8");
   ok(!/\b(nuclear|reactor|SMR|small modular)\b/i.test(PAGE + JS + ENG + DATA), "no nuclear term on the page, in its script, the engine or the data (data centers as loads only)");
   ok(!/\blearning\b|cost (decline|reduction|fall)|cheaper as|falls? with (deploy|build)|firm clean|clean firm|timeline to|online by|in service by/i.test(PAGE + JS), "no cost that falls with deployment, no generic firm option, no technology timelines");
   ok(S.fields.filter(f => /^c(pk|bat|up)$/.test(f.id)).length === 3 && /stays the same however much is built/.test(JS), "three costs, each a fixed range the reader sets, said to stay the same however much is built");
@@ -294,6 +294,6 @@ const APPROVED_SNAPSHOT = {
     const nucCells = nb.filter(c => NUC.test(c)), bad = nucCells.filter(c => RISK.test(c));
     ok(!bad.length && !nb.some(c => /data cent(er|re)/i.test(c)) && nucCells.every(c => /NUCLEAR = dict\(mw=100, cost=10\)|nuclear plant runs flat|nuc_|NUCLEAR\[/.test(c)),
       "M2's notebook: " + nucCells.length + " cells name M2's constant-cost toy plant, none with a risk term or a data center (" + bad.length + " flagged)"); }
-  console.log(`test_c2-plains-grid-hard-year: ${checks - fails}/${checks} checks pass`);
+  console.log(`test_c2-meridian-grid-hard-year: ${checks - fails}/${checks} checks pass`);
   process.exit(fails ? 1 : 0);
 })();

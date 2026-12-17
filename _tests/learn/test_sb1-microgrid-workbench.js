@@ -19,7 +19,7 @@ const path = require("path");
 const X = require("./e1_harness.js");
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
-const QPATH = path.join(X.SITE, "learn/sb1-microgrid-workbench.qmd"), DPATH = X.L("data/e1-prairie-campus.json");
+const QPATH = path.join(X.SITE, "learn/sb1-microgrid-workbench.qmd"), DPATH = X.L("data/e1-meridian-campus.json");
 const RUN_DATE = "3 November 2026";
 
 function resultRows(E1, R) {
@@ -109,7 +109,7 @@ function resultRows(E1, R) {
 
   // ---------------- the page frame
   ["brief", "bench", "results", "explain", "sources"].forEach(id => ok(new RegExp('::: \\{#' + id + ' \\.lx-sec\\}').test(PAGE), "section #" + id));
-  ok(/data-learn="sb1" data-src="\.\.\/assets\/learn\/data\/e1-prairie-campus\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE) && /<script src="\.\.\/assets\/learn\/sb1-microgrid-workbench\.js" defer><\/script>/.test(PAGE), "data-src and the page script");
+  ok(/data-learn="sb1" data-src="\.\.\/assets\/learn\/data\/e1-meridian-campus\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE) && /<script src="\.\.\/assets\/learn\/sb1-microgrid-workbench\.js" defer><\/script>/.test(PAGE), "data-src and the page script");
   const bundle = fs.readFileSync(X.L("learn.js"), "utf8");
   ok(bundle.indexOf("/* engine-e1.js — LX.E1") >= 0 && bundle.indexOf("/* engine-e1.js") > bundle.indexOf("/* benchrun.js"), "engine E1 is in the bundle, after BenchRun");
   const js = fs.readFileSync(X.L("sb1-microgrid-workbench.js"), "utf8");

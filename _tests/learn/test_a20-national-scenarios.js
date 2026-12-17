@@ -1,6 +1,6 @@
 // test_a20-national-scenarios.js — Node tests for lesson A20 (assets/learn/a20-national-scenarios.js, its data file and
 // learn/a20-national-scenarios.qmd):
-//   - the screening accounting from first principles: 2025 reproduces Prairieland's balance (CO2, electricity made,
+//   - the screening accounting from first principles: 2025 reproduces Meridia's balance (CO2, electricity made,
 //     imports); the costs per MWh recomputed by hand; the sharing rule's ends; fixed costs the same in every year (costs are
 //     fixed ranges the learner sets; none changes with deployment)
 //   - the target-seeking solve: cumulative CO2 never rises with the carbon price (every demand case, fuel level, pace and
@@ -8,10 +8,10 @@
 //     found is the lowest whole dollar for every budget on the slider, with and without the two toggles
 //   - gap tracing: every order's steps add up to the gap; the average over 24 orders adds up to it too; each line and
 //     "saw" is true for every pair, result and order
-//   - the page: the generated blocks equal the model's (--write rewrites them); every Prairieland number is read, never
+//   - the page: the generated blocks equal the model's (--write rewrites them); every Meridia number is read, never
 //     retyped; the fictional line; links on the allow-list; no nuclear term; no production wording in the shipped data
 //     file; text budget on every element, the practice set and the no-JS block included; the sidecar's terms
-//   - the cross-page note: this page's accounting meets Prairieland's default budget, and step 7 (collapsed) and the
+//   - the cross-page note: this page's accounting meets Meridia's default budget, and step 7 (collapsed) and the
 //     no-JS block say why engine E4 (M13, SB4) does not; E4's floor recomputed with E4 itself (as M13's test does: central
 //     demand, every 2050 electric share at its highest, a budget out of reach), quoted rounded and as "about"; the floor
 //     with this page's path quoted as M13's reported comparison; the reader's step 7 run carried into step 8 and the
@@ -31,7 +31,7 @@ const L = p => path.join(SITE, "assets/learn", p);
 const M = require(L(ID + ".js"));
 const RAW = fs.readFileSync(L("data/" + ID + ".json"), "utf8");
 const D = JSON.parse(RAW);
-const PL = require(L("data/prairieland.json"));
+const PL = require(L("data/meridia.json"));
 const JS = fs.readFileSync(L(ID + ".js"), "utf8");
 const SIDE = fs.readFileSync(path.join(SITE, "learn/_w1/" + ID + ".yml"), "utf8");
 const QPATH = path.join(SITE, "learn", ID + ".qmd");
@@ -56,9 +56,9 @@ const PAGE = fs.readFileSync(QPATH, "utf8");
 Object.keys(BLOCKS).forEach(k => { const r = between(PAGE, k); ok(PAGE.slice(r.from, r.to) === BLOCKS[k]() + "\n", k + " block is up to date (run with --write)"); });
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 
-// ---------------- 2025 reproduces Prairieland's balance
+// ---------------- 2025 reproduces Meridia's balance
 const X0 = M.inputs(P, M.scOf(P, "current")), R0 = M.run(P, X0), Y0 = R0.Y[2025], B = PL.balance;
-ok(near(Y0.co2, PL.carbon.base2025Mt, 0.05) && near(Y0.co2, PL.nation.co2Mt, 0.05), "2025: CO2 " + Y0.co2.toFixed(3) + " Mt = Prairieland's 214.9");
+ok(near(Y0.co2, PL.carbon.base2025Mt, 0.05) && near(Y0.co2, PL.nation.co2Mt, 0.05), "2025: CO2 " + Y0.co2.toFixed(3) + " Mt = Meridia's 214.9");
 ok(near(Y0.G, PL.nation.electricityTWh.generation, 0.05) && near(Y0.finEl, B.finalByCarrier.el, 1e-6), "2025: electricity made 216.5 TWh; final electricity 732.6 PJ");
 ok(near(Y0.oilImp, PL.imports.oil.importPJ, 0.1) && near(Y0.lng, PL.imports.lng.importPJ, 0.1) && near(Y0.imp, PL.imports.dependence.netImportsPJ, 0.2), "2025: oil 980 PJ and LNG 420 PJ imported");
 ok(near(Y0.crude, B.primary.oil.imported + B.primary.oil.domestic, 0.1) && near(Y0.gasP, B.primary.gas.lng + B.primary.gas.domestic, 0.1) && near(Y0.coalP, B.primary.coal, 0.1), "2025: primary oil, gas and coal");
@@ -74,13 +74,13 @@ M.prepare(PL, D) && Object.keys(P.sect).forEach(s => ok(near(P.sect[s].U, B.usef
   ok(near(C.clean, D.rule.mix.wind * C.wind + D.rule.mix.solar * C.solar + D.rule.mix.firm * C.firm + C.battery) && near(D.rule.mix.wind + D.rule.mix.solar + D.rule.mix.firm, 1), "the clean mix's weights sum to 1");
   ok(near(C.gas, (T.gasCC.capex.def * crf(T.gasCC.life) + T.gasCC.fom) / (D.rule.gasCF * 8.76) + T.gasCC.vom + 3.6 / T.gasCC.efficiency * (630 * PL.costs.fuels.gas.def + 420 * PL.costs.fuels.lng.def) / 1050), "new gas: capital, upkeep, fuel at the 2025 blend");
   ok(near(C.share, Math.max(0, Math.min(1, 0.5 + (C.gas - C.clean) / 40))), "the sharing rule at the defaults");
-  // fixed costs: the same cost object serves every model year; levels stay inside Prairieland's ranges
+  // fixed costs: the same cost object serves every model year; levels stay inside Meridia's ranges
   ok(/var C = costs\(P, X, X\.price\), Y = \{\};\s*P\.years\.forEach\(function \(t\) \{ Y\[t\] = year\(P, X, t, C\); \}\);/.test(JS), "one set of costs for every year (fixed costs, none changes with deployment)");
   D.scenarios.forEach(s => M.CLEAN_TECH.forEach(k => { const v = T[k].capex[s.costs[k]]; ok(v >= T[k].capex.lo && v <= T[k].capex.hi, s.key + ": " + k + " inside its range"); }));
   D.scenarios.forEach(s => ["gas", "lng"].forEach(k => ok(["lo", "def", "hi"].indexOf(s.fuel[k]) >= 0, s.key + ": fuel level " + k)));
   ok(T.firm.label === "Firm clean plant (generic)" && !/learning|first[- ]of|nth[- ]of|FOAK|NOAK/i.test(JS + RAW + OWN), "the generic firm option; no learning or first-of-a-kind wording");
-  ["slow", "stated"].forEach(k => ok(D.elec[k].perPeriod > 0 && D.elec[k].perPeriod <= PL.demand.electrification.maxSharePerPeriod, "pace " + k + " within Prairieland's limit"));
-  ok(D.elec.fast.perPeriod === "max" && M.paceOf(P, "fast") === PL.demand.electrification.maxSharePerPeriod, "the fastest pace is read from Prairieland"); }
+  ["slow", "stated"].forEach(k => ok(D.elec[k].perPeriod > 0 && D.elec[k].perPeriod <= PL.demand.electrification.maxSharePerPeriod, "pace " + k + " within Meridia's limit"));
+  ok(D.elec.fast.perPeriod === "max" && M.paceOf(P, "fast") === PL.demand.electrification.maxSharePerPeriod, "the fastest pace is read from Meridia"); }
 // electric shares stay within their caps in every year and pace
 ["slow", "stated", "fast"].forEach(e => { const X = Object.assign({}, X0, { pace: M.paceOf(P, e) }), R = M.run(P, X);
   P.years.forEach(t => Object.keys(P.sect).forEach(s => { const b = P.sect[s], v = R.Y[t].elShare[s]; if (v < b.b - 1e-12 || (b.cap != null && v > Math.max(b.b, b.cap) + 1e-12) || v > 1 + 1e-12) ok(false, "electric share of " + s + " in " + t + " at " + e); })); });
@@ -111,7 +111,7 @@ ok(sat, "at $300 every combination is saturated: all new power clean, every coal
   } }));
   ok(n === 4 * 50 && minimal, "the price found is the lowest whole dollar for every budget, toggle and pace (" + n + " cases)");
   ok(words, "the target lines and 'saw' are true for every case");
-  const Rb = M.scenario(P, "budget"); ok(Rb.target.ok && Rb.target.budget === PL.carbon.budget.def && Rb.cum <= PL.carbon.budget.def, "the Budget pathway meets Prairieland's default budget"); }
+  const Rb = M.scenario(P, "budget"); ok(Rb.target.ok && Rb.target.budget === PL.carbon.budget.def && Rb.cum <= PL.carbon.budget.def, "the Budget pathway meets Meridia's default budget"); }
 
 // ---------------- gap tracing
 const G = M.GROUPS, OUTS = D.outputs.map(o => o.key);
@@ -153,8 +153,8 @@ const G = M.GROUPS, OUTS = D.outputs.map(o => o.key);
   ok(D.realWorld.every(r => D.sources[r.src] && /^https:\/\/www\.(iea\.org|eia\.gov)\//.test(D.sources[r.src].url)), "real-world families cite IEA and EIA pages"); }
 
 // ---------------- the page: numbers read, not retyped; labels; links; scope
-ok(!/(?<![\d.,$])(214\.9|3,?500|2,?600|1,?712|1,?484|1,?521|7,?000|4\.05|216\.5|980|420|630)(?![\d,])/.test(RAW + JS.replace(/\/\/[^\n]*/g, "")), "no Prairieland number is retyped in the data file or the script");
-ok(OWN.indexOf("<b>" + PL.about.line + "</b>") >= 0 && /var PL = data\.prairieland[^\n]*LINE = PL\.about\.line/.test(JS) && M.staticFallback(P).indexOf(PL.about.line) >= 0 && M.practice(P).indexOf(PL.about.line) >= 0, "the fictional line, read from Prairieland, on the page, the fallback and the practice set");
+ok(!/(?<![\d.,$])(214\.9|3,?500|2,?600|1,?712|1,?484|1,?521|7,?000|4\.05|216\.5|980|420|630)(?![\d,])/.test(RAW + JS.replace(/\/\/[^\n]*/g, "")), "no Meridia number is retyped in the data file or the script");
+ok(OWN.indexOf("<b>" + PL.about.line + "</b>") >= 0 && /var PL = data\.meridia[^\n]*LINE = PL\.about\.line/.test(JS) && M.staticFallback(P).indexOf(PL.about.line) >= 0 && M.practice(P).indexOf(PL.about.line) >= 0, "the fictional line, read from Meridia, on the page, the fallback and the practice set");
 ok((JS.match(/LINE/g) || []).length + (JS.match(/notes\(act, (rule|budget)Notes\(P\)\)/g) || []).length >= 8 && M.ruleNotes(P).concat(M.budgetNotes(P)).filter(t => t === PL.about.line).length === 2, "every interactive step carries the fictional line (steps 4 and 7 in their notes)");
 const ALL = OWN + "\n" + RAW + "\n" + JS + "\n" + SIDE;
 ok(!/nuclear|reactor|\bSMR\b|small modular|fission|uranium/i.test(ALL), "no nuclear term anywhere in A20 (the firm option is generic)");
@@ -191,7 +191,7 @@ const lines0 = [];   // lines checked against the text budget below
 // timing of electrification, not build-rate or transmission
 { const Rb = M.scenario(P, "budget"), n = M.gapNote(P), nh = M.gapNote(P, true), def = M.fmtN(PL.carbon.budget.def, 0) + " Mt";
   const E4 = JSON.parse(fs.readFileSync(L("data/e4-pathways.json"), "utf8")), fl = D.pathwayModel.floorMt, y = P.years[1];
-  ok(Rb.target.ok && Rb.cum <= PL.carbon.budget.def, "this accounting meets Prairieland's default budget (" + def + ")");
+  ok(Rb.target.ok && Rb.cum <= PL.carbon.budget.def, "this accounting meets Meridia's default budget (" + def + ")");
   ok(E4.levers.budget.def > PL.carbon.budget.def && E4.levers.budget.why.indexOf("(" + M.fmtN(PL.carbon.budget.def, 0) + " Mt) is out of reach") > 0 && E4.levers.budget.why.indexOf("about " + M.fmtN(fl, 0) + " Mt") > 0 && fl > PL.carbon.budget.def, "E4's own data: the default budget out of its reach, its floor about " + M.fmtN(fl, 0) + " Mt (this lesson's pathwayModel.floorMt)");
   // the timing: here the Budget pathway's shares jump by the most a period allows; E4's rise in a straight line to 2050
   const sh = Rb.Y[y].elShare, s0 = Rb.Y[P.base].elShare, mx = PL.demand.electrification.maxSharePerPeriod, eb = E4.levers.electrification;
@@ -207,7 +207,7 @@ const lines0 = [];   // lines checked against the text budget below
   ok(D.pathwayModel.about === true && fl % 100 === 0 && D.pathwayModel.withThisPathMt % 100 === 0 && cnt(txt, fm) >= 3 && cnt(txt, fm) === cnt(txt, "about " + fm) && cnt(txt, wm) >= 3 && cnt(txt, wm) === cnt(txt, "about " + wm), "E4's floor (" + fm + ") and the floor with this page's path (" + wm + ") are rounded to 100 Mt and always called 'about'");
   ok(/M13\]\] reports that with this page's electrification path/.test(n.path) && /differ in other ways/.test(n.path) && /M13 reports about/.test(nh.line) && n.path.indexOf("about " + wm + ", below the " + def + " budget") < 0 && wm < def && !/so (more fuel burns|it burns more fuel)|cannot reach/.test(txt), "the timing is M13's reported comparison, not a cause shown on this page");
   ok(/at best its CO₂ for 2026–2050 is about/.test(n.there) && /Its least CO₂ for 2026–2050 is about/.test(nh.line), "the floor is named as the least cumulative CO₂"); }
-// reference budgets: Prairieland's presets, listed (the slider has no preset buttons)
+// reference budgets: Meridia's presets, listed (the slider has no preset buttons)
 ok(PL.carbon.budget.presets.every(p => M.refBudgets(P).indexOf(M.fmtN(p.mt, 0) + " Mt") > 0) && !/slider's presets/.test(PAGE + JS), "the reference budgets are listed in step 7, not called slider presets");
 // the reader's step 7 run: none while it is the Budget pathway as defined; carried into step 8 and the explain layer
 { const sc = M.scOf(P, "budget"), def = { budget: PL.carbon.budget.def, cheap: false, pace: sc.policy.elec };
@@ -224,7 +224,7 @@ ok(PL.carbon.budget.presets.every(p => M.refBudgets(P).indexOf(M.fmtN(p.mt, 0) +
     "the Budget pathway's 2050 gas use (" + y50.gasP.toFixed(1) + " PJ) is below 2025's domestic output (" + P.gasDom + " PJ): no LNG, and the surplus is not exported");
   ok(/meet demand up to their 2025 output; imports cover any excess/.test(D.rule.domestic) && /no exports/.test(D.rule.domestic) && /meet demand up to their 2025 output, and imports cover the rest; when demand falls below that output, domestic production falls with it \(no exports\)/.test(OWN)
     && /meeting demand up to their 2025 output, imports beyond it, no exports/.test(JS) && !/output stay at|held at 2025's levels|stay at 2025's levels/.test(RAW + OWN + JS), "domestic supply is described as the accounting has it: up to 2025's output, no exports"); }
-// what the pathway model adds: time slices and selected hourly checks; adequacy is A5's (Prairieland's data never judges it from slices)
+// what the pathway model adds: time slices and selected hourly checks; adequacy is A5's (Meridia's data never judges it from slices)
 ok(/adequacy is never judged from slices/.test(PL.timeSlices.chronology.outages) && !/Hourly balance/.test(OWN + JS) && /<li>Balance over <span class="lx-term" data-term="time-slice">time slices<\/span>, storage, transmission between regions and hourly checks of selected years/.test(OWN)
   && /<a href="a05-adequacy\.html">A5<\/a>/.test(OWN) && /"Balance over \[\[time-slice\|time slices\]\], storage, transmission between regions and hourly checks of selected years: the pathway model of \[\[lesson:m13-national-pathway\|M13\]\] adds them;", "adequacy judged over many weather years and plant outages: lesson \[\[lesson:a05-adequacy\|A5\]\];"/.test(JS)
   && fs.existsSync(path.join(SITE, "learn/a05-adequacy.qmd")), "the boundary: time slices and selected hourly checks are M13's; adequacy is A5's, in the page and the explain layer");
@@ -299,7 +299,7 @@ ok((JS.match(/LX\.demo\(/g) || []).length === 1 && (JS.match(/demo\[\d\] = funct
     vm.runInNewContext(JS, mctx);
     E.LX.H("div", { id: "a20-explain" }, E.body);
     const root = E.LX.H("div", { class: "lx-interactive", "data-learn": "national-scenarios" }, E.body), live = E.LX.H("div", null, root);
-    init(live, { a20_national_scenarios: D, prairieland: PL, path: JSON.parse(fs.readFileSync(L("data/path.json"), "utf8")) }, root);
+    init(live, { a20_national_scenarios: D, meridia: PL, path: JSON.parse(fs.readFileSync(L("data/path.json"), "utf8")) }, root);
   } catch (e) { threw = e.stack || e.message; }
   ok(!threw && demo && demo.cards, "stub: the page mounts" + (threw ? ": " + threw : ""));
   if (!threw && demo) try {
@@ -323,7 +323,7 @@ ok((JS.match(/LX\.demo\(/g) || []).length === 1 && (JS.match(/demo\[\d\] = funct
     const st = Object.assign({}, EE.defaults(EE.schema(PE)), { eb: PE.elRange.buildings.hi, et: PE.elRange.transport.hi, ei: PE.elRange.industry.hi, bud: 500 });
     const r = await EE.solve(st, PE, { solver }), V = r.ok ? EE.view(r.results.plan, PE) : null, f0 = V ? V.cum : NaN;
     ok(r.ok && V.over > 0.5 && Math.round(f0 / 100) * 100 === D.pathwayModel.floorMt, "E4's floor, recomputed: " + f0 + " Mt, which rounds to this lesson's " + M.fmtN(D.pathwayModel.floorMt, 0) + " Mt (pathwayModel.floorMt)");
-    ok(f0 > PL.carbon.budget.def && f0 > M.scenario(P, "budget").cum, "E4's floor is above Prairieland's default budget, which this page's accounting meets");
+    ok(f0 > PL.carbon.budget.def && f0 > M.scenario(P, "budget").cum, "E4's floor is above Meridia's default budget, which this page's accounting meets");
     ok(EE.GAP[2].indexOf("A20's electrification path inside it lowers the floor to about " + M.fmtN(D.pathwayModel.withThisPathMt, 0) + " Mt") >= 0, "the floor with this page's path is E4's own reported figure (about " + M.fmtN(D.pathwayModel.withThisPathMt, 0) + " Mt), computed in M13's test");
   } catch (e) { ok(false, "E4's floor could not be recomputed: " + e.message); }
   console.log((fails ? "FAILED " + fails + " of " : "ok: ") + checks + " checks (" + ID + ")");

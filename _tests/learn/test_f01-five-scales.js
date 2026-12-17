@@ -88,14 +88,14 @@ const words = s => s.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1").replace(/\*\*/g
   ok(P1.anchors.home_year.value === 10791 && /eia\.gov/.test(P1.anchors.home_year.url), "home year from EIA (lesson 1's data file)");
   ok(A.sppPeakGW === 54.4 && A.sppText === "54.4 GW" && TD.stats.peak_demand_GW === 54.4, "SPP 2025 peak 54.4 GW (EIA-930 statistics)");
   ok(A.usPeakMW === 759180 && A.usText === "759 GW" && /65864/.test(P1.anchors.us_peak.url), "Lower 48 record 759,180 MW = 759 GW (EIA)");
-  ok(A.windMW === 150 && A.townPeakMW === 450, "Prairie Town: 150 MW wind farm, 450 MW scaling (illustrative, town.json)");
+  ok(A.windMW === 150 && A.townPeakMW === 450, "Meridian Town: 150 MW wind farm, 450 MW scaling (illustrative, town.json)");
   // 450 MW is the highest hour of the town's illustrative year (SPP's 2025 shape × the scaling), not lesson 0's day
   const yearPeak = Math.max.apply(null, YEAR.demand) / 1000 * TOWN.scenarios.lesson0.demandPeakMW;
   ok(yearPeak === A.townPeakMW, `the town's highest hour of the year, recomputed from town_year.json: ${yearPeak} MW`);
   const L0 = TOWN.scenarios.lesson0, dayIdx = Math.round((Date.parse(L0.date + "T00:00:00Z") - Date.parse(YEAR.start_utc + "Z")) / 3600e3) + 1 - L0.utcOffsetHours;   // as grid-operator.js
   const dayPeak = Math.max.apply(null, YEAR.demand.slice(dayIdx, dayIdx + 24)) / 1000 * TOWN.scenarios.lesson0.demandPeakMW;
   ok(dayPeak < yearPeak - 50, `lesson 0's day peaks lower (${dayPeak.toFixed(0)} MW), so the page must say 'of the year'`);
-  ok(/Prairie Town's highest hour of the year needs " \+ W\.townPeakMW/.test(JS) && /yearly peak: ' \+ W\.townPeakMW/.test(JS) && /450 MW is the highest hour of its illustrative year/.test(QMD), "page and zoom label 450 MW as the year's highest hour");
+  ok(/Meridian Town's highest hour of the year needs " \+ W\.townPeakMW/.test(JS) && /yearly peak: ' \+ W\.townPeakMW/.test(JS) && /450 MW is the highest hour of its illustrative year/.test(QMD), "page and zoom label 450 MW as the year's highest hour");
   ok(!/draws about|average draw/.test(JS + QMD), "EIA's figure is electricity bought per residential customer, not a home's total draw");
   // the unit key: each step is a factor of 1,000
   const UNITS = [["kW", 1e3, "W"], ["MW", 1e3, "kW"], ["GW", 1e3, "MW"]], key = D.scales[0].gloss.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1");

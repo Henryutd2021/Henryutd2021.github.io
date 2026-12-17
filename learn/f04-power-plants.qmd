@@ -16,7 +16,7 @@ twitter-card: {"description": "Explore six plant types with energy-flow diagrams
 <!-- F4 (Foundations) in the step-card form. Text budget: one idea and one action per card, about 35 words; depth
      lives in the Go deeper boxes. Model, steps and explain layer: assets/learn/f04-power-plants.js with
      assets/learn/data/f04-power-plants.json (every sourced number with its URL and date), town.json and town_year.json
-     (Prairie Town, illustrative; SPP 2025 shapes, EIA-930). The Sankey is LX.Sankey, shared with F3
+     (Meridian Town, illustrative; SPP 2025 shapes, EIA-930). The Sankey is LX.Sankey, shared with F3
      (assets/learn/components/sankey.js, in the bundle). Tests: node _tests/learn/test_f04-power-plants.js checks every number on
      this page against the model and the data file.
      Generated, do not edit by hand: the learn:meta, learn:next and learn:footer blocks (the course build step).
@@ -144,7 +144,7 @@ svg.f4c { display: block; width: 100%; height: auto; }
 <tr><td>Solar panel, today's best modules</td><td>sunlight</td><td>nothing</td><td>nearly 25, as direct current at the module (inverter losses not counted)</td></tr>
 </tbody>
 </table></div>
-<p class="lx-eyebrow">Three real September days of regional solar output (SPP's 2025 shape), scaled to Prairie Town's fictional 200 MW farm</p>
+<p class="lx-eyebrow">Three real September days of regional solar output (SPP's 2025 shape), scaled to Meridian Town's fictional 200 MW farm</p>
 <div class="lx-scroll-x"><table class="lx-mini-table f4-fbt">
 <thead><tr><th scope="col">Day</th><th scope="col">Energy made</th><th scope="col">Day's capacity factor</th><th scope="col">Peak hour</th></tr></thead>
 <tbody>
@@ -165,7 +165,7 @@ svg.f4c { display: block; width: 100%; height: auto; }
 <p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Real data, gas and coal.</b> EIA's 2025 <a href="https://www.eia.gov/electricity/annual/html/epa_08_02.html">tested heat rates</a> at full load (Electric Power Annual, Table 8.2), turned into shares with 3,412 Btu in a kWh. They are test values, not a year's measured fuel use.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Real data, solar days.</b> The Southwest Power Pool's 2025 hourly solar shape (<a href="https://www.eia.gov/electricity/gridmonitor/">EIA-930</a>), scaled so its highest hour of the year is 200 MW. A regional fleet is smoother than one farm.</span></p>
 <p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Typical, not measured.</b> Geothermal, hydro and wind: EIA's notional equipment efficiencies (<a href="https://www.eia.gov/totalenergy/data/annual/archive/038410.pdf">Annual Energy Review 2010</a>, Table F1, p. 358). Solar: the best modules <a href="https://www.eia.gov/energyexplained/solar/photovoltaics-and-electricity.php">approach 25%</a>, as direct current at the module.</span></p>
-<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Illustrative.</b> Prairie Town's 200 MW solar farm, its combined-cycle plant's 40 MW per hour ramp, the hydro plant and its reservoir. All sources read 3 November 2026.</span></p>
+<p class="lx-datanote"><svg class="lx-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.2"/></svg><span><b>Illustrative.</b> Meridian Town's 200 MW solar farm, its combined-cycle plant's 40 MW per hour ramp, the hydro plant and its reservoir. All sources read 3 November 2026.</span></p>
 <p class="lx-hint" style="margin-top:10px">Need a refresher? <a href="05-capacity-factor.html">Lesson 5</a> (capacity factor and the wind's cube law) and toolbox <a href="k02-rates-efficiencies.html">K2</a> (efficiency as a rate).</p>
 ```
 :::

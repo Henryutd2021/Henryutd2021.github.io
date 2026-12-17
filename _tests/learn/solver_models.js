@@ -2,11 +2,11 @@
 // (the browser solver benchmark). Not a test itself. Each builder returns a model in the LX.solver format
 // (assets/learn/components/solver.js). Sizes follow the course's solver benchmark set:
 //   dispatch3()             3 generators, one hour: the textbook check that the demand dual equals the marginal cost
-//   dispatch24(town, days)  Prairie Town's five plants over a real day (24 h), ramp limits on the combined-cycle plant,
+//   dispatch24(town, days)  Meridian Town's five plants over a real day (24 h), ramp limits on the combined-cycle plant,
 //                           unserved energy at a high penalty
 //   storage168(town, days)  the calmest week of 2025 (168 h) with a 50 MW / 200 MWh battery (state of charge, losses)
 //   uc24(town, days)        a small unit commitment MILP: 4 gas units x 24 h, on/off and start-up decisions
-// Numbers are illustrative (Prairie Town); the hourly shapes are the real SPP 2025 shapes in town_days.json.
+// Numbers are illustrative (Meridian Town); the hourly shapes are the real SPP 2025 shapes in town_days.json.
 "use strict";
 
 function dispatch3(demand) {
@@ -169,8 +169,8 @@ function lessonSet(site) {
 // MILP (whole sets, 30% minimum) for the sized plan and for F7's campus; skipped when the engine is absent
 function e1Set(A, J) {
   const fs = require("fs");
-  if (!fs.existsSync(A("components/engine-e1.js")) || !fs.existsSync(A("data/e1-prairie-campus.json"))) return [];
-  const E1 = require(A("components/engine-e1.js")), P = E1.prepare(J("e1-prairie-campus.json"));
+  if (!fs.existsSync(A("components/engine-e1.js")) || !fs.existsSync(A("data/e1-meridian-campus.json"))) return [];
+  const E1 = require(A("components/engine-e1.js")), P = E1.prepare(J("e1-meridian-campus.json"));
   const def = { pv: 600, bat: 2000, gen: 2, fuel: 675, ph: "must", pw: "must", pd: "keep", pl: "shed", out: ["jan3"], exp: 500, imp: 2000, tar: "tou", own: "community", allow: ["pv", "bat", "gen"] };
   const sized = Object.assign({}, def, { pv: 2625, bat: 3650, gen: 1 }), three = ["jan3", "eve1", "jul3"].map(i => P.scen[i]);
   return [

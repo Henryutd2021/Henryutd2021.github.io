@@ -59,7 +59,7 @@
       ]
     },
     { "id": "average",
-      "badTitle": "Prairie Town's demand peaks at {avgPeak} MW",
+      "badTitle": "Meridian Town's demand peaks at {avgPeak} MW",
       "goodTitle": "The average of 365 days, hour by hour, with the spread across days",
       "partTitle": "The average of 365 days, hour by hour",
       "question": "Why would planning for this line fail?",
@@ -79,7 +79,7 @@
     "fields": [
       { "id": "axis", "label": "Chart 1, the wind fleet by month", "example": "In 2025, the U.S. utility-scale wind fleet's monthly capacity factor ranged from {cfLo}% in September to {cfHi}% in March (EIA)." },
       { "id": "window", "label": "Chart 2, SPP's daily wind", "example": "In SPP's 2025 data, daily wind output ranged from {dLo}% to {dHi}% of the year's windiest hour, averaging {dMean}%; this selected fortnight does not establish a year-long decline." },
-      { "id": "average", "label": "Chart 3, Prairie Town's average day", "example": "On Prairie Town's 2025 pattern, the average day peaks at {avgPeak} MW at {avgHour}, but on 1 day in 10 the {p90Hour} hour tops {p90Max} MW, and the year's highest hour was {yearPeak} MW." }
+      { "id": "average", "label": "Chart 3, Meridian Town's average day", "example": "On Meridian Town's 2025 pattern, the average day peaks at {avgPeak} MW at {avgHour}, but on 1 day in 10 the {p90Hour} hour tops {p90Max} MW, and the year's highest hour was {yearPeak} MW." }
     ]
   },
   "briefing": {
@@ -108,7 +108,7 @@
   },
   "public": {
     "limit": 150,
-    "example": "Prairie Town uses the most electricity on summer afternoons. We looked at how that busiest hour could change by 2035 as more people drive electric cars. If they spread at a middle pace, about 8 in 10 of our model runs put it between {c10} and {c90} megawatts, compared with 450 in 2025. If they spread fast, the range moves up to {f10} to {f90}, and higher values are possible. With fast growth in car numbers, charging late at night instead of in the early evening lowered the middle estimate by about {mHours} megawatts in our model. These numbers leave out a large new factory or business, which would add more, and we will update them as new car numbers come in.",
+    "example": "Meridian Town uses the most electricity on summer afternoons. We looked at how that busiest hour could change by 2035 as more people drive electric cars. If they spread at a middle pace, about 8 in 10 of our model runs put it between {c10} and {c90} megawatts, compared with 450 in 2025. If they spread fast, the range moves up to {f10} to {f90}, and higher values are possible. With fast growth in car numbers, charging late at night instead of in the early evening lowered the middle estimate by about {mHours} megawatts in our model. These numbers leave out a large new factory or business, which would add more, and we will update them as new car numbers come in.",
     "jargon": ["P10", "P90", "P50", "percentile", "Monte Carlo", "median", "stochastic", "parameter", "scenario", "uptake", "capacity factor"]
   },
   "exemplars": {
@@ -145,7 +145,7 @@
   "chartsTable": [
     { "chart": "Wind fleet by month", "misled": "An axis from 20% made a {realRatio}× difference look {truncRatio}×.", "fix": "Bars from zero; fleet, year and source named.", "finding": "Monthly [[capacity-factor|capacity factor]] ranged from {cfLo}% to {cfHi}% in 2025 (U.S. fleet, EIA)." },
     { "chart": "SPP's daily wind", "misled": "Two weeks chosen from windy to calm looked like a fall of {winFall}%.", "fix": "The whole year, with the two weeks marked.", "finding": "Daily output swung between {dLo}% and {dHi}% of the windiest hour through 2025; this selected fortnight does not establish a year-long decline." },
-    { "chart": "Prairie Town's average day", "misled": "An average of 365 days peaked at {avgPeak} MW; no plan can use that alone.", "fix": "The spread across days, and the year's highest hour.", "finding": "The average day peaks at {avgPeak} MW; 1 day in 10 tops {p90Max} MW; the highest hour was {yearPeak} MW." }
+    { "chart": "Meridian Town's average day", "misled": "An average of 365 days peaked at {avgPeak} MW; no plan can use that alone.", "fix": "The spread across days, and the year's highest hour.", "finding": "The average day peaks at {avgPeak} MW; 1 day in 10 tops {p90Max} MW; the highest hour was {yearPeak} MW." }
   ],
   "boundary": {
     "title": "Where the managed-charging finding holds",

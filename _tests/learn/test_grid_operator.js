@@ -21,7 +21,7 @@ function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 
 const pickStep = (lo, hi) => lo + G.step * Math.floor(rnd() * (Math.floor((hi - lo) / G.step) + 1));
 const fmtInt = v => Math.round(v).toLocaleString("en-US");
 
-// ---------------- data: one real day cut from the year, scaled to Prairie Town
+// ---------------- data: one real day cut from the year, scaled to Meridian Town
 {
   // the year file's hour convention, checked against a day stored separately in town_days.json
   const sp = days.days.summer_peak, probe = { scenarios: { p: Object.assign({}, G, { date: sp.date }) }, fleet: F };

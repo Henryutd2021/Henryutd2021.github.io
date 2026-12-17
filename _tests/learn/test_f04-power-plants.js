@@ -367,7 +367,7 @@ const P = k => M.plantByKey(D, k);
   // the generation shares name their boundary
   ok(/2022 U\.S\. utility-scale net generation from single-cycle steam plants and from combined-cycle plants/.test(QMD) && /of 2022 U\.S\. utility-scale generation, single-cycle steam plants made about 42%/.test(QMD) && /utility-scale net generation/.test(D.facts.shares2022.note), "the 42% and 34% are utility-scale net generation, single-cycle steam apart from combined cycle");
   // the solar days are regional output scaled to a fictional farm
-  ok(/Three real September days of regional solar output \(SPP's 2025 shape\), scaled to Prairie Town's fictional 200 MW farm/.test(QMD) && /fictional 200 MW solar farm follows the regional solar fleet's output/.test(JS), "the solar days are regional output scaled to a fictional farm");
+  ok(/Three real September days of regional solar output \(SPP's 2025 shape\), scaled to Meridian Town's fictional 200 MW farm/.test(QMD) && /fictional 200 MW solar farm follows the regional solar fleet's output/.test(JS), "the solar days are regional output scaled to a fictional farm");
   // the steam drawings join the turbine to the condenser and show the loop's direction
   ok(/<path class="f4c-pipe steam" d="M176 127V140"\/>/.test(JS) && /<path class="f4c-pipe steam" d="M306 130V146"\/>/.test(JS) && (JS.match(/arrow\([^)]*"f4c-flow( water)?"\)/g) || []).length >= 5, "steam flows from each steam turbine into its condenser, with arrows round the loop");
   ok(/then flows down into a condenser/.test(JS) && /then flows into a condenser/.test(JS), "the drawings' text versions follow the steam into the condenser");

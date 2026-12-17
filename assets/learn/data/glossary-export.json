@@ -4335,7 +4335,7 @@
     {
       "id": "marginal-emission-factor",
       "term": "Marginal emission factor",
-      "definition": "The change in a grid's total CO₂ caused by a small change in electricity demand; in Prairie Town, the CO₂ rate of the next plant that responds.",
+      "definition": "The change in a grid's total CO₂ caused by a small change in electricity demand; in Meridian Town, the CO₂ rate of the next plant that responds.",
       "url": "https://henryutd2021.github.io/learn/glossary.html#marginal-emission-factor",
       "aliases": [],
       "lesson": {

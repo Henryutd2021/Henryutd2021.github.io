@@ -1,6 +1,6 @@
 {
   "about": {
-    "what": "Lesson A20's own settings: four scenarios for Prairieland, the screening accounting that turns their assumptions into results, the gap tracer's groups and outputs, the sort's cards and the real-world scenario families. Every Prairieland number (energy balance, fleet, demand cases, cost and fuel ranges, carbon factors, the budget) is read from prairieland.json at run time, never copied here.",
+    "what": "Lesson A20's own settings: four scenarios for Meridia, the screening accounting that turns their assumptions into results, the gap tracer's groups and outputs, the sort's cards and the real-world scenario families. Every Meridia number (energy balance, fleet, demand cases, cost and fuel ranges, carbon factors, the budget) is read from meridia.json at run time, never copied here.",
     "built": "2026-11-07",
     "tests": "_tests/learn/test_a20-national-scenarios.js",
     "dollarYear": 2025
@@ -28,8 +28,8 @@
   "elec": {
     "slow": { "label": "Slow", "phrase": "slow electrification", "perPeriod": 0.03, "what": "3 percentage points of each sector's useful energy a period" },
     "stated": { "label": "As announced", "phrase": "electrification as announced", "perPeriod": 0.07, "what": "7 points a period" },
-    "fast": { "label": "Fastest allowed", "phrase": "the fastest electrification allowed", "perPeriod": "max", "what": "the most Prairieland's data allows a period" },
-    "set": "teaching: the paces; buildings, transport and industry switch, agriculture keeps its 2025 share; industry stops at Prairieland's limit for 2050"
+    "fast": { "label": "Fastest allowed", "phrase": "the fastest electrification allowed", "perPeriod": "max", "what": "the most Meridia's data allows a period" },
+    "set": "teaching: the paces; buildings, transport and industry switch, agriculture keeps its 2025 share; industry stops at Meridia's limit for 2050"
   },
   "groups": [
     { "key": "demand", "label": "Demand", "short": "Demand", "what": "the demand case: growth of each sector's useful energy and new large loads" },
@@ -45,7 +45,7 @@
   "scenarios": [
     {
       "key": "current", "name": "Current policies", "short": "Current", "kind": "exploratory", "color": "var(--lx-ink-2)",
-      "question": "What happens if Prairieland keeps only the policies in force today?",
+      "question": "What happens if Meridia keeps only the policies in force today?",
       "story": "Central demand, today's fuel prices, no carbon price, electrification at a slow pace, technology costs at their defaults.",
       "demand": "central",
       "fuel": { "gas": "def", "lng": "def" },
@@ -54,7 +54,7 @@
     },
     {
       "key": "announced", "name": "Announced plans", "short": "Announced", "kind": "exploratory", "color": "var(--lx-tier-3)",
-      "question": "What happens if Prairieland also carries out the plans it has announced?",
+      "question": "What happens if Meridia also carries out the plans it has announced?",
       "story": "As Current policies, plus an announced carbon price of $40 a tonne from 2030 and electrification as announced. The plans are added; meeting a goal is not required.",
       "demand": "central",
       "fuel": { "gas": "def", "lng": "def" },
@@ -72,7 +72,7 @@
     },
     {
       "key": "budget", "name": "Budget pathway", "short": "Budget", "kind": "target", "color": "var(--lx-good)",
-      "question": "What carbon price would keep Prairieland's CO₂ from 2026 to 2050 within its budget?",
+      "question": "What carbon price would keep Meridia's CO₂ from 2026 to 2050 within its budget?",
       "story": "Assumed: central demand, today's fuel prices, the fastest electrification allowed and technology costs at their defaults. Found: the carbon price, the lowest that meets the budget with those assumptions fixed.",
       "demand": "central",
       "fuel": { "gas": "def", "lng": "def" },
@@ -99,10 +99,10 @@
       { "id": "target", "label": "Target-seeking", "sub": "from a goal" }
     ],
     "cards": [
-      { "id": "current", "text": "Prairieland: Current policies", "bin": "exploratory", "why": "It sets today's policies and asks what follows; nothing forces a result." },
-      { "id": "announced", "text": "Prairieland: Announced plans", "bin": "exploratory", "why": "It adds announced plans but does not require their goal to be met." },
-      { "id": "gasboom", "text": "Prairieland: Gas boom", "bin": "exploratory", "why": "A what-if on demand, gas prices and costs, with no goal to reach." },
-      { "id": "budget", "text": "Prairieland: Budget pathway", "bin": "target", "why": "Its budget is fixed first; the carbon price is found to meet it." },
+      { "id": "current", "text": "Meridia: Current policies", "bin": "exploratory", "why": "It sets today's policies and asks what follows; nothing forces a result." },
+      { "id": "announced", "text": "Meridia: Announced plans", "bin": "exploratory", "why": "It adds announced plans but does not require their goal to be met." },
+      { "id": "gasboom", "text": "Meridia: Gas boom", "bin": "exploratory", "why": "A what-if on demand, gas prices and costs, with no goal to reach." },
+      { "id": "budget", "text": "Meridia: Budget pathway", "bin": "target", "why": "Its budget is fixed first; the carbon price is found to meet it." },
       { "id": "iea-cps", "text": "IEA, World Energy Outlook 2025: Current Policies Scenario", "bin": "exploratory", "why": "The IEA calls it exploratory: policies and regulations already in place." },
       { "id": "iea-steps", "text": "IEA, World Energy Outlook 2025: Stated Policies Scenario", "bin": "exploratory", "why": "Exploratory too: it adds policies that are announced but not yet adopted." },
       { "id": "iea-nze", "text": "IEA, World Energy Outlook 2025: Net Zero Emissions by 2050 Scenario", "bin": "target", "why": "Normative in the IEA's words: it is built to reach a stated goal." },

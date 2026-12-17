@@ -322,7 +322,7 @@ const QPATH = path.join(SITE, "learn/sb0-site-bench.qmd");
     const live = E.LX.H("div", null, E.body), rh = E.LX.H("div", null, E.body);
     const B = E.LX.E0.ui.bench(live, { P, resultsHost: rh, id: "sb0" });
     const settle = async () => { for (let i = 0; i < 5000 && B.sizer.running(); i++) await new Promise(r => setImmediate(r)); for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
-    const sizeBtn = SD.buttons(live, /^Size it for me$/)[0], farmBtn = SD.buttons(live, /^Ridge wind farm$/)[0], homeBtn = SD.buttons(live, /^Prairie Town home$/)[0];
+    const sizeBtn = SD.buttons(live, /^Size it for me$/)[0], farmBtn = SD.buttons(live, /^Ridge wind farm$/)[0], homeBtn = SD.buttons(live, /^Meridian Town home$/)[0];
     const sizerSays = () => B.sizer.status.textContent;
     sizeBtn.click();
     ok(B.sizer.running(), "view: Size it for me starts a sizing run");

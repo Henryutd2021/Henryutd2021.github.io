@@ -85,11 +85,11 @@ const APPROVED_SNAPSHOT = {
     note: "Reference results of lesson M5, solved with engine E1 in HiGHS 1.15.1; the M5 notebook checks its answers against them." };
   if (process.argv.includes("--write")) {
     X.writeBlocks(QPATH, { "m5-static": html });
-    const DP = X.L("data/e1-prairie-campus.json"), d = JSON.parse(fs.readFileSync(DP, "utf8")); d.reference = Object.assign({}, d.reference, { m5: ref });
+    const DP = X.L("data/e1-meridian-campus.json"), d = JSON.parse(fs.readFileSync(DP, "utf8")); d.reference = Object.assign({}, d.reference, { m5: ref });
     fs.writeFileSync(DP, JSON.stringify(d, null, 1) + "\n");
     console.log("wrote the m5-static block and reference.m5");
   }
-  const DD = JSON.parse(fs.readFileSync(X.L("data/e1-prairie-campus.json"), "utf8"));
+  const DD = JSON.parse(fs.readFileSync(X.L("data/e1-meridian-campus.json"), "utf8"));
   ok(JSON.stringify(DD.reference && DD.reference.m5) === JSON.stringify(ref), "the data file's reference.m5 equals the engine's numbers (run with --write)");
   const PAGE = fs.readFileSync(QPATH, "utf8"), T = X.norm(PAGE), JS = fs.readFileSync(X.L("m05-microgrid-size-and-run.js"), "utf8");
   const blk = X.between(PAGE, "m5-static"); ok(blk && blk.text === html + "\n", "the m5-static block is up to date (run with --write)");
@@ -163,7 +163,7 @@ const APPROVED_SNAPSHOT = {
   ok(NB.length > 0, "the notebook exists");
   if (NB) {
     const src = JSON.parse(NB).cells.map(c => c.source.join("")).join("\n");
-    ok(/e1-prairie-campus\.json/.test(src) && /scipy\.optimize/.test(src) && /milp/.test(src), "the notebook loads the engine's data and uses scipy.optimize.milp");
+    ok(/e1-meridian-campus\.json/.test(src) && /scipy\.optimize/.test(src) && /milp/.test(src), "the notebook loads the engine's data and uses scipy.optimize.milp");
     ok(JSON.parse(NB).cells.every(c => c.cell_type !== "code" || (!c.outputs || !c.outputs.length)), "the notebook is stored without outputs");
     ["REF[\"cases\"]", "REF[\"tree\"]", "REF[\"check\"]", "REF[\"seeded\"]", "REF[\"roll\"]"].forEach(n => ok(src.indexOf(n) >= 0, "the notebook checks " + n));
     ok(/REF = D\["reference"\]\["m5"\]/.test(src), "the notebook reads the reference block from the data file");

@@ -138,7 +138,7 @@ D.charts.forEach(c => {
   ok(!R.briefChecks("finding", "From 2025 to 2035 with central uptake.").find(c => c.id === "range").ok, "briefing: two dates are not a range of demand"); }
 // no hidden length gates: a step's completion rests on its visible checks only
 ok(!/words\(v\[f\.id\]\) >= [48]/.test(JS) && !/words\(ta\.value\) < 30/.test(JS), "no hidden minimum lengths before a writing step can finish");
-ok(R.findingsState(D, { axis: "US fleet 23% to 43% in 2025.", window: "SPP 14% to 93% in 2025.", average: "Prairie Town 311 MW in 2025." }).done, "three short findings that pass every visible check finish the step");
+ok(R.findingsState(D, { axis: "US fleet 23% to 43% in 2025.", window: "SPP 14% to 93% in 2025.", average: "Meridian Town 311 MW in 2025." }).done, "three short findings that pass every visible check finish the step");
 // chart 2 without JavaScript: the selected fortnight and the whole year, day by day
 { const st = R.staticTask(D, C);
   ok(/The two weeks, day by day/.test(st) && /The whole year, day by day/.test(st) && (st.match(/<td>2025-\d\d-\d\d<\/td>/g) || []).length === 14 + 365, "no-JS chart 2: the 14 selected days and all 365, as tables");
@@ -174,9 +174,9 @@ D.charts.forEach(c => {
   ok(R.findingsState(D, fv).done && R.briefState(D, E).done && R.publicState(D, pub).done, "the examples complete their steps");
   const long = pub + " " + pub.split(" ").slice(0, 60).join(" ");
   ok(R.words(long) > 150 && !R.publicState(D, long).done && /at most 150 words/.test(R.publicState(D, long).open.join()), "a public summary over 150 words is not done, and says why");
-  const norange = "Prairie Town's busiest hour could grow a lot by 2035 as more people drive electric cars, and these numbers leave out a large new factory, which would add more to the town's needs.";
+  const norange = "Meridian Town's busiest hour could grow a lot by 2035 as more people drive electric cars, and these numbers leave out a large new factory, which would add more to the town's needs.";
   ok(R.words(norange) >= 30 && !R.publicState(D, norange).done && /a range/.test(R.publicState(D, norange).open.join()), "a public summary without a range is not done");
-  const fv2 = Object.assign({}, fv, { average: "The average day of Prairie Town peaks at 311 MW at 17:00. On busy days it is far higher than that." });
+  const fv2 = Object.assign({}, fv, { average: "The average day of Meridian Town peaks at 311 MW at 17:00. On busy days it is far higher than that." });
   ok(!R.findingsState(D, fv2).done, "two sentences in a finding: not done");
   ok(!R.briefState(D, Object.assign({}, E, { finding: "The peak goes up a lot in the future years." })).done, "a briefing finding without a range: not done");
   ok(R.findingChecks("Across the Southwest Power Pool, daily wind output ranged from 13% to 91% of the windiest hour in 2025.").every(c => c.ok), "the place check reads the grid's full name");

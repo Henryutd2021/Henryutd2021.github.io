@@ -161,7 +161,7 @@ Planners answer it by simulating many weather years with random plant outages.
 - **Longer storage counts more.** PJM counts 59% of a 4-hour battery's MW, 68% at 6 hours, 71% at 8 and 78% at 10.
 - **Classes, not plants.** These are ratings for technology classes; PJM can accredit a single plant differently.
 
-Analyst lesson [A5](a05-adequacy.qmd) runs this simulation for the Plains grid.
+Analyst lesson [A5](a05-adequacy.qmd) runs this simulation for the Meridian Grid.
 
 ```{=html}
 </div>
@@ -185,7 +185,7 @@ $$
 \textstyle\sum_g f_g\, C_g \;\ge\; (1 + m)\, D_\text{peak}
 $$
 
-[Lesson 10](10-write-it-down.qmd) teaches how to write rules like these down; [lesson 13](13-capstone.qmd) asks a solver for Prairie Town's least-cost mix.
+[Lesson 10](10-write-it-down.qmd) teaches how to write rules like these down; [lesson 13](13-capstone.qmd) asks a solver for Meridian Town's least-cost mix.
 
 ```{=html}
 </div>

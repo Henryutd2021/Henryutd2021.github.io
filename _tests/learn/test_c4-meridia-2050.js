@@ -1,4 +1,4 @@
-// test_c4-prairieland-2050.js — Node tests for capstone C4 (learn/c4-prairieland-2050.qmd, assets/learn/c4-prairieland-2050.js),
+// test_c4-meridia-2050.js — Node tests for capstone C4 (learn/c4-meridia-2050.qmd, assets/learn/c4-meridia-2050.js),
 // on engine E4 (its own tests and the library's: test_e4-engine.js). What it checks:
 //   - the plan: C4's schema is the engine's fields without the shock, plus four screening inputs whose ranges are A13's;
 //     defaults and presets are valid and round-trip; a C4 plan maps to the engine's plan and to its library entry
@@ -19,7 +19,7 @@
 //   - the page frame: capstone sections, scripts, data-src, the fictional line, the notebook's section 8; no reactor named,
 //     the firm option never called nuclear; no AI wording
 // --write: writes the marker blocks.
-// Usage (from the site folder):  node _tests/learn/test_c4-prairieland-2050.js [--write]
+// Usage (from the site folder):  node _tests/learn/test_c4-meridia-2050.js [--write]
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -27,13 +27,13 @@ const X = require("./e4_harness.js");
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
 const near = (a, b, t) => Math.abs(a - b) <= (t == null ? 1e-6 : t);
-const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
+const QPATH = path.join(X.SITE, "learn/c4-meridia-2050.qmd");
 
 (async () => {
   const { E4, PL, cfg, P, SS, S: S4, L, solver, J } = await X.load();
-  const PG = require(L("c4-prairieland-2050.js")), A13 = require(L("components/whopays.js"));
+  const PG = require(L("c4-meridia-2050.js")), A13 = require(L("components/whopays.js"));
   const RN = require(L("components/reportnote.js")), EX = require(L("components/exemplars.js")), RB = require(L("components/rubric.js"));
-  const A = J("a13-fairness-jobs.json"), PC = J("prairie-city.json"), LIB = J("e4-library.json");
+  const A = J("a13-fairness-jobs.json"), PC = J("meridian-city.json"), LIB = J("e4-library.json");
   const S = PG.c4Schema(E4, P, A), def = SS.defaults(S);
 
   // ---------------- the plan
@@ -52,13 +52,13 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
   ok(JSON.stringify(V) === JSON.stringify(e0.view) && JSON.stringify(Xl) === JSON.stringify(e0.shocks), "the default plan solved live, with its four shocks, equals the library's entry");
   const rr = await E4.solve(PG.refState(E4, P, def), P, { solver }), Vr = E4.view(rr.results.plan, P);
   ok(JSON.stringify(Vr) === JSON.stringify(r0.view), "the reference solved live equals the library's");
-  ok(Object.keys(Xl).join() === E4.c4Shocks(P).join() && E4.c4Shocks(P).join() === "gasSpike,drought,mineralBan,demandSurprise", "C4's four shocks: gas-price spike, drought, mineral export restriction, demand surprise (prairieland.json)");
+  ok(Object.keys(Xl).join() === E4.c4Shocks(P).join() && E4.c4Shocks(P).join() === "gasSpike,drought,mineralBan,demandSurprise", "C4's four shocks: gas-price spike, drought, mineral export restriction, demand surprise (meridia.json)");
 
   // ---------------- screening affordability
   const af = PG.afford(V, Vr, def, PL, PC, A13), hhN = PL.nation.people / PC.city.personsPerHousehold, dM = V.yearly[4].total - Vr.yearly[4].total;
   ok(near(af.dM, dM, 1e-9) && near(af.perHH, dM * 1e6 * def.hs / 100 / hhN, 1e-6) && af.year === 2050, "affordability: households pay " + def.hs + "% of 2050's change against the reference ($" + Math.round(dM) + "M a year), $" + Math.round(af.perHH) + " a household");
   const Hpc = af.rows.reduce((s, r) => s + r.households, 0), tot = af.rows.reduce((s, r) => s + r.group, 0);
-  ok(near(tot, af.perHH * Hpc, 1e-6 * Math.abs(af.perHH * Hpc) + 1e-6), "the groups' charges add to the households' share (Prairie City's households as the stand-in)");
+  ok(near(tot, af.perHH * Hpc, 1e-6 * Math.abs(af.perHH * Hpc) + 1e-6), "the groups' charges add to the households' share (Meridian City's households as the stand-in)");
   ["kwh", "fixed", "income"].forEach(d => { const a2 = PG.afford(V, Vr, Object.assign({}, def, { rc: d }), PL, PC, A13); ok(near(a2.rows.reduce((s, r) => s + r.group, 0), tot, 1e-6 * Math.abs(tot) + 1e-6) && a2.design === d, "design " + d + ": the same total, spread differently"); });
   const a0 = PG.afford(V, Vr, Object.assign({}, def, { hs: 0 }), PL, PC, A13); ok(a0.rows.every(r => near(r.charge, 0)), "households paying 0% change no bill");
   const affLine = PG.says(V, Xl, af, PG.ridgeJobs(V, def, PL, A, A13)).find(x => /Affordability/.test(x.text)).text;
@@ -87,7 +87,7 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
   const strong = EX.plain(exd.answers[1]);
   ok(exOk && s0.preset === "secure" && s0.foresight === "perfect" && strong.indexOf(PG.bn(e0.view.pv.total)) >= 0 && PG.sensLines(e0.view, e0.shocks).every(x => strong.indexOf(x.replace(/\.$/, "")) >= 0), "the strong exemplar quotes the default plan's run (cost, the shocks' four lines)");
   // its evidence is real: the default plan's link (it decodes to the default plan) and the line M13's notebook prints for it
-  ok(strong.indexOf(link0) >= 0 && SS.decode(S, link0.split("#")[1]).status === "ok" && SS.same(S, SS.decode(S, link0.split("#")[1]).state, def) && PG.LINK_BASE === "c4-prairieland-2050.html#" &&
+  ok(strong.indexOf(link0) >= 0 && SS.decode(S, link0.split("#")[1]).status === "ok" && SS.same(S, SS.decode(S, link0.split("#")[1]).state, def) && PG.LINK_BASE === "c4-meridia-2050.html#" &&
     strong.indexOf("\u201c" + PG.nbLine(e0.view) + "\u201d") >= 0 && PG.nbLine(e0.view) === "cost to 2050 $410.7 billion (present value); CO2 2026-2050 3,600 Mt",
     "the strong exemplar's evidence: the default plan's link and the notebook's printed line (" + PG.nbLine(e0.view) + ")");
   ok(strong.indexOf(PG.fix(e0.view.built.firm.reduce((a, b) => a + b, 0), 1) + " GW of the generic firm option") >= 0 && strong.indexOf(PG.fix(e0.view.built.battery.reduce((a, b) => a + b, 0), 1) + " GW of batteries") >= 0 &&
@@ -105,7 +105,7 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
     '<p class="lx-eyebrow">The default pathway\'s assumptions, for the brief</p><ul class="c4-assume">' + PG.assumptions(def, af, jb, e0.view, e0.full, E4).map(x => "<li>" + E4.esc(x) + "</li>").join("") + "</ul>";
   const BLOCKS = { "c4-plan": () => SS.staticHTML(S, def), "c4-results": fbRes, "c4-note": () => RN.outlineHTML(PG.FIELDS, { appendix: PG.APPENDIX }), "c4-exemplars": () => EX.staticHTML(exd), "c4-rubric": () => RB.staticHTML(PG.RUBRIC, { bar: PG.RUBRIC_BAR }), "c4-inputs": () => E4.inputsHTML(P) };
   if (process.argv.includes("--write")) { const b = {}; Object.keys(BLOCKS).forEach(k => { b[k] = BLOCKS[k](); }); X.writeBlocks(QPATH, b); console.log("wrote the c4 blocks"); }
-  const PAGE = fs.readFileSync(QPATH, "utf8"), T = X.norm(PAGE), JS = fs.readFileSync(L("c4-prairieland-2050.js"), "utf8");
+  const PAGE = fs.readFileSync(QPATH, "utf8"), T = X.norm(PAGE), JS = fs.readFileSync(L("c4-meridia-2050.js"), "utf8");
   Object.keys(BLOCKS).forEach(k => { const r = X.between(PAGE, k); ok(r && r.text === BLOCKS[k]() + "\n", k + " block is up to date (run with --write)"); });
 
   // ---------------- the brief
@@ -113,7 +113,7 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
   ok(PG.FIELDS.every(f => f.need) && PG.FIELDS[0].at === "top" && PG.FIELDS.some(f => /what would change/.test(f.label)), "the brief's fields: recommendation first; the uncertainty that would change it asked for");
   const as = PG.assumptions(def, af, jb, e0.view, e0.full, E4);
   const keepA13 = A13.ASSUME.split.filter(x => !/recovered in full from households/.test(x));
-  ok(as.some(x => /end-use equipment/.test(x)) && as.some(x => /Prairie City's five groups stand in/.test(x)) && as.some(x => /^Operating shocks \(the gas-price spike, the drought, the demand surprise\) keep the plan's builds through their year/.test(x)) && as.some(x => /^The mineral restriction raises a purchase price: decisions through the year before it are kept/.test(x)) && as.filter(x => !/^(Households|Jobs|New jobs)/.test(x) && A13.ASSUME.split.concat(A13.ASSUME.jobs).indexOf(x) < 0).every(x => x.split(" ").length <= 35) && keepA13.every(x => as.indexOf(x) >= 0) && A13.ASSUME.jobs.every(x => as.indexOf(x) >= 0), "the assumptions: equipment left out, the stand-in groups, the shock rules, A13's own");
+  ok(as.some(x => /end-use equipment/.test(x)) && as.some(x => /Meridian City's five groups stand in/.test(x)) && as.some(x => /^Operating shocks \(the gas-price spike, the drought, the demand surprise\) keep the plan's builds through their year/.test(x)) && as.some(x => /^The mineral restriction raises a purchase price: decisions through the year before it are kept/.test(x)) && as.filter(x => !/^(Households|Jobs|New jobs)/.test(x) && A13.ASSUME.split.concat(A13.ASSUME.jobs).indexOf(x) < 0).every(x => x.split(" ").length <= 35) && keepA13.every(x => as.indexOf(x) >= 0) && A13.ASSUME.jobs.every(x => as.indexOf(x) >= 0), "the assumptions: equipment left out, the stand-in groups, the shock rules, A13's own");
   ok(!as.some(x => /recovered in full from households/.test(x)) && as.some(x => x.indexOf("The households' share (" + PG.pct(af.share) + ") is spread in full") === 0), "the household assumption is the share set (" + def.hs + "%), not A13's 'recovered in full from households'");
   ok(as.some(x => x.indexOf(PG.ACC.linear) >= 0) && PG.assumptions(Object.assign({}, def, { acc: "step" }), af, jb, e0.view, e0.full, E4).some(x => x.indexOf(PG.ACC.step) >= 0) && /2, 5, 5, 5, 5, 3/.test(PG.ACC.linear) && PL.carbon.accounting.linearWeights["2025"] === 2 && PL.carbon.accounting.stepWeights["2025"] === 0, "the budget's counting follows the plan (straight lines: 2025 twice; step: 2025 not at all)");
   ok(PG.assumptions(Object.assign({}, def, { rm: "off" }), af, jb, e0.view, e0.full, E4).some(x => /No peak-hour rule: the stress hours were not tested/.test(x)) && as.some(x => /each region's load plus 10%/.test(x)), "the peak-hour rule as set: off is 'not tested'");
@@ -128,7 +128,7 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
   ok(RB.COMPETENCES && PG.RUBRIC.every(c => RB.COMPETENCES.some(x => x.id === c.id)), "the rubric's competences are the course's");
   // the cost boundary and the fleet in the brief's assumptions; the flow; the dated correction
   ok(as.some(x => /existing wind, solar and batteries' fixed O&M while they are open\./.test(x)) && as.some(x => /^The data give no fixed O&M for existing hydro and the steady plants, so their upkeep is left out/.test(x)) && as.some(x => /leaves the plan in the five-year period that contains its retirement year: a conservative simplification/.test(x)), "the assumptions state the cost's existing-fleet upkeep and what is left out, and the retirement convention");
-  const CJS = fs.readFileSync(L("c4-prairieland-2050.js"), "utf8"), CT = X.norm(fs.readFileSync(path.join(X.SITE, "learn/c4-prairieland-2050.qmd"), "utf8"));
+  const CJS = fs.readFileSync(L("c4-meridia-2050.js"), "utf8"), CT = X.norm(fs.readFileSync(path.join(X.SITE, "learn/c4-meridia-2050.qmd"), "utf8"));
   ok(/lib1 = first && !stub; first = false;/.test(CJS) && /started = true; first = true; run\.run\(plan\)/.test(CJS) && !/Solve it live|forceLive/.test(CJS) && /The first view, precomputed with this engine on " \+ LIB\.date/.test(CJS),
     "only the first view comes from the library; every run the reader starts (the plan, four re-plans and the reference) solves live");
   ok(CT.indexOf("the first view and the presets' full-year checks (about a minute of solving each) come from a library made with this engine; every run you start solves in your browser.") >= 0 && CT.indexOf("Also left out: the upkeep of the existing hydro and steady plants (the data give no figure; the same in every pathway).") >= 0, "the data note says what is precomputed and what the cost leaves out");
@@ -136,7 +136,7 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
   { const sec = LIB.plans.find(x => x.preset === "secure" && x.foresight === "perfect"); ok(CT.indexOf("Corrected 8 Nov 2026: the import cap's base now leaves out what batteries and links lose, so electricity lost there no longer helps meet it. Security first: " + E4.bn(sec.view.pv.total) + ", was $520.4 billion.") >= 0, "the 8 Nov correction, its number from the library"); }
   ok(!/kept whole/.test(CJS + CT) && as.some(x => /get their own average day and night, not their hourly sequence/.test(x)), "the extreme periods are averaged slices, never 'kept whole'");
   ok(as.some(x => /^That 2050 difference is laid on 2025's households: their income, spending and electricity use stay at 2025's/.test(x)) && /Energy burden in 2025 → with 2050's change on 2025's household/.test(CJS) && /laid on 2025's households/.test(CJS), "affordability: a 2050 difference laid on 2025's households, said in the table, its key, the result line and the assumptions");
-  ["present-value", "fixed-om", "net-demand", "round-trip-efficiency"].forEach(id => ok(fs.readFileSync(path.join(X.SITE, "learn/c4-prairieland-2050.qmd"), "utf8").indexOf('data-term="' + id + '"') < fs.readFileSync(path.join(X.SITE, "learn/c4-prairieland-2050.qmd"), "utf8").indexOf("{#plan"), "the brief marks " + id + " before the bench"));
+  ["present-value", "fixed-om", "net-demand", "round-trip-efficiency"].forEach(id => ok(fs.readFileSync(path.join(X.SITE, "learn/c4-meridia-2050.qmd"), "utf8").indexOf('data-term="' + id + '"') < fs.readFileSync(path.join(X.SITE, "learn/c4-meridia-2050.qmd"), "utf8").indexOf("{#plan"), "the brief marks " + id + " before the bench"));
   ok(CT.indexOf("NIPA Table 1.1.9: Implicit Price Deflators for Gross Domestic Product, line 1, annual (2017 = 100): 2024 125.587, 2025 128.893") >= 0 && CT.indexOf("$372 per kW plus $241 per kWh in 2024 dollars ($1,336/kW for four hours; $1,371/kW in 2025 dollars)") >= 0, "the battery cost's conversion, with BEA's deflator");
   ok(/missB\(x\)/.test(CJS) && CJS.split(/x\.over > 0\.5|V\.over > 0\.5/).length === 2 && /V\.missBudget != null \? V\.missBudget : V\.over > 0\.5/.test(CJS), "the budget's verdicts read the LP's flag, never a rounded overshoot");
   ok(LIB.plans.every(e => Object.keys(e.shocks).every(k => Number.isInteger(e.shocks[k].dPV))), "shock cost differences are whole $M, from unrounded totals");
@@ -158,13 +158,13 @@ const QPATH = path.join(X.SITE, "learn/c4-prairieland-2050.qmd");
 
   // ---------------- the page frame
   ["brief", "plan", "note", "selfcheck", "sources"].forEach(id => ok(new RegExp("::: \\{#" + id + " \\.lx-sec\\}").test(PAGE), "section #" + id));
-  ok(/data-learn="c4" data-src="\.\.\/assets\/learn\/data\/prairieland\.json \.\.\/assets\/learn\/data\/e4-pathways\.json \.\.\/assets\/learn\/data\/e4-library\.json \.\.\/assets\/learn\/data\/a13-fairness-jobs\.json \.\.\/assets\/learn\/data\/prairie-city\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the nation, the engine, the library, A13's coefficients, Prairie City's groups, the course map");
-  ok(/c4-prairieland-2050\.js/.test(PAGE) && /learn\.js/.test(PAGE), "scripts");
+  ok(/data-learn="c4" data-src="\.\.\/assets\/learn\/data\/meridia\.json \.\.\/assets\/learn\/data\/e4-pathways\.json \.\.\/assets\/learn\/data\/e4-library\.json \.\.\/assets\/learn\/data\/a13-fairness-jobs\.json \.\.\/assets\/learn\/data\/meridian-city\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE), "data-src: the nation, the engine, the library, A13's coefficients, Meridian City's groups, the course map");
+  ok(/c4-meridia-2050\.js/.test(PAGE) && /learn\.js/.test(PAGE), "scripts");
   const NB = fs.readFileSync(path.join(X.SITE, "learn/notebooks/m13-national-pathway.ipynb"), "utf8");
   ok(/## 8\. Your pathway \(capstone C4\)/.test(NB) && /section 8/.test(PAGE), "the hand-in points to the notebook's section 8, which is the C4 cell");
   ok(T.indexOf("and the lines M13's notebook prints for the same pathway") >= 0 && /Part of the hand-in/.test(PAGE) && !/details class="lx-deeper" id="c4-nb"/.test(PAGE) && PG.FIELDS.some(f => f.key === "notebook" && f.need), "the notebook is part of the hand-in (the brief, a visible card, a required field), not a collapsed extra");
   ok(T.indexOf("About 240 minutes: 70 to build and test pathways, 30 to read the results, 40 to run your pathway in M13's notebook, 70 to write the brief, 30 to check it.") >= 0 && 70 + 30 + 40 + 70 + 30 === 240, "the 240 minutes include the notebook");
-  ok(T.split("Prairieland's energy minister wants")[1].split(".")[0].split(" ").length <= 35, "the decision statement is under 35 words");
+  ok(T.split("Meridia's energy minister wants")[1].split(".")[0].split(" ").length <= 35, "the decision statement is under 35 words");
   ok(/E4\.shockTable\(P\)/.test(JS) && !/shockWhat/.test(JS) && /E4\.GAP\.slice\(0, 2\)/.test(JS) && /no pathway here gets below about 2,700 Mt/.test(T) && /href="a20-national-scenarios\.html"/.test(PAGE), "the shock table is the engine's (one row a shock); the limits group and the data note carry the gap with A20");
   ok(/data-term="net-calorific-value"/.test(PAGE) && /data-term="primary-energy"/.test(PAGE) && /data-term="lng"/.test(PAGE) && /1 TWh = 3\.6 PJ/.test(T) && /the modeled cost change from tightening the budget by one tonne/.test(T), "units and terms explained at first use, the dual in plain words");
   ok(T.indexOf(PL.about.line) >= 0 && JS.indexOf("P.line") >= 0, "the fictional line");

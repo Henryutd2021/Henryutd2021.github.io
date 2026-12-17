@@ -511,7 +511,7 @@
     var lay = H("div", { class: "a22-play" }, live);
     var rc = H("section", { class: "a22-card a22-radarcard", "aria-label": "Your plan on five goals" }, lay);
     var panel = H("div", { class: "a22-panel" }, lay);
-    var lc = H("section", { class: "a22-card a22-libcard", "aria-label": "Nine plans for Prairie Town" }, lay);
+    var lc = H("section", { class: "a22-card a22-libcard", "aria-label": "Nine plans for Meridian Town" }, lay);
 
     // the two cards' titles share a level: h3, or an h2 when the layout sits right under the page title
     var rh = H("div", { class: "a22-head" }, rc), cardTag = LX.hTag(3, rh), subTag = "h" + (+cardTag.charAt(1) + 1); var rTitle = H(cardTag, { text: "Your plan: five goals at once" }, rh);
@@ -547,7 +547,7 @@
       });
     }
 
-    var lh = H("div", { class: "a22-head" }, lc); H(cardTag, { text: "Nine plans for Prairie Town" }, lh);
+    var lh = H("div", { class: "a22-head" }, lc); H(cardTag, { text: "Nine plans for Meridian Town" }, lh);
     var libSub = H("p", { class: "a22-sub", text: "Hand-made, illustrative plans, each run through 2025. Select a plan to compare it with yours on the radar." }, lc);
     var grid = H("div", { class: "a22-plans" }, lc), cards = {};
     LIB.forEach(function (p) {
@@ -666,7 +666,7 @@
       return (g.length ? "Better: " + g.join(", ") + ". " : "") + (b.length ? "Worse: " + b.join(", ") + ". " : "") + (s.length ? "Same: " + s.join(", ") + "." : "");
     }
     var steps = [
-      { text: "Prairie Town starts from plan A, gas only. Predict what adding a wind farm does to the five goals, then add one.",
+      { text: "Meridian Town starts from plan A, gas only. Predict what adding a wind farm does to the five goals, then add one.",
         build: function (act, api) {
           S_.mode = "compare"; S_.onOpen = null; S_.onMark = null; paintLib();
           var pr = LX.Predict(act, { id: "a22-wind", q: "Add 300 MW of wind to plan A. What happens to the five goals?", answer: "mixed",
@@ -1109,7 +1109,7 @@
       LX.on("a22-done", function () { cm.select && cm.select("choice"); });
       var st = LX.Stakeholders(H("div", { class: "lx-xcard" }, host), {
         title: "Who decides, who pays, who benefits",
-        lede: "Prairie Town's roles (illustrative). The priority sets of step 5 speak for some of them.",
+        lede: "Meridian Town's roles (illustrative). The priority sets of step 5 speak for some of them.",
         cols: [{ key: "dec", label: "Decides" }, { key: "pay", label: "Pays" }, { key: "ben", label: "Benefits" }, { key: "w", label: "Weighs most" }],
         rows: [
           { key: "homes", name: "Households", note: "including low-income homes", cells: { dec: { v: "part", t: "comment at hearings and vote" }, pay: { v: "yes", t: "through bills, by the tariff" }, ben: { v: "yes", t: "power, cleaner air" }, w: { t: "Cheap, Fair, Reliable; " + "Bills first picks plan " + picks.bills } } },

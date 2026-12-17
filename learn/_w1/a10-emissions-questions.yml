@@ -24,4 +24,4 @@ glossary:
     term: Residual mix
     def: "The emission factor of the electricity left after every contract and certificate has been claimed, used for a buyer's unclaimed use."
 requests:
-  - "A10 introduces the Plains Grid's fleet in its data file (a10-emissions-questions.json, block plains): 3,000 MW wind, 600 MW solar, 2,000 MW gas combined cycle, 2,300 MW gas peakers, EIA 2025 heat rates. A12 and M6 read it from there."
+  - "A10 introduces the Meridian Grid's fleet in its data file (a10-emissions-questions.json, block plains): 3,000 MW wind, 600 MW solar, 2,000 MW gas combined cycle, 2,300 MW gas peakers, EIA 2025 heat rates. A12 and M6 read it from there."

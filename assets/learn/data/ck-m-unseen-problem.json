@@ -1,5 +1,5 @@
 {
- "about": "CK-M, the Modeler checkpoint: an unseen problem in two variants (a water utility's pumping LP, or an analysis of Prairie Town's 2025 year), a supplied model with one planted defect, and a validation against an independent reference. Every number and brief is illustrative except the 2025 SPP shapes (town_year.json, EIA-930) and EIA's 2025 capacity factors. The course's tests solve every model with the same HiGHS build the page uses and check every answer below.",
+ "about": "CK-M, the Modeler checkpoint: an unseen problem in two variants (a water utility's pumping LP, or an analysis of Meridian Town's 2025 year), a supplied model with one planted defect, and a validation against an independent reference. Every number and brief is illustrative except the 2025 SPP shapes (town_year.json, EIA-930) and EIA's 2025 capacity factors. The course's tests solve every model with the same HiGHS build the page uses and check every answer below.",
  "version": "ck-m v2 (3 Nov 2026)",
  "accessed": "2026-11-03",
  "rule": {
@@ -30,7 +30,7 @@
   "Work in the starter notebook and enter your results here. Your answers stay in this browser; “Copy my results” gives a summary to share, including what you typed."
  ],
  "brief": {
-  "text": "Prairie Town's water utility pumps groundwater into a water tower, and the town draws its water from the tower. Find tomorrow's pumping schedule that meets the town's water use at the least electricity cost for the day.",
+  "text": "Meridian Town's water utility pumps groundwater into a water tower, and the town draws its water from the tower. Find tomorrow's pumping schedule that meets the town's water use at the least electricity cost for the day.",
   "facts": [
    [
     "Water use",
@@ -114,7 +114,7 @@
   "demandCharge": 0.4
  },
  "empirical": {
-  "text": "How far can Prairie Town count on its wind and solar farms when it needs power most? Report what it can and cannot count on, and how far that depends on the dataset's scaling.",
+  "text": "How far can Meridian Town count on its wind and solar farms when it needs power most? Report what it can and cannot count on, and how far that depends on the dataset's scaling.",
   "facts": [
    [
     "Data",
@@ -196,7 +196,7 @@
   }
  },
  "defect": {
-  "about": "The supplied model: what should Prairie Town build (wind, solar, a gas [[combined-cycle|combined-cycle plant]], a gas [[peaker|peaker]]) to meet demand on three representative days of 2025, each weighted by the days of the year it stands for? One planted defect.",
+  "about": "The supplied model: what should Meridian Town build (wind, solar, a gas [[combined-cycle|combined-cycle plant]], a gas [[peaker|peaker]]) to meet demand on three representative days of 2025, each weighted by the days of the year it stands for? One planted defect.",
   "V": 10000,
   "techs": {
    "wind": {
@@ -819,7 +819,7 @@
   },
   "empirical": {
    "label": "Empirical variant",
-   "short": "Analyze Prairie Town's 2025 year",
+   "short": "Analyze Meridian Town's 2025 year",
    "tasksA": [
     {
      "id": "e-design",
@@ -1091,7 +1091,7 @@
    "answer": "b",
    "why": {
     "a": "Suspicious, but a plan without wind or solar can be right when fuel is cheap; it does not show why.",
-    "b": "Prairie Town uses about 2,470 GWh a year; the model's year holds 6,757 MWh, about one day.",
+    "b": "Meridian Town uses about 2,470 GWh a year; the model's year holds 6,757 MWh, about one day.",
     "c": "That check passes here: each modeled hour balances.",
     "d": "Low or high compared with what? It needs a reference, such as the year's demand."
    },

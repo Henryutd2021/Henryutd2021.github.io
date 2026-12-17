@@ -18,7 +18,7 @@ const path = require("path");
 const X = require("./e2_harness.js");
 let checks = 0, fails = 0;
 function ok(c, msg) { checks++; if (!c) { fails++; console.log("FAIL:", msg); } }
-const QPATH = path.join(X.SITE, "learn/sb2-grid-room.qmd"), DPATH = X.L("data/e2-plains-grid.json");
+const QPATH = path.join(X.SITE, "learn/sb2-grid-room.qmd"), DPATH = X.L("data/e2-meridian-grid.json");
 const RUN_DATE = "5 November 2026";
 function moneyK(v) { const r = Math.round(v / 1000) * 1000; return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); }
 function rowsOf(E2, P, R, tag) {
@@ -38,7 +38,7 @@ function rowsOf(E2, P, R, tag) {
   const def = SS.defaults(E2.schema), withLoad = Object.assign({}, def, E2.presets.filter(p => p.id === "load")[0].state);
   const r0 = await E2.solve(def, P, { solver }), r1 = await E2.solve(withLoad, P, { solver });
   ok(r0.ok && r1.ok, "the default plan and the 300 MW preset run optimal on the summer peak day");
-  const pre = { head: "Result: summer peak day, 29 July 2025 (the default plan, then a 300 MW data center at Prairie Town)",
+  const pre = { head: "Result: summer peak day, 29 July 2025 (the default plan, then a 300 MW data center at Meridian Town)",
     rows: rowsOf(E2, P, r0.results, "Today's grid").concat(rowsOf(E2, P, r1.results, "With the 300 MW load")),
     note: "Precomputed with HiGHS on " + RUN_DATE + ": a mixed-integer program commits the plants each day; the dispatch linear program, with that commitment fixed, gives the prices. With JavaScript on, the bench runs your own plan." };
   const withPre = { cfg: Object.assign({}, cfg, { precomputed: Object.assign({}, cfg.precomputed, { sb2: pre }) }) };
@@ -62,8 +62,8 @@ function rowsOf(E2, P, R, tag) {
   [["Summer peak day, 29 July 2025", "The 2025 summer day with the highest hourly demand"], ["Winter peak day, 21 January 2025", "The 2025 winter day with the highest hourly demand, among days with no repaired hours"],
     ["Windy spring day, 17 April 2025", "The 2025 spring day with the most wind energy"], ["Peak-demand week, 14–20 August 2025", "The 2025 week with the highest average daily demand peak"],
     ["Low-wind winter week, 2–8 January 2025", "One of the two calmest weeks of winter 2025 by mean wind; lesson A8's week"]].forEach(([a, b]) => ok(PAGE.indexOf("<tr><td>" + a + "</td><td>" + b + "</td></tr>") >= 0, "the periods table row: " + a + " (the engine test checks each claim)"));
-  ok(cfg.tie.spill[0] < cfg.tie.spill[1] && cfg.tie.spill[1] < cfg.tie.spill[2] && cfg.zones.map(z => z.id).join() === "W,T,M", "tie rule as the page says: Wind Ridge's spill first, then Prairie Town's, then Metro's");
-  ok(cfg.tie.shed[2] < cfg.tie.shed[1] && cfg.tie.shed[1] < cfg.tie.shed[0], "tie rule as the page says: Metro's load shed first, then Prairie Town's, then Wind Ridge's");
+  ok(cfg.tie.spill[0] < cfg.tie.spill[1] && cfg.tie.spill[1] < cfg.tie.spill[2] && cfg.zones.map(z => z.id).join() === "W,T,M", "tie rule as the page says: Wind Ridge's spill first, then Meridian Town's, then Metro's");
+  ok(cfg.tie.shed[2] < cfg.tie.shed[1] && cfg.tie.shed[1] < cfg.tie.shed[0], "tie rule as the page says: Metro's load shed first, then Meridian Town's, then Wind Ridge's");
   ok(Math.max(...cfg.tie.spill, ...cfg.tie.shed, cfg.tie.reserve, cfg.tie.battery + 23 * cfg.tie.batteryHour) < 0.01, "every tie cost is below a cent per MWh, as the page says");
   const ET = fs.readFileSync(path.join(X.SITE, "_tests/learn/test_e2-engine.js"), "utf8"), nCases = (ET.slice(ET.indexOf("const cases = ["), ET.indexOf("const shown")).match(/\["(SB2|C2) /g) || []).length;
   has("runs seven benchmark plans again with the tie weights ×10 and ×0.1: every number shown stays the same", "the engine test's cases");
@@ -115,7 +115,7 @@ function rowsOf(E2, P, R, tag) {
   ok(wordsOk, "the run's words, notes and readouts are true for all " + nRuns + " runs: every preset on every period and eight with a link open (" + notes.slice(0, 4).join("; ") + ")");
   ok(seen.open >= 8 && seen.cent > 0 && seen.llShed > 0 && seen.curtail > 0, "the runs cover open links, equal prices, the large load's share of a shortfall and curtailment at its bid (" + JSON.stringify(seen) + ")");
   // review 1: "differ by $1/MWh or more" counts unrounded gaps of $1 or more (the review's case: summer peak day,
-  // 300 MW at Prairie Town, Town–Metro at 100 MW, gas $3.60; at 20:00 the gap is about $0.75, which counted before)
+  // 300 MW at Meridian Town, Town–Metro at 100 MW, gas $3.60; at 20:00 the gap is about $0.75, which counted before)
   { const st = Object.assign({}, def, { ll: 300, llz: "T", tm: 100, gas: 3.6 }), r = await E2.solve(st, P, { solver }), R = r.results, l = P.links.find(x => x.id === "TM"), a = P.zix[l.from], b = P.zix[l.to];
     const atCap = R.days[0].hours.filter(h => Math.abs(h.f.TM) >= R.sys.caps.TM - 1e-6), gaps = atCap.map(h => Math.abs(h.z[a].price - h.z[b].price));
     const n1 = gaps.filter(g => g >= 1 - 1e-6).length, nHalf = gaps.filter(g => g >= 0.5).length, txt = PG.says(R, P).map(s => s.text).join(" ");
@@ -123,7 +123,7 @@ function rowsOf(E2, P, R, tag) {
       "the price-gap count: " + n1 + " of " + atCap.length + " hours at the limit differ by $1/MWh or more (the old $0.50 threshold counted " + nHalf + ")"); }
   // review 2 and 3: the average price is per MWh served, weighted by use; the reserve shortfall is in MW·h
   { const R = r1.results, N = PG.notes(R, P).join(" "), ro = PG.readouts(R, P);
-    ok(ro[1][0] === "Average price per MWh served, Prairie Town" && /so hours with more use weigh more; uplift and reserve payments are not in it/.test(N) && /\[\[congestion-rent\|Congestion rent\]\] [^:]+: loads' energy payments minus plants' energy earnings/.test(N) && /html: LX\.rich\(t\)/.test(JS),
+    ok(ro[1][0] === "Average price per MWh served, Meridian Town" && /so hours with more use weigh more; uplift and reserve payments are not in it/.test(N) && /\[\[congestion-rent\|Congestion rent\]\] [^:]+: loads' energy payments minus plants' energy earnings/.test(N) && /html: LX\.rich\(t\)/.test(JS),
       "the average price is per MWh served, weighted by use, energy only; congestion rent is the energy settlement, marked for the glossary");
     // offline peakers count toward the region-wide reserve, so no bench plan runs short of it: the words are checked on
     // a run's results with 10 MW short for two hours put in by hand
@@ -137,7 +137,7 @@ function rowsOf(E2, P, R, tag) {
 
   // ---------------- the page frame
   ["brief", "bench", "results", "explain", "sources"].forEach(id => ok(new RegExp("::: \\{#" + id + " \\.lx-sec\\}").test(PAGE), "section #" + id));
-  ok(/data-learn="sb2" data-src="\.\.\/assets\/learn\/data\/e2-plains-grid\.json \.\.\/assets\/learn\/data\/town_year\.json \.\.\/assets\/learn\/data\/cf_targets\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE) && /<script src="\.\.\/assets\/learn\/sb2-grid-room\.js" defer><\/script>/.test(PAGE), "data-src and the page script");
+  ok(/data-learn="sb2" data-src="\.\.\/assets\/learn\/data\/e2-meridian-grid\.json \.\.\/assets\/learn\/data\/town_year\.json \.\.\/assets\/learn\/data\/cf_targets\.json \.\.\/assets\/learn\/data\/path\.json"/.test(PAGE) && /<script src="\.\.\/assets\/learn\/sb2-grid-room\.js" defer><\/script>/.test(PAGE), "data-src and the page script");
   const bundle = fs.readFileSync(X.L("learn.js"), "utf8");
   ok(bundle.indexOf("/* engine-e2.js — LX.E2") >= 0 && bundle.indexOf("/* engine-e2.js") > bundle.indexOf("/* benchrun.js") && bundle.indexOf("/* engine-e2.js") > bundle.indexOf("/* plot.js"), "engine E2 is in the bundle, after BenchRun and Plot");
   ok(/conditional on the commitment/.test(ENG) && (ENG.match(/conditional on the commitment/g) || []).length >= 3 && /Prices, conditional on the commitment/.test(JS), "the prices are labelled conditional on the commitment (chart caption, map note, card title)");
