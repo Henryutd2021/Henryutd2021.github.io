@@ -136,12 +136,12 @@ twitter-card: {"description": "Practice Git in a simulated energy project, trace
 <table class="k8-static" aria-label="The steps of this page: command and what it shows">
 <thead><tr><th scope="col">Step</th><th scope="col">Command</th><th scope="col">What it shows</th></tr></thead>
 <tbody>
-<tr><td data-label="Step">1</td><td class="k8-mono">git log --oneline</td><td>Three commits, newest first: 7a83e3d Read the gas cost and flat output from params.yml; 7ab11e0 Add a README: how to run, expected numbers; 10f1f7e Add Meridian Town's day and the gas model.</td></tr>
+<tr><td data-label="Step">1</td><td class="k8-mono">git log --oneline</td><td>Three commits, newest first: 2811124 Read the gas cost and flat output from params.yml; 7f0d00f Add a README: how to run, expected numbers; 0a06bd9 Add Meridian Town's day and the gas model.</td></tr>
 <tr><td data-label="Step">2</td><td class="k8-mono">git status, git diff</td><td>After gas_cost 40 → 55 in params.yml: one modified file, the line “−gas_cost: 40” and “+gas_cost: 55”; the day's cost goes from $78,600 to $108,075.</td></tr>
 <tr><td data-label="Step">3</td><td class="k8-mono">git switch -c high-gas, git add params.yml, git commit -m</td><td>A new branch, the change staged, then recorded as a commit on high-gas only.</td></tr>
 <tr><td data-label="Step">4</td><td class="k8-mono">git switch main</td><td>params.yml says 40 again and the result is $78,600; git switch high-gas brings back 55.</td></tr>
-<tr><td data-label="Step">5</td><td class="k8-mono">git pull, then git switch --detach &lt;id&gt; and python check.py</td><td>A teammate's three commits arrive; the balance check fails by 2,822 MWh. Halving the history (once a commit fails, every later one fails too): commit 3 passes, commit 4 fails, so commit 4 (2b77767) is the first bad one, found in 2 checks.</td></tr>
-<tr><td data-label="Step">6</td><td class="k8-mono">git switch main, git diff 7a83e3d 2b77767, git revert 2b77767</td><td>Back on main first, so the fix lands there. The line became −(wind − solar): solar is added, not subtracted, so gas is 4,787 MWh instead of 1,965 (2 × 1,411 MWh too much). The revert commit brings back 1,965 MWh.</td></tr>
+<tr><td data-label="Step">5</td><td class="k8-mono">git pull, then git switch --detach &lt;id&gt; and python check.py</td><td>A teammate's three commits arrive; the balance check fails by 2,822 MWh. Halving the history (once a commit fails, every later one fails too): commit 3 passes, commit 4 fails, so commit 4 (b0cbd9a) is the first bad one, found in 2 checks.</td></tr>
+<tr><td data-label="Step">6</td><td class="k8-mono">git switch main, git diff 2811124 b0cbd9a, git revert b0cbd9a</td><td>Back on main first, so the fix lands there. The line became −(wind − solar): solar is added, not subtracted, so gas is 4,787 MWh instead of 1,965 (2 × 1,411 MWh too much). The revert commit brings back 1,965 MWh.</td></tr>
 <tr><td data-label="Step">7</td><td class="k8-mono">a notebook: edit cell 2, run only cell 4</td><td>Cell 4 still shows 78600 (memory holds gas_cost = 40) under a cell that says 55; Restart and run all gives 108075.</td></tr>
 <tr><td data-label="Step">8</td><td class="k8-mono">five fixes</td><td>Before sharing: exact versions (pandas==2.2.3, an illustrative version); a path inside the project; the raw data's source, download date and checksum; a fixed random seed; .env, data/raw/ and charts in .gitignore before anything is staged.</td></tr>
 <tr><td data-label="Step">9</td><td class="k8-mono">git clone, pip install -r requirements.txt, jupyter nbconvert --to notebook --execute day.ipynb</td><td>The fresh copy has no .env and no raw data. Its notebook runs top to bottom: cell 3 gives 1,965 MWh, cell 4 shows 78600 (dollars), and cell 6's balance assert prints “balance OK”, as the README says.</td></tr>
@@ -151,12 +151,12 @@ twitter-card: {"description": "Practice Git in a simulated energy project, trace
 <table class="k8-static" aria-label="The project's history after the teammate's commits">
 <thead><tr><th scope="col">Commit</th><th scope="col">Message</th><th scope="col">Gas, MWh</th><th scope="col">Balance check</th></tr></thead>
 <tbody>
-<tr><td class="k8-mono" data-label="Commit">1 · 10f1f7e</td><td>Add Meridian Town's day and the gas model</td><td data-label="Gas, MWh">1,965</td><td data-label="Balance check">passes</td></tr>
-<tr><td class="k8-mono" data-label="Commit">2 · 7ab11e0</td><td>Add a README: how to run, expected numbers</td><td data-label="Gas, MWh">1,965</td><td data-label="Balance check">passes</td></tr>
-<tr><td class="k8-mono" data-label="Commit">3 · 7a83e3d</td><td>Read the gas cost and flat output from params.yml</td><td data-label="Gas, MWh">1,965</td><td data-label="Balance check">passes</td></tr>
-<tr><td class="k8-mono" data-label="Commit">4 · 2b77767</td><td>Tidy the model: net demand in one line</td><td data-label="Gas, MWh">4,787</td><td data-label="Balance check">fails by 2,822 MWh</td></tr>
-<tr><td class="k8-mono" data-label="Commit">5 · 10aa115</td><td>Add a chart of the gas hours</td><td data-label="Gas, MWh">4,787</td><td data-label="Balance check">fails by 2,822 MWh</td></tr>
-<tr><td class="k8-mono" data-label="Commit">6 · f304d5b</td><td>README: how to make the chart</td><td data-label="Gas, MWh">4,787</td><td data-label="Balance check">fails by 2,822 MWh</td></tr>
+<tr><td class="k8-mono" data-label="Commit">1 · 0a06bd9</td><td>Add Meridian Town's day and the gas model</td><td data-label="Gas, MWh">1,965</td><td data-label="Balance check">passes</td></tr>
+<tr><td class="k8-mono" data-label="Commit">2 · 7f0d00f</td><td>Add a README: how to run, expected numbers</td><td data-label="Gas, MWh">1,965</td><td data-label="Balance check">passes</td></tr>
+<tr><td class="k8-mono" data-label="Commit">3 · 2811124</td><td>Read the gas cost and flat output from params.yml</td><td data-label="Gas, MWh">1,965</td><td data-label="Balance check">passes</td></tr>
+<tr><td class="k8-mono" data-label="Commit">4 · b0cbd9a</td><td>Tidy the model: net demand in one line</td><td data-label="Gas, MWh">4,787</td><td data-label="Balance check">fails by 2,822 MWh</td></tr>
+<tr><td class="k8-mono" data-label="Commit">5 · 38f40d7</td><td>Add a chart of the gas hours</td><td data-label="Gas, MWh">4,787</td><td data-label="Balance check">fails by 2,822 MWh</td></tr>
+<tr><td class="k8-mono" data-label="Commit">6 · 3756314</td><td>README: how to make the chart</td><td data-label="Gas, MWh">4,787</td><td data-label="Balance check">fails by 2,822 MWh</td></tr>
 </tbody></table>
 <!-- k8-history:end -->
 </div>
