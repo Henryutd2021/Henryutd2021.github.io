@@ -3,17 +3,19 @@
    below; chapter colours (--ch-<id>, day and night) are written by the journeys build step into _journeys.qmd.
    The look: an atlas (places visited filled in the colour of the chapter of the first visit, quiet borders), passport
    stamps for the firsts, medals for the summits. The segmented mark above the title is the chapters.
-   School palette (2026-12-20): the chapters at a university take its colour (San Marcos Texas State maroon, Dallas
-   UT Dallas green, Manhattan K-State purple, Princeton orange); the others use black, grey or Texas State gold. Land and
-   sea are neutral greys; text is never in a chapter colour; no gradients, dot patterns or halos. */
+   Colours (2026-12-20, third pass): a bright atlas with chapters that are easy to tell apart, and no large red or
+   pink areas. A pale-blue sea, white land with grey-blue coastlines and borders; nine chapter colours at one brightness:
+   Princeton orange for Princeton, the UT Dallas and K-State colours of base.css for Dallas and Manhattan, and for the
+   rest a sky blue, rice-terrace lime, laterite brown, river cyan, navy and gold, placed so that chapters next to each
+   other in time or on the map differ most. Text is never in a chapter colour; no gradients, dot patterns or halos. */
 
 body.quarto-light .jr-root {
-  --jr-ocean: #f6f6f6; --jr-land: #e4e4e4; --jr-border: #ffffff; --jr-border-strong: #bdbdbd; --jr-visit: 44%; --jr-infer: 20%;
+  --jr-ocean: #e8f1f8; --jr-land: #ffffff; --jr-border: #ccd6de; --jr-border-strong: #a9bccb; --jr-visit: 44%; --jr-infer: 20%;
   --jr-lit: #e77500; --jr-lit-ink: #000000; --jr-lit-draft: #ffffff; --jr-lit-draft-ink: #000000;
   --jr-first-ink: #000000; --jr-first-bg: #f6f6f6; --jr-first-line: #cccccc;
 }
 body.quarto-dark .jr-root {
-  --jr-ocean: #121212; --jr-land: #2b2b2b; --jr-border: #121212; --jr-border-strong: #4a4a4a; --jr-visit: 52%; --jr-infer: 24%;
+  --jr-ocean: #0e1a25; --jr-land: #26313c; --jr-border: #0e1a25; --jr-border-strong: #4b5d6e; --jr-visit: 52%; --jr-infer: 24%;
   --jr-lit: #f58025; --jr-lit-ink: #000000; --jr-lit-draft: #181818; --jr-lit-draft-ink: #f5f5f5;
   --jr-first-ink: #f58025; --jr-first-bg: #222222; --jr-first-line: #3d3d3d;
 }
@@ -253,8 +255,8 @@ body.quarto-dark .jr-play { color: #000; }
 .jr-zm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .jr-zsvg { display: block; width: 100%; height: 100%; }
 .jr-zm .jr-reg { stroke-width: .5; }
-.jr-zm .jr-reg.is-visited { fill: color-mix(in srgb, var(--ch) 26%, var(--jr-land)); }   /* lighter on the chapter maps, so routes and dots read */
-.jr-zm .jr-reg.is-visited.is-inferred { fill: color-mix(in srgb, var(--ch) 14%, var(--jr-land)); }
+.jr-zm .jr-reg.is-visited { fill: color-mix(in srgb, var(--ch) 32%, var(--jr-land)); }   /* lighter on the chapter maps, so routes and dots read */
+.jr-zm .jr-reg.is-visited.is-inferred { fill: color-mix(in srgb, var(--ch) 16%, var(--jr-land)); }
 .jr-zr { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .9; vector-effect: non-scaling-stroke; }
 .jr-zr.jr-m-flight { stroke-width: 1.3; stroke-dasharray: 5 4; stroke-linecap: butt; }
 .jr-zr.jr-m-unknown { stroke-dasharray: .1 4; stroke-width: 1.8; }

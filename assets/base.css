@@ -3,13 +3,15 @@
    optional night mode through Quarto's navbar toggle. Light tokens on body.quarto-light (the default), night tokens on
    body.quarto-dark. Legacy class names (.glow-card, .btn-glow, .btn-ghost, .eyebrow, .text-grad) map to plain equivalents.
 
-   School palette (2026-12-20, second pass). The site uses the published colours of the four universities in my career,
-   weighted by the time spent at each, and nothing in between: no tints, no washes, no mixed shades.
-     Princeton     orange #E77500 (on white) / #F58025 (on black), black   the base of every page
-     UT Dallas     green #154734 (night: UTD's own accent #5FE0B7)         second colour
-     Texas State   maroon #501214, gold #AC9155 (night: Theatre Rojo #E32849, Bright Gold #D7BD8A)
-     Kansas State  purple #512888 (night: lightened to #8D6CC8 for 4.5:1)  only on K-State items
-   Greys carry everything else. Rules:
+   School palette (2026-12-20; third pass the same day). The site uses the colours of the four universities in my
+   career, weighted by the time spent at each: Princeton orange and black are the base; the others only tell things apart.
+     Princeton     orange #E77500 (on white) / #F58025 (on black), black   the base of every page; the only solid fills
+     UT Dallas     green, official #154734, used as #2A8A5A (night #71D084)   second colour
+     Texas State   maroon, official #501214, used as #BB3340 (night #F36B78); gold #AC9155 (night #D7BD8A)
+     Kansas State  purple, official #512888, used as #8A4FBD (night #D3A2F3)  only on K-State items
+   The official UT Dallas, Texas State and K-State colours are so dark that at dot or ring size they read as black (seen on
+   the Research path and the Projects filters), so each is raised to one brighter value of its own hue (Journeys uses the
+   same UT Dallas and K-State values for the Dallas and Manhattan chapters). One value per school and theme, nothing in between. Greys carry everything else.
    --brand    Princeton orange. Marks only: the band above the navbar, the short rules above headings, the active-page
               underline, link underlines, button fills, icons, map markers. 3:1 on white, so never text.
    --accent   link and icon text: Princeton black by day (links are told apart by their orange underline), Princeton
@@ -17,8 +19,9 @@
    --ink      Princeton black for headings, the selected state (--sel-*) and the footer; body text is graphite (--ink-2).
    Research themes take school colours by weight: data centers (the main line) Princeton orange, hydrogen UT Dallas
    green, carbon Princeton black, wind Texas State gold, microgrids Texas State maroon, industry grey. Theme and school
-   colours mark (dots, rings, icons, short rules, chart series, covers); they never colour text or tint a panel.
-   Every text pair meets WCAG AA (4.5:1); marks meet 3:1, except TXST gold by day (3.0:1), which always sits beside a label. */
+   colours mark (dots, rings, icons, short rules, outlines, chart series, covers); they never colour text, tint a panel or
+   fill a block. Every text pair meets WCAG AA (4.5:1); marks meet 3:1, except TXST gold by day (3.0:1), which always sits
+   beside a label. */
 
 body.quarto-light {
   --bg: #ffffff; --bg-2: #f6f6f6; --bg-3: #ececec; --surface: #ffffff;
@@ -26,7 +29,7 @@ body.quarto-light {
   --ink: #000000; --ink-2: #333333; --muted: #666666; --faint: #8a8a8a;
   --brand: #e77500; --on-brand: #000000;
   --accent: #000000; --accent-ink: #000000; --accent-soft: #f6f6f6; --accent-line: #cccccc;
-  --pu-orange: #e77500; --pu-black: #000000; --utd-green: #154734; --txst-maroon: #501214; --txst-gold: #ac9155; --ksu-purple: #512888;
+  --pu-orange: #e77500; --pu-black: #000000; --utd-green: #2a8a5a; --txst-maroon: #bb3340; --txst-gold: #ac9155; --ksu-purple: #8a4fbd;
   --sel-bg: #000000; --sel-fg: #ffffff;
   --foot-bg: #000000; --foot-fg: #bdbdbd; --foot-link: #ffffff;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.06);
@@ -38,7 +41,7 @@ body.quarto-dark {
   --ink: #f5f5f5; --ink-2: #d6d6d6; --muted: #a3a3a3; --faint: #7a7a7a;
   --brand: #f58025; --on-brand: #000000;
   --accent: #f58025; --accent-ink: #f58025; --accent-soft: #222222; --accent-line: #3d3d3d;
-  --pu-orange: #f58025; --pu-black: #f5f5f5; --utd-green: #5fe0b7; --txst-maroon: #e32849; --txst-gold: #d7bd8a; --ksu-purple: #8d6cc8;
+  --pu-orange: #f58025; --pu-black: #f5f5f5; --utd-green: #71d084; --txst-maroon: #f36b78; --txst-gold: #d7bd8a; --ksu-purple: #d3a2f3;
   --sel-bg: #f58025; --sel-fg: #000000;
   --foot-bg: #000000; --foot-fg: #a3a3a3; --foot-link: #f5f5f5;
   --shadow-sm: none; --shadow: 0 1px 3px rgba(0,0,0,.5); --shadow-lg: 0 8px 30px rgba(0,0,0,.6);
@@ -56,10 +59,9 @@ body.quarto-light, body.quarto-dark {
 }
 .theme-hydrogen { --t: var(--hydrogen); } .theme-datacenter { --t: var(--datacenter); } .theme-carbon { --t: var(--carbon); }
 .theme-microgrid { --t: var(--microgrid); } .theme-wind { --t: var(--wind); } .theme-industry { --t: var(--industry); }
-/* school marks: --sch is the mark colour for the theme in use, --sch-fill the deep official colour for a solid block
-   with white text (the same in both themes) */
-.sch-pu { --sch: var(--pu-orange); --sch-fill: #000000; } .sch-utd { --sch: var(--utd-green); --sch-fill: #154734; }
-.sch-txst { --sch: var(--txst-maroon); --sch-fill: #501214; } .sch-ksu { --sch: var(--ksu-purple); --sch-fill: #512888; }
+/* school marks: --sch is the school's mark colour for the theme in use (icons, short rules, timeline rings) */
+.sch-pu { --sch: var(--pu-orange); } .sch-utd { --sch: var(--utd-green); }
+.sch-txst { --sch: var(--txst-maroon); } .sch-ksu { --sch: var(--ksu-purple); }
 
 /* ---------- page ---------- */
 body { background: var(--bg); color: var(--ink-2); font-family: var(--font); -webkit-font-smoothing: antialiased; }

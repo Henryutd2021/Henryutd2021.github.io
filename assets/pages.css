@@ -181,11 +181,14 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-teaching .tc-first { margin-top: 0; }
 .page-teaching .course { display: grid; grid-template-columns: 190px minmax(0, 1fr); overflow: hidden; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
-/* the course block takes the colour of the school that runs the course (.sch-* on .course; K-State purple for ECE 685) */
-.page-teaching .course-code { position: relative; display: grid; place-items: center; padding: 1.6rem 1rem; color: #fff; background: var(--sch-fill, #000); }
+/* the course code sits on the same grey panel as the rest of the page; the school that runs the course shows only as a
+   short rule in its colour (.sch-* on .course; K-State purple for ECE 685), like the school icons on the TA cards */
+.page-teaching .course-code { position: relative; display: grid; place-items: center; padding: 1.6rem 1rem; color: var(--ink);
+  background: var(--bg-2); border-right: 1px solid var(--line); }
 .page-teaching .course-code p { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; }
-.page-teaching .cc-dept { font-size: .82rem; font-weight: 700; letter-spacing: .22em; opacity: .95; }
-.page-teaching .cc-num { margin-top: .35rem; font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; color: #fff; }   /* white on K-State purple, 10:1 */
+.page-teaching .course-code p::before { content: ""; width: 28px; height: 3px; border-radius: 2px; background: var(--sch, var(--brand)); margin-bottom: .9rem; }
+.page-teaching .cc-dept { font-size: .82rem; font-weight: 700; letter-spacing: .22em; color: var(--muted); }
+.page-teaching .cc-num { margin-top: .35rem; font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
 .page-teaching .course-body { padding: 1.8rem 2rem; }
 .page-teaching .course-body > p:first-child { margin: 0 0 .3rem; }
 .page-teaching .course-body h3 { font-size: 1.6rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: .9rem; }
@@ -351,8 +354,9 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
   .page-software .repo-top p { flex-wrap: wrap; row-gap: .5rem; }
   .page-software .repo-type { margin-left: 0; white-space: normal; }
   .page-teaching .course { grid-template-columns: 1fr; }
-  .page-teaching .course-code { padding: 1.3rem 1rem; }
+  .page-teaching .course-code { padding: 1.3rem 1rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .page-teaching .course-code p { flex-direction: row; align-items: baseline; gap: .6rem; }
+  .page-teaching .course-code p::before { align-self: center; margin: 0 .2rem 0 0; }
   .page-teaching .cc-num { margin-top: 0; font-size: 2.2rem; }
   .page-teaching .course-body { padding: 1.4rem 1.35rem; }
   .page-teaching .tl { --tl-x: .45rem; }
