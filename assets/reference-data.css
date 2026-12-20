@@ -39,12 +39,12 @@ body.page-reference main.content { min-width: 0; }
 .page-reference .ref-source { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .page-reference .ref-source h3 { margin-bottom: .65rem; }
 .page-reference .ref-source p { margin: .55rem 0; }
-.page-reference .ref-citation { padding: 1.1rem; background: var(--bg-2); border-left: 3px solid var(--brand); }
+.page-reference .ref-citation { padding: 1.1rem; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-sm); }
 .page-reference [id] { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
 @media (max-width: 600px) {
   .page-reference .fx-sec { margin-top: 2.5rem; }
   .page-reference .ref-nav ul { display: block; }
   .page-reference .ref-nav li + li { margin-top: .5rem; }
 }
-/* links in the handbook cards and paper boxes: the darker accent ink, 4.5:1 or better on the card background in both themes */
+/* links in the handbook cards and paper boxes: the accent ink (black by day, orange at night), AA on the card background */
 .page-reference h3 a, .page-reference .ref-paper a { color: var(--accent-ink); }

@@ -3,39 +3,49 @@
    optional night mode through Quarto's navbar toggle. Light tokens on body.quarto-light (the default), night tokens on
    body.quarto-dark. Legacy class names (.glow-card, .btn-glow, .btn-ghost, .eyebrow, .text-grad) map to plain equivalents.
 
-   Princeton palette (2026-12-20): orange is the signal, black is the voice; every other colour is a neutral grey.
-   --brand    Princeton orange (#E77500 on white, #F58025 on black; Pantone 158 C). Marks only: the band on top of the
-              navbar, the short rules above titles, the active-page underline, button fills, map markers. On white it
-              reaches only 3:1, so it never carries text or a small icon.
-   --accent   a deep Princeton orange that keeps WCAG AA (4.5:1) on every light surface: links, icons, focus rings.
-              At night the brand orange itself passes AA, so --accent and --brand are the same colour there.
+   School palette (2026-12-20, second pass). The site uses the published colours of the four universities in my career,
+   weighted by the time spent at each, and nothing in between: no tints, no washes, no mixed shades.
+     Princeton     orange #E77500 (on white) / #F58025 (on black), black   the base of every page
+     UT Dallas     green #154734 (night: UTD's own accent #5FE0B7)         second colour
+     Texas State   maroon #501214, gold #AC9155 (night: Theatre Rojo #E32849, Bright Gold #D7BD8A)
+     Kansas State  purple #512888 (night: lightened to #8D6CC8 for 4.5:1)  only on K-State items
+   Greys carry everything else. Rules:
+   --brand    Princeton orange. Marks only: the band above the navbar, the short rules above headings, the active-page
+              underline, link underlines, button fills, icons, map markers. 3:1 on white, so never text.
+   --accent   link and icon text: Princeton black by day (links are told apart by their orange underline), Princeton
+              orange at night, where it passes AA. --accent-soft and --accent-line are neutral greys.
    --ink      Princeton black for headings, the selected state (--sel-*) and the footer; body text is graphite (--ink-2).
-   Every text pair meets WCAG AA (4.5:1); marks and icons meet 3:1.
-   Research-theme colours (hydrogen, data centers, carbon, microgrids, wind) stay distinct hues, retuned to sit with the
-   orange: no theme uses an orange or amber hue, so orange always means "Princeton accent". */
+   Research themes take school colours by weight: data centers (the main line) Princeton orange, hydrogen UT Dallas
+   green, carbon Princeton black, wind Texas State gold, microgrids Texas State maroon, industry grey. Theme and school
+   colours mark (dots, rings, icons, short rules, chart series, covers); they never colour text or tint a panel.
+   Every text pair meets WCAG AA (4.5:1); marks meet 3:1, except TXST gold by day (3.0:1), which always sits beside a label. */
 
 body.quarto-light {
   --bg: #ffffff; --bg-2: #f6f6f6; --bg-3: #ececec; --surface: #ffffff;
   --line: #e4e4e4; --line-strong: #cccccc;
   --ink: #000000; --ink-2: #333333; --muted: #666666; --faint: #8a8a8a;
   --brand: #e77500; --on-brand: #000000;
-  --accent: #a94b00; --accent-ink: #8a3d00; --accent-soft: #fff3e6; --accent-line: #f5c99b;
+  --accent: #000000; --accent-ink: #000000; --accent-soft: #f6f6f6; --accent-line: #cccccc;
+  --pu-orange: #e77500; --pu-black: #000000; --utd-green: #154734; --txst-maroon: #501214; --txst-gold: #ac9155; --ksu-purple: #512888;
   --sel-bg: #000000; --sel-fg: #ffffff;
   --foot-bg: #000000; --foot-fg: #bdbdbd; --foot-link: #ffffff;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.06);
   --shadow-lg: 0 4px 12px rgba(0,0,0,.08), 0 16px 40px rgba(0,0,0,.08);
-  --hydrogen: #0f8a84; --datacenter: #6a4bc4; --carbon: #2e8b3e; --microgrid: #c0396b; --wind: #2470b8;
 }
 body.quarto-dark {
   --bg: #121212; --bg-2: #181818; --bg-3: #222222; --surface: #181818;
   --line: #2b2b2b; --line-strong: #3d3d3d;
   --ink: #f5f5f5; --ink-2: #d6d6d6; --muted: #a3a3a3; --faint: #7a7a7a;
   --brand: #f58025; --on-brand: #000000;
-  --accent: #f58025; --accent-ink: #ff9a4d; --accent-soft: #2a1a0d; --accent-line: #5c3414;
+  --accent: #f58025; --accent-ink: #f58025; --accent-soft: #222222; --accent-line: #3d3d3d;
+  --pu-orange: #f58025; --pu-black: #f5f5f5; --utd-green: #5fe0b7; --txst-maroon: #e32849; --txst-gold: #d7bd8a; --ksu-purple: #8d6cc8;
   --sel-bg: #f58025; --sel-fg: #000000;
   --foot-bg: #000000; --foot-fg: #a3a3a3; --foot-link: #f5f5f5;
   --shadow-sm: none; --shadow: 0 1px 3px rgba(0,0,0,.5); --shadow-lg: 0 8px 30px rgba(0,0,0,.6);
-  --hydrogen: #38bdb3; --datacenter: #a48bf0; --carbon: #5cc46e; --microgrid: #f07aa5; --wind: #6aaef0;
+}
+body.quarto-light, body.quarto-dark {
+  --datacenter: var(--pu-orange); --hydrogen: var(--utd-green); --carbon: var(--pu-black);
+  --wind: var(--txst-gold); --microgrid: var(--txst-maroon); --industry: var(--muted);
 }
 :root {
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -45,13 +55,22 @@ body.quarto-dark {
   --ease: cubic-bezier(.25, .1, .25, 1);
 }
 .theme-hydrogen { --t: var(--hydrogen); } .theme-datacenter { --t: var(--datacenter); } .theme-carbon { --t: var(--carbon); }
-.theme-microgrid { --t: var(--microgrid); } .theme-wind { --t: var(--wind); }
+.theme-microgrid { --t: var(--microgrid); } .theme-wind { --t: var(--wind); } .theme-industry { --t: var(--industry); }
+/* school marks: --sch is the mark colour for the theme in use, --sch-fill the deep official colour for a solid block
+   with white text (the same in both themes) */
+.sch-pu { --sch: var(--pu-orange); --sch-fill: #000000; } .sch-utd { --sch: var(--utd-green); --sch-fill: #154734; }
+.sch-txst { --sch: var(--txst-maroon); --sch-fill: #501214; } .sch-ksu { --sch: var(--ksu-purple); --sch-fill: #512888; }
 
 /* ---------- page ---------- */
 body { background: var(--bg); color: var(--ink-2); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, h5, .title { font-family: var(--font); color: var(--ink); letter-spacing: -.015em; }
 a { color: var(--accent); text-decoration: none; transition: color .15s var(--ease); }
-a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brand); }
+a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brand); text-decoration-thickness: 2px; }
+/* links inside running text are always underlined in Princeton orange: by day they share the black of the text */
+main :is(p, li, dd, td, figcaption, blockquote) > a:not([class]),
+main :is(p, li, dd, td) > :is(em, strong) > a:not([class]) { text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+main :is(p, li, dd, td, figcaption, blockquote) > a:not([class]):hover,
+main :is(p, li, dd, td) > :is(em, strong) > a:not([class]):hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 strong { color: var(--ink); }
@@ -83,17 +102,17 @@ body.quarto-dark #quarto-header .navbar { background: var(--foot-bg) !important;
 .btn-outline, .btn-ghost { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1.05rem; border-radius: var(--r-sm);
   font-weight: 500; font-size: .92rem; color: var(--ink) !important; background: var(--surface); border: 1px solid var(--line-strong); text-decoration: none !important;
   transition: border-color .15s var(--ease), color .15s var(--ease); }
-.btn-outline:hover, .btn-ghost:hover { border-color: var(--accent); color: var(--accent) !important; }
+.btn-outline:hover, .btn-ghost:hover { border-color: var(--brand); color: var(--ink) !important; }
 /* small uppercase buttons under publications (al-folio style: ABS, DOI, CODE, BIB) */
 .btn-xs { display: inline-flex; align-items: center; gap: .3rem; padding: .16rem .55rem; border-radius: 4px; font-size: .72rem; font-weight: 600;
   letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2) !important; border: 1px solid var(--line-strong); background: var(--surface);
   text-decoration: none !important; cursor: pointer; transition: border-color .15s var(--ease), color .15s var(--ease), background .15s var(--ease); }
-.btn-xs:hover, .btn-xs[aria-expanded="true"] { color: var(--accent) !important; border-color: var(--accent); background: var(--accent-soft); }
+.btn-xs:hover, .btn-xs[aria-expanded="true"] { color: var(--ink) !important; border-color: var(--brand); background: var(--surface); }
 .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; font-size: .8rem;
   border: 1px solid var(--line); background: var(--bg-2); color: var(--ink-2); }
 /* venue abbreviation badge (al-folio "abbr") */
 .abbr { display: inline-flex; align-items: center; justify-content: center; min-width: 5.6rem; padding: .3rem .5rem; border-radius: 4px;
-  font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: #fff; background: var(--t, var(--accent)); text-align: center; line-height: 1.25; }
+  font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--bg); background: var(--ink); text-align: center; line-height: 1.25; }
 .card, .glow-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm);
   transition: box-shadow .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease); }
 a.card:hover, a.glow-card:hover, .card.is-link:hover { box-shadow: var(--shadow-lg); border-color: var(--line-strong); transform: translateY(-2px); text-decoration: none; }
@@ -108,7 +127,7 @@ a.card:hover, a.glow-card:hover, .card.is-link:hover { box-shadow: var(--shadow-
   background: var(--surface); color: var(--ink-2); border: 1px solid var(--line-strong); box-shadow: var(--shadow); cursor: pointer;
   opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s var(--ease), transform .2s var(--ease); }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
-.to-top:hover { color: var(--accent); border-color: var(--accent); }
+.to-top:hover { color: var(--ink); border-color: var(--brand); }
 
 /* gentle fade-in (only once site.js runs) */
 .js-reveal .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .5s var(--ease); }

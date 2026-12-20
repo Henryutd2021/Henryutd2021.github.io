@@ -74,7 +74,7 @@
     function drawLegend() {
       while (legend.firstChild) legend.removeChild(legend.firstChild);
       swatch(legend, h.color("t"), null, "Steam route: lost turbine output × (price + credit)");
-      swatch(legend, h.color("accent"), null, "Electric chiller: power used × price");
+      swatch(legend, h.color("pu-black"), null, "Electric chiller: power used × price");
       var bracket = h.el("span", { style: "display:inline-flex;align-items:center;gap:.4rem" }, legend);
       var mark = h.el("svg", { width: 22, height: 10, "aria-hidden": "true" }, bracket);
       h.el("path", { d: "M4 1 H18 M11 1 V9 M4 9 H18", fill: "none", stroke: h.color("t"), "stroke-width": 2 }, mark);
@@ -99,7 +99,7 @@
       var pw = w - M.l - M.r, ph = H - M.t - M.b;
       var Y_MAX = yMax(state.price);
       var x = h.scale(0, X_MAX, M.l, M.l + pw), y = h.scale(0, Y_MAX, M.t + ph, M.t);
-      var tc = h.color("t"), ac = h.color("accent"), ink = h.color("ink"), surface = h.color("surface");
+      var tc = h.color("t"), ac = h.color("pu-black"), ink = h.color("ink"), surface = h.color("surface");
       while (chart.firstChild) chart.removeChild(chart.firstChild);
       var svg = h.svg(chart, { width: w, height: H, label: "Line chart of operating cost per MWh of cooling against the " +
         "production credit. At a $" + state.credit + " credit and $" + state.price + " power, the steam route costs " +
