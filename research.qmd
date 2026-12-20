@@ -14,7 +14,8 @@ body-classes: "page-inner page-folio page-research"
      energy systems (current, Princeton; project name and a short general description only), supporting
      capabilities, methods, outlook.
      Follows the past-research part of the author's research statement; findings stay within the audited project-page
-     text and the published boundary paper (Energy Conversion and Management 372, 2027). Upcoming work: broad question and status only. No
+     text and the published boundary paper (Energy Conversion and Management 372, 2027). Work under review (the national SMR study, arXiv 2612.19613 since
+     2026-12-12): broad question, status and the preprint link only. No
      collaborator names.
      Anchors linked from the home page: path, flexibility, data-centers, sei, carbon-footprint, supporting, methods. -->
 
@@ -148,8 +149,8 @@ body-classes: "page-inner page-folio page-research"
     <li class="step">
       <span class="step-scale">United States</span>
       <h3>Data-center demand and SMR commercialization</h3>
-      <p>A national study asks whether data-center demand can help small modular reactors move from their first units to wider commercial deployment. <span class="status">Manuscript in preparation.</span></p>
-      <p class="step-links"><a href="projects/smr-dc-national.html">Upcoming study</a></p>
+      <p>A national study asks whether data-center demand can help small modular reactors move from their first units to wider commercial deployment. <span class="status">Under review; preprint on arXiv.</span></p>
+      <p class="step-links"><a href="projects/smr-dc-national.html">National study</a><a href="https://arxiv.org/abs/2612.19613">Preprint (arXiv)</a></p>
     </li>
   </ol>
 
