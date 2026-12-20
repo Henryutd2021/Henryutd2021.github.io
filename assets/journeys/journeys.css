@@ -133,7 +133,7 @@ body.page-journeys #title-block-header .description { display: none; }   /* the 
 .jr-time { display: flex; align-items: center; gap: .9rem; margin-top: .85rem; }
 .jr-play { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--accent);
   background: var(--accent); color: #fff; font-size: 1.15rem; cursor: pointer; box-shadow: var(--shadow-sm); transition: background .15s var(--ease); }
-body.quarto-dark .jr-play { color: #0b1220; }
+body.quarto-dark .jr-play { color: #000; }
 .jr-play:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
 .jr-track { position: relative; flex: 1 1 auto; min-width: 0; }
 #jr-year { display: block; width: 100%; accent-color: var(--accent); height: 26px; margin: 0; cursor: pointer; }

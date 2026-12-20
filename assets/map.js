@@ -290,7 +290,7 @@
   const tpl = document.getElementById("visitor-map-tpl");
   const body = document.getElementById("visitor-map-body");
   if (!box || !tpl || !body || !("content" in tpl)) return;
-  const THEME = { light: { co: "eef2f7", cl: "cbd5e1", ct: "374151" }, dark: { co: "1c212a", cl: "3b4351", ct: "d1d5db" } };
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
   const isDark = function () { return document.body.classList.contains("quarto-dark"); };
   const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
   let done = false, inner = null;

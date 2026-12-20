@@ -1,25 +1,41 @@
-/* base.css — design tokens and site-wide components (third redesign, 2026-10-30).
-   Bright, clean, mainstream academic homepage (al-folio / Hugo Academic conventions): white by default,
-   one blue accent, Inter throughout, optional night mode through Quarto's navbar toggle.
-   Light tokens on body.quarto-light (the default), night tokens on body.quarto-dark.
-   Legacy class names (.glow-card, .btn-glow, .btn-ghost, .eyebrow, .text-grad) map to plain equivalents. */
+/* base.css — design tokens and site-wide components (third redesign, 2026-10-30; Princeton palette, 2026-12-20).
+   Bright, clean, mainstream academic homepage (al-folio / Hugo Academic conventions): white by default, Inter throughout,
+   optional night mode through Quarto's navbar toggle. Light tokens on body.quarto-light (the default), night tokens on
+   body.quarto-dark. Legacy class names (.glow-card, .btn-glow, .btn-ghost, .eyebrow, .text-grad) map to plain equivalents.
+
+   Princeton palette (2026-12-20): orange is the signal, black is the voice; every other colour is a neutral grey.
+   --brand    Princeton orange (#E77500 on white, #F58025 on black; Pantone 158 C). Marks only: the band on top of the
+              navbar, the short rules above titles, the active-page underline, button fills, map markers. On white it
+              reaches only 3:1, so it never carries text or a small icon.
+   --accent   a deep Princeton orange that keeps WCAG AA (4.5:1) on every light surface: links, icons, focus rings.
+              At night the brand orange itself passes AA, so --accent and --brand are the same colour there.
+   --ink      Princeton black for headings, the selected state (--sel-*) and the footer; body text is graphite (--ink-2).
+   Every text pair meets WCAG AA (4.5:1); marks and icons meet 3:1.
+   Research-theme colours (hydrogen, data centers, carbon, microgrids, wind) stay distinct hues, retuned to sit with the
+   orange: no theme uses an orange or amber hue, so orange always means "Princeton accent". */
 
 body.quarto-light {
-  --bg: #ffffff; --bg-2: #f8fafc; --bg-3: #f1f5f9; --surface: #ffffff;
-  --line: #e5e7eb; --line-strong: #d1d5db;
-  --ink: #111827; --ink-2: #374151; --muted: #6b7280; --faint: #9ca3af;
-  --accent: #2563eb; --accent-ink: #1d4ed8; --accent-soft: #eff6ff; --accent-line: #bfdbfe;
-  --shadow-sm: 0 1px 2px rgba(17,24,39,.05); --shadow: 0 1px 3px rgba(17,24,39,.06), 0 6px 16px rgba(17,24,39,.06);
-  --shadow-lg: 0 4px 12px rgba(17,24,39,.08), 0 16px 40px rgba(17,24,39,.08);
-  --hydrogen: #0d9488; --datacenter: #7c3aed; --carbon: #16a34a; --microgrid: #d97706; --wind: #0284c7;
+  --bg: #ffffff; --bg-2: #f6f6f6; --bg-3: #ececec; --surface: #ffffff;
+  --line: #e4e4e4; --line-strong: #cccccc;
+  --ink: #000000; --ink-2: #333333; --muted: #666666; --faint: #8a8a8a;
+  --brand: #e77500; --on-brand: #000000;
+  --accent: #a94b00; --accent-ink: #8a3d00; --accent-soft: #fff3e6; --accent-line: #f5c99b;
+  --sel-bg: #000000; --sel-fg: #ffffff;
+  --foot-bg: #000000; --foot-fg: #bdbdbd; --foot-link: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 16px rgba(0,0,0,.06);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,.08), 0 16px 40px rgba(0,0,0,.08);
+  --hydrogen: #0f8a84; --datacenter: #6a4bc4; --carbon: #2e8b3e; --microgrid: #c0396b; --wind: #2470b8;
 }
 body.quarto-dark {
-  --bg: #111318; --bg-2: #161a21; --bg-3: #1c212a; --surface: #171b22;
-  --line: #262b36; --line-strong: #343b48;
-  --ink: #f3f4f6; --ink-2: #d1d5db; --muted: #9ca3af; --faint: #6b7280;
-  --accent: #60a5fa; --accent-ink: #93c5fd; --accent-soft: #172033; --accent-line: #1e3a5f;
-  --shadow-sm: none; --shadow: 0 1px 3px rgba(0,0,0,.4); --shadow-lg: 0 8px 30px rgba(0,0,0,.5);
-  --hydrogen: #2dd4bf; --datacenter: #a78bfa; --carbon: #4ade80; --microgrid: #fbbf24; --wind: #38bdf8;
+  --bg: #121212; --bg-2: #181818; --bg-3: #222222; --surface: #181818;
+  --line: #2b2b2b; --line-strong: #3d3d3d;
+  --ink: #f5f5f5; --ink-2: #d6d6d6; --muted: #a3a3a3; --faint: #7a7a7a;
+  --brand: #f58025; --on-brand: #000000;
+  --accent: #f58025; --accent-ink: #ff9a4d; --accent-soft: #2a1a0d; --accent-line: #5c3414;
+  --sel-bg: #f58025; --sel-fg: #000000;
+  --foot-bg: #000000; --foot-fg: #a3a3a3; --foot-link: #f5f5f5;
+  --shadow-sm: none; --shadow: 0 1px 3px rgba(0,0,0,.5); --shadow-lg: 0 8px 30px rgba(0,0,0,.6);
+  --hydrogen: #38bdb3; --datacenter: #a48bf0; --carbon: #5cc46e; --microgrid: #f07aa5; --wind: #6aaef0;
 }
 :root {
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -35,32 +51,35 @@ body.quarto-dark {
 body { background: var(--bg); color: var(--ink-2); font-family: var(--font); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, h5, .title { font-family: var(--font); color: var(--ink); letter-spacing: -.015em; }
 a { color: var(--accent); text-decoration: none; transition: color .15s var(--ease); }
-a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--brand); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 strong { color: var(--ink); }
 
-/* ---------- navbar: white bar, thin rule, aligned with the content ---------- */
-#quarto-header { position: sticky; top: 0; z-index: 1030; }
+/* ---------- navbar: white bar (black at night) under a thin Princeton-orange band, aligned with the content ---------- */
+#quarto-header { position: sticky; top: 0; z-index: 1030; border-top: 3px solid var(--brand); }
 body.nav-fixed { padding-top: 0 !important; }   /* Quarto pads for a fixed header; ours is sticky */
 #quarto-header .navbar { min-height: var(--nav-h); background: var(--bg) !important; border-bottom: 1px solid var(--line); box-shadow: none;
   transition: box-shadow .2s var(--ease); }
 body.scrolled #quarto-header .navbar { box-shadow: var(--shadow-sm); }
+body.quarto-dark #quarto-header .navbar { background: var(--foot-bg) !important; border-bottom-color: var(--line); }   /* Princeton black at night */
 #quarto-header .navbar > .container-fluid { max-width: calc(var(--wrap) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .navbar-brand .navbar-title { font-weight: 700; font-size: 1.12rem; color: var(--ink) !important; letter-spacing: -.01em; }
 .navbar .nav-link { font-weight: 500; font-size: .94rem; color: var(--ink-2) !important; }
-.navbar .nav-link:hover, .navbar .nav-link.active { color: var(--accent) !important; }
-.navbar .nav-link.active { font-weight: 600; }
+/* hover: orange text; the current page: black text on an orange underline (Princeton's pairing) */
+.navbar .nav-link:hover { color: var(--accent) !important; }
+.navbar .nav-link.active { font-weight: 600; color: var(--ink) !important; text-decoration: underline; text-decoration-color: var(--brand);
+  text-decoration-thickness: 2px; text-underline-offset: .55em; }
 .navbar .quarto-color-scheme-toggle .bi, .navbar .bi { color: var(--muted); }
 
 /* ---------- common components ---------- */
 .label, .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .text-grad { color: var(--accent); }
 .btn-solid, .btn-glow { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1.05rem; border-radius: var(--r-sm);
-  font-weight: 600; font-size: .92rem; color: #fff !important; background: var(--accent); border: 1px solid var(--accent); text-decoration: none !important;
+  font-weight: 600; font-size: .92rem; color: var(--on-brand) !important; background: var(--brand); border: 1px solid var(--brand); text-decoration: none !important;
   transition: background .15s var(--ease), box-shadow .15s var(--ease); }
-.btn-solid:hover, .btn-glow:hover { background: var(--accent-ink); border-color: var(--accent-ink); box-shadow: var(--shadow); }
-body.quarto-dark .btn-solid, body.quarto-dark .btn-glow { color: #0b1220 !important; }
+/* primary button: black text on Princeton orange; on hover it turns to the ink colour (black by day, near-white at night) */
+.btn-solid:hover, .btn-glow:hover { background: var(--ink); border-color: var(--ink); color: var(--bg) !important; box-shadow: var(--shadow); }
 .btn-outline, .btn-ghost { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1.05rem; border-radius: var(--r-sm);
   font-weight: 500; font-size: .92rem; color: var(--ink) !important; background: var(--surface); border: 1px solid var(--line-strong); text-decoration: none !important;
   transition: border-color .15s var(--ease), color .15s var(--ease); }
@@ -106,10 +125,17 @@ div.quarto-post .listing-categories .listing-category,
 .quarto-grid-item .listing-categories .listing-category { color: var(--muted); border-color: var(--muted); }
 
 /* ---------- footer ---------- */
-.nav-footer { border-top: 1px solid var(--line); background: var(--bg-2) !important; font-size: .86rem; color: var(--muted); }
-.nav-footer a { color: var(--ink-2); }
+/* Princeton black footer in both themes: grey text, white links that turn orange on hover */
+.nav-footer { border-top: 1px solid var(--foot-bg); background: var(--foot-bg) !important; font-size: .86rem; color: var(--foot-fg);
+}
+/* text aligned with the navbar and the content column (Quarto pads the footer 1em through footer.footer .nav-footer) */
+footer.footer .nav-footer { padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
+.nav-footer a { color: var(--foot-link); }
+.nav-footer a:hover { color: var(--brand); text-decoration-color: var(--brand); }
 /* keep the footer's right-hand text clear of the back-to-top button at the bottom of the page (2026-11-05) */
-@media (min-width: 768px) { .nav-footer .nav-footer-right { padding-right: 3.6rem; } }
+@media (min-width: 768px) and (max-width: 1299.98px) { .nav-footer .nav-footer-right { padding-right: 3.6rem; } }   /* wider: the content column already clears it */
+/* the footer's centre column is empty: the left and right texts take the row, so neither wraps early */
+@media (min-width: 768px) { footer.footer .nav-footer-left, footer.footer .nav-footer-right { flex: 1 1 auto; } footer.footer .nav-footer-center { flex: 0 1 0px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .js-reveal .reveal { opacity: 1; transform: none; transition: none; }

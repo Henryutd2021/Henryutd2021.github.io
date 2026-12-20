@@ -2,8 +2,10 @@
    Markup from the map build step (_map.qmd); behaviour in assets/map.js (Leaflet 1.9.4 + CARTO tiles).
    Colours come from the base.css tokens, so day and night follow Quarto's toggle; the presentation colour is local. */
 
-body.quarto-light { --cmap-talk: #ea580c; --cmap-talk-text: #c2410c; --cmap-attr-bg: rgba(255, 255, 255, .82); }  /* text: AA on white */
-body.quarto-dark  { --cmap-talk: #fb923c; --cmap-talk-text: #fb923c; --cmap-attr-bg: rgba(17, 19, 24, .78); }
+/* Princeton palette (2026-12-20): collaborators are orange dots, talks are ink (black by day, near-white at night) diamonds,
+   so the two kinds differ in colour as well as in shape */
+body.quarto-light { --cmap-talk: #000000; --cmap-talk-text: #000000; --cmap-attr-bg: rgba(255, 255, 255, .82); }
+body.quarto-dark  { --cmap-talk: #f5f5f5; --cmap-talk-text: #f5f5f5; --cmap-attr-bg: rgba(18, 18, 18, .78); }
 
 .cmap-sec { margin-top: 1.2rem; }
 .cmap-stats { display: flex; flex-wrap: wrap; gap: .35rem 1.4rem; margin: -.5rem 0 1.1rem; font-size: .88rem; color: var(--muted); }
@@ -37,8 +39,8 @@ body.quarto-dark .cmap.tiles-osm .leaflet-tile-pane { filter: grayscale(1) inver
 .cmap-mk > span { display: block; flex: none; border-radius: 50%; box-sizing: border-box;
   transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(calc(var(--s, 1) * var(--k, 1))) rotate(var(--rot, 0deg));
   transition: transform .2s var(--ease), box-shadow .2s var(--ease); box-shadow: 0 1px 3px rgba(0, 0, 0, .28); }
-.cmap-mk--collab > span { background: var(--accent); border: 2px solid var(--surface); }
-.cmap-mk--home > span { background: var(--surface); border: 4px solid var(--accent); }
+.cmap-mk--collab > span { background: var(--brand); border: 2px solid var(--surface); }
+.cmap-mk--home > span { background: var(--surface); border: 4px solid var(--brand); }
 .cmap-mk--talk > span { --rot: 45deg; border-radius: 2px; background: var(--cmap-talk); border: 2px solid var(--surface); }
 .cmap-mk:hover > span, .cmap-mk:focus-visible > span { --s: 1.25; }
 .cmap-mk:focus { outline: none; }
@@ -75,8 +77,8 @@ body.quarto-dark .cmap.tiles-osm .leaflet-tile-pane { filter: grayscale(1) inver
 
 /* legend keys and list bullets: the marker shapes, small */
 .cmap-key { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; vertical-align: -1px; }
-.cmap-key--collab { background: var(--accent); }
-.cmap-key--home { background: var(--surface); border: 3px solid var(--accent); width: 12px; height: 12px; }
+.cmap-key--collab { background: var(--brand); }
+.cmap-key--home { background: var(--surface); border: 3px solid var(--brand); width: 12px; height: 12px; }
 .cmap-key--talk { width: 9px; height: 9px; border-radius: 1px; background: var(--cmap-talk); transform: rotate(45deg); margin-inline: 1px; }
 
 /* ---------- list of institutions by country (always shown; the content when the map cannot load) ---------- */
@@ -97,8 +99,8 @@ body.quarto-dark .cmap.tiles-osm .leaflet-tile-pane { filter: grayscale(1) inver
    map.js after load, 2026-11-05). The panel and text colours follow the site's day and night themes (the inline colours
    the widget sets are overridden here); on high-DPI screens the widget is drawn at twice the size and scaled to one half,
    so its text and dots are enlarged to match. ---------- */
-body.quarto-light .visitor-sec { --vm-ocean: #eef2f7; --vm-ink: #374151; }
-body.quarto-dark  .visitor-sec { --vm-ocean: #1c212a; --vm-ink: #d1d5db; }
+body.quarto-light .visitor-sec { --vm-ocean: #f0f0f0; --vm-ink: #333333; }
+body.quarto-dark  .visitor-sec { --vm-ocean: #222222; --vm-ink: #d6d6d6; }
 .visitor-sec .visitor-map { max-width: 760px; margin: 0 auto; }
 .visitor-map-body { position: relative; min-height: 120px; border: 1px solid var(--line); border-radius: var(--r); background: var(--vm-ocean);
   overflow: hidden; box-shadow: var(--shadow-sm); }
