@@ -3,11 +3,11 @@
    below; chapter colours (--ch-<id>, day and night) are written by the journeys build step into _journeys.qmd.
    The look: an atlas (places visited filled in the colour of the chapter of the first visit, quiet borders), passport
    stamps for the firsts, medals for the summits. The segmented mark above the title is the chapters.
-   Colours (2026-12-20, third pass): a bright atlas with chapters that are easy to tell apart. A pale-blue sea, white
-   land with grey-blue coastlines and borders; nine chapter colours at one brightness (Princeton orange for Princeton, the
-   Texas State, UT Dallas and K-State colours of base.css for San Marcos, Dallas and Manhattan, a sky blue, sea teal,
-   ochre, navy and rose for the rest), chosen so neighbouring chapters differ most. Text is never in a chapter colour; no
-   gradients, dot patterns or halos. */
+   Colours (2026-12-20, third pass): a bright atlas with chapters that are easy to tell apart, and no large red or
+   pink areas. A pale-blue sea, white land with grey-blue coastlines and borders; nine chapter colours at one brightness:
+   Princeton orange for Princeton, the UT Dallas and K-State colours of base.css for Dallas and Manhattan, and for the
+   rest a sky blue, rice-terrace lime, laterite brown, river cyan, navy and gold, placed so that chapters next to each
+   other in time or on the map differ most. Text is never in a chapter colour; no gradients, dot patterns or halos. */
 
 body.quarto-light .jr-root {
   --jr-ocean: #e8f1f8; --jr-land: #ffffff; --jr-border: #ccd6de; --jr-border-strong: #a9bccb; --jr-visit: 44%; --jr-infer: 20%;
