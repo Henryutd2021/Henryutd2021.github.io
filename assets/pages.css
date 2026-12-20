@@ -24,11 +24,9 @@ body.page-folio .quarto-title-banner::after {
 body.page-folio .quarto-title-banner .quarto-title,
 body.page-folio main.content { width: 100%; max-width: var(--wrap); justify-self: center; }
 body.page-folio .quarto-title-banner .quarto-title { position: relative; z-index: 1; }
-/* five-colour mark above the title: one segment per research theme */
+/* Princeton-orange mark above the title (was a five-colour theme bar until 2026-12-20) */
 body.page-folio .quarto-title-banner .quarto-title::before {
-  content: ""; display: block; width: 72px; height: 4px; border-radius: 2px; margin-bottom: 1.1rem;
-  background: linear-gradient(90deg, var(--datacenter) 0 20%, var(--hydrogen) 20% 40%, var(--carbon) 40% 60%,
-    var(--microgrid) 60% 80%, var(--wind) 80% 100%);
+  content: ""; display: block; width: 56px; height: 4px; border-radius: 2px; margin-bottom: 1.1rem; background: var(--brand);
 }
 body.page-folio .quarto-title h1.title { margin: 0; color: var(--ink); font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
 body.page-folio .quarto-title .subtitle { margin: .6rem 0 0; color: var(--ink-2); font-size: clamp(1.02rem, .95rem + .4vw, 1.18rem); font-weight: 400; opacity: 1; }
@@ -44,7 +42,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 /* common section with a heading block (a short accent rule above the h2) */
 .page-folio .fx-sec { margin-top: 4.2rem; }
 .page-folio .fx-head { max-width: 760px; margin-bottom: 1.5rem; }
-.page-folio .fx-head h2::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--accent); margin-bottom: .8rem; }
+.page-folio .fx-head h2::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--brand); margin-bottom: .8rem; }
 .page-folio .fx-head p { margin: .5rem 0 0; color: var(--muted); }
 
 /* intro row: lede on the left, an index card on the right (Research and Software) */
@@ -182,7 +180,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 
 /* data-availability note */
 .page-software .data-note { display: flex; gap: 1rem; align-items: flex-start; margin-top: 3rem; padding: 1.25rem 1.5rem; border-radius: var(--r-lg);
-  background: var(--accent-soft); border: 1px solid var(--accent-line); }
+  background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--brand); }   /* large panels: grey with an orange rule, not an orange wash */
 .page-software .data-note p { margin: 0; color: var(--ink-2); font-size: .96rem; line-height: 1.65; }
 .page-software .dn-icon { font-size: 1.3rem; color: var(--accent-ink); line-height: 1; }
 .page-software .dn-title { display: block; margin-bottom: .2rem; font-weight: 700; color: var(--ink); }
@@ -194,12 +192,12 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-teaching .course { display: grid; grid-template-columns: 190px minmax(0, 1fr); overflow: hidden; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .page-teaching .course-code { position: relative; display: grid; place-items: center; padding: 1.6rem 1rem; color: #fff;
-  background: radial-gradient(circle at 85% 15%, rgba(255,255,255,.18) 0 18%, transparent 19%),
-              radial-gradient(circle at 10% 95%, rgba(255,255,255,.12) 0 22%, transparent 23%),
-              linear-gradient(135deg, #2563eb, #1d4ed8 60%, #1e40af); }
+  background: radial-gradient(circle at 85% 15%, rgba(255,255,255,.07) 0 18%, transparent 19%),
+              radial-gradient(circle at 10% 95%, rgba(255,255,255,.05) 0 22%, transparent 23%),
+              #000; border-bottom: 4px solid var(--brand); }   /* Princeton black panel, orange course number */
 .page-teaching .course-code p { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; }
 .page-teaching .cc-dept { font-size: .82rem; font-weight: 700; letter-spacing: .22em; opacity: .95; }
-.page-teaching .cc-num { margin-top: .35rem; font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; }
+.page-teaching .cc-num { margin-top: .35rem; font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; color: #f58025; }   /* orange on black, 8:1 */
 .page-teaching .course-body { padding: 1.8rem 2rem; }
 .page-teaching .course-body > p:first-child { margin: 0 0 .3rem; }
 .page-teaching .course-body h3 { font-size: 1.6rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: .9rem; }
@@ -223,7 +221,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-teaching .tl::before { content: ""; position: absolute; left: var(--tl-x); top: .9rem; bottom: 1.6rem; width: 2px; margin-left: -1px; background: var(--line); }
 .page-teaching .tl-item { position: relative; display: grid; grid-template-columns: var(--tl-d) minmax(0, 1fr); column-gap: 2.5rem; padding-bottom: 1rem; }
 .page-teaching .tl-item::after { content: ""; position: absolute; left: var(--tl-x); top: 1.25rem; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%;
-  background: var(--surface); border: 3px solid var(--accent); }
+  background: var(--surface); border: 3px solid var(--brand); }
 .page-teaching .tl-item > p { margin: 0; padding-top: .95rem; text-align: right; }
 .page-teaching .tl-when { font-size: .88rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .page-teaching .tl-body { padding: .95rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); }
@@ -439,7 +437,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-research .step-links a::after { content: " \2192"; }
 /* turning point */
 .page-research .turn { display: flex; gap: 1.1rem; align-items: flex-start; margin: 3rem 0 0; padding: 1.4rem 1.6rem; border-radius: var(--r-lg);
-  background: var(--accent-soft); border: 1px solid var(--accent-line); }
+  background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--brand); }
 .page-research .turn-icon { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; font-size: 1.2rem; color: var(--accent); background: var(--surface); border: 1px solid var(--accent-line); }
 .page-research .turn-title { margin: 0 0 .4rem; font-size: 1.12rem; font-weight: 700; color: var(--ink); }
 .page-research .turn p { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--ink-2); }
@@ -480,7 +478,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 }
 
 /* ---------- teaching v2 (2026-11-02): how I teach, interactive explainers ---------- */
-.page-teaching .vignette { display: flex; gap: 1rem; align-items: flex-start; padding: 1.3rem 1.5rem; border-radius: var(--r-lg); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.page-teaching .vignette { display: flex; gap: 1rem; align-items: flex-start; padding: 1.3rem 1.5rem; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--brand); }
 .page-teaching .vignette p { margin: 0; font-size: 1rem; line-height: 1.75; color: var(--ink-2); }
 .page-teaching .vignette > p:first-child { flex: none; }
 .page-teaching .vg-icon { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 10px; font-size: 1.1rem; color: var(--accent); background: var(--surface); border: 1px solid var(--accent-line); }
@@ -506,7 +504,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 
 /* ---------- teaching: open course card (Learn launch, 2026-11-02) ---------- */
 .page-teaching .learn-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; overflow: hidden; background: var(--surface);
-  border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+  border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
 .page-teaching .lc-body { padding: 1.6rem 1.8rem; }
 .page-teaching .lc-body > p:first-child { margin: 0 0 .3rem; }
 .page-teaching .lc-body h3 { margin: 0 0 .7rem; font-size: 1.5rem; font-weight: 750; letter-spacing: -.02em; }
@@ -516,7 +514,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; }
 .page-teaching .lc-fact .bi { color: var(--accent); }
 .page-teaching .lc-actions p { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
-.page-teaching .lc-principles { padding: 1.6rem 1.8rem; background: var(--accent-soft); border-left: 1px solid var(--accent-line); }
+.page-teaching .lc-principles { padding: 1.6rem 1.8rem; background: var(--bg-2); border-left: 1px solid var(--line); }
 .page-teaching .lc-principles > p:first-child { margin: 0 0 .6rem; }
 .page-teaching .lc-principles .label { color: var(--ink-2); }   /* AA on the tinted panel (muted grey was 4.4:1; 2026-11-07) */
 .page-teaching .lc-principles ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .65rem; }

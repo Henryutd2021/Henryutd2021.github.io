@@ -39,7 +39,7 @@ body.page-reference main.content { min-width: 0; }
 .page-reference .ref-source { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .page-reference .ref-source h3 { margin-bottom: .65rem; }
 .page-reference .ref-source p { margin: .55rem 0; }
-.page-reference .ref-citation { padding: 1.1rem; background: var(--bg-2); border-left: 3px solid var(--accent); }
+.page-reference .ref-citation { padding: 1.1rem; background: var(--bg-2); border-left: 3px solid var(--brand); }
 .page-reference [id] { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
 @media (max-width: 600px) {
   .page-reference .fx-sec { margin-top: 2.5rem; }
