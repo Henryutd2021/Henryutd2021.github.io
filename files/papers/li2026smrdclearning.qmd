@@ -1,0 +1,8 @@
+---
+title: "Self-sustaining small modular reactor deployment remains challenging despite surging US data center demand"
+toc: false
+---
+
+Under review.
+
+[Publications](../../publications.html)
