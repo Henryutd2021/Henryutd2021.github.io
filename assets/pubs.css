@@ -32,16 +32,17 @@ body.paper-page #title-block-header .description { display: none; }
    the theme colour itself (--t) shows only as marks */
 .project-page, .project-card { --t-ink: var(--ink); --t-soft: var(--bg-2); --t-line: var(--line); }
 /* publication types (school palette, 2026-12-20): journal articles in Princeton black, conference papers in Princeton
-   orange, papers under review as an open grey outline (not yet final), theses in UT Dallas green. Solid badges in the
-   official colours in both themes (night uses each school's own colour for dark backgrounds); every text pair is AA. */
+   orange (solid badges: only Princeton colours fill a block), papers under review as an open grey outline (not yet
+   final), theses as an open outline in UT Dallas green; the chart segments and key dots take the same colours.
+   Every text pair is AA. */
 body.quarto-light .pt-journal    { --pt-bg: #000000; --pt-fg: #fff;    --pt-line: #000000; --pt-dot: #000000; }
 body.quarto-light .pt-conference { --pt-bg: #e77500; --pt-fg: #000;    --pt-line: #e77500; --pt-dot: #e77500; }
 body.quarto-light .pt-preprint   { --pt-bg: #ffffff; --pt-fg: #333333; --pt-line: #8a8a8a; --pt-dot: #9e9e9e; }
-body.quarto-light .pt-thesis     { --pt-bg: #154734; --pt-fg: #fff;    --pt-line: #154734; --pt-dot: #154734; }
+body.quarto-light .pt-thesis     { --pt-bg: #ffffff; --pt-fg: #000000; --pt-line: #2a8a5a; --pt-dot: #2a8a5a; }
 body.quarto-dark .pt-journal    { --pt-bg: #f5f5f5; --pt-fg: #000;    --pt-line: #f5f5f5; --pt-dot: #f5f5f5; }
 body.quarto-dark .pt-conference { --pt-bg: #f58025; --pt-fg: #000;    --pt-line: #f58025; --pt-dot: #f58025; }
 body.quarto-dark .pt-preprint   { --pt-bg: #121212; --pt-fg: #d6d6d6; --pt-line: #7a7a7a; --pt-dot: #7a7a7a; }
-body.quarto-dark .pt-thesis     { --pt-bg: #5fe0b7; --pt-fg: #000;    --pt-line: #5fe0b7; --pt-dot: #5fe0b7; }
+body.quarto-dark .pt-thesis     { --pt-bg: #121212; --pt-fg: #f5f5f5; --pt-line: #71d084; --pt-dot: #71d084; }
 
 /* ---------- page frame and header ----------
    Publications and Projects: Quarto's title band (title-block-banner) holds the page's only h1, styled like the
