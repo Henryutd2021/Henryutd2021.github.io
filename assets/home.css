@@ -54,11 +54,9 @@ main.home > #title-block-header { display: none; }   /* guard: Quarto inserts an
 /* "Currently" box */
 .home .about-now { margin-top: 1.5rem; padding: 1rem 1.1rem 1.05rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); }
 .home .about-now h2.label { display: flex; align-items: center; gap: .5rem; margin: 0 0 .7rem; font-size: .74rem; font-weight: 600; line-height: 1.2; color: var(--muted); letter-spacing: .08em; }
-.home .about-now h2.label::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--carbon);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--carbon) 22%, transparent); }
 .home .about-now ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
 .home .about-now li { display: flex; gap: .65rem; align-items: baseline; font-size: .9rem; line-height: 1.5; color: var(--ink-2); }
-.home .about-now li .bi { flex: none; color: var(--accent); font-size: .9rem; }
+.home .about-now li .bi { flex: none; color: var(--brand); font-size: .9rem; }
 
 /* ---------- 3. interests | education (Hugo Academic) ---------- */
 .home .about-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem clamp(1.5rem, 4vw, 2.8rem);
@@ -66,11 +64,10 @@ main.home > #title-block-header { display: none; }   /* guard: Quarto inserts an
 .home .about-col h2 { margin: 0 0 1rem; font-size: 1.12rem; font-weight: 700; }
 .home .icon-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .home .icon-list li { display: flex; align-items: center; gap: .75rem; font-size: .95rem; line-height: 1.4; color: var(--ink-2); }
-.home .icon-list .ico { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px;
-  font-size: .95rem; color: var(--t, var(--accent)); background: var(--accent-soft);
-  background: color-mix(in srgb, var(--t, var(--accent)) 12%, transparent); }
-.home .icon-list a { color: var(--ink-2); }
-.home .icon-list a:hover { color: var(--accent); }
+/* icon in the colour of the research theme (interests) or of the school (education); grey when neither applies */
+.home .icon-list .ico { flex: none; display: grid; place-items: center; width: 1.5rem; height: 2rem; font-size: 1.1rem; color: var(--sch, var(--t, var(--muted))); }
+.home .icon-list a { color: var(--ink-2); text-decoration: none; }   /* a list of links, not running text: no standing underline */
+.home .icon-list a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; }
 .home .icon-list.edu { gap: .85rem; }
 .home .icon-list.edu li { align-items: flex-start; }
 .home .edu-degree { display: block; font-weight: 600; color: var(--ink); }
@@ -93,11 +90,11 @@ main.home > #title-block-header { display: none; }   /* guard: Quarto inserts an
 .home .fw-grid > li { display: flex; }
 .home .fw { display: flex; flex-direction: column; gap: .45rem; width: 100%; padding: 1.1rem 1.2rem 1rem; color: var(--ink-2); text-decoration: none !important; }
 .home .fw-theme { display: flex; align-items: center; gap: .5rem; font-size: .7rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.home .fw-theme::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--t, var(--accent)); }
+.home .fw-theme::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--t, var(--muted)); }
 .home .fw-name { font-family: var(--font-mono); font-size: .9rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; transition: color .15s var(--ease); }
 .home .fw-desc { font-size: .9rem; line-height: 1.55; color: var(--ink-2); }
 .home .fw-link { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .35rem; font-size: .84rem; font-weight: 600; color: var(--accent); }
-.home a.fw:hover .fw-name { color: var(--accent); }
+.home a.fw:hover .fw-name { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brand); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 /* ---------- 2b. start here: three doors by reader (Learn launch, 2026-11-02) ---------- */
 .home .home-doors { padding-block: 2.2rem 0; scroll-margin-top: calc(var(--nav-h) + 1rem); }
@@ -105,11 +102,10 @@ main.home > #title-block-header { display: none; }   /* guard: Quarto inserts an
 .home .door { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: .85rem; row-gap: .2rem; height: 100%; padding: 1rem 1.15rem;
   background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r); text-decoration: none !important;
   transition: border-color .15s var(--ease), background .15s var(--ease); }
-.home .door:hover, .home .door:focus-visible { border-color: var(--accent-line); background: var(--accent-soft); }
-.home .door-icon { grid-row: span 2; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 9px;
-  font-size: 1rem; color: var(--accent); background: var(--surface); border: 1px solid var(--accent-line); }
+.home .door:hover, .home .door:focus-visible { border-color: var(--brand); background: var(--surface); }
+.home .door-icon { grid-row: span 2; display: grid; place-items: center; width: 1.5rem; height: 2rem; font-size: 1.25rem; color: var(--brand); }
 .home .door-who { font-size: .98rem; font-weight: 700; color: var(--ink); }
-.home .door-who::after { content: " \2192"; color: var(--accent); }
+.home .door-who::after { content: " \2192"; color: var(--brand); }
 .home .door-what { font-size: .87rem; line-height: 1.5; color: var(--muted); }
 /* four doors (Journeys added 2026-11-05): four across on wide screens, two by two below 992 px, one column on phones */
 @media (max-width: 991.98px) { .home .door-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -120,7 +116,7 @@ main.home > #title-block-header { display: none; }   /* guard: Quarto inserts an
 .home .ability-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .home .ability { display: flex; flex-direction: column; gap: .5rem; padding: 1.15rem 1.25rem 1.1rem; background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--r); box-shadow: var(--shadow-sm); }
-.home .ab-icon { display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 8px; font-size: 1.05rem; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.home .ab-icon { display: inline-grid; place-items: center; width: 1.5rem; height: 2rem; font-size: 1.35rem; color: var(--brand); }
 .home .ability h3 { margin: .2rem 0 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
 .home .ability p { margin: 0; font-size: .9rem; line-height: 1.6; color: var(--ink-2); }
 .home .ability .ab-links { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--line); font-size: .84rem; font-weight: 600; }
@@ -134,7 +130,7 @@ main.home > #title-block-header { display: none; }   /* guard: Quarto inserts an
 .home .social-icons a { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; border-radius: 50%; font-size: 1.7rem; line-height: 1;
   color: var(--ink-2); transition: color .15s var(--ease), background .15s var(--ease); }
 .home .social-icons a .ai { font-size: 1.85rem; }
-.home .social-icons a:hover { color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.home .social-icons a:hover { color: var(--ink); background: var(--bg-2); text-decoration: none; }
 .home .contact-note { margin: 1.1rem auto 0; max-width: 72ch; font-size: .93rem; color: var(--muted); }
 
 /* ---------- responsive ---------- */

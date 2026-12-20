@@ -1,18 +1,18 @@
 /*-- scss:defaults --*/
 // Day theme (default) — third redesign 2026-10-30: bright, clean, mainstream academic homepage (al-folio-like).
-// Princeton palette 2026-12-20: Bootstrap's primary is the deep Princeton orange that keeps AA on white (#a94b00);
-// the brand orange (#e77500) and black are applied by assets/base.css.
+// School palette 2026-12-20: Bootstrap's primary and links are Princeton black (links carry an orange underline);
+// the Princeton orange (#e77500) and the other school colours are applied by assets/base.css.
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 $font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 $headings-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 $headings-font-weight: 700;
 $font-size-base: 1rem;
 $line-height-base: 1.7;
-$primary: #a94b00;
+$primary: #000000;
 $body-bg: #ffffff;
 $body-color: #333333;
-$link-color: #a94b00;
-$link-hover-color: #8a3d00;
+$link-color: #000000;
+$link-hover-color: #000000;
 $navbar-bg: #ffffff;
 $navbar-fg: #333333;
 $navbar-hl: #000000;

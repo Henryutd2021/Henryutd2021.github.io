@@ -95,7 +95,7 @@ A course for high-school students, undergraduate and graduate students, and curi
 ## Instruction {#instruction}
 :::
 
-::: {.course}
+::: {.course .sch-ksu}
 ::: {.course-code}
 [ECE]{.cc-dept}
 [685]{.cc-num}
@@ -122,7 +122,7 @@ A course for high-school students, undergraduate and graduate students, and curi
 :::
 
 ::: {.ta-grid}
-::: {.ta}
+::: {.ta .sch-utd}
 [<i class="bi bi-mortarboard" aria-hidden="true"></i>]{.ta-icon}
 
 ::: {.ta-body}
@@ -134,7 +134,7 @@ A course for high-school students, undergraduate and graduate students, and curi
 :::
 :::
 
-::: {.ta}
+::: {.ta .sch-txst}
 [<i class="bi bi-mortarboard" aria-hidden="true"></i>]{.ta-icon}
 
 ::: {.ta-body}
@@ -155,7 +155,7 @@ A course for high-school students, undergraduate and graduate students, and curi
 Mentored undergraduate researchers at The University of Texas at Dallas, 2022–2025, including through the Research Experience for Undergraduates (REU) program. Their projects covered techno-economic analysis of renewable and hydrogen systems. In these projects, students moved from following a worked model to adapting it and defending their own assumptions.
 :::
 
-::: {.tl}
+::: {.tl .sch-utd}
 ::: {.tl-item}
 [Summer 2022]{.tl-when}
 

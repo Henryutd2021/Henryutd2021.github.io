@@ -88,7 +88,7 @@
       item(legend, function (s) { h.el("rect", { x: 3, y: 1, width: 12, height: 10, fill: tc }, s); }, "Load added");
       item(legend, function (s) { h.el("rect", { x: 3.5, y: 1.5, width: 11, height: 9, fill: "none", stroke: mu, "stroke-dasharray": "2 2" }, s); }, "Load removed");
       item(legend, function (s) { h.el("rect", { x: 3, y: 1, width: 12, height: 10, fill: tc, "fill-opacity": 0.3 }, s); }, "Unchanged load");
-      item(legend, function (s) { h.el("line", { x1: 1, x2: 17, y1: 6, y2: 6, stroke: ink, "stroke-width": 2 }, s); }, "Grid intensity");
+      item(legend, function (s) { h.el("line", { x1: 1, x2: 17, y1: 6, y2: 6, stroke: h.color("pu-orange"), "stroke-width": 2 }, s); }, "Grid intensity");
     }
 
     function label(g, x, y, s, o) {
@@ -138,7 +138,7 @@
 
       // intensity: a step-like line through the hour centers
       var pts = m.intensity.map(function (v, t) { return x(t + 0.5).toFixed(1) + "," + ye(v).toFixed(1); }).join(" ");
-      h.el("polyline", { points: pts, fill: "none", stroke: ink, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      h.el("polyline", { points: pts, fill: "none", stroke: h.color("pu-orange"), "stroke-width": 2, "stroke-linejoin": "round" }, svg);   // orange intensity line over black (carbon) load bars
 
       // load bars: unchanged part (tint), added part (solid), removed part (dashed outline)
       var bars = h.el("g", {}, svg), bw = (x(1) - x(0)) * 0.72, off = (x(1) - x(0) - bw) / 2;

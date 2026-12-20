@@ -139,8 +139,9 @@
 
     function draw(w) {
       var m = model(state);
-      var cEl = h.color("accent"), cH2 = h.color("hydrogen"), cRes = h.color("microgrid"), cRun = h.color("muted"),
-          cCap = h.color("datacenter"), cInk = h.color("ink");
+      // school palette: electricity Princeton orange, hydrogen UT Dallas green, reserves Texas State gold, construction black
+      var cEl = h.color("pu-orange"), cH2 = h.color("hydrogen"), cRes = h.color("txst-gold"), cRun = h.color("muted"),
+          cCap = h.color("pu-black"), cInk = h.color("ink");
       var ml = 8, mr = w < 420 ? 74 : 92, rowH = 54, top = 10, bh = 22;
       var H = top + rowH * 3 + 30;
       svg.setAttribute("viewBox", "0 0 " + w + " " + H);

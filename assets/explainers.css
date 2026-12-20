@@ -1,5 +1,5 @@
 /* explainers.css — interactive mechanism explainers on project pages (JS in assets/explainers/).
-   A bordered card in the page's theme colour (--t from .theme-<key>, helpers --t-ink/--t-soft/--t-line in pubs.css):
+   A neutral card; the page's theme colour (--t from .theme-<key>) marks only the sliders and the chart series:
    title, controls, chart, readouts and one live sentence. Without JS only the static fallback paragraph shows. */
 
 .explainer { border: 1px solid var(--t-line, var(--line)); border-radius: var(--r); background: var(--surface); padding: 1.2rem 1.3rem 1.25rem; box-shadow: var(--shadow-sm); }
@@ -14,7 +14,7 @@
 /* controls */
 .ex-control { display: flex; flex-direction: column; gap: .3rem; min-width: min(13rem, 100%); flex: 1 1 13rem; margin: 0; padding: 0; border: 0; }
 .ex-label { font-size: .84rem; font-weight: 600; color: var(--ink-2); margin: 0; padding: 0; }
-.ex-value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--t-ink, var(--accent)); margin-left: .15rem; }
+.ex-value { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); margin-left: .15rem; }
 .ex-hint { font-size: .76rem; color: var(--ink-2); }
 /* range slider drawn explicitly (accent-color alone gives a dark unfilled track with some theme colours in Chrome);
    --fill is set by common.js */
@@ -36,8 +36,7 @@
 .ex-seg-opt span { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: .32rem .5rem; font-size: .84rem; text-align: center; color: var(--ink-2); border-right: 1px solid var(--line); }
 .ex-seg-opt:last-child span { border-right: 0; }
 /* selected option: the darkened theme colour by day (white text at 4.5:1 or more), the light theme colour at night */
-.ex-seg-opt input:checked + span { background: color-mix(in srgb, var(--t, var(--accent)) 62%, #000); color: #fff; font-weight: 600; }
-body.quarto-dark .ex-seg-opt input:checked + span { background: var(--t, var(--accent)); color: #000; }
+.ex-seg-opt input:checked + span { background: var(--sel-bg); color: var(--sel-fg); font-weight: 600; }   /* the selected state, as on the publication tabs */
 .ex-seg-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ex-check { flex-direction: row; align-items: center; gap: .5rem; font-size: .88rem; color: var(--ink-2); cursor: pointer; }
 .ex-check input { accent-color: var(--t, var(--accent)); width: 1rem; height: 1rem; }

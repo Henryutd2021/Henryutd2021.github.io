@@ -75,9 +75,9 @@ include-in-header:
       <div class="about-col">
         <h2 id="h-education">Education</h2>
         <ul class="icon-list edu" aria-labelledby="h-education">
-          <li><span class="ico" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          <li class="sch-utd"><span class="ico" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
             <span><span class="edu-degree">Ph.D. in Mechanical Engineering, 2025</span><span class="edu-school">The University of Texas at Dallas</span></span></li>
-          <li><span class="ico" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          <li class="sch-txst"><span class="ico" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
             <span><span class="edu-degree">M.S. in Engineering (Industrial Engineering), 2021</span><span class="edu-school">Texas State University</span></span></li>
           <li><span class="ico" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
             <span><span class="edu-degree">M.E. in Computer Engineering, 2018</span><span class="edu-school">Dalian Maritime University</span></span></li>

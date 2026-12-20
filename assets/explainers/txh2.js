@@ -110,7 +110,7 @@
       if (!mm) return "#fff";
       var n = parseInt(mm[1], 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
       var L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
-      return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.0687) ? "#fff" : "#111827";
+      return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.0687) ? "#fff" : "#000";
     }
 
     function draw(w) {
@@ -118,7 +118,7 @@
       var H = w < 420 ? 286 : 326, ml = 42, mr = 12;
       svg.setAttribute("viewBox", "0 0 " + w + " " + H);
       h.clear(g);
-      var cInd = h.color("microgrid"), cPow = h.color("accent"), cInk = h.color("ink"), cSurf = h.color("surface");
+      var cInd = h.color("txst-gold"), cPow = h.color("pu-orange"), cInk = h.color("ink"), cSurf = h.color("surface");
 
       // --- allocation bar: where the fixed green hydrogen supply goes -------------------------------------------
       h.el("text", { x: ml - 36, y: 12, class: "ex-strong", text: "Where the green hydrogen goes (" + kt(C.G) + " kt a year)" }, g);
