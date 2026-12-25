@@ -159,16 +159,16 @@
      "status": "published"
     },
     {
-     "title": "Inertia-Aware Planning of Grid-Forming Energy Storage and Firm Capacity under Thermal Retirement",
+     "title": "Inertia-Aware Planning of Grid-Forming Energy Storage and Firm Capacity Under Thermal Retirement",
      "year": 2026,
-     "doi": null,
-     "status": "accepted"
+     "doi": "10.1109/naps73692.2026.11799904",
+     "status": "published"
     },
     {
      "title": "Quantifying the Cost of Delayed Energization (CoDE) for AI Data Centers",
      "year": 2026,
-     "doi": null,
-     "status": "accepted"
+     "doi": "10.1109/naps73692.2026.11800352",
+     "status": "published"
     }
    ],
    "count": 3
@@ -288,10 +288,10 @@
    "home": false,
    "papers": [
     {
-     "title": "Inertia-Aware Planning of Grid-Forming Energy Storage and Firm Capacity under Thermal Retirement",
+     "title": "Inertia-Aware Planning of Grid-Forming Energy Storage and Firm Capacity Under Thermal Retirement",
      "year": 2026,
-     "doi": null,
-     "status": "accepted"
+     "doi": "10.1109/naps73692.2026.11799904",
+     "status": "published"
     }
    ],
    "count": 1
@@ -380,7 +380,7 @@
    "lat": 40.4862,
    "lon": -74.4518,
    "event": "NAWEA/WindTech 2024",
-   "title": "Economic Feasibility and Decarbonization Potential of Hybrid Renewables and Hydrogen Systems in Texas",
+   "title": "Integrated Offshore Wind and Hydrogen Production in the Gulf of Mexico: A Techno-Economic and Environmental Analysis",
    "date": "2024-11",
    "source": "city stated in the CV"
   },

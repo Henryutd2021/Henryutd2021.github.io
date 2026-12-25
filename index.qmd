@@ -193,7 +193,7 @@ include-in-header:
       <tr><th scope="row">Nov 2026</th><td>Accepted a postdoctoral offer from Princeton University (Department of Civil and Environmental Engineering).</td></tr>
       <tr><th scope="row">Fall 2026</th><td>Taught <strong>ECE 685 Power Systems Design</strong> at Kansas State University.</td></tr>
       <tr><th scope="row">Aug 2026</th><td>Preprint on small modular reactor cogeneration for hyperscale data-center IT and cooling loads posted on <a href="https://arxiv.org/abs/2608.10999">arXiv</a>.</td></tr>
-      <tr><th scope="row">2026</th><td>Two papers accepted at the IEEE North American Power Symposium (NAPS 2026), including the cost of delayed energization for AI data centers.</td></tr>
+      <tr><th scope="row">2026</th><td>Two papers published in the proceedings of the IEEE North American Power Symposium (NAPS 2026): one on <a href="https://doi.org/10.1109/naps73692.2026.11800352">the cost of delayed energization for AI data centers</a> and one on <a href="https://doi.org/10.1109/naps73692.2026.11799904">inertia-aware planning of grid-forming energy storage and firm capacity</a>.</td></tr>
       <tr><th scope="row">2026</th><td>Our paper on hydrogen integration and policy support for U.S. nuclear power plants is published in <em>Nature Communications</em>.</td></tr>
       <tr><th scope="row">2026</th><td>Perspective on small modular reactors for data centers published in <em>Cell Reports Sustainability</em>.</td></tr>
       <tr><th scope="row">Apr 2026</th><td>Joined the Department of Electrical and Computer Engineering at Kansas State University as a Postdoctoral Fellow.</td></tr>
@@ -230,7 +230,7 @@ include-in-header:
 <section class="home-band" aria-labelledby="h-code">
   <div class="home-wrap home-sec">
     <div class="section-title"><h2 id="h-code">Open-source model frameworks</h2><a href="software-data.html">Software <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
-    <p class="sec-lede">Documented model frameworks for my published and accepted studies and a funded research project: formulations, data pipelines and runnable implementations with examples and tests.</p>
+    <p class="sec-lede">Documented model frameworks for my published studies and a funded research project: formulations, data pipelines and runnable implementations with examples and tests.</p>
     <ul class="fw-grid">
       <li><a class="card fw theme-hydrogen" href="https://github.com/Henryutd2021/nuclear-hydrogen-integration">
         <span class="fw-theme">Hydrogen systems</span>

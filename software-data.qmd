@@ -15,7 +15,7 @@ body-classes: "page-inner page-folio page-software"
 
 ::: {.rs-intro .sw-intro}
 ::: {.rs-lede}
-Documented model frameworks for my published and accepted studies and for a funded research project without a paper. Each repository gives the model formulation with references to its sources, describes the data pipeline and the input formats, and includes a runnable implementation with examples on synthetic or public data and tests.
+Documented model frameworks for my published studies and for a funded research project without a paper. Each repository gives the model formulation with references to its sources, describes the data pipeline and the input formats, and includes a runnable implementation with examples on synthetic or public data and tests.
 
 ::: {.sw-cta}
 [<i class="bi bi-github" aria-hidden="true"></i> All repositories on GitHub](https://github.com/Henryutd2021){.btn-solid}
@@ -185,11 +185,11 @@ The cost of delayed energization for AI data centers, kept in separate developer
 ::: {.repo-papers}
 [Accompanies]{.label}
 
-- [IEEE NAPS 2026 (accepted)](projects/data-center-delay-economics.qmd)
+- [IEEE NAPS 2026](projects/data-center-delay-economics.qmd)
 :::
 
 <!-- generated framework citations -->
-Study citations: [Quantifying the Cost of Delayed Energization (CoDE) for AI Data Centers](https://henryutd2021.github.io/files/papers/li2026code.html)
+Study citations: [10.1109/naps73692.2026.11800352](https://doi.org/10.1109/naps73692.2026.11800352)
 <!-- end framework citations -->
 
 ::: {.repo-tools}
