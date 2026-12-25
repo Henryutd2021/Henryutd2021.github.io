@@ -188,12 +188,12 @@ include-in-header:
   <table class="news-table" data-quarto-disable-processing="true">
     <tbody>
       <tr><th scope="row">Dec 2026</th><td>Joined the Department of Civil and Environmental Engineering at Princeton University as a Postdoctoral Research Associate in the <a href="https://ramaswami.princeton.edu/">Urban Nexus Lab</a>.</td></tr>
+      <tr><th scope="row">Dec 2026</th><td>Two papers published in the proceedings of the IEEE North American Power Symposium (NAPS 2026): one on <a href="https://doi.org/10.1109/naps73692.2026.11800352">the cost of delayed energization for AI data centers</a> and one on <a href="https://doi.org/10.1109/naps73692.2026.11799904">inertia-aware planning of grid-forming energy storage and firm capacity</a>.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Our <a href="research.html#sei">project on secure power for Kansas data centers</a> was funded by the Kansas State University Secure Energy Initiative as a seed grant for 2027; I am co-PI.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Paper on small modular reactor cogeneration for hyperscale data-center IT and cooling loads published in <a href="https://doi.org/10.1016/j.enconman.2026.122376"><em>Energy Conversion and Management</em></a>.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Accepted a postdoctoral offer from Princeton University (Department of Civil and Environmental Engineering).</td></tr>
       <tr><th scope="row">Fall 2026</th><td>Taught <strong>ECE 685 Power Systems Design</strong> at Kansas State University.</td></tr>
       <tr><th scope="row">Aug 2026</th><td>Preprint on small modular reactor cogeneration for hyperscale data-center IT and cooling loads posted on <a href="https://arxiv.org/abs/2608.10999">arXiv</a>.</td></tr>
-      <tr><th scope="row">2026</th><td>Two papers published in the proceedings of the IEEE North American Power Symposium (NAPS 2026): one on <a href="https://doi.org/10.1109/naps73692.2026.11800352">the cost of delayed energization for AI data centers</a> and one on <a href="https://doi.org/10.1109/naps73692.2026.11799904">inertia-aware planning of grid-forming energy storage and firm capacity</a>.</td></tr>
       <tr><th scope="row">2026</th><td>Our paper on hydrogen integration and policy support for U.S. nuclear power plants is published in <em>Nature Communications</em>.</td></tr>
       <tr><th scope="row">2026</th><td>Perspective on small modular reactors for data centers published in <em>Cell Reports Sustainability</em>.</td></tr>
       <tr><th scope="row">Apr 2026</th><td>Joined the Department of Electrical and Computer Engineering at Kansas State University as a Postdoctoral Fellow.</td></tr>
