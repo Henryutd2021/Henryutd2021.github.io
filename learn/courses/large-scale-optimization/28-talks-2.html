@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="What did not work in your replication, and what does the bound say about the answer you report?">
+
+<title>Project talks · Session 28 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Project talks · Session 28">
+<meta property="og:description" content="What did not work in your replication, and what does the bound say about the answer you report?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/28-talks-2.html">
+<meta name="twitter:title" content="Project talks · Session 28">
+<meta name="twitter:description" content="What did not work in your replication, and what does the bound say about the answer you report?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/28-talks-2.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Project talks, second half</h1>
+<p class="subtitle lead">Session 28 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 28 of Large-Scale Optimization for Energy Systems: What did not work in your replication, and what does the bound say about the answer you report?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/28-talks-2.html#learningresource", "name": "Project talks, second half", "description": "What did not work in your replication, and what does the bound say about the answer you report?", "learningResourceType": "Talks", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["replication study", "conference talk", "peer review"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/28-talks-2.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-28" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 28</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>14</dd></div><div><dt>Module</dt><dd>Nonconvexity, strategy and honest answers</dd></div><div><dt>Format</dt><dd>Talks</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Present the structure, the method, the bounds and the limits of a replication in ten minutes.</li><li>Evaluate a peer’s talk against a stated rubric.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="#pool">The twelve questions</a> of the oral exam: read all of them and mark those that you could not answer today, 20 minutes</li></ul><p class="kw"><b>Key terms</b> replication study, conference talk, peer review</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:5"><a href="#rooms"><b>Opening</b><span>5 min</span></a></li><li class="work" style="--m:51"><a href="#talks"><b>Three talks</b><span>51 min</span></a></li><li class="work" style="--m:12"><a href="#failed"><b>What failed</b><span>12 min</span></a></li><li class="work" style="--m:7"><a href="#oral"><b>Oral exam</b><span>7 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 75 min</span><span>Lecture and worked examples</span><span class="after">Also on this page: <a href="#pool">Twelve questions</a>, <a href="#prepare">Preparation</a>, <a href="#questions">Questions</a></span></p></nav>
+</div>
+
+<div class="cx-lede">
+<p>The teams that listened in session 27 speak today. Then the class collects what did not work in twelve projects, and asks which of these failures a gap would have shown. The last seven minutes prepare you for the oral exam. Its <a href="#pool">twelve questions</a> are at the end of this page.</p>
+</div>
+<div class="cx-terms" style="margin-bottom: 3rem">
+<dl>
+<dt>Due the day before</dt>
+<dd>
+If you speak, your slides, <code>slides.pdf</code>, by 5 p.m. on the day before the talk.
+</dd>
+<dt>Bring</dt>
+<dd>
+If you speak, your verification log. If you listen, a pen. For the last part, everybody needs the twelve questions, on a screen or on paper.
+</dd>
+<dt>Due at the end</dt>
+<dd>
+If you listen, two scores and one written question.
+</dd>
+<dt>Due in finals week</dt>
+<dd>
+The <a href="project.html#report">report and the code</a> of your project, and the <a href="#oral">oral exam</a>.
+</dd>
+</dl>
+</div>
+<section id="rooms" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Opening">
+<h2 class="anchored" data-anchor-id="rooms"><span class="cx-no">28.1</span> The other half speaks</h2>
+<div class="cx-board">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Speak</th>
+<th style="text-align: left;">Listen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Room 1</td>
+<td style="text-align: left;">teams 7, 8, 9</td>
+<td style="text-align: left;">teams 4, 5, 6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Room 2</td>
+<td style="text-align: left;">teams 10, 11, 12</td>
+<td style="text-align: left;">teams 1, 2, 3</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="27-talks-1.html#fig-slides">five slides</a> and the <a href="27-talks-1.html#roles">roles</a> are the same as in session 27. A listener scores two talks and questions the third in writing. The points: claim and tolerance 3, structure and method 2, bounds and limits 3, questions 2. Visitors are welcome for whole talks.</p>
+</div>
+<section id="ex-answer" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-answer"><span class="cx-no">Example 28.1</span> A weak and a strong answer</h3>
+<p>What did not work in your replication, and what does the bound say about the answer you report? Two answers for <a href="project.html#infanger">paper 1</a>:</p>
+<ol type="1">
+<li><strong>Weak.</strong> “In the end everything worked. The gap is 0.003%, so our capacities are right.”</li>
+<li><strong>What is missing.</strong> The answer names no attempt, so nobody can learn from it. The gap is a statement about the cost and says nothing about the capacities.</li>
+<li><strong>Strong.</strong> “We started at the plan for the mean values, because it costs only 0.2% more than the best plan. This saved no more than two of the 15 rounds: after its first cut the master asked for 7,596 MW of plant 2. No plan of this model costs less than 24,641.7, in 100,000 dollars a year, and ours is at most 0.003% above that. The capacities are less certain. For 0.1% more cost, plant 1 can have anything between 1,532 and 2,008 MW.”</li>
+<li><strong>If nothing failed.</strong> Name a test that could have failed, and give its result.</li>
+</ol>
+</section>
+</section>
+<section id="talks" class="level2 cx-seg" data-min="51" data-kind="work" data-short="Three talks">
+<h2 class="anchored" data-anchor-id="talks"><span class="cx-no">28.2</span> Talks 7 to 12</h2>
+<figure class="cx-fig figure" id="fig-failed">
+<div class="cx-panels">
+<svg viewbox="0 0 320 300" role="img" aria-label="Gap between the bounds in percent, on a logarithmic axis, by round, for two starts. The usual start needs 15 rounds to a gap of 0.01 percent, the better start 13. From round 4 to round 8 the two lines are close, and in round 7 the better start is behind.">
+<text class="tx ink" x="54" y="16">Gap between the bounds</text>
+<rect class="bg" x="54" y="26" width="256" height="224"></rect>
+<path class="ln soft thin" opacity=".3" d="M54 30H310M54 74H310M54 118H310M54 162H310M54 206H310M54 250H310"></path>
+<g class="soft"><text class="tx" x="48" y="35" text-anchor="end">100%</text><text class="tx" x="48" y="79" text-anchor="end">10%</text><text class="tx" x="48" y="123" text-anchor="end">1%</text><text class="tx" x="48" y="167" text-anchor="end">0.1%</text><text class="tx" x="48" y="211" text-anchor="end">0.01%</text><text class="tx" x="48" y="255" text-anchor="end">0.001%</text><text class="tx" x="66.0" y="270" text-anchor="middle">1</text><text class="tx" x="132.0" y="270" text-anchor="middle">5</text><text class="tx" x="214.5" y="270" text-anchor="middle">10</text><text class="tx" x="264.0" y="270" text-anchor="middle">13</text><text class="tx" x="297.0" y="270" text-anchor="middle">15</text></g>
+<path class="ln soft" d="M66 50.0L82.5 66.6L99 71.2L115.5 115.8L132 117.3L148.5 125.8L165 139.7L181.5 140.0L198 140.1L214.5 153.3L231 169.5L247.5 175.3L264 190.6L280.5 195.9L297 222.4"></path>
+<circle class="dt soft" cx="66" cy="50.0" r="3.5"></circle><circle class="dt soft" cx="82.5" cy="66.6" r="3.5"></circle><circle class="dt soft" cx="99" cy="71.2" r="3.5"></circle><circle class="dt soft" cx="115.5" cy="115.8" r="3.5"></circle><circle class="dt soft" cx="132" cy="117.3" r="3.5"></circle><circle class="dt soft" cx="148.5" cy="125.8" r="3.5"></circle><circle class="dt soft" cx="165" cy="139.7" r="3.5"></circle><circle class="dt soft" cx="181.5" cy="140.0" r="3.5"></circle><circle class="dt soft" cx="198" cy="140.1" r="3.5"></circle><circle class="dt soft" cx="214.5" cy="153.3" r="3.5"></circle><circle class="dt soft" cx="231" cy="169.5" r="3.5"></circle><circle class="dt soft" cx="247.5" cy="175.3" r="3.5"></circle><circle class="dt soft" cx="264" cy="190.6" r="3.5"></circle><circle class="dt soft" cx="280.5" cy="195.9" r="3.5"></circle><circle class="dt soft" cx="297" cy="222.4" r="3.5"></circle>
+<path class="ln cx thick" d="M66 81.0L82.5 88.4L99 105.4L115.5 117.9L132 120.7L148.5 128.6L165 131.1L181.5 146.1L198 173.4L214.5 179.5L231 188.1L247.5 193.0L264 229.8"></path>
+<circle class="dt cx" cx="66" cy="81.0" r="4.5"></circle><circle class="dt cx" cx="82.5" cy="88.4" r="4.5"></circle><circle class="dt cx" cx="99" cy="105.4" r="4.5"></circle><circle class="dt cx" cx="115.5" cy="117.9" r="4.5"></circle><circle class="dt cx" cx="132" cy="120.7" r="4.5"></circle><circle class="dt cx" cx="148.5" cy="128.6" r="4.5"></circle><circle class="dt cx" cx="165" cy="131.1" r="4.5"></circle><circle class="dt cx" cx="181.5" cy="146.1" r="4.5"></circle><circle class="dt cx" cx="198" cy="173.4" r="4.5"></circle><circle class="dt cx" cx="214.5" cy="179.5" r="4.5"></circle><circle class="dt cx" cx="231" cy="188.1" r="4.5"></circle><circle class="dt cx" cx="247.5" cy="193.0" r="4.5"></circle><circle class="dt cx" cx="264" cy="229.8" r="4.5"></circle>
+<text class="tx ink" x="108" y="66">usual start</text><text class="tx ink b" x="68" y="156">better start</text>
+<text class="tx ink" x="310" y="292" text-anchor="end">Round</text>
+</svg>
+<svg viewbox="0 0 320 300" role="img" aria-label="Extra cost of the plan tried in each round, with the better start. Round 1, the start: 0.23 percent. Round 2: 47 percent, with 7,596 megawatts of the second plant. Round 3: 31 percent, round 4: 5 percent, round 5: 2 percent, then less than 1 percent.">
+<text class="tx ink" x="54" y="16">Extra cost of the plan tried</text>
+<rect class="bg" x="54" y="26" width="256" height="224"></rect>
+<path class="ln soft thin" opacity=".3" d="M54 246H310M54 204H310M54 162H310M54 120H310M54 78H310M54 36H310"></path>
+<g class="soft"><text class="tx" x="48" y="251" text-anchor="end">0%</text><text class="tx" x="48" y="209" text-anchor="end">10%</text><text class="tx" x="48" y="167" text-anchor="end">20%</text><text class="tx" x="48" y="125" text-anchor="end">30%</text><text class="tx" x="48" y="83" text-anchor="end">40%</text><text class="tx" x="48" y="41" text-anchor="end">50%</text><text class="tx" x="102" y="270" text-anchor="middle">1</text><text class="tx" x="117" y="270" text-anchor="middle">2</text><text class="tx" x="162" y="270" text-anchor="middle">5</text><text class="tx" x="237" y="270" text-anchor="middle">10</text><text class="tx" x="282" y="270" text-anchor="middle">13</text></g>
+<path class="ln cx thick" d="M102 245.0L117 46.8L132 116.0L147 226.2L162 237.8L177 243.6L192 244.7L207 245.6L222 245.9L237 245.5L252 245.8L267 245.9L282 246.0"></path>
+<circle class="dt cx" cx="102" cy="245.0" r="4.5"></circle><circle class="dt cx" cx="117" cy="46.8" r="4.5"></circle><circle class="dt cx" cx="132" cy="116.0" r="4.5"></circle><circle class="dt cx" cx="147" cy="226.2" r="4.5"></circle><circle class="dt cx" cx="162" cy="237.8" r="4.5"></circle><circle class="dt cx" cx="177" cy="243.6" r="4.5"></circle><circle class="dt cx" cx="192" cy="244.7" r="4.5"></circle><circle class="dt cx" cx="207" cy="245.6" r="4.5"></circle><circle class="dt cx" cx="222" cy="245.9" r="4.5"></circle><circle class="dt cx" cx="237" cy="245.5" r="4.5"></circle><circle class="dt cx" cx="252" cy="245.8" r="4.5"></circle><circle class="dt cx" cx="267" cy="245.9" r="4.5"></circle><circle class="dt cx" cx="282" cy="246.0" r="4.5"></circle>
+<text class="tx ink" x="96" y="234" text-anchor="end">0.23%</text><text class="tx ink b" x="131" y="51">47%</text><text class="tx ink" x="131" y="70">7,596 MW of plant 2</text>
+<text class="tx ink" x="310" y="292" text-anchor="end">Round</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 28.1</b> A variant that did not help, on one slide: Benders decomposition for <a href="project.html#infanger">paper&nbsp;1</a> with one cut a round. The usual start is the smallest plan, 1,000 MW of each plant. The better start is the plan for the mean values, drawn thick. The gap falls below 0.01% in round 13 instead of round 15. The second drawing gives the reason: the start costs 0.23% more than the least cost, but the plan of the next round costs 47% more.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>The reason.</strong> The master follows its only cut until its estimate of the operating cost is zero, at 7,596 MW of plant 2. A good start gives a good upper bound at once, but the lower bound still has to be built cut by cut.</p>
+</div>
+<section id="one-talk" class="level3 cx-discuss" data-label="Talk" data-clock="10 talk, 5 questions, 2 slips">
+<h3 class="anchored" data-anchor-id="one-talk">One talk in 17 minutes</h3>
+<p>The chair reads the title and starts the clock on a second screen. The first question comes from a listener who has written one. During the last two minutes the listeners write, and the next team opens its slides.</p>
+</section>
+</section>
+<section id="failed" class="level2 cx-seg" data-min="12" data-kind="work" data-short="What failed">
+<h2 class="anchored" data-anchor-id="failed"><span class="cx-no">28.3</span> Which failures does a gap show?</h2>
+<div id="v-runs" class="cx-vote" data-answer="D">
+<p>Three teams rebuild the least cost of paper 1. Each run ends with a gap below 0.1%.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Lower bound</th>
+<th style="text-align: right;">Upper bound</th>
+<th style="text-align: right;">Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Run&nbsp;1</td>
+<td style="text-align: right;">24,637.64</td>
+<td style="text-align: right;">24,647.51</td>
+<td style="text-align: right;">0.04%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Run&nbsp;2</td>
+<td style="text-align: right;">24,685.00</td>
+<td style="text-align: right;">24,685.00</td>
+<td style="text-align: right;">0%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Run&nbsp;3</td>
+<td style="text-align: right;">25,114.14</td>
+<td style="text-align: right;">25,114.14</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+<p>What do these gaps say about which run has solved the paper’s problem?</p>
+<ol type="1">
+<li>Run 1 has, because its plan has the lowest cost.</li>
+<li>Run 2 or run 3 has, because its two bounds are equal.</li>
+<li>All three have, because every gap is below 0.1%.</li>
+<li>Nothing: a gap compares the two bounds of one model.</li>
+</ol>
+<div class="cx-argue">
+<p>Can two of these runs have solved the same model?</p>
+</div>
+<div class="cx-answer">
+<p>The gaps do not tell us. A gap compares the two bounds of one model, and each run has solved its own model well. The three intervals do not overlap, so at most one of the runs belongs to the paper. The paper prints 24,642.3, and only run 1 has this value between its bounds: it is the failed start of <a href="#ex-answer" class="cx-ref">Example 28.1</a>, stopped after ten rounds. Run 2 has the same demand in all three load levels. It misses the published value by 42.7, whereas the tolerance was 0.05. Run 3 has two probabilities of Table 2.1 in the wrong order. The two wrong models have the smaller gaps.</p>
+</div>
+</div>
+<section id="cards" class="level3 cx-discuss" data-clock="2 cards, 3 read out, 3 together">
+<h3 class="anchored" data-anchor-id="cards">Twelve failures on the board</h3>
+<p>Every team of both days writes on a card, in one line, what did not work. Read it out and put it under <em>data</em> (a number, a unit), <em>model</em> (a constraint, a convention) or <em>method</em> (a start, a step size). Which of these failures would the two bounds have shown? What showed the others?</p>
+</section>
+<div class="cx-board">
+<p><strong>What the bounds show.</strong> A poor start or step size costs rounds, and a run that was stopped keeps its gap open. The log of the two bounds shows both. A wrong number, constraint or cut changes the problem that is solved, and the gap can still close to 0%, as in runs 2 and 3. Something outside the run has to show it. For run 2 a count is enough: it has 80 scenarios, whereas the paper has 1,280. For run 3, somebody who did not type the table has to compare it with the printed one.</p>
+</div>
+<div class="cx-say">
+<p><strong>Back to session 1.</strong> For every method the course asks how far its result can be from the optimum. The bounds answer this for the model as it was written. The published value, your checks and your readers decide whether it is the right model.</p>
+</div>
+</section>
+<section id="oral" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Oral exam">
+<h2 class="anchored" data-anchor-id="oral"><span class="cx-no">28.4</span> One question out of twelve</h2>
+<div class="cx-board">
+<p><strong>The oral exam</strong> takes 20 minutes in finals week and counts for 15% of the grade. You come alone and draw a card: one of the <a href="#pool">twelve questions</a>, with different numbers. A simple calculator is allowed. Books, notes, computers and AI assistants are not. Two minutes are for reading and thinking, eight for your answer at the board, two for follow-up questions. The last eight minutes belong to your project. Bring the report and the code on paper, and be ready to explain any line, including one that your partner wrote. Each half is worth ten points, and the rubric is the same for both.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What is scored</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">The statement with its conditions; for the project, the claim with its tolerance</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The calculation or the sketch</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The judgment: when would you not trust the result?</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Two follow-up questions</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="rehearsal" class="level3 cx-discuss" data-label="Rehearsal" data-clock="1 read, 3 answer, 1 conditions">
+<h3 class="anchored" data-anchor-id="rehearsal">State it without notes</h3>
+<p>Work with somebody from another team. Your partner names a number from 1 to 12 and opens the session page for that question. Read the question, then answer part (a) aloud, without notes. Your partner ticks off every condition on the session page and says which ones were missing. After class, switch roles and use another number.</p>
+</section>
+</section>
+<section id="pool" class="level2 cx-seg cx-after" data-short="Twelve questions">
+<h2 class="anchored" data-anchor-id="pool">The twelve questions</h2>
+<p>There is one question for each session from 16 to 26, and one that combines sessions 17 to 23. Part (a) asks for a statement with all its conditions; you need not know its number. Part (b) asks for a calculation or a sketch, and part (c) for a judgment. The answers are not published. If a session was not held, its question is not asked.</p>
+<div class="cx-board">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Statements to know</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="#oral-16">1. Two methods, four models</a></td>
+<td style="text-align: left;"><a href="16-shoot-out.html#def-gap" class="cx-ref">Definition 16.1</a>, <a href="16-shoot-out.html#prop-mean-of-ratios" class="cx-ref">Proposition 16.2</a>, <a href="16-shoot-out.html#def-performance-profile" class="cx-ref">Definition 16.3</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#oral-17">2. What nine samples prove</a></td>
+<td style="text-align: left;"><a href="17-sampling.html#thm-saa-bias" class="cx-ref">Theorem 17.2</a>, <a href="17-sampling.html#prop-statistical-bounds" class="cx-ref">Proposition 17.3</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#oral-18">3. One step of progressive hedging</a></td>
+<td style="text-align: left;"><a href="18-scenario-decomposition.html#def-non-anticipativity" class="cx-ref">Definition 18.2</a>, <a href="18-scenario-decomposition.html#alg-progressive-hedging" class="cx-ref">Algorithm 18.3</a>, <a href="18-scenario-decomposition.html#prop-ph-bound" class="cx-ref">Proposition 18.4</a>, <a href="18-scenario-decomposition.html#thm-ph-convergence" class="cx-ref">Theorem 18.5</a>, <a href="18-scenario-decomposition.html#prop-integer-recourse" class="cx-ref">Proposition 18.6</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#oral-19">4. The value of stored water</a></td>
+<td style="text-align: left;"><a href="19-sddp.html#asm-stagewise-independence" class="cx-ref">Assumption 19.3</a>, <a href="19-sddp.html#prop-sddp-bounds" class="cx-ref">Proposition 19.5</a>, <a href="19-sddp.html#def-water-value" class="cx-ref">Definition 19.6</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#oral-20">5. The mean of the bad years</a></td>
+<td style="text-align: left;"><a href="20-risk.html#def-cvar" class="cx-ref">Definition 20.1</a>, <a href="20-risk.html#thm-cvar-minimization" class="cx-ref">Theorem 20.3</a>, <a href="20-risk.html#def-mean-risk" class="cx-ref">Definition 20.5</a>, <a href="17-sampling.html#thm-saa-bias" class="cx-ref">Theorem 17.2</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#oral-21">6. The loss a plan has to survive</a></td>
+<td style="text-align: left;"><a href="21-robust-counterparts.html#thm-budget-counterpart" class="cx-ref">Theorem 21.2</a>, <a href="21-robust-counterparts.html#prop-budget-guarantee" class="cx-ref">Proposition 21.4</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#oral-22">7. A worst case that moves</a></td>
+<td style="text-align: left;"><a href="22-adaptive-robust.html#def-two-stage-robust" class="cx-ref">Definition 22.1</a>, <a href="22-adaptive-robust.html#alg-ccg" class="cx-ref">Algorithm 22.2</a>, <a href="22-adaptive-robust.html#prop-ccg-bounds" class="cx-ref">Proposition 22.3</a>, <a href="22-adaptive-robust.html#lem-extreme-case" class="cx-ref">Lemma 22.4</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#oral-23">8. One reserve for three errors</a></td>
+<td style="text-align: left;"><a href="23-chance-constraints.html#def-chance-constraint" class="cx-ref">Definition 23.1</a>, <a href="23-chance-constraints.html#thm-gaussian-chance" class="cx-ref">Theorem 23.3</a>, <a href="23-chance-constraints.html#prop-distribution-free" class="cx-ref">Proposition 23.4</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#oral-24">9. What a residual allows you to claim</a></td>
+<td style="text-align: left;"><a href="24-conic-relaxation.html#prop-soc-relaxation" class="cx-ref">Proposition 24.2</a>, <a href="24-conic-relaxation.html#thm-exactness" class="cx-ref">Theorem 24.3</a>, <a href="24-conic-relaxation.html#prop-residual-check" class="cx-ref">Proposition 24.4</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#oral-25">10. The leader’s best offer</a></td>
+<td style="text-align: left;"><a href="25-bilevel.html#def-bilevel" class="cx-ref">Definition 25.1</a>, <a href="25-bilevel.html#def-optimistic-pessimistic" class="cx-ref">Definition 25.2</a>, <a href="25-bilevel.html#prop-kkt-reformulation" class="cx-ref">Proposition 25.3</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#oral-26">11. How far a plan can move</a></td>
+<td style="text-align: left;"><a href="26-near-optimal.html#def-near-optimal-set" class="cx-ref">Definition 26.1</a>, <a href="26-near-optimal.html#prop-near-optimal-range" class="cx-ref">Proposition 26.2</a>, <a href="26-near-optimal.html#prop-relaxed-ranges" class="cx-ref">Proposition 26.4</a>, <a href="26-near-optimal.html#alg-range" class="cx-ref">Algorithm 26.5</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#oral-all">12. Four descriptions of the unknown</a></td>
+<td style="text-align: left;"><a href="17-sampling.html#def-saa" class="cx-ref">Definition 17.1</a>, <a href="20-risk.html#def-cvar" class="cx-ref">Definition 20.1</a>, <a href="21-robust-counterparts.html#def-robust-constraint" class="cx-ref">Definition 21.1</a>, <a href="23-chance-constraints.html#def-chance-constraint" class="cx-ref">Definition 23.1</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="oral-16" class="level3 cx-discuss" data-label="Question 1">
+<h3 class="anchored" data-anchor-id="oral-16">Two methods, four models</h3>
+<p><a href="16-shoot-out.html">Session 16</a>. Two methods bring four planning models to a gap of 1%. Method A needs 10, 30, 20 and 60 seconds, method B 40, 15, 10 and 60 seconds.</p>
+<ol type="a">
+<li><p>Define the optimality gap and the time to a gap. What does a running time say if the gap is not given?</p></li>
+<li><p>Compute the geometric mean of the ratios of B to A. Sketch both performance profiles.</p></li>
+<li><p>Every model has to be ready tomorrow morning. Which method do you choose? Which further run could change your mind?</p></li>
+</ol>
+</section>
+<section id="oral-17" class="level3 cx-discuss" data-label="Question 2">
+<h3 class="anchored" data-anchor-id="oral-17">What nine samples prove</h3>
+<p><a href="17-sampling.html">Session 17</a>. Nine samples of 50 scenarios each have optimal values with a mean of 412 and a standard deviation of 6 million dollars a year. One fixed plan costs 421 on average in 900 new scenarios, with a standard deviation of 45.</p>
+<ol type="a">
+<li><p>State the theorem on the expected optimal value of a sampled problem, with its conditions, and prove it in three lines.</p></li>
+<li><p>Compute both statistical bounds, with the quantiles 2.3 for the lower and 2 for the upper one. What do they prove about the plan?</p></li>
+<li><p>You may use four times as much computing time. Where do you spend it? When would you not trust the upper bound?</p></li>
+</ol>
+</section>
+<section id="oral-18" class="level3 cx-discuss" data-label="Question 3">
+<h3 class="anchored" data-anchor-id="oral-18">One step of progressive hedging</h3>
+<p><a href="18-scenario-decomposition.html">Session 18</a>. A megawatt of capacity costs $10, a megawatt of shortfall $50. The demand is 50 MW with probability 0.75 and 90 MW with probability 0.25.</p>
+<ol type="a">
+<li><p>Write the problem with one plan for each scenario and the constraint that ties the plans together. Which multipliers give a lower bound, and why?</p></li>
+<li><p>Solve each scenario alone. For <span class="math inline">\(\rho = 0.5\)</span> find the average plan, the multipliers, the lower bound and the cost of the average plan.</p></li>
+<li><p>The second stage now contains start-ups. What still holds, and what would you no longer trust?</p></li>
+</ol>
+</section>
+<section id="oral-19" class="level3 cx-discuss" data-label="Question 4">
+<h3 class="anchored" data-anchor-id="oral-19">The value of stored water</h3>
+<p><a href="19-sddp.html">Session 19</a>. The last stage of a hydro problem has to serve 12 MWh. The inflow is 2 or 8 MWh with equal probability, and all water can be used. Thermal energy costs $30/MWh for the first 5 MWh and $90/MWh beyond.</p>
+<ol type="a">
+<li><p>What does stagewise independence mean, and why can all nodes of a stage then share one cut?</p></li>
+<li><p>The stage starts with 3 MWh of stored water. Find the cut on its expected cost and the water value. Should the preceding stage run a plant at $45/MWh to keep one more megawatt-hour of water?</p></li>
+<li><p>Which bound of SDDP is certain, and which one is an estimate? The mean cost of 20 forward passes lies below the lower bound. What do you conclude?</p></li>
+</ol>
+</section>
+<section id="oral-20" class="level3 cx-discuss" data-label="Question 5">
+<h3 class="anchored" data-anchor-id="oral-20">The mean of the bad years</h3>
+<p><a href="20-risk.html">Session 20</a>. A year costs 10, 20, 40 or 100 million dollars, with probabilities 0.4, 0.3, 0.2 and 0.1.</p>
+<ol type="a">
+<li><p>Define the conditional value-at-risk. State the minimization that computes it, and say what its minimizer means.</p></li>
+<li><p>Find the mean, the value-at-risk and the conditional value-at-risk at 80%. An insurance policy for 18 million dollars a year pays whatever a year costs beyond 40. For which weights <span class="math inline">\(\beta\)</span> in <span class="math inline">\((1 - \beta) \times \text{mean} + \beta \times \mathrm{CVaR}\)</span> is it worth its price?</p></li>
+<li><p>Fifty simulated years replace the four cases. How far do you trust the tail mean at 95%, and what do you write next to it?</p></li>
+</ol>
+</section>
+<section id="oral-21" class="level3 cx-discuss" data-label="Question 6">
+<h3 class="anchored" data-anchor-id="oral-21">The loss a plan has to survive</h3>
+<p><a href="21-robust-counterparts.html">Session 21</a>. Four plants feed a region. A fault can cut their deliveries by 40, 30, 20 and 10 MW. At most <span class="math inline">\(\Gamma\)</span> faults happen at the same time.</p>
+<ol type="a">
+<li><p>State the robust counterpart of a row for a budget of uncertainty. Why is a plan safe as soon as one pair <span class="math inline">\(z, s\)</span> satisfies the rows?</p></li>
+<li><p>What loss does the plan have to survive for <span class="math inline">\(\Gamma = 2\)</span>? Give <span class="math inline">\(z\)</span> and <span class="math inline">\(s\)</span> that prove it. What changes for <span class="math inline">\(\Gamma = 1.5\)</span>?</p></li>
+<li><p>For four coefficients and <span class="math inline">\(\Gamma = 2\)</span> the probability bound of the budget set is 61%. What does this number say? Which of its conditions fail for plants that break down?</p></li>
+</ol>
+</section>
+<section id="oral-22" class="level3 cx-discuss" data-label="Question 7">
+<h3 class="anchored" data-anchor-id="oral-22">A worst case that moves</h3>
+<p><a href="22-adaptive-robust.html">Session 22</a>. Two areas need 30 and 20 MW. Either load may rise by 20 MW, but not both. Capacity costs $5 per megawatt in the first area and $4 in the second. A mobile unit of 10 MW goes to one of the areas, or is split between them, once the loads are known. A megawatt that is not served costs $40.</p>
+<ol type="a">
+<li><p>What do the master problem and the adversary of column-and-constraint generation send each other? Why does one give a lower and the other an upper bound?</p></li>
+<li><p>The master knows only the case with the high load in the first area. Find its plan, the worst case of this plan and both bounds. Then find the best plan for all cases.</p></li>
+<li><p>The mobile unit now has to be placed in advance. What does the best plan cost, and why? For which decisions would you not trust a model with free recourse?</p></li>
+</ol>
+</section>
+<section id="oral-23" class="level3 cx-discuss" data-label="Question 8">
+<h3 class="anchored" data-anchor-id="oral-23">One reserve for three errors</h3>
+<p><a href="23-chance-constraints.html">Session 23</a>. Three wind farms have independent forecast errors with standard deviations of 20, 20 and 10 MW. The reserve may fall short with a probability of at most 10%.</p>
+<ol type="a">
+<li><p>State the deterministic form of an individual chance constraint with Gaussian data. Which condition makes it a second-order cone constraint?</p></li>
+<li><p>Find the reserve for each farm alone and for the three together, with <span class="math inline">\(z = 1.28\)</span>. Which reserve is safe if only the means and the variances are known?</p></li>
+<li><p>One storm hits all three farms. What happens to the reserve? When would you not trust the 10%?</p></li>
+</ol>
+</section>
+<section id="oral-24" class="level3 cx-discuss" data-label="Question 9">
+<h3 class="anchored" data-anchor-id="oral-24">What a residual allows you to claim</h3>
+<p><a href="24-conic-relaxation.html">Session 24</a>. A cone program for a radial feeder returns these values for two lines, in per unit:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Line</th>
+<th style="text-align: right;"><span class="math inline">\(P\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(Q\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(v_i\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\ell\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">−1.2</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">2.50</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li><p>Which equation of the branch flow model is relaxed, and how? State conditions under which the relaxation is exact on a radial network.</p></li>
+<li><p>Compute both residuals. What may you claim about the reported value? Show in the plane of <span class="math inline">\(P\)</span> and <span class="math inline">\(\ell\)</span> how an objective can move the solution off the curve.</p></li>
+<li><p>On a network with loops, all residuals are zero. Is the solution physical?</p></li>
+</ol>
+</section>
+<section id="oral-25" class="level3 cx-discuss" data-label="Question 10">
+<h3 class="anchored" data-anchor-id="oral-25">The leader’s best offer</h3>
+<p><a href="25-bilevel.html">Session 25</a>. A market serves a load of 100 MW at least cost and pays all accepted offers the price of the last one. The leader has 80 MW at a running cost of $20/MWh. Its rivals offer 60 MW at $30/MWh and 80 MW at $50/MWh.</p>
+<ol type="a">
+<li><p>Define a bilevel problem. How do the KKT conditions replace the lower level, and for which lower levels is this exact?</p></li>
+<li><p>Sketch the leader’s profit against its offer. Find the optimistic value, and what the leader earns at the same offer if ties go against it.</p></li>
+<li><p>The program uses a constant <span class="math inline">\(M\)</span> that is too small. Is the reported profit too high or too low, and how do you find out? When would you not trust the model itself?</p></li>
+</ol>
+</section>
+<section id="oral-26" class="level3 cx-discuss" data-label="Question 11">
+<h3 class="anchored" data-anchor-id="oral-26">How far a plan can move</h3>
+<p><a href="26-near-optimal.html">Session 26</a>. A system needs 100 units. Technology A costs $20 a unit (at most 50 units), B $24 (at most 80) and C $30.</p>
+<ol type="a">
+<li><p>Define the near-optimal set. Why are the two ends of a range linear programs, and how does a range change when the slack grows?</p></li>
+<li><p>Find the least-cost plan and the ranges of all three technologies for a slack of 3%.</p></li>
+<li><p>The ranges of a large model come from a Benders master that stopped at a gap of 2%. Are they too wide or too narrow? What do you do before you print them?</p></li>
+</ol>
+</section>
+<section id="oral-all" class="level3 cx-discuss" data-label="Question 12">
+<h3 class="anchored" data-anchor-id="oral-all">Four descriptions of the unknown</h3>
+<p>Sessions 17 to 23. A megawatt of capacity costs $20, a megawatt of shortfall $100. The demand is 100 MW with probability 0.9 and 140 MW with probability 0.1.</p>
+<ol type="a">
+<li><p>Compare scenarios with an expected cost, a risk measure, an uncertainty set and a chance constraint: what has to be known for each, and what does each promise?</p></li>
+<li><p>Find four plans: the one with the lowest expected cost, the one with the lowest conditional value-at-risk at 90%, the one with the lowest cost in the worst case, and the smallest one that falls short with a probability of at most 15%.</p></li>
+<li><p>Choose a description for each of these decisions and defend it: the reserve of the next hour, a line that is built for 40 years, the power supply of a hospital.</p></li>
+</ol>
+</section>
+</section>
+<section id="prepare" class="level2 cx-seg cx-after" data-short="Preparation">
+<h2 class="anchored" data-anchor-id="prepare">Prepare in four steps</h2>
+<p>Allow about six hours, or half an hour for each question.</p>
+<ol type="1">
+<li><strong>Write down the statement of part (a) from memory.</strong> Compare it with the session page, condition by condition. For each condition, find a small example that fails without it.</li>
+<li><strong>Do part (b) with other numbers.</strong> Check the result with a few lines of code.</li>
+<li><strong>Say part (c) aloud to somebody.</strong> Give a decision, its reason, and a case in which the method fails.</li>
+<li><strong>Explain what you did not write.</strong> Take a figure and ten lines of code by your partner or an AI assistant, and explain what each line computes, in which unit, and which of your checks would fail without it.</li>
+</ol>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Our method did not close the gap. What can we report?</dt>
+<dd>
+Both bounds, the gap and the time. The cost of your plan exceeds the least cost of the model by at most the difference between the two bounds. Compare it with another method at the same gap or after the same time.
+</dd>
+<dt>May I prepare with an AI assistant?</dt>
+<dd>
+Yes. It is excluded only from the exam itself. Answer a question without notes, and ask the assistant which condition you forgot. Then compare with the statement on the page, because the reply can be wrong too.
+</dd>
+<dt>What happens if I get stuck in the exam?</dt>
+<dd>
+Say what you know: a small example, or the condition you are not sure about. After a minute without progress, you are told the missing fact. That costs a point, but the rest of the question is still open.
+</dd>
+<dt>Can we change the report after the talk?</dt>
+<dd>
+Yes, and you should. Answer the written questions that you received. For each “not tested” in your talk, do the run that you named or list the point among the limits of the result.
+</dd>
+</dl>
+</div>
+</section>
+
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="27-talks-1.html"><span>Session 27</span><b>Project talks, first half</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2028">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

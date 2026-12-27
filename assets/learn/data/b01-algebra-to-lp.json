@@ -2,7 +2,7 @@
  "meta": {
   "title": "Bridge B1 (From algebra to a linear program): readiness check and word problems",
   "built_by": "by hand, 2026-11-02; every number is checked by _tests/learn/test_b01-algebra-to-lp.js",
-  "license": "CC BY 4.0",
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html).",
   "notes": "The dispatch story is built in the page from town.json and town_year.json (19:00 on 3 September 2025, as in lesson 0). The planning story takes its energy per MW from cf_targets.json (EIA, Electric Power Monthly, Table 6.07.B, 2025 U.S. capacity factors: solar 24.0%, wind 33.8%), rounded to 2.1 and 3.0 GWh per MW-year. All prices, costs, sizes and limits in the stories are illustrative. The dispatch stories limit only how fast the combined-cycle plant climbs (the drop is left out), and gas above the need is matched by spilling wind or sun (checked by the test)."
  },
  "ready": {

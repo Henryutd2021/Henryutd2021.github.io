@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Meridian’s load swings between 562 and 1,000 MW. At a 90 percent capacity factor, Base costs 53 dollars per megawatt-hour and Peaker 113. Should the island build only Base plants?">
+
+<title>Screening curves · Session 3 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Screening curves · Session 3">
+<meta property="og:description" content="Meridian’s load swings between 562 and 1,000 MW. At a 90 percent capacity factor, Base costs 53 dollars per megawatt-hour and Peaker 113. Should the island build only Base plants?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/03-screening-curves.html">
+<meta name="twitter:title" content="Screening curves · Session 3">
+<meta name="twitter:description" content="Meridian’s load swings between 562 and 1,000 MW. At a 90 percent capacity factor, Base costs 53 dollars per megawatt-hour and Peaker 113. Should the island build only Base plants?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/03-screening-curves.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Which plant is cheapest? It depends on the hours</h1>
+<p class="subtitle lead">Session 3 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 3 of Optimization and Economics of Energy Systems: Meridian’s load swings between 562 and 1,000 MW. At a 90 percent capacity factor, Base costs 53 dollars per megawatt-hour and Peaker 113. Should the island build only Base plants?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/03-screening-curves.html#learningresource", "name": "Which plant is cheapest? It depends on the hours", "description": "Meridian's load swings between 562 and 1,000 MW. At a 90 percent capacity factor, Base costs 53 dollars per megawatt-hour and Peaker 113. Should the island build only Base plants?", "learningResourceType": "Lecture", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["levelized cost of energy", "screening curve", "load duration curve", "capacity factor", "value of lost load"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/03-screening-curves.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-03" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 3</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>2</dd></div><div><dt>Module</dt><dd>Decisions and money</dd></div><div><dt>Format</dt><dd>Lecture</dd></div><div><dt>In class</dt><dd>Graded check, 5 minutes</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/03.py" download="energy-optimization-03.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Compute the levelized cost and the annual cost line of a technology.</li><li>Derive breakeven hours and read the least-cost capacity mix off a load duration curve.</li><li>Explain why a single levelized cost cannot rank technologies.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../07-cost.html">What does electricity cost to make?</a>, 15 minutes</li><li><a href="../../02-demand.html">Why does electricity demand rise and fall?</a>, 15 minutes</li></ul><p class="kw"><b>Key terms</b> levelized cost of energy, screening curve, load duration curve, capacity factor, value of lost load</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:8"><a href="#lcoe"><b>Levelized cost</b><span>8 min</span></a></li><li style="--m:12"><a href="#breakeven"><b>Breakeven hours</b><span>12 min</span></a></li><li style="--m:7"><a href="#load"><b>Load duration</b><span>7 min</span></a></li><li style="--m:10"><a href="#method"><b>The method</b><span>10 min</span></a></li><li style="--m:8"><a href="#proof"><b>Proof</b><span>8 min</span></a></li><li class="work" style="--m:14"><a href="#lab"><b>Lab and code</b><span>14 min</span></a></li><li class="work" style="--m:10"><a href="#close"><b>Check and close</b><span>10 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 30 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">3.1</span> One number for each plant</h2>
+<div class="cx-board">
+<p>Meridian Island chooses its plants from scratch, for a load that swings between 562 and 1,000 MW in the course of a simplified year. The fixed cost of a megawatt is paid whether it runs or not. The <strong>capacity factor</strong> of a plant is the energy it produces in a year, as a share of what it could produce at full output all year.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plant</th>
+<th style="text-align: left;">Fixed cost per MW per year</th>
+<th style="text-align: left;">Running cost</th>
+<th style="text-align: left;">Total cost at a capacity factor of 90%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Base</td>
+<td style="text-align: left;">$339,000</td>
+<td style="text-align: left;">$10/MWh</td>
+<td style="text-align: left;">$53/MWh</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mid</td>
+<td style="text-align: left;">$159,000</td>
+<td style="text-align: left;">$40/MWh</td>
+<td style="text-align: left;">$60/MWh</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Peaker</td>
+<td style="text-align: left;">$99,000</td>
+<td style="text-align: left;">$100/MWh</td>
+<td style="text-align: left;">$113/MWh</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cx-say">
+<p><strong>Units.</strong> The fixed costs are those of <a href="02-money-over-time.html#p-cost-sheet" class="cx-ref">Exercise 2.1</a>, fictional and in today’s dollars. A capacity factor of 90% means <span class="math inline">\(0.9 \cdot 8{,}760 = 7{,}884\)</span> hours at full output, so a megawatt-hour of Base costs <span class="math inline">\(339{,}000/7{,}884 + 10 = 53\)</span> dollars.</p>
+</div>
+<div id="v-only-base" class="cx-vote" data-answer="D">
+<p>Base has the lowest cost per megawatt-hour in the table. Should the island build only Base plants?</p>
+<ol type="1">
+<li>Yes, because no other plant can produce a megawatt-hour for $53</li>
+<li>Yes, because Base also has the lowest running cost and is used first in every hour</li>
+<li>No, because a mix of plants always costs less than plants of one kind</li>
+<li>No, because the highest megawatts of the load are needed in only a few hours of the year</li>
+</ol>
+<div class="cx-argue">
+<p>Take a megawatt of load that is needed in 500 hours of the year. What does it cost if it comes from Base, and what does it cost if it comes from Peaker?</p>
+</div>
+<div class="cx-answer">
+<p>No, because the highest megawatts are needed in only a few hours. A megawatt that runs 500 hours costs <span class="math inline">\(339{,}000 + 500 \cdot 10 = 344{,}000\)</span> dollars a year from Base and <span class="math inline">\(99{,}000 + 500 \cdot 100 = 149{,}000\)</span> from Peaker. The $53 holds for 7,884 hours. The third answer is not a general rule: if Base cost no more to build than Peaker, the island would build Base alone.</p>
+</div>
+</div>
+</section>
+<section id="lcoe" class="level2 cx-seg" data-min="8" data-short="Levelized cost">
+<h2 class="anchored" data-anchor-id="lcoe"><span class="cx-no">3.2</span> A cost per megawatt-hour needs a number of hours</h2>
+<section id="def-lcoe" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-lcoe"><span class="cx-no">Definition 3.1</span> Levelized cost of energy</h3>
+<p>One megawatt of a plant has the fixed cost <span class="math inline">\({F \ge 0}\)</span>, in $/MW-yr, and the running cost <span class="math inline">\({c \ge 0}\)</span>, in $/MWh. If it runs at full output in <span class="math inline">\(h\)</span> hours of the year, with <span class="math inline">\({0 &lt; h \le 8{,}760}\)</span>, it costs <span class="math inline">\(F + c\,h\)</span> dollars and produces <span class="math inline">\(h\)</span> megawatt-hours. Its <strong>levelized cost of energy</strong>, in $/MWh, is</p>
+<p><span class="math display">\[
+\mathrm{LCOE}(h) = \frac{F + c\,h}{h} = \frac{F}{h} + c .
+\]</span></p>
+</section>
+<section id="task-ranking" class="level3 cx-discuss" data-clock="2 alone, 1 in pairs">
+<h3 class="anchored" data-anchor-id="task-ranking">Rank the plants three times</h3>
+<p>A megawatt that runs <span class="math inline">\(h\)</span> hours a year costs <span class="math inline">\(339{,}000 + 10h\)</span> dollars with Base, <span class="math inline">\(159{,}000 + 40h\)</span> with Mid and <span class="math inline">\(99{,}000 + 100h\)</span> with Peaker. Compute the levelized costs for 3,000 and for 500 hours. Then mark the cheapest plant in each row.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hours <span class="math inline">\(h\)</span></th>
+<th style="text-align: right;">Base</th>
+<th style="text-align: right;">Mid</th>
+<th style="text-align: right;">Peaker</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">7,884</td>
+<td style="text-align: right;">$53</td>
+<td style="text-align: right;">$60</td>
+<td style="text-align: right;">$113</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3,000</td>
+<td style="text-align: right;">?</td>
+<td style="text-align: right;">?</td>
+<td style="text-align: right;">?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">500</td>
+<td style="text-align: right;">?</td>
+<td style="text-align: right;">?</td>
+<td style="text-align: right;">?</td>
+</tr>
+</tbody>
+</table>
+</section>
+<div class="cx-board">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Hours <span class="math inline">\(h\)</span></th>
+<th style="text-align: right;">Base</th>
+<th style="text-align: right;">Mid</th>
+<th style="text-align: right;">Peaker</th>
+<th style="text-align: right;">Cheapest plant</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">7,884</td>
+<td style="text-align: right;">$53</td>
+<td style="text-align: right;">$60</td>
+<td style="text-align: right;">$113</td>
+<td style="text-align: right;">Base</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3,000</td>
+<td style="text-align: right;">$123</td>
+<td style="text-align: right;">$93</td>
+<td style="text-align: right;">$133</td>
+<td style="text-align: right;">Mid</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">500</td>
+<td style="text-align: right;">$688</td>
+<td style="text-align: right;">$358</td>
+<td style="text-align: right;">$298</td>
+<td style="text-align: right;">Peaker</td>
+</tr>
+</tbody>
+</table>
+<p>Each plant wins one row. The fixed cost is spread over the hours, so a levelized cost belongs to a plant and a number of hours together. One number for each plant cannot rank the plants.</p>
+<p>Before you use a published levelized cost, ask how many hours it assumes. Then ask for the discount rate and the life of the plant.</p>
+</div>
+</section>
+<section id="breakeven" class="level2 cx-seg" data-min="12" data-short="Breakeven hours">
+<h2 class="anchored" data-anchor-id="breakeven"><span class="cx-no">3.3</span> The cheapest plant has the lowest line</h2>
+<div class="cx-board">
+<p>Without the division by the hours, the comparison becomes a picture. The yearly cost of one megawatt,</p>
+<p><span class="math display">\[
+F + c\,h, \qquad 0 \le h \le 8{,}760,
+\]</span></p>
+<p>is a straight line. Its height at <span class="math inline">\({h = 0}\)</span> is the fixed cost, and its slope is the running cost. The lines of several technologies, drawn in one picture, are their <strong>screening curves</strong>. The cheapest technology for <span class="math inline">\(h\)</span> hours has the lowest line at <span class="math inline">\(h\)</span>.</p>
+</div>
+<figure class="cx-fig figure" id="fig-lines">
+<svg viewbox="0 0 640 336" role="img" aria-label="The yearly cost of one megawatt against its hours. The line of Peaker starts at 99,000 dollars and rises fastest, the line of Mid starts at 159,000, and the line of Base starts at 339,000 and rises slowest. Peaker is the cheapest up to 1,000 hours, Mid up to 6,000 hours, and Base beyond.">
+<line class="ln thin ink" x1="70" y1="286" x2="616" y2="286"></line>
+<line class="ln thin ink" x1="70" y1="286" x2="70" y2="14"></line>
+<line class="ln thin soft dash" x1="132.3" y1="184.2" x2="132.3" y2="286"></line>
+<line class="ln thin soft dash" x1="444" y1="81.9" x2="444" y2="286"></line>
+<line class="ln base" x1="70" y1="112.6" x2="616" y2="67.8"></line>
+<line class="ln mid" x1="70" y1="204.7" x2="616" y2="25.4"></line>
+<line class="ln peak" x1="70" y1="235.4" x2="328.7" y2="23.1"></line>
+<line class="ln thick peak" x1="70" y1="235.4" x2="132.3" y2="184.2"></line>
+<line class="ln thick mid" x1="132.3" y1="184.2" x2="444" y2="81.9"></line>
+<line class="ln thick base" x1="444" y1="81.9" x2="616" y2="67.8"></line>
+<circle class="dt ink" cx="132.3" cy="184.2" r="5"></circle>
+<circle class="dt ink" cx="444" cy="81.9" r="5"></circle>
+<text class="tx ink" x="84.3" y="100.4" text-anchor="start">Base, slope 10</text>
+<text class="tx ink" x="291.9" y="155.8" text-anchor="start">Mid, slope 40</text>
+<text class="tx ink" x="288.2" y="54.3" text-anchor="end">Peaker, slope 100</text>
+<text class="tx soft" x="62" y="117.6" text-anchor="end">339,000</text>
+<text class="tx soft" x="62" y="209.7" text-anchor="end">159,000</text>
+<text class="tx soft" x="62" y="240.4" text-anchor="end">99,000</text>
+<text class="tx soft" x="70" y="306" text-anchor="middle">0</text>
+<text class="tx soft" x="132.3" y="306" text-anchor="middle">1,000</text>
+<text class="tx soft" x="444" y="306" text-anchor="middle">6,000</text>
+<text class="tx soft" x="616" y="306" text-anchor="middle">8,760</text>
+<text class="tx ink" x="101.2" y="277" text-anchor="middle">Peaker</text>
+<text class="tx ink" x="288.2" y="277" text-anchor="middle">Mid is the cheapest</text>
+<text class="tx ink" x="530" y="277" text-anchor="middle">Base</text>
+<text class="tx ink" x="80" y="22">Cost of one megawatt, $ a year</text>
+<text class="tx ink" x="616" y="328" text-anchor="end">Hours of the year in which it runs</text>
+</svg>
+<figcaption><b class="cx-no">Figure 3.1</b> The screening curves of the three plants. The lowest line, drawn thick, changes at 1,000 and at 6,000 hours. The line for load that is not served rises so steeply that it cannot be distinguished from the vertical axis.</figcaption>
+</figure>
+<section id="prop-breakeven" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-breakeven"><span class="cx-no">Proposition 3.2</span> Breakeven hours</h3>
+<p>Let technology 1 have the lower running cost, <span class="math inline">\({c_1 &lt; c_2}\)</span>, and the higher fixed cost, <span class="math inline">\({F_1 &gt; F_2}\)</span>. One megawatt of either costs the same per year at the <strong>breakeven hours</strong></p>
+<p><span class="math display">\[
+h_1 = \frac{F_1 - F_2}{c_2 - c_1} .
+\]</span></p>
+<p>For fewer hours technology 2 is cheaper, and for more hours technology 1 is cheaper. If <span class="math inline">\(h_1\)</span> is above 8,760, a year is too short for technology 1 to become the cheaper one. If <span class="math inline">\({F_1 \le F_2}\)</span> instead, technology 1 is cheaper for every <span class="math inline">\({h &gt; 0}\)</span>.</p>
+</section>
+<section id="proof-of-proposition-3.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-3.2">Proof of <a href="#prop-breakeven" class="cx-ref">Proposition 3.2</a></h3>
+<p>Compare the yearly costs of one megawatt that runs <span class="math inline">\(h\)</span> hours.</p>
+<ol type="1">
+<li><span class="math inline">\((F_1 + c_1 h) - (F_2 + c_2 h) = (F_1 - F_2) - (c_2 - c_1)\,h\)</span> <span class="cx-why">Technology 1 starts with the higher fixed cost and makes up <span class="math inline">\(c_2 - c_1\)</span> dollars in every hour.</span></li>
+<li>The difference is zero at <span class="math inline">\(h = h_1\)</span> and nowhere else. <span class="cx-why">It is a straight line in <span class="math inline">\(h\)</span> whose slope <span class="math inline">\(-(c_2 - c_1)\)</span> is not zero.</span></li>
+<li>It is positive for <span class="math inline">\(h &lt; h_1\)</span> and negative for <span class="math inline">\(h &gt; h_1\)</span>. <span class="cx-why">The slope is negative, because <span class="math inline">\(c_1 &lt; c_2\)</span>.</span></li>
+<li>If <span class="math inline">\(F_1 \le F_2\)</span>, it is negative for every <span class="math inline">\(h &gt; 0\)</span>. <span class="cx-why">The first term is zero or negative, and a positive number is subtracted from it.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p>Session 1 had no answer for a load above the capacity. Here is one: the load may go unserved, at a price. The <strong>value of lost load</strong> <span class="math inline">\(V\)</span> is the cost to customers of a megawatt-hour that is not served. This course uses <span class="math inline">\({V = 10{,}000}\)</span> $/MWh.</p>
+<p>In the picture, not serving the load is one more technology. It needs no plant, so its line starts at the origin, and its slope is 10,000.</p>
+</div>
+<section id="ex-breakeven" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-breakeven"><span class="cx-no">Example 3.1</span> The breakeven hours of the island</h3>
+<p>Base, Mid and Peaker have fixed costs of $339,000, $159,000 and $99,000 per MW per year and running costs of $10, $40 and $100/MWh. Load that is not served has no fixed cost and costs $10,000/MWh.</p>
+<ol type="1">
+<li><strong>Base and Mid.</strong> <span class="math inline">\(h_1 = (339{,}000 - 159{,}000)/(40 - 10) = 6{,}000\)</span>. A cost in $/MW-yr divided by a cost in $/MWh gives hours per year.</li>
+<li><strong>Mid and Peaker.</strong> <span class="math inline">\(h_2 = (159{,}000 - 99{,}000)/(100 - 40) = 1{,}000\)</span> hours.</li>
+<li><strong>Peaker and not served.</strong> <span class="math inline">\(h_3 = (99{,}000 - 0)/(10{,}000 - 100) = 10\)</span> hours.</li>
+<li><strong>Check at 6,000 hours.</strong> Base costs <span class="math inline">\(339{,}000 + 60{,}000\)</span> and Mid <span class="math inline">\(159{,}000 + 240{,}000\)</span> dollars, which is 399,000 for both.</li>
+<li><strong>Result.</strong> A megawatt needed in more than 6,000 hours should come from Base, one needed in 1,000 to 6,000 hours from Mid, and one needed in 10 to 1,000 hours from Peaker. Below 10 hours it is cheapest not to serve it.</li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Comparing plants that are not neighbors. Base and Peaker break even at 2,667 hours, where each costs $365,667 a year, but Mid costs $265,667 there. The choice never passes directly from Base to Peaker.</p>
+</div>
+</section>
+<section id="load" class="level2 cx-seg" data-min="7" data-short="Load duration">
+<h2 class="anchored" data-anchor-id="load"><span class="cx-no">3.4</span> The load of a year, sorted</h2>
+<section id="task-sort" class="level3 cx-discuss" data-clock="2 alone, 1 together">
+<h3 class="anchored" data-anchor-id="task-sort">Sort six hours</h3>
+<p>In six consecutive hours the load is 620, 580, 810, 940, 870 and 700 MW. Think of it as a stack of <strong>slices</strong>, each one megawatt thick. In how many of the hours is the slice from 800 to 801 MW needed? Write the six loads in descending order and answer again. What can you no longer read from the sorted list?</p>
+</section>
+<div class="cx-board">
+<p>Sorted, the loads are 940, 870, 810, 700, 620 and 580 MW. The slice from 800 to 801 MW is needed in the first three hours. The list no longer shows which hour follows which.</p>
+</div>
+<section id="def-ldc" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-ldc"><span class="cx-no">Definition 3.3</span> Load duration curve</h3>
+<p>Sort the loads of all hours of a year from the highest to the lowest. The sorted loads form the <strong>load duration curve</strong>: for <span class="math inline">\({0 \le h &lt; 8{,}760}\)</span>, <span class="math inline">\(D(h)\)</span> is the lowest level that the load exceeds in at most <span class="math inline">\(h\)</span> hours of the year. <span class="math inline">\(D(0)\)</span> is the <strong>peak load</strong>, and <span class="math inline">\(D(8{,}760)\)</span> is the lowest load.</p>
+<p>Read from the side, the curve gives the <strong>duration</strong> <span class="math inline">\(h(y)\)</span> of a slice at height <span class="math inline">\(y\)</span>: the number of hours in which the load exceeds <span class="math inline">\(y\)</span>. The area under the curve is the energy used in the year, in MWh.</p>
+</section>
+<div class="cx-board">
+<p>For calculations by hand this page uses a <strong>toy load</strong> whose duration curve is a straight line:</p>
+<p><span class="math display">\[
+D(h) = 1{,}000 - 0.05\,h \quad \text{MW}, \qquad 0 \le h \le 8{,}760 .
+\]</span></p>
+<p>It falls from the peak of 1,000 MW to 562 MW. The lab and the code also use the island’s load in 2025, hour by hour.</p>
+</div>
+<figure class="cx-fig figure" id="fig-sorted">
+<svg viewbox="0 0 640 316" role="img" aria-label="Two load duration curves from the highest hour to the lowest. The toy load falls along a straight line from 1,000 to 562 megawatts. The load of 2025 falls steeply at first and ends at 436 megawatts. A dashed line at 800 megawatts meets the curve of 2025 at 694 hours and the toy line at 4,000 hours.">
+<line class="ln thin ink" x1="70" y1="266" x2="616" y2="266"></line>
+<line class="ln thin ink" x1="70" y1="266" x2="70" y2="16"></line>
+<line class="ln thin soft dash" x1="70" y1="74" x2="319.3" y2="74"></line>
+<line class="ln thin soft dash" x1="113.3" y1="74" x2="113.3" y2="266"></line>
+<line class="ln thin soft dash" x1="319.3" y1="74" x2="319.3" y2="266"></line>
+<line class="ln soft" x1="70" y1="26" x2="616" y2="131.1"></line>
+<polyline class="ln thick ink" points="70,26 70.2,27.4 70.6,28.6 71.2,31.3 72.5,35.8 74.4,40.2 76.9,44.5 80,47.8 83.7,52.4 88.7,57.2 94.9,61.8 101.2,66.6 107.4,70.4 113.3,74 119.9,77.6 126.1,80.5 132.3,83.6 144.8,87.9 157.3,91.5 169.7,94.6 182.2,97.5 194.7,100.2 207.1,102.3 219.6,104.7 232.1,106.9 244.5,109 257,110.7 269.5,112.4 281.9,114.6 294.4,116 306.8,117.7 319.3,119.1 331.8,120.6 344.2,121.8 356.7,123 369.2,124.2 381.6,125.1 394.1,126.1 406.6,127 419,128 431.5,129 444,130.2 456.4,131.1 468.9,132.1 481.4,133.3 493.8,134.5 506.3,135.7 518.8,137.4 531.2,138.8 543.7,140.7 556.2,142.6 568.6,144.6 581.1,146.5 593.6,148.9 599.8,150.3 606,152 609.1,153 613.5,155.1 615.1,156.3 615.9,161.4"></polyline>
+<circle class="dt ink" cx="113.3" cy="74" r="5"></circle>
+<circle class="dt soft" cx="319.3" cy="74" r="5"></circle>
+<text class="tx ink" x="406.6" y="82.6" text-anchor="start">toy load</text>
+<text class="tx ink" x="338" y="149" text-anchor="start">load of 2025, sorted</text>
+<text class="tx soft" x="62" y="271" text-anchor="end">0</text>
+<text class="tx soft" x="62" y="79" text-anchor="end">800</text>
+<text class="tx soft" x="62" y="31" text-anchor="end">1,000</text>
+<text class="tx soft" x="113.3" y="286" text-anchor="middle">694</text>
+<text class="tx soft" x="319.3" y="286" text-anchor="middle">4,000</text>
+<text class="tx soft" x="616" y="286" text-anchor="middle">8,760</text>
+<text class="tx ink" x="80" y="20">Load, MW</text>
+<text class="tx ink" x="616" y="308" text-anchor="end">Hours of the year, the highest load first</text>
+</svg>
+<figcaption><b class="cx-no">Figure 3.2</b> The toy load and the island's load in 2025, both sorted. The load of 2025 falls steeply at first: it exceeds 800 MW in 694 hours, whereas the toy load does so in 4,000 hours.</figcaption>
+</figure>
+</section>
+<section id="method" class="level2 cx-seg" data-min="10" data-short="The method">
+<h2 class="anchored" data-anchor-id="method"><span class="cx-no">3.5</span> Read the least-cost mix off the curve</h2>
+<section id="alg-screening" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-screening"><span class="cx-no">Algorithm 3.4</span> Screening-curve method</h3>
+<p>Let technologies with fixed costs <span class="math inline">\(F_i\)</span> and running costs <span class="math inline">\(c_i\)</span>, a value of lost load <span class="math inline">\(V\)</span> above every <span class="math inline">\(c_i\)</span>, and a load duration curve <span class="math inline">\(D(h)\)</span> be given. At least one of the technologies must cost less in a full year than load that is not served, <span class="math inline">\({F_i + 8{,}760\,c_i &lt; 8{,}760\,V}\)</span>.</p>
+<ol type="1">
+<li>Add “not served” as a technology with a fixed cost of 0 and a running cost of <span class="math inline">\(V\)</span>.</li>
+<li>Keep each technology whose line <span class="math inline">\(F_i + c_i h\)</span> is the lowest for some <span class="math inline">\(h\)</span> between 0 and 8,760. Number them by running cost, <span class="math inline">\({c_1 &lt; \dots &lt; c_N}\)</span>. “Not served” is number <span class="math inline">\({N + 1}\)</span>.</li>
+<li>Compute the breakeven hours of neighbors, <span class="math inline">\(h_i = (F_i - F_{i+1})/(c_{i+1} - c_i)\)</span> for <span class="math inline">\({i = 1, \dots, N}\)</span>.</li>
+<li>Choose the capacities so that <span class="math inline">\(K_1 + \dots + K_i = D(h_i)\)</span> for <span class="math inline">\({i = 1, \dots, N}\)</span>, and stop. The load above <span class="math inline">\(D(h_N)\)</span> is not served.</li>
+</ol>
+</section>
+<section id="ex-mix" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-mix"><span class="cx-no">Example 3.2</span> The mix of the toy year</h3>
+<p>The toy load has the duration curve <span class="math inline">\(D(h) = 1{,}000 - 0.05h\)</span> MW. The breakeven hours are 6,000, 1,000 and 10, by <a href="#ex-breakeven" class="cx-ref">Example 3.1</a>.</p>
+<ol type="1">
+<li><strong>Technologies.</strong> Each of the four lines is the lowest somewhere, so all of them stay.</li>
+<li><strong>Base.</strong> <span class="math inline">\(K_1 = D(6{,}000) = 1{,}000 - 300 = 700\)</span> MW.</li>
+<li><strong>Mid.</strong> <span class="math inline">\(K_1 + K_2 = D(1{,}000) = 950\)</span> MW, so <span class="math inline">\(K_2 = 250\)</span> MW.</li>
+<li><strong>Peaker.</strong> <span class="math inline">\(K_1 + K_2 + K_3 = D(10) = 999.5\)</span> MW, so <span class="math inline">\(K_3 = 49.5\)</span> MW.</li>
+<li><strong>Not served.</strong> The last 0.5 MW, in at most 10 hours. This triangle contains <span class="math inline">\(0.5 \cdot 10/2 = 2.5\)</span> MWh a year.</li>
+<li><strong>Capacity factors.</strong> Base produces 5,941,560 MWh, 97% of what 700 MW can produce in a year. Mid reaches 40%, and Peaker 6%.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> No plant in this mix runs at the 90% assumed in the opening table. A capacity factor is a result: it follows from the load and from the other plants. Yet a levelized cost needs it as an input.</p>
+</div>
+<figure class="cx-fig figure" id="fig-blocks">
+<svg viewbox="0 0 640 316" role="img" aria-label="The toy load, sorted, cut into blocks. Base covers the load up to 700 megawatts, which is exceeded in 6,000 hours. Mid covers the next 250 megawatts up to 950, exceeded in 1,000 hours. Peaker covers the thin block above.">
+<polygon class="fl base" points="70,266 616,266 616,131.1 444,98 70,98"></polygon>
+<polygon class="fl mid" points="70,98 444,98 132.3,38 70,38"></polygon>
+<polygon class="fl peak" points="70,38 132.3,38 70.6,26.1 70,26.1"></polygon>
+<line class="ln thin ink" x1="70" y1="266" x2="616" y2="266"></line>
+<line class="ln thin ink" x1="70" y1="266" x2="70" y2="16"></line>
+<line class="ln thin soft dash" x1="132.3" y1="38" x2="132.3" y2="266"></line>
+<line class="ln thin soft dash" x1="444" y1="98" x2="444" y2="266"></line>
+<line class="ln thin soft" x1="70" y1="98" x2="444" y2="98"></line>
+<line class="ln thin soft" x1="70" y1="38" x2="132.3" y2="38"></line>
+<line class="ln thick ink" x1="70" y1="26" x2="616" y2="131.1"></line>
+<circle class="dt ink" cx="132.3" cy="38" r="5"></circle>
+<circle class="dt ink" cx="444" cy="98" r="5"></circle>
+<text class="tx ink" x="288.2" y="186.8" text-anchor="middle">Base, 700 MW</text>
+<text class="tx ink" x="213.4" y="80" text-anchor="middle">Mid, 250 MW</text>
+<text class="tx ink" x="163.5" y="28" text-anchor="start">Peaker, 49.5 MW</text>
+<text class="tx soft" x="62" y="271" text-anchor="end">0</text>
+<text class="tx soft" x="62" y="103" text-anchor="end">700</text>
+<text class="tx soft" x="62" y="43" text-anchor="end">950</text>
+<text class="tx soft" x="62" y="27" text-anchor="end">1,000</text>
+<text class="tx soft" x="132.3" y="286" text-anchor="middle">1,000</text>
+<text class="tx soft" x="444" y="286" text-anchor="middle">6,000</text>
+<text class="tx soft" x="616" y="286" text-anchor="middle">8,760</text>
+<text class="tx ink" x="80" y="20">Load, MW</text>
+<text class="tx ink" x="616" y="308" text-anchor="end">Hours of the year, the highest load first</text>
+</svg>
+<figcaption><b class="cx-no">Figure 3.3</b> The toy year in blocks. The costs give the hours 1,000 and 6,000, and the load gives the heights 950 and 700 MW. The load that is not served would be a triangle 0.5 MW high and 10 hours wide.</figcaption>
+</figure>
+<div id="v-smelter" class="cx-vote" data-answer="B">
+<p>A smelter adds 100 MW to the load in every hour of the year, so the peak of the toy year rises to 1,100 MW. How does the least-cost mix change?</p>
+<ol type="1">
+<li>100 MW more of Peaker, because the peak load rises by 100 MW</li>
+<li>100 MW more of Base, and the other two capacities stay as they are</li>
+<li>100 MW more of Mid, because Mid has room for one more megawatt in most hours</li>
+<li>More of all three plants, in the proportions of the present mix</li>
+</ol>
+<div class="cx-argue">
+<p>Draw the new duration curve above the old one. Where do the breakeven hours meet it?</p>
+</div>
+<div class="cx-answer">
+<p>100 MW more of Base. The whole curve moves up, so <span class="math inline">\(D(6{,}000)\)</span> becomes 800, <span class="math inline">\(D(1{,}000)\)</span> becomes 1,050 and <span class="math inline">\(D(10)\)</span> becomes 1,099.5 MW. The distances between them stay the same. The first answer looks at how high the new load is. But the cost depends on how long it lasts, and the smelter adds 100 slices that last all year.</p>
+</div>
+</div>
+<div class="cx-board">
+<p>What does the island lose if it builds 1,000 MW of Base and nothing else?</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Toy year, million $</th>
+<th style="text-align: right;">Base only</th>
+<th style="text-align: right;">Least-cost mix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fixed cost</td>
+<td style="text-align: right;">339.0</td>
+<td style="text-align: right;">282.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Running cost and lost load</td>
+<td style="text-align: right;">68.4</td>
+<td style="text-align: right;">96.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cost of the year</td>
+<td style="text-align: right;">407.4</td>
+<td style="text-align: right;">378.9</td>
+</tr>
+</tbody>
+</table>
+<p>The mix spends 57.0 million dollars less on plants and 28.5 million more on running them. Each year it saves 28.5 million, or 7%.</p>
+</div>
+</section>
+<section id="proof" class="level2 cx-seg" data-min="8" data-short="Proof">
+<h2 class="anchored" data-anchor-id="proof"><span class="cx-no">3.6</span> Why no other mix is cheaper</h2>
+<section id="prop-least-cost" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-least-cost"><span class="cx-no">Proposition 3.5</span> The screening mix has the least cost</h3>
+<p>Assume that</p>
+<ul>
+<li>a megawatt of technology <span class="math inline">\(i\)</span> costs <span class="math inline">\(F_i + c_i h\)</span> dollars in a year in which it runs <span class="math inline">\(h\)</span> hours, however many megawatts are built;</li>
+<li>every capacity <span class="math inline">\({K_i \ge 0}\)</span> can be built, and all of it is available in every hour;</li>
+<li>the output of a plant has no limit other than its capacity.</li>
+</ul>
+<p>Then no other capacities and no other dispatch give a lower cost for the year than the mix of <a href="#alg-screening" class="cx-ref">Algorithm 3.4</a>, dispatched in merit order. The cost includes <span class="math inline">\(V\)</span> for every megawatt-hour that is not served.</p>
+</section>
+<section id="proof-of-proposition-3.5" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-3.5">Proof of <a href="#prop-least-cost" class="cx-ref">Proposition 3.5</a></h3>
+<p>Take any capacities. Cut the load into thin horizontal slices, with a cut at every height where one plant ends and the next begins. The slice at height <span class="math inline">\(y\)</span> is needed in <span class="math inline">\(h(y)\)</span> hours. All costs are per megawatt of the slice.</p>
+<ol type="1">
+<li>Dispatch the plants in merit order. <span class="cx-why">For given capacities this is the cheapest dispatch of every hour, by <a href="01-one-hour.html#prop-merit-order" class="cx-ref">Proposition 1.3</a>. Load above the total capacity is not served.</span></li>
+<li>Now each slice is served by the same technology in all of its hours. <span class="cx-why">In every hour the plants are stacked in the same order, so a given height always belongs to the same plant.</span></li>
+<li>A slice of technology <span class="math inline">\(i\)</span> costs <span class="math inline">\(F_i + c_i\,h(y)\)</span>. <span class="cx-why">It needs one megawatt of capacity, and each hour costs <span class="math inline">\(c_i\)</span>. For load not served, <span class="math inline">\({F = 0}\)</span> and <span class="math inline">\({c = V}\)</span>.</span></li>
+<li>The slice at height <span class="math inline">\(y\)</span> costs at least <span class="math inline">\(\min_i \{F_i + c_i\,h(y)\}\)</span>, and the year costs at least the sum of these minima over all slices. <span class="cx-why">No slice costs less than with its cheapest technology. Capacity that serves no slice adds fixed cost and nothing else.</span></li>
+<li>The screening mix costs exactly this. <span class="cx-why">Higher slices are needed in fewer hours. From the bottom to the top, the cheapest technology changes from 1 to 2 at <span class="math inline">\(D(h_1)\)</span>, from 2 to 3 at <span class="math inline">\(D(h_2)\)</span>, and so on. That is the order of the stack.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Where the conditions enter.</strong> Line 2 needs hours that do not affect each other. Ramp limits, start-ups and storage tie an hour to its neighbors, which sorting has separated from it. A network breaks line 1: a cheap plant may be located behind a full transmission line.</p>
+</div>
+</section>
+<section id="lab" class="level2 cx-seg" data-min="14" data-kind="work" data-short="Lab and code">
+<h2 class="anchored" data-anchor-id="lab"><span class="cx-no">3.7</span> Move the lines, then take a real year</h2>
+<section id="task-mid" class="level3 cx-discuss" data-clock="1 alone, 1 in pairs">
+<h3 class="anchored" data-anchor-id="task-mid">Mid becomes more expensive</h3>
+<p>Mid’s running cost rises from $40 to $60/MWh, and nothing else changes. The mix of the toy year was 700 MW of Base, 250 MW of Mid and 49.5 MW of Peaker. Which capacities grow, and which shrink? Write down a number for Base. Then move the end of Mid’s line in the lab.</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c1-03-screening-curves" data-src="../../../assets/learn/courses/data/island_2025.json">
+<h3 class="cx-lab-h anchored" id="lab-screening"><b class="cx-no">Lab 3</b> The cost lines and the load they divide</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">What changes</th><th scope="col">Breakeven hours</th><th scope="col">Base, Mid, Peaker</th><th scope="col">Cost of the year</th></tr></thead>
+<tbody>
+<tr><td>Nothing, the toy year</td><td>6,000, 1,000, 10</td><td>700, 250, 49.5 MW</td><td>$378.9 million</td></tr>
+<tr><td>Mid runs at $60/MWh</td><td>3,600, 1,500, 10</td><td>820, 105, 74.5 MW</td><td>$388.9 million</td></tr>
+<tr><td>Mid runs at $77.50/MWh</td><td>2,667, 10</td><td>866.7, 0, 132.8 MW</td><td>$391.4 million</td></tr>
+<tr><td>Lost load costs $42,000/MWh</td><td>6,000, 1,000, 2.36</td><td>700, 250, 49.9 MW</td><td>$378.9 million</td></tr>
+<tr><td>Base has a fixed cost of $99,000</td><td>9.91</td><td>999.5, 0, 0 MW</td><td>$167.4 million</td></tr>
+<tr><td>The island's load in 2025</td><td>6,000, 1,000, 10</td><td>566, 194, 229 MW</td><td>$324.8 million</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you move the cost lines of the three plants, change the value of lost load and see the blocks of the load follow.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Both neighbors gain.</strong> At $60/MWh the breakeven hours move from 6,000 to 3,600 and from 1,000 to 1,500. Mid loses slices at both ends, 120 MW to Base and 25 MW to Peaker.</p>
+</div>
+<p>The file <code>island_2025</code> holds the island’s load in every hour of a year. Its shape is real: it is the load of one U.S. grid region in 2025, published by the Energy Information Administration (Form EIA-930) and scaled to a peak of 1,000 MW.</p>
+<section id="task-2025" class="level3 cx-discuss" data-clock="1 alone">
+<h3 class="anchored" data-anchor-id="task-2025">Predict the mix of 2025</h3>
+<p>The costs stay as they are. The toy load exceeds 700 MW in 6,000 hours, the load of 2025 in 1,822. Which numbers in <a href="#ex-breakeven" class="cx-ref">Example 3.1</a> and <a href="#ex-mix" class="cx-ref">Example 3.2</a> stay the same? Does the new mix have more or less than 700 MW of Base? More or less than 49.5 MW of Peaker?</p>
+</section>
+<div id="cell-mix" class="cx-py" data-title="The toy year, then the island in 2025">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> load</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>name <span class="op">=</span> [<span class="st">"Base"</span>, <span class="st">"Mid"</span>, <span class="st">"Peaker"</span>, <span class="st">"Not served"</span>]     <span class="co"># by running cost</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>fixed <span class="op">=</span> np.array([<span class="dv">339_000</span>, <span class="dv">159_000</span>, <span class="dv">99_000</span>, <span class="dv">0</span>])    <span class="co"># $ per MW per year</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">40</span>, <span class="dv">100</span>, <span class="dv">10_000</span>])          <span class="co"># $ per MWh</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Hours per year in which two neighbors cost the same. They have to fall.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>breakeven <span class="op">=</span> (fixed[:<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> fixed[<span class="dv">1</span>:]) <span class="op">/</span> (running[<span class="dv">1</span>:] <span class="op">-</span> running[:<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> (np.diff(breakeven) <span class="op">&lt;</span> <span class="dv">0</span>).<span class="bu">all</span>(), <span class="st">"one is never the cheapest: remove it"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(breakeven, <span class="st">"hours"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> least_cost_mix(demand):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The four blocks of the load in MW, from the bottom to the peak."""</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    duration <span class="op">=</span> np.sort(demand)[::<span class="op">-</span><span class="dv">1</span>]           <span class="co"># the highest load first</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    hours <span class="op">=</span> np.append(breakeven, <span class="dv">0</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.diff(duration[hours], prepend<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>toy <span class="op">=</span> <span class="dv">1000</span> <span class="op">-</span> <span class="fl">0.05</span> <span class="op">*</span> np.arange(<span class="dv">8760</span>)            <span class="co"># D(h) for h = 0, 1, 2, ...</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>year <span class="op">=</span> load(<span class="st">"island_2025"</span>)[<span class="st">"load"</span>]             <span class="co"># MW in each hour of 2025</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>toy_mix, year_mix <span class="op">=</span> least_cost_mix(toy), least_cost_mix(year)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"MW          toy year    2025"</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name[i]<span class="sc">:11s}{</span>toy_mix[i]<span class="sc">:9.1f}{</span>year_mix[i]<span class="sc">:8.1f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>[6000. 1000.   10.] hours
+MW          toy year    2025
+Base           700.0   566.0
+Mid            250.0   194.0
+Peaker          49.5   229.0
+Not served       0.5    11.0</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>A tie.</strong> The slice from 760 to 761 MW is needed in exactly 1,000 hours and costs $199,000 both from Mid and from Peaker. So 195 MW of Mid with 228 MW of Peaker is a least-cost mix as well.</p>
+</div>
+<div class="cx-board">
+<p>The breakeven hours stay the same, because they come from the costs alone. The load turns them into megawatts. In the toy year the load exceeds 950 MW for 1,000 hours, but in 2025 it exceeds only 760 MW for that long. The slices above this level go to Peaker, more than four times as many as before. The island builds less Base.</p>
+</div>
+<p>The next two cells are for after class. The first computes what the year costs with any mix, hour by hour. It compares the screening mix with other plans, then moves single megawatts from one technology to another. The second raises Mid’s running cost until the plant is gone from the mix.</p>
+<div id="cell-cost" class="cx-py cx-home" data-title="What a year costs with any mix">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> year_cost(mix, demand):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cost of a year in million $: plants, running cost, lost load."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> fixed[:<span class="dv">3</span>] <span class="op">@</span> mix[:<span class="dv">3</span>]                 <span class="co"># $ for the plants</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    left <span class="op">=</span> demand                              <span class="co"># MW still to be served</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):                         <span class="co"># merit order, every hour</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        output <span class="op">=</span> np.minimum(left, mix[i])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        cost <span class="op">=</span> cost <span class="op">+</span> running[i] <span class="op">*</span> output.<span class="bu">sum</span>()</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        left <span class="op">=</span> left <span class="op">-</span> output</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (cost <span class="op">+</span> running[<span class="dv">3</span>] <span class="op">*</span> left.<span class="bu">sum</span>()) <span class="op">/</span> <span class="fl">1e6</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>plans <span class="op">=</span> {<span class="st">"screening mix of 2025"</span>: year_mix,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>         <span class="st">"mix of the toy year"</span>: toy_mix,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Base only"</span>: [<span class="dv">1000</span>, <span class="dv">0</span>, <span class="dv">0</span>],</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>         <span class="st">"plants of session 1"</span>: [<span class="dv">400</span>, <span class="dv">300</span>, <span class="dv">200</span>]}</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, mix <span class="kw">in</span> plans.items():</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>year_cost(mix, year)<span class="sc">:.1f}</span><span class="ss"> million $, </span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Move 1 MW from one technology to another, in all 12 ways</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>moves <span class="op">=</span> []</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> i <span class="op">!=</span> j:</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>            other <span class="op">=</span> year_mix.copy()</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>            other[i], other[j] <span class="op">=</span> other[i] <span class="op">-</span> <span class="dv">1</span>, other[j] <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>            more <span class="op">=</span> year_cost(other, year) <span class="op">-</span> year_cost(year_mix, year)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>            moves.append((<span class="bu">round</span>(more <span class="op">*</span> <span class="fl">1e6</span>), <span class="ss">f"</span><span class="sc">{</span>name[i]<span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span>name[j]<span class="sc">}</span><span class="ss">"</span>))</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">The three cheapest moves of 1 MW"</span>)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> more, move <span class="kw">in</span> <span class="bu">sorted</span>(moves)[:<span class="dv">3</span>]:</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>more<span class="sc">}</span><span class="ss"> more a year: </span><span class="sc">{</span>move<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>324.8 million $, screening mix of 2025
+341.8 million $, mix of the toy year
+393.9 million $, Base only
+394.8 million $, plants of session 1
+
+The three cheapest moves of 1 MW
+$0 more a year: Peaker to Mid
+$210 more a year: Mid to Base
+$210 more a year: Peaker to Base</code></pre>
+</div>
+<div id="cell-sweep" class="cx-py cx-home" data-title="Mid becomes more expensive">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mix_of_three(mid_cost, duration):</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Base, Mid and Peaker in MW if Mid runs at mid_cost $ per MWh."""</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    base_mid <span class="op">=</span> (fixed[<span class="dv">0</span>] <span class="op">-</span> fixed[<span class="dv">1</span>]) <span class="op">/</span> (mid_cost <span class="op">-</span> running[<span class="dv">0</span>])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    mid_peaker <span class="op">=</span> (fixed[<span class="dv">1</span>] <span class="op">-</span> fixed[<span class="dv">2</span>]) <span class="op">/</span> (running[<span class="dv">2</span>] <span class="op">-</span> mid_cost)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="dv">0</span> <span class="op">&lt;</span> mid_peaker <span class="op">&lt;</span> base_mid:          <span class="co"># Mid is never the cheapest,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        base_mid <span class="op">=</span> (fixed[<span class="dv">0</span>] <span class="op">-</span> fixed[<span class="dv">2</span>]) <span class="op">/</span> (running[<span class="dv">2</span>] <span class="op">-</span> running[<span class="dv">0</span>])</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        mid_peaker <span class="op">=</span> base_mid                  <span class="co"># so Base meets Peaker</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    base, both <span class="op">=</span> duration[<span class="bu">int</span>(base_mid)], duration[<span class="bu">int</span>(mid_peaker)]</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> base, both <span class="op">-</span> base, duration[<span class="dv">10</span>] <span class="op">-</span> both</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>duration <span class="op">=</span> np.sort(year)[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>mid_costs <span class="op">=</span> np.arange(<span class="dv">40</span>, <span class="dv">91</span>, <span class="fl">2.5</span>)             <span class="co"># $ per MWh</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>mixes <span class="op">=</span> np.array([mix_of_three(c, duration) <span class="cf">for</span> c <span class="kw">in</span> mid_costs])</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Mid costs   Base  Mid  Peaker"</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, (base, mid, peaker) <span class="kw">in</span> <span class="bu">zip</span>(mid_costs[::<span class="dv">4</span>], mixes[::<span class="dv">4</span>]):</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>c<span class="sc">:.0f}</span><span class="ss">/MWh </span><span class="sc">{</span>base<span class="sc">:9.0f}{</span>mid<span class="sc">:5.0f}{</span>peaker<span class="sc">:8.0f}</span><span class="ss">"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>blocks <span class="op">=</span> {<span class="st">"Base"</span>: mixes[:, <span class="dv">0</span>], <span class="st">"Mid"</span>: mixes[:, <span class="dv">1</span>], <span class="st">"Peaker"</span>: mixes[:, <span class="dv">2</span>]}</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>chart(mid_costs, blocks, kind<span class="op">=</span><span class="st">"stack"</span>,</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Running cost of Mid, $ per MWh"</span>, ylabel<span class="op">=</span><span class="st">"Capacity, MW"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>Mid costs   Base  Mid  Peaker
+$40/MWh       566  194     229
+$50/MWh       599  143     247
+$60/MWh       625   96     268
+$70/MWh       647   44     298
+$80/MWh       660    0     329
+$90/MWh       660    0     329</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"stack","x":[40,42.5,45,47.5,50,52.5,55,57.5,60,62.5,65,67.5,70,72.5,75,77.5,80,82.5,85,87.5,90],"series":{"Base":[566,576,584,591,599,606,612,619,625,630,637,642,647,651,655,660,660,660,660,660,660],"Mid":[194,180,167,155,143,130,120,108,96,84,70,57,44,32,17,0,0,0,0,0,0],"Peaker":[229,233,238,243,247,253,257,262,268,275,282,290,298,306,317,329,329,329,329,329,329]},"xlabel":"Running cost of Mid, $ per MWh","ylabel":"Capacity, MW"}</script>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="10" data-kind="work" data-short="Check and close">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">3.8</span> Before you leave</h2>
+<section id="check" class="level3 cx-discuss" data-label="In-class check" data-clock="5 alone">
+<h3 class="anchored" data-anchor-id="check">One cost changes</h3>
+<p>The instructor changes one cost of <a href="#ex-breakeven" class="cx-ref">Example 3.1</a>. Predict which capacities of the toy year grow and which shrink. Then give the reason in two sentences. Notes and laptops are closed. Parts (a) and (b) of <a href="#p-carbon" class="cx-ref">Exercise 3.1</a> are a version to practice with.</p>
+</section>
+<div class="cx-audit" data-bad="5">
+<p>A classmate has solved this problem: “The load duration curve is <span class="math inline">\(D(h) = 1{,}000 - 0.05h\)</span> MW. Find the least-cost capacities of Base, Mid and Peaker. Unserved load costs $10,000/MWh.” The solution contains one wrong line.</p>
+<ol type="1">
+<li>A megawatt that runs <span class="math inline">\(h\)</span> hours a year costs <span class="math inline">\(339{,}000 + 10h\)</span> dollars with Base, <span class="math inline">\(159{,}000 + 40h\)</span> with Mid and <span class="math inline">\(99{,}000 + 100h\)</span> with Peaker.</li>
+<li>Base is cheaper than Mid beyond 180,000 / 30 = 6,000 hours, and Mid is cheaper than Peaker beyond 60,000 / 60 = 1,000 hours.</li>
+<li>The load exceeds 700 MW for 6,000 hours, so Base is 700 MW.</li>
+<li>The load exceeds 950 MW for 1,000 hours, so Mid is 250 MW.</li>
+<li>Peaker covers the remaining 50 MW up to the peak of 1,000 MW, because all load must be served.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 5. The problem puts a cost on unserved load, and no constraint forbids it. Not serving load is therefore a fourth technology, cheaper than Peaker below 99,000 / 9,900 = 10 hours. Peaker is 49.5 MW, and up to 0.5 MW is not served in at most 10 hours. The check takes one line: the last half megawatt is needed for 5 hours on average. Per megawatt that costs $99,500 with Peaker and $50,000 without it.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+The hours of the year in which a megawatt of the load is needed
+</dd>
+<dt>Its price</dt>
+<dd>
+The breakeven hours, the difference of two fixed costs divided by the difference of the running costs; here 6,000, 1,000 and 10
+</dd>
+<dt>Unit</dt>
+<dd>
+Hours per year
+</dd>
+<dt>What it tells you</dt>
+<dd>
+Below how many hours the plant with the lower fixed cost is cheaper. Below 10 hours it is cheapest not to serve the load.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>A levelized cost spreads the fixed cost over a number of hours and ranks plants for that number only. A plant’s hours are a result of the mix, so a levelized cost cannot choose the mix.</li>
+<li>Two technologies cost the same at the breakeven hours <span class="math inline">\((F_1 - F_2)/(c_2 - c_1)\)</span>. Read off the load duration curve, the breakeven hours of neighbors give the capacities of the least-cost mix.</li>
+<li>The mix is optimal if costs are constant per megawatt and per megawatt-hour and if the hours of the year do not affect each other.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 4.</strong> The screening method needed no algebra, only a picture. Suppose a plant can change its output by no more than a few megawatts from one hour to the next, a <strong>ramp limit</strong>. Which sentence of the problem could you no longer draw?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-carbon" class="level3 cx-prob" data-kind="hand" data-min="20">
+<h3 class="anchored" data-anchor-id="p-carbon"><span class="cx-no">Exercise 3.1</span> A carbon price</h3>
+<p>The island puts a price of <span class="math inline">\({\tau = 50}\)</span> dollars on every tonne of CO<sub>2</sub>. A plant with the emission rate <span class="math inline">\(e_i\)</span> then pays <span class="math inline">\(\tau e_i\)</span> for each megawatt-hour, on top of its running cost. The toy load has the duration curve <span class="math inline">\(D(h) = 1{,}000 - 0.05h\)</span> MW.</p>
+<div class="cx-tab">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plant</th>
+<th style="text-align: right;">Fixed cost, $/MW-yr</th>
+<th style="text-align: right;">Running cost, $/MWh</th>
+<th style="text-align: right;">Emission rate, t/MWh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Base</td>
+<td style="text-align: right;">339,000</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mid</td>
+<td style="text-align: right;">159,000</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">0.37</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Peaker</td>
+<td style="text-align: right;">99,000</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0.55</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ol type="a">
+<li><p>Find the new running costs and the three breakeven hours. Load that is not served costs $10,000/MWh as before.</p></li>
+<li><p>Find the least-cost mix and compare it with 700, 250 and 49.5 MW.</p></li>
+<li><p>Which plant loses the most megawatts? Is it the plant with the highest emission rate? Explain with the cost lines.</p></li>
+<li><p>Compute the emissions of the year with the old and with the new mix. The merit order is the same in both. Why do the emissions fall?</p></li>
+</ol>
+<div class="cx-check" data-answer="3711" data-tol="2" data-unit="h">
+<p>Breakeven of Base and Mid</p>
+</div>
+<div class="cx-check" data-answer="870" data-tol="1" data-unit="h">
+<p>Breakeven of Mid and Peaker</p>
+</div>
+<div class="cx-check" data-answer="142.1" data-tol="0.3" data-unit="MW">
+<p>Mid in the new mix</p>
+</div>
+<div class="cx-check" data-answer="61" data-tol="1" data-unit="%">
+<p>Drop in emissions</p>
+</div>
+<div class="cx-hint">
+<p>In the toy year the durations of the slices in a block are spread evenly between the two breakeven hours at its ends. The energy of the block is its capacity times the average of these two.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The running costs are 10, <span class="math inline">\(40 + 50 \cdot 0.37 = 58.5\)</span> and <span class="math inline">\(100 + 50 \cdot 0.55 = 127.5\)</span> dollars per megawatt-hour. The breakeven hours are <span class="math inline">\(180{,}000/48.5 = 3{,}711\)</span>, <span class="math inline">\(60{,}000/69 = 870\)</span> and <span class="math inline">\(99{,}000/9{,}872.5 = 10.03\)</span>.</p></li>
+<li><p>The curve gives <span class="math inline">\(D(3{,}711) = 814.4\)</span>, <span class="math inline">\(D(870) = 956.5\)</span> and <span class="math inline">\(D(10.03) = 999.5\)</span> MW. The mix is 814.4 MW of Base, 142.1 MW of Mid and 43.0 MW of Peaker.</p></li>
+<li><p>Mid loses 107.9 MW, and Peaker only 6.5 MW, although it emits more per megawatt-hour. What counts is the difference from the neighbor. Mid competes with Base, which pays nothing for carbon: the difference between their running costs grows from 30 to 48.5 dollars. Peaker competes with Mid, which pays as well: the difference grows from 60 to 69.</p></li>
+<li><p>With the old mix, Mid produces <span class="math inline">\(250 \cdot 3{,}500 = 875{,}000\)</span> MWh and Peaker <span class="math inline">\(49.5 \cdot 505 = 24{,}998\)</span> MWh. Together they emit 337,500 t. With the new mix they produce 325,400 and 18,900 MWh and emit 130,800 t, 61% less. In every hour the plants are still used in the order Base, Mid, Peaker. With the old capacities the carbon price would therefore change no output and no emissions. The emissions fall because the island builds 114.4 MW more of Base. This capacity produces 556,000 MWh that came from Mid and Peaker before.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-left-out" class="level3 cx-prob" data-kind="formulate" data-min="15">
+<h3 class="anchored" data-anchor-id="p-left-out"><span class="cx-no">Exercise 3.2</span> What the method leaves out</h3>
+<p><a href="#alg-screening" class="cx-ref">Algorithm 3.4</a> uses the sorted loads, the fixed costs and the running costs, and nothing else.</p>
+<ol type="a">
+<li><p>Base can change its output by at most 100 MW from one hour to the next. Write this limit in symbols for the outputs <span class="math inline">\(P_{1,t}\)</span> and <span class="math inline">\(P_{1,t+1}\)</span> of two consecutive hours. The method reports a cost for the year. Can this cost be too high for an island with the limit? Can it be too low?</p></li>
+<li><p>The island may also build a battery, which stores energy in some hours and returns it in others. Answer the same two questions.</p></li>
+<li><p>Name a third thing that the method leaves out, and say whether it makes the cost too high or too low.</p></li>
+<li><p>In 2025 the load never changes by more than 81 MW from one hour to the next. What follows for part (a)?</p></li>
+</ol>
+<div class="cx-hint">
+<p>A new constraint removes plans, and a new technology adds plans. What does each do to the cost of the cheapest plan?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(-100 \le P_{1,t+1} - P_{1,t} \le 100\)</span> for all hours <span class="math inline">\(t\)</span>, both sides in MW. Every plan that respects the limit was allowed before, so the least cost cannot fall. The reported cost is never too high, and it is too low if the limit forces a change. Base is then worth less, and some of its slices go to Mid.</p></li>
+<li><p>A plan without a battery is still allowed, so the least cost cannot rise. The reported cost is never too low, and it is too high if a battery is worth its cost. A battery serves the highest slices with energy from other hours, so it replaces Peaker first.</p></li>
+<li><p>Constraints and costs make the reported cost too low: outages, minimum outputs, the cost of a start, reserves, the lines of a network. Further options make it too high: storage, customers who agree to use less in a few hours, trade with a neighbor.</p></li>
+<li><p>In merit order the output of each plant changes by no more than the load does, so the screening mix respects the limit of 100 MW in every hour. A plan that is the cheapest without the limit and respects it is also the cheapest with it, so for 2025 the mix stays the same. A limit of 10 MW would matter. A linear program over all hours, the model of session 21, in which surplus energy may be thrown away, then moves 5 MW from Base to Mid, and the year costs 325.1 instead of 324.8 million dollars.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-wind-report" class="level3 cx-prob" data-kind="error" data-min="15">
+<h3 class="anchored" data-anchor-id="p-wind-report"><span class="cx-no">Exercise 3.3</span> Cheaper than Base?</h3>
+<p>A report to the island’s council says: “One megawatt of wind has a fixed cost of $138,000 a year and no running cost. At a capacity factor of 33.8% its levelized cost is $46.6/MWh. Base costs $53.0/MWh at 90%. A wind farm of 266 MW produces as much energy as 100 MW of Base. If it is built in place of 100 MW of Base, it saves $5 million a year.”</p>
+<ol type="a">
+<li><p>Check the four numbers $46.6, $53.0, 266 MW and $5 million.</p></li>
+<li><p>The arithmetic is right and the conclusion is wrong. Which assumption does the comparison make about the megawatt-hours of the two plants?</p></li>
+<li><p>In the twelve hours of 2025 with the highest load, one megawatt of wind produced 0.315 MW on average and 0.122 MW in the worst of them. What does the island need besides the wind farm?</p></li>
+<li><p>Describe in two or three sentences a comparison that answers the council’s question.</p></li>
+</ol>
+<div class="cx-check" data-answer="46.6" data-tol="0.1" data-unit="$/MWh">
+<p>Levelized cost of wind</p>
+</div>
+<div class="cx-check" data-answer="5.0" data-tol="0.1" data-unit="million $">
+<p>Saving claimed by the report</p>
+</div>
+<div class="cx-hint">
+<p>A megawatt-hour in the hour of the highest load and a megawatt-hour on a spring night: which plants would have to produce them otherwise?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Wind: <span class="math inline">\(138{,}000/(0.338 \cdot 8{,}760) = 46.6\)</span>. Base: <span class="math inline">\(339{,}000/7{,}884 + 10 = 53.0\)</span>. 100 MW of Base produces <span class="math inline">\(100 \cdot 7{,}884 = 788{,}400\)</span> MWh, and one megawatt of wind 2,961 MWh, which gives 266 MW. The saving is <span class="math inline">\(788{,}400 \cdot (53.0 - 46.6) = 5.0\)</span> million dollars.</p></li>
+<li><p>It assumes that every megawatt-hour is worth the same, whatever the hour in which it arrives. The two plants produce the same energy in different hours. Base is available in every hour of high load, wind only in part.</p></li>
+<li><p>In the twelve highest hours 266 MW of wind would produce 84 MW on average and 32 MW in the worst hour. Without the 100 MW of Base the island needs other capacity for these hours, and it needs energy from Mid and Peaker in all hours with little wind.</p></li>
+<li><p>Compute the least cost of the whole year twice, once with the wind farm and once without it. Each time let the method choose the best mix for the load that the wind farm leaves. <a href="#p-residual" class="cx-ref">Exercise 3.4</a> does this. With 266 MW of wind the year costs 330.0 million dollars, 5.3 million more than without it. The other plants together shrink by about 50 MW, half of what the report removes.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-residual" class="level3 cx-prob" data-kind="code" data-min="25">
+<h3 class="anchored" data-anchor-id="p-residual"><span class="cx-no">Exercise 3.4</span> The load that is left</h3>
+<p>A wind farm has no running cost, so its output is used first. The other plants serve the <strong>residual load</strong>: the load minus the output of the farm in the same hour, or zero if the farm produces more.</p>
+<p>The series <code>wind</code> and <code>solar</code> in the file <code>island_2025</code> hold the output per megawatt installed. Their hourly shapes are real and come from the same records as the load. They are scaled month by month to the average U.S. capacity factors of 2025, 33.8% for wind and 24.0% for solar (EIA, <em>Electric Power Monthly</em>, Table 6.07.B).</p>
+<ol type="a">
+<li><p>Give the island 100 MW of wind. Subtract 100 times the series <code>wind</code> from the load, hour by hour. Apply <code>least_cost_mix</code> and <code>year_cost</code> from the cells of this page to the residual load, and add the fixed cost of the farm, $138,000 per MW per year. By how much does the cost of the year change?</p></li>
+<li><p>Repeat this with 100 MW of solar, the series <code>solar</code>, at $71,000 per MW per year.</p></li>
+<li><p>Divide the savings on the other plants by the farm’s energy. The result is what one of its megawatt-hours is worth to the island. Compare it with the levelized costs, $46.6/MWh for wind and $33.8/MWh for solar.</p></li>
+</ol>
+<div class="cx-check" data-answer="1.23" data-tol="0.03" data-unit="million $">
+<p>Change in cost with wind</p>
+</div>
+<div class="cx-check" data-answer="-8.41" data-tol="0.03" data-unit="million $">
+<p>Change in cost with solar</p>
+</div>
+<div class="cx-hint">
+<p><code>year_cost(mix, demand)</code> needs the residual load twice: to find the mix, and to compute the cost.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> load(<span class="st">"island_2025"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>before <span class="op">=</span> year_cost(least_cost_mix(year), year)       <span class="co"># million $</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> source, fixed_cost <span class="kw">in</span> [(<span class="st">"wind"</span>, <span class="dv">138_000</span>), (<span class="st">"solar"</span>, <span class="dv">71_000</span>)]:</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    farm <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> data[source]                        <span class="co"># MW in each hour</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    rest <span class="op">=</span> np.maximum(data[<span class="st">"load"</span>] <span class="op">-</span> farm, <span class="dv">0</span>)        <span class="co"># the residual load</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    others <span class="op">=</span> year_cost(least_cost_mix(rest), rest)   <span class="co"># million $</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    change <span class="op">=</span> others <span class="op">+</span> <span class="dv">100</span> <span class="op">*</span> fixed_cost <span class="op">/</span> <span class="fl">1e6</span> <span class="op">-</span> before</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    worth <span class="op">=</span> (before <span class="op">-</span> others) <span class="op">*</span> <span class="fl">1e6</span> <span class="op">/</span> farm.<span class="bu">sum</span>()     <span class="co"># $ per MWh</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>source<span class="sc">:6s}{</span>change<span class="sc">:6.2f}</span><span class="ss"> million $, worth $</span><span class="sc">{</span>worth<span class="sc">:.1f}</span><span class="ss">/MWh"</span>)</span></code></pre></div>
+<p>The wind farm raises the cost of the year by 1.23 million dollars, and the solar farm lowers it by 8.41 million. A megawatt-hour of wind is worth $42.4 to the island, less than the $46.6 it costs. A megawatt-hour of solar is worth $73.8, more than twice its cost of $33.8.</p>
+<p>The island’s load is highest on summer afternoons. In the twelve highest hours a megawatt of solar produced 0.744 MW on average and a megawatt of wind 0.315 MW. The solar farm replaces 36 MW of Peaker, the wind farm hardly any. These values hold for the first 100 MW. With 500 MW of solar a megawatt-hour is worth $40.8 on average, and session 22 explains why.</p>
+</div>
+</section>
+<section id="p-never" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-never"><span class="cx-no">Exercise 3.5</span> When is a technology never built?</h3>
+<p>Three technologies have running costs <span class="math inline">\({c_1 &lt; c_2 &lt; c_3}\)</span> and fixed costs <span class="math inline">\({F_1 &gt; F_2 &gt; F_3}\)</span>. Let <span class="math inline">\(h_{12}\)</span> be the breakeven hours of technologies 1 and 2, and <span class="math inline">\(h_{23}\)</span> those of 2 and 3.</p>
+<ol type="a">
+<li><p>Leave aside that a year has only 8,760 hours. Show that technology 2 is cheaper than both others for some number of hours if and only if <span class="math inline">\({h_{12} &gt; h_{23}}\)</span>.</p></li>
+<li><p>Draw each technology as a point, with the running cost to the right and the fixed cost upward. Show that the condition of (a) holds if and only if the point of technology 2 lies below the straight line through the points of 1 and 3.</p></li>
+<li><p>From what running cost on does the island build no Mid, whatever its load looks like? At how many hours do the three cost lines then meet?</p></li>
+<li><p>A new plant has a fixed cost of $240,000 per MW per year and a running cost of $25/MWh. Is it ever the cheapest of the four plants?</p></li>
+</ol>
+<div class="cx-check" data-answer="77.5" data-tol="0.1" data-unit="$/MWh">
+<p>Running cost at which Mid leaves</p>
+</div>
+<div class="cx-check" data-answer="2667" data-tol="1" data-unit="h">
+<p>Hours at which the lines meet</p>
+</div>
+<div class="cx-check" data-answer="5400" data-tol="5" data-unit="h">
+<p>The new plant is the cheapest from</p>
+</div>
+<div class="cx-check" data-answer="6600" data-tol="5" data-unit="h">
+<p>and up to</p>
+</div>
+<div class="cx-hint">
+<p>For (b), write <span class="math inline">\({h_{12} &gt; h_{23}}\)</span> with the four differences, multiply by both denominators and collect the terms with <span class="math inline">\(F_2\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>By <a href="#prop-breakeven" class="cx-ref">Proposition 3.2</a> technology 2 is cheaper than 1 exactly for <span class="math inline">\({h &lt; h_{12}}\)</span>, and cheaper than 3 exactly for <span class="math inline">\({h &gt; h_{23}}\)</span>. Both can hold at once if and only if <span class="math inline">\({h_{23} &lt; h_{12}}\)</span>.</p></li>
+<li><p>Write <span class="math inline">\({a = c_2 - c_1}\)</span> and <span class="math inline">\({b = c_3 - c_2}\)</span>, both positive. Then <span class="math inline">\({h_{12} &gt; h_{23}}\)</span> means <span class="math inline">\((F_1 - F_2)/a &gt; (F_2 - F_3)/b\)</span>, or <span class="math inline">\(b\,(F_1 - F_2) &gt; a\,(F_2 - F_3)\)</span>. Collecting the terms with <span class="math inline">\(F_2\)</span> gives</p></li>
+</ol>
+<p><span class="math display">\[
+F_2 &lt; \frac{b\,F_1 + a\,F_3}{a + b} .
+\]</span></p>
+<p>The right-hand side is the height, at <span class="math inline">\(c_2\)</span>, of the straight line through <span class="math inline">\((c_1, F_1)\)</span> and <span class="math inline">\((c_3, F_3)\)</span>. A technology above this line is never the cheapest: for every number of hours, technology 1 or 3 costs no more. No load appears in the condition, so no load can bring such a technology into the mix.</p>
+<ol start="3" type="a">
+<li><p>The line through <span class="math inline">\((10,\ 339{,}000)\)</span> and <span class="math inline">\((100,\ 99{,}000)\)</span> falls by <span class="math inline">\(240{,}000/90\)</span> for each dollar per megawatt-hour. It reaches the height 159,000 at <span class="math inline">\(10 + 180{,}000 \cdot 90/240{,}000 = 77.5\)</span> dollars per megawatt-hour. From there on Mid is not built. The three lines then meet at <span class="math inline">\(240{,}000/90 = 2{,}667\)</span> hours.</p></li>
+<li><p>Yes. The new plant and Mid break even at <span class="math inline">\(81{,}000/15 = 5{,}400\)</span> hours, and Base and the new plant at <span class="math inline">\(99{,}000/15 = 6{,}600\)</span> hours. Between them the new plant is the cheapest. In the toy year it would get the slices from 670 to 730 MW.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Is the levelized cost useless, then?</dt>
+<dd>
+<p>No.&nbsp;It compares plants that would run the same hours, such as two offers for one site. It is also the constant price per megawatt-hour at which a plant with <span class="math inline">\(h\)</span> hours covers all its costs. It cannot choose a mix, because the hours of each plant are a result of the mix.</p>
+</dd>
+<dt>Other texts divide two present values to get the levelized cost. Is that the same?</dt>
+<dd>
+<p>Yes, if all years are alike. They divide the present value of all costs by the present value of all megawatt-hours. With equal costs and equal output in each of <span class="math inline">\(n\)</span> years, both contain the factor <span class="math inline">\(1/\mathrm{CRF}(r, n)\)</span> of <a href="02-money-over-time.html#prop-crf" class="cx-ref">Proposition 2.2</a>. It cancels, and <span class="math inline">\(F/h + c\)</span> is left.</p>
+</dd>
+<dt>Is $10,000/MWh a realistic value of lost load?</dt>
+<dd>
+<p>It lies within the range of published estimates. According to a report to the U.S. regulator FERC, most studies put households below $5,000/MWh, while the average for industrial and commercial customers can exceed $15,000/MWh. Since 30 September 2025 the grid operator MISO uses $10,000/MWh as its price cap and as the price of the first four hours in which it has to disconnect customers. Before that it used $3,500.</p>
+</dd>
+<dt>Do planners accept ten hours a year without enough power?</dt>
+<dd>
+<p>Most do not. The common rule in North America is one day in ten years. Some read it as 2.4 hours a year, most as one event in ten years. In the screening method 2.4 hours correspond to a value of lost load of <span class="math inline">\(100 + 99{,}000/2.4 = 41{,}350\)</span> dollars per megawatt-hour, four times the value used here.</p>
+</dd>
+<dt>The island already has plants. Should it close them?</dt>
+<dd>
+<p>The method says what to build where nothing exists yet. The investment in an existing plant is spent, and closing the plant does not bring it back. Keeping it costs its fixed O&amp;M, $39,000 for Base, $22,000 for Mid and $14,000 for Peaker per megawatt per year. So its line starts that low. If this line is the lowest for some of the slices, the plant is worth keeping.</p>
+</dd>
+<dt>When does the method give a wrong mix?</dt>
+<dd>
+When an hour depends on other hours. A battery, a ramp limit or a plant that needs ten hours to start cannot be described with sorted loads. A network breaks it as well, because each place then has a load and a price of its own. Session 21 writes the whole year as a linear program with room for ramp limits, batteries and networks. Starts and stops need the on-off decisions of session 17.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>S. Stoft, <a href="https://doi.org/10.1109/9780470545584"><em>Power System Economics: Designing Markets for Electricity</em></a>, IEEE Press and Wiley, 2002. Chapter 1-3, “Pricing Power, Energy, and Capacity,” explains fixed and variable cost, their units and the screening curves. The next chapter reads the optimal mix off a load duration curve.</li>
+<li>P. L. Joskow, <a href="https://doi.org/10.1257/aer.101.3.238">“Comparing the costs of intermittent and dispatchable electricity generating technologies,”</a> <em>American Economic Review</em>, vol.&nbsp;101, no. 3, pp.&nbsp;238–241, 2011. Four pages on the error of <a href="#p-wind-report" class="cx-ref">Exercise 3.3</a>: a levelized cost treats all megawatt-hours as the same product. According to the paper, it overvalues wind and solar relative to plants that can be dispatched, and usually wind relative to solar.</li>
+<li>J. P. Pfeifenberger, K. Spees, K. Carden and N. Wintermantel, <a href="https://www.ferc.gov/sites/default/files/2020-05/02-07-14-consultant-report.pdf"><em>Resource Adequacy Requirements: Reliability and Economic Implications</em></a>, report to the Federal Energy Regulatory Commission, September 2013. The executive summary explains the two readings of one day in ten years and compares them with an economic optimum.</li>
+<li>Federal Energy Regulatory Commission, <a href="https://cdn.misoenergy.org/2025-04-04_191%20FERC%20%C2%B6%2061,019_Docket%20No.%20ER25-579-000689573.pdf"><em>Order Accepting Tariff Revisions</em></a>, 191 FERC ¶ 61,019, 4 April 2025. The first pages describe how the grid operator MISO derives its values of lost load from estimates of what an outage costs different groups of customers.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/03.md"><pre tabindex="0">You are my study partner for session 3 of a university course on energy systems optimization: "Which plant is cheapest? It depends on the hours".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="02-money-over-time.html"><span>Session 2</span><b>Money over time</b></a><a class="nx" href="04-words-to-algebra.html"><span>Session 4</span><b>From words to algebra</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%203">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/03-screening-curves.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

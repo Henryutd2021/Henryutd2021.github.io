@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="To be safe against any one supplier falling short, must you plan as if all of them fall short together?">
+
+<title>Robust counterparts · Session 21 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Robust counterparts · Session 21">
+<meta property="og:description" content="To be safe against any one supplier falling short, must you plan as if all of them fall short together?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/21-robust-counterparts.html">
+<meta name="twitter:title" content="Robust counterparts · Session 21">
+<meta name="twitter:description" content="To be safe against any one supplier falling short, must you plan as if all of them fall short together?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/21-robust-counterparts.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Safe against one failure, not against all</h1>
+<p class="subtitle lead">Session 21 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 21 of Large-Scale Optimization for Energy Systems: To be safe against any one supplier falling short, must you plan as if all of them fall short together?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/21-robust-counterparts.html#learningresource", "name": "Safe against one failure, not against all", "description": "To be safe against any one supplier falling short, must you plan as if all of them fall short together?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["robust optimization", "uncertainty set", "budget of uncertainty", "robust counterpart", "price of robustness"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/21-robust-counterparts.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-21" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 21</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>11</dd></div><div><dt>Module</dt><dd>Decisions under uncertainty</dd></div><div><dt>Format</dt><dd>Lecture</dd></div><div><dt>Due</dt><dd>Problem set 4</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/21.py" download="large-scale-optimization-21.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate a robust constraint as an inner maximization over an uncertainty set.</li><li>Derive the robust counterpart for a budget set by dualizing the inner linear program.</li><li>State the conditions of the probabilistic guarantee and compute the price of robustness on an example.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="02-duality.html#p-lp">Exercise 2.2</a>, a linear program and its dual, once more with pencil and paper, 20 minutes</li></ul><p class="kw"><b>Key terms</b> robust optimization, uncertainty set, budget of uncertainty, robust counterpart, price of robustness</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:10"><a href="#set"><b>Uncertainty sets</b><span>10 min</span></a></li><li style="--m:14"><a href="#dual"><b>Duality</b><span>14 min</span></a></li><li class="work" style="--m:15"><a href="#suppliers"><b>Three suppliers</b><span>15 min</span></a></li><li style="--m:13"><a href="#budget"><b>How large a budget</b><span>13 min</span></a></li><li class="work" style="--m:9"><a href="#code"><b>In code</b><span>9 min</span></a></li><li class="work" style="--m:7"><a href="#close"><b>Closing</b><span>7 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 38 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">21.1</span> One failure, whichever it is</h2>
+<div id="v-cover" class="cx-vote" data-answer="B">
+<p>A city needs 100 MW tomorrow and orders it from three suppliers. Each may deliver less than its order, up to a known percentage. The plan must bring 100 MW if any one of them falls short. By how much must the orders together exceed 100 MW?</p>
+<ol type="1">
+<li>By the sum of the three possible shortfalls.</li>
+<li>By the largest of the three possible shortfalls.</li>
+<li>By the average of the three possible shortfalls.</li>
+<li>By the shortfall of the supplier with the highest percentage.</li>
+</ol>
+<div class="cx-argue">
+<p>Take orders of 36, 60 and 22 MW, of which up to 50%, 30% and 10% may be missing. How much arrives if supplier 1 falls short, if supplier 2 does, and if all three do?</p>
+</div>
+<div class="cx-answer">
+<p>By the largest. The orders add up to 118 MW, and the possible shortfalls are 18, 18 and 2.2 MW. Whichever supplier falls short, at least 100 MW arrive. The first answer is tempting because it covers every shortfall at once. It protects against a case outside the question, all three together, and costs more. The plan above guarantees nothing in that case: 79.8 MW would arrive. The fourth answer overlooks that a percentage applies to an order: 30% of 60 MW is as much as 50% of 36 MW.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>In practice.</strong> Grid operators in North America follow this rule. The reliability standard <a href="https://www.nerc.com/pa/Stand/Reliability%20Standards/BAL-002-3.pdf">BAL-002-3</a> requires contingency reserve at least equal to the most severe single contingency, the largest loss of supply that one event can cause.</p>
+</div>
+</section>
+<section id="set" class="level2 cx-seg" data-min="10" data-short="Uncertainty sets">
+<h2 class="anchored" data-anchor-id="set"><span class="cx-no">21.2</span> A row that holds for every coefficient</h2>
+<p>The conditional value-at-risk of <a href="20-risk.html#def-cvar" class="cx-ref">Definition 20.1</a> needs a probability for every outcome. For a supplier, often only a limit is known: at most 30% less than ordered. A limit describes a set, and a set is enough for a guarantee.</p>
+<section id="def-robust-constraint" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-robust-constraint"><span class="cx-no">Definition 21.1</span> Uncertainty set and robust constraint</h3>
+<p>The coefficients <span class="math inline">\(a\)</span> of a row <span class="math inline">\(a^\top x \ge b\)</span> are not known when <span class="math inline">\(x\)</span> is chosen. What is known is a set <span class="math inline">\(\mathcal{U}\)</span> that contains them, the <strong>uncertainty set</strong>. The plan <span class="math inline">\(x\)</span> satisfies the <strong>robust constraint</strong> if <span class="math inline">\(a^\top x \ge b\)</span> for every <span class="math inline">\(a \in \mathcal{U}\)</span>. If <span class="math inline">\(\mathcal{U}\)</span> is nonempty, closed and bounded, this is the condition</p>
+<p><span class="math display">\[
+\min_{a \in \mathcal{U}}\ a^\top x \ \ge\ b
+\]</span></p>
+<p>The <strong>robust counterpart</strong> of a problem has such a condition in place of every row with uncertain coefficients.</p>
+</section>
+<div class="cx-say">
+<p><strong>Row by row.</strong> Each row is protected against its own worst case, even if two rows cannot meet their worst cases together. As long as every decision is made before the coefficients are known, a set that links the rows gives no relief.</p>
+</div>
+<div class="cx-board">
+<p><strong>Three sets for one row.</strong> Write <span class="math inline">\(a_i = \bar a_i + \hat a_i \zeta_i\)</span> with a nominal value <span class="math inline">\(\bar a_i\)</span>, a largest deviation <span class="math inline">\(\hat a_i \ge 0\)</span> and a relative deviation <span class="math inline">\(\zeta_i\)</span>. An imagined opponent, the <strong>adversary</strong>, picks <span class="math inline">\(\zeta\)</span> in the set so that the row loses as much as possible.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Set</th>
+<th style="text-align: left;">Deviations allowed</th>
+<th style="text-align: left;">Largest loss of the row</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Box</td>
+<td style="text-align: left;"><span class="math inline">\(\lvert\zeta_i\rvert \le 1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_i \hat a_i \lvert x_i\rvert\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Budget</td>
+<td style="text-align: left;"><span class="math inline">\(\lvert\zeta_i\rvert \le 1\)</span> and <span class="math inline">\(\sum_i \lvert\zeta_i\rvert \le \Gamma\)</span></td>
+<td style="text-align: left;">sum of the <span class="math inline">\(\Gamma\)</span> largest <span class="math inline">\(\hat a_i \lvert x_i\rvert\)</span>, for whole <span class="math inline">\(\Gamma\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ellipsoid</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_i \zeta_i^2 \le \kappa^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\kappa \big(\sum_i \hat a_i^2 x_i^2\big)^{1/2}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The number <span class="math inline">\(\Gamma\)</span> is the <strong>budget of uncertainty</strong>. The box is the budget set with <span class="math inline">\(\Gamma = n\)</span>. The ellipsoid turns the row into a second-order cone constraint, the subject of session 23.</p>
+</div>
+<figure class="cx-fig figure" id="fig-sets">
+<div class="cx-panels small">
+<svg viewbox="4 0 184 240" role="img" aria-label="The box, a square. Its worst case is the corner (1, 1) with a loss of 30 megawatts.">
+<path class="fl cx" d="M154 40L38 40L38 156L154 156Z"></path>
+<path class="ln cx" d="M154 40L38 40L38 156L154 156Z"></path>
+<path class="ln soft thin" d="M20 98H172M96 22V174"></path>
+<path class="ln ink dash" d="M137.9 7.8L170.1 72.2"></path>
+<circle class="dt ink" cx="154" cy="40" r="6"></circle>
+<g class="ink"><text class="tx" x="96" y="196" text-anchor="middle">Box</text></g>
+<g class="soft"><text class="tx" x="96" y="215" text-anchor="middle">worst case (1, 1)</text><text class="tx" x="96" y="234" text-anchor="middle">loss 30 MW</text></g>
+</svg>
+<svg viewbox="188 0 184 240" role="img" aria-label="The budget set, the square with its corners cut off. Its worst case is the corner (1, 0.5) with a loss of 25 megawatts.">
+<path class="fl cx" d="M338 69L309 40L251 40L222 69L222 127L251 156L309 156L338 127Z"></path>
+<path class="ln cx" d="M338 69L309 40L251 40L222 69L222 127L251 156L309 156L338 127Z"></path>
+<path class="ln soft thin" d="M204 98H356M280 22V174"></path>
+<path class="ln ink dash" d="M321.9 36.8L354.1 101.2"></path>
+<circle class="dt ink" cx="338" cy="69" r="6"></circle>
+<g class="ink"><text class="tx" x="280" y="196" text-anchor="middle">Budget 1.5</text></g>
+<g class="soft"><text class="tx" x="280" y="215" text-anchor="middle">worst case (1, 0.5)</text><text class="tx" x="280" y="234" text-anchor="middle">loss 25 MW</text></g>
+</svg>
+<svg viewbox="372 0 184 240" role="img" aria-label="The ellipsoid, a disk. Its worst case is the point (0.89, 0.45) with a loss of 22.4 megawatts.">
+<circle class="fl cx" cx="464" cy="98" r="58"></circle>
+<circle class="ln cx" cx="464" cy="98" r="58"></circle>
+<path class="ln soft thin" d="M388 98H540M464 22V174"></path>
+<path class="ln ink dash" d="M499.8 39.9L532 104.2"></path>
+<circle class="dt ink" cx="515.9" cy="72.1" r="6"></circle>
+<g class="ink"><text class="tx" x="464" y="196" text-anchor="middle">Ellipsoid, κ = 1</text></g>
+<g class="soft"><text class="tx" x="464" y="215" text-anchor="middle">worst case (0.89, 0.45)</text><text class="tx" x="464" y="234" text-anchor="middle">loss 22.4 MW</text></g>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 21.1</b> Two suppliers can cost the row up to 20 and 10 MW. The axes show how much less they deliver, as a share of their largest deviations: the first to the right, the second upward. Along the dashed line the total loss is constant, and the set touches the line at its worst case.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>History.</strong> In 1973 Soyster let every column of the matrix vary in a convex set of its own. Every coefficient then counts at its worst value, as with the box. Ben-Tal and Nemirovski formed robust counterparts with ellipsoids in the late 1990s. The budget of uncertainty and the price of robustness come from Bertsimas and Sim (2004).</p>
+</div>
+</section>
+<section id="dual" class="level2 cx-seg" data-min="14" data-short="Duality">
+<h2 class="anchored" data-anchor-id="dual"><span class="cx-no">21.3</span> The worst case becomes a few linear rows</h2>
+<section id="thm-budget-counterpart" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-budget-counterpart"><span class="cx-no">Theorem 21.2</span> Robust counterpart for a budget of uncertainty</h3>
+<p>Let the coefficients be affine in the deviations, <span class="math inline">\(a_i = \bar a_i + \hat a_i \zeta_i\)</span> with <span class="math inline">\(\hat a_i \ge 0\)</span>. Let the set be <span class="math inline">\(|\zeta_i| \le 1\)</span> for <span class="math inline">\(i = 1, \dots, n\)</span> and <span class="math inline">\(\sum_i |\zeta_i| \le \Gamma\)</span>, with <span class="math inline">\(0 \le \Gamma \le n\)</span>. A vector <span class="math inline">\(x\)</span> satisfies the robust constraint if and only if there are numbers <span class="math inline">\(z \ge 0\)</span> and <span class="math inline">\(s_i \ge 0\)</span> with</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; \textstyle\sum_i \bar a_i x_i - \Gamma z - \sum_i s_i \ge b \\
+&amp; z + s_i \ge \hat a_i |x_i| \qquad (i = 1, \dots, n)
+\end{aligned}
+\]</span></p>
+<p>For a variable <span class="math inline">\(x_i\)</span> that is free in sign, a variable <span class="math inline">\(w_i\)</span> with <span class="math inline">\(w_i \ge x_i\)</span> and <span class="math inline">\(w_i \ge -x_i\)</span> takes the place of <span class="math inline">\(|x_i|\)</span>. All rows are then linear. The result is exact, even if some <span class="math inline">\(x_i\)</span> must be whole numbers.</p>
+</section>
+<section id="proof-of-theorem-21.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-21.2">Proof of <a href="#thm-budget-counterpart" class="cx-ref">Theorem 21.2</a></h3>
+<p>Fix <span class="math inline">\(x\)</span>, and let <span class="math inline">\(\beta(x)\)</span> be the largest amount that the adversary can take from the row.</p>
+<ol type="1">
+<li><span class="math inline">\(x\)</span> is robust if and only if <span class="math inline">\(\bar a^\top x - \beta(x) \ge b\)</span>, where <span class="math inline">\(\beta(x) = \max_\zeta\, \big\{ {-\sum_i} \hat a_i x_i \zeta_i \big\}\)</span> over the set <span class="cx-why">The row equals <span class="math inline">\(\bar a^\top x + \sum_i \hat a_i x_i \zeta_i\)</span>. It holds for every <span class="math inline">\(\zeta\)</span> if and only if it holds for the worst one, and a linear function attains its maximum on a closed and bounded set.</span></li>
+<li><span class="math inline">\(\beta(x) = \max_t\, \big\{ \sum_i \hat a_i |x_i|\, t_i : \sum_i t_i \le \Gamma,\ 0 \le t_i \le 1 \big\}\)</span> <span class="cx-why">The adversary gives <span class="math inline">\(\zeta_i\)</span> the sign opposite to that of <span class="math inline">\(x_i\)</span> and chooses only its size <span class="math inline">\(t_i = |\zeta_i|\)</span>. This is a linear program in <span class="math inline">\(t\)</span>.</span></li>
+<li><span class="math inline">\(\beta(x) = \min_{z, s}\, \big\{ \Gamma z + \sum_i s_i : z + s_i \ge \hat a_i |x_i|,\ z \ge 0,\ s_i \ge 0 \big\}\)</span> <span class="cx-why">This is the dual program: <span class="math inline">\(z\)</span> is the price of the budget, <span class="math inline">\(s_i\)</span> the price of the limit <span class="math inline">\(t_i \le 1\)</span>. The program in line 2 is feasible, with <span class="math inline">\(t = 0\)</span>, and bounded, so by <a href="02-duality.html#thm-strong-duality" class="cx-ref">Theorem 2.5</a> both values are equal and the minimum is attained.</span></li>
+<li>If a pair <span class="math inline">\(z, s\)</span> satisfies the rows of the theorem, then <span class="math inline">\(x\)</span> is robust <span class="cx-why">By weak duality every feasible pair has <span class="math inline">\(\Gamma z + \sum_i s_i \ge \beta(x)\)</span>. So <span class="math inline">\(\bar a^\top x - \beta(x) \ge \bar a^\top x - \Gamma z - \sum_i s_i \ge b\)</span>.</span></li>
+<li>If <span class="math inline">\(x\)</span> is robust, then the optimal pair of line 3 satisfies the rows <span class="cx-why">For this pair <span class="math inline">\(\Gamma z + \sum_i s_i = \beta(x)\)</span>, and the first row is line 1.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Where the minimum went.</strong> The rows ask whether some pair <span class="math inline">\(z, s\)</span> is good enough. A solver that looks for <span class="math inline">\(x\)</span>, <span class="math inline">\(z\)</span> and <span class="math inline">\(s\)</span> together finds one if one exists, so no minimum is left in the row. A maximum could not be dropped in this way.</p>
+</div>
+<div class="cx-board">
+<p><strong>What <span class="math inline">\(z\)</span> and <span class="math inline">\(s\)</span> are.</strong> For a given <span class="math inline">\(z\)</span> the smallest <span class="math inline">\(s_i\)</span> is the part of the loss <span class="math inline">\(\hat a_i |x_i|\)</span> above <span class="math inline">\(z\)</span>. One number remains to be chosen:</p>
+<p><span class="math display">\[
+\beta(x) = \min_{z \ge 0}\ \Big[\, \Gamma z + \sum_i \big( \hat a_i |x_i| - z \big)^+ \Big]
+\tag{21.1}\label{eq-price}
+\]</span></p>
+<ul>
+<li>Every <span class="math inline">\(z \ge 0\)</span> gives an upper bound on what the adversary can take.</li>
+<li>Let <span class="math inline">\(\Gamma\)</span> be a whole number with <span class="math inline">\(1 \le \Gamma &lt; n\)</span>, and order the losses from large to small. Every <span class="math inline">\(z\)</span> from loss number <span class="math inline">\(\Gamma + 1\)</span> to loss number <span class="math inline">\(\Gamma\)</span> gives <span class="math inline">\(\beta(x)\)</span> itself, the sum of the <span class="math inline">\(\Gamma\)</span> largest losses.</li>
+</ul>
+</div>
+<div class="cx-say">
+<p><strong>The tail mean again.</strong> Divided by <span class="math inline">\(\Gamma\)</span>, the bracket is the function of <a href="20-risk.html#thm-cvar-minimization" class="cx-ref">Theorem 20.3</a> for <span class="math inline">\(n\)</span> equally likely losses at the level <span class="math inline">\(1 - \Gamma/n\)</span>. The <span class="math inline">\(\Gamma\)</span> largest losses are the tail, and <span class="math inline">\(z\)</span> takes the place of <span class="math inline">\(\eta\)</span>.</p>
+</div>
+</section>
+<section id="suppliers" class="level2 cx-seg" data-min="15" data-kind="work" data-short="Three suppliers">
+<h2 class="anchored" data-anchor-id="suppliers"><span class="cx-no">21.4</span> The cheapest plan against one failure</h2>
+<section id="ex-suppliers" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-suppliers"><span class="cx-no">Example 21.1</span> Cover for the largest loss</h3>
+<p>Three suppliers charge 10, 12 and 15 dollars per megawatt, for at most 60 MW each. They may deliver up to 50%, 30% and 10% less than ordered, never more. A total of 100 MW must arrive if any one of them falls short: <span class="math inline">\(\Gamma = 1\)</span>.</p>
+<ol type="1">
+<li><strong>Rows.</strong> All <span class="math inline">\(\bar a_i = 1\)</span>, and the possible losses are <span class="math inline">\(0.5x_1\)</span>, <span class="math inline">\(0.3x_2\)</span> and <span class="math inline">\(0.1x_3\)</span>. The adversary takes the largest one. Upward deviations would not change the worst case, because no order is negative. Let <span class="math inline">\(z\)</span> be the largest loss and <span class="math inline">\(s = 0\)</span>. Then <span class="math inline">\(x_1 + x_2 + x_3 \ge 100 + z\)</span>, <span class="math inline">\({x_1 \le 2z}\)</span>, <span class="math inline">\({x_2 \le z/0.3}\)</span> and <span class="math inline">\({x_3 \le 10z}\)</span>.</li>
+<li><strong>Given <span class="math inline">\(z\)</span>, buy the cheapest first.</strong> <span class="math inline">\(x_1 = 2z\)</span>, <span class="math inline">\(x_2 = z/0.3\)</span>, and supplier 3 delivers the rest. The cost is <span class="math inline">\(1{,}500 - 5z\)</span> dollars, for <span class="math inline">\(z \ge 9.23\)</span>. With less cover, supplier 3 would have to deliver more than its 60 MW. One more megawatt of cover costs $15, but it lets 2 MW move to supplier 1 and 3.33 MW to supplier 2, which saves $20.</li>
+<li><strong>A limit.</strong> At <span class="math inline">\(z = 18\)</span> supplier 2 reaches its 60 MW. From there on the cost rises, as <span class="math inline">\(1{,}320 + 5z\)</span> up to <span class="math inline">\({z = 30}\)</span>.</li>
+<li><strong>Optimum.</strong> <span class="math inline">\(z = 18\)</span> and <span class="math inline">\(x = (36, 60, 22)\)</span>: 118 MW for $1,410. The two largest losses are equal, 18 MW each.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The same 18 MW cover supplier 1 and supplier 2, because the two need not be covered together. Supplier 3’s risk is covered for free: its loss counts only when it is larger than 18 MW.</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-21-robust-counterparts" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-adversary"><b class="cx-no">Lab 21</b> Orders against an adversary with a budget</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Budget</th><th scope="col">Orders, MW</th><th scope="col">Possible losses, MW</th><th scope="col">The adversary takes, MW</th><th scope="col">Delivery, MW</th><th scope="col">Cost</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>60, 40, 0</td><td>30, 12, 0</td><td>0</td><td>100</td><td>$1,080</td></tr>
+<tr><td>1</td><td>36, 60, 22</td><td>18, 18, 2.2</td><td>18</td><td>100</td><td>$1,410</td></tr>
+<tr><td>2</td><td>12, 48.6, 60</td><td>6, 14.6, 6</td><td>20.6</td><td>100</td><td>$1,603</td></tr>
+<tr><td>3</td><td>8, 60, 60</td><td>4, 18, 6</td><td>28</td><td>100</td><td>$1,700</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you change the orders by hand, let the adversary answer, and move the price z of its budget.</p>
+</div>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> In the plan for one failure, ordering 10 MW more from supplier 3 raises the guaranteed delivery by the full 10 MW, although 1 MW of it may be missing. Why? Up to what order would this hold without the limit of 60 MW?</p>
+</div>
+<div class="cx-board">
+<p><strong>Ten megawatts more from supplier 3.</strong> Its order of 32 MW can lose 3.2 MW, but the adversary takes only the largest loss, the 18 MW of supplier 1 or 2. So the guaranteed delivery rises by the full 10 MW. Without the limit of 60 MW this would hold up to <span class="math inline">\({0.1\,x_3 = 18}\)</span>, an order of 180 MW.</p>
+</div>
+<section id="def-price-of-robustness" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-price-of-robustness"><span class="cx-no">Definition 21.3</span> Price of robustness</h3>
+<p>Let <span class="math inline">\(v(\Gamma)\)</span> be the optimal cost of the robust counterpart with the budget <span class="math inline">\(\Gamma\)</span>, with <span class="math inline">\(v(\Gamma) = \infty\)</span> if no plan is feasible, and let <span class="math inline">\(v(0)\)</span> be finite. The <strong>price of robustness</strong> is <span class="math inline">\(v(\Gamma) - v(0)\)</span>, the increase in the optimal cost that the budget causes. It never falls when <span class="math inline">\(\Gamma\)</span> grows, because a plan that is robust for a larger budget is also robust for a smaller one.</p>
+</section>
+<div class="cx-board">
+<p><strong>The price of each budget.</strong> The optimal plans in megawatts and dollars, with their price of robustness and the delivery if all three suppliers fall short:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(\Gamma\)</span></th>
+<th style="text-align: left;">Orders</th>
+<th style="text-align: right;">Sum</th>
+<th style="text-align: right;">Cost</th>
+<th style="text-align: right;">Price</th>
+<th style="text-align: right;">All short</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">60,&nbsp;40,&nbsp;0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1,080</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">58.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">36,&nbsp;60,&nbsp;22</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">1,410</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">79.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">12,&nbsp;48.6,&nbsp;60</td>
+<td style="text-align: right;">120.6</td>
+<td style="text-align: right;">1,603</td>
+<td style="text-align: right;">523</td>
+<td style="text-align: right;">94.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">8,&nbsp;60,&nbsp;60</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">1,700</td>
+<td style="text-align: right;">620</td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<p>Protection changes from whom the city buys more than how much it buys. The order from supplier 1 falls from 60 to 8 MW, while the sum rises from 100 to 128 MW.</p>
+</div>
+</section>
+<section id="budget" class="level2 cx-seg" data-min="13" data-short="How large a budget">
+<h2 class="anchored" data-anchor-id="budget"><span class="cx-no">21.5</span> When a small budget is enough</h2>
+<div id="v-hundred" class="cx-vote" data-answer="C">
+<p>A buyer depends on 100 plants with equal orders. Each may deliver up to 20% more or less than planned, independently of the others, and a surplus is as likely as a shortfall of the same size. The probability that too little arrives may be at most 1%. Which is the smallest of these budgets <span class="math inline">\(\Gamma\)</span> that is enough?</p>
+<ol type="1">
+<li>About 99, because one plant in a hundred may fail.</li>
+<li>About 50, because half of the plants fall short.</li>
+<li>About 30, because deviations partly cancel.</li>
+<li>About 1, because each failure is covered by itself.</li>
+</ol>
+<div class="cx-argue">
+<p>The adversary with <span class="math inline">\(\Gamma = 100\)</span> puts all plants at their worst. How likely is that? What does the sum of 100 independent deviations look like?</p>
+</div>
+<div class="cx-answer">
+<p>About 30. By the next proposition every budget of at least <span class="math inline">\(\sqrt{2 \cdot 100 \cdot \ln 100} = 30.3\)</span> is enough. Surpluses and shortfalls partly cancel, and the size of their sum grows like the square root of the number of plants. The first answer turns a probability into a number of plants. The second is right that about half of the plants fall short, but it forgets the other half, which delivers more.</p>
+</div>
+</div>
+<section id="prop-budget-guarantee" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-budget-guarantee"><span class="cx-no">Proposition 21.4</span> Probabilistic guarantee of the budget set</h3>
+<p>Let <span class="math inline">\(x\)</span> satisfy the robust constraint of <a href="#thm-budget-counterpart" class="cx-ref">Theorem 21.2</a> with the budget <span class="math inline">\(\Gamma\)</span>, in a row with <span class="math inline">\(n\)</span> uncertain coefficients. Let the true deviations <span class="math inline">\(\zeta_1, \dots, \zeta_n\)</span> be independent random variables with <span class="math inline">\(|\zeta_i| \le 1\)</span>, each with a distribution that is symmetric around zero. Then</p>
+<p><span class="math display">\[
+\Pr(a^\top x &lt; b) \ \le\ \exp\Big( {-\frac{\Gamma^2}{2n}} \Big)
+\]</span></p>
+</section>
+<section id="proof-of-proposition-21.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-21.4">Proof of <a href="#prop-budget-guarantee" class="cx-ref">Proposition 21.4</a></h3>
+<p>The dual variables of the plan bound the probability. Let <span class="math inline">\(\ell_i = \hat a_i |x_i|\)</span>, let <span class="math inline">\(\xi_i = -\zeta_i\)</span> for <span class="math inline">\(x_i \ge 0\)</span> and <span class="math inline">\(\xi_i = \zeta_i\)</span> for <span class="math inline">\(x_i &lt; 0\)</span>, and take <span class="math inline">\(z, s\)</span> from the theorem.</p>
+<ol type="1">
+<li><span class="math inline">\(a^\top x &lt; b\)</span> implies <span class="math inline">\(\sum_i \ell_i \xi_i &gt; \Gamma z + \sum_i s_i\)</span> <span class="cx-why">The row equals <span class="math inline">\(\bar a^\top x - \sum_i \ell_i \xi_i\)</span>, and <span class="math inline">\(\bar a^\top x - b \ge \Gamma z + \sum_i s_i\)</span> because <span class="math inline">\(x\)</span> is robust.</span></li>
+<li>It also implies <span class="math inline">\(\sum_i \gamma_i \xi_i &gt; \Gamma\)</span> for certain numbers <span class="math inline">\(0 \le \gamma_i \le 1\)</span> <span class="cx-why">Because <span class="math inline">\(s_i \ge (\ell_i - z)^+ \xi_i\)</span>, line 1 leaves <span class="math inline">\(\sum_i \min(\ell_i, z)\, \xi_i &gt; \Gamma z\)</span>. Divide by <span class="math inline">\(z\)</span> and set <span class="math inline">\(\gamma_i = \min(\ell_i, z)/z\)</span>. If <span class="math inline">\(z = 0\)</span>, line 1 is impossible.</span></li>
+<li><span class="math inline">\(\Pr(a^\top x &lt; b) \le e^{-\theta\Gamma} \prod_i \mathrm{E}\big[ e^{\theta \gamma_i \xi_i} \big]\)</span> for every <span class="math inline">\(\theta &gt; 0\)</span> <span class="cx-why">This is Markov’s inequality for <span class="math inline">\(e^{\theta \sum_i \gamma_i \xi_i}\)</span>. For independent deviations the mean of the product is the product of the means.</span></li>
+<li><span class="math inline">\(\mathrm{E}\big[ e^{\theta \gamma_i \xi_i} \big] = \mathrm{E}\big[ \cosh(\theta \gamma_i \xi_i) \big] \le \cosh\theta \le e^{\theta^2/2}\)</span> <span class="cx-why">By symmetry <span class="math inline">\(\xi_i\)</span> and <span class="math inline">\(-\xi_i\)</span> give the same mean, so take the average of both. The argument of <span class="math inline">\(\cosh\)</span> is at most <span class="math inline">\(\theta\)</span> in absolute value. The last step compares the two power series term by term.</span></li>
+<li><span class="math inline">\(\Pr(a^\top x &lt; b) \le e^{n\theta^2/2 - \theta\Gamma} = e^{-\Gamma^2/(2n)}\)</span> for <span class="math inline">\(\theta = \Gamma/n\)</span> <span class="cx-why">There are <span class="math inline">\(n\)</span> factors, and this <span class="math inline">\(\theta\)</span> makes the exponent smallest. For <span class="math inline">\(\Gamma = 0\)</span> the bound is 1.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>The budget for a probability of 1%.</strong> The bound is at most <span class="math inline">\(\varepsilon\)</span> if <span class="math inline">\(\Gamma \ge \sqrt{2n \ln(1/\varepsilon)}\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Uncertain coefficients <span class="math inline">\(n\)</span></th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">100</th>
+<th style="text-align: right;">1,000</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Budget for <span class="math inline">\(\varepsilon = 1\%\)</span></td>
+<td style="text-align: right;">9.6</td>
+<td style="text-align: right;">30.3</td>
+<td style="text-align: right;">96.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Its share of <span class="math inline">\(n\)</span></td>
+<td style="text-align: right;">96%</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">10%</td>
+</tr>
+</tbody>
+</table>
+<p>With ten coefficients the guarantee requires almost the whole box, but with a thousand it requires a tenth of it. A sharper bound in the paper by Bertsimas and Sim requires 24.3 at <span class="math inline">\(n = 100\)</span>.</p>
+</div>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Quoting the probability where its assumptions fail. The three suppliers never deliver more than ordered, so their deviations are not symmetric. A calm day affects many wind plants at once, so theirs are not independent. The guarantee for the set still holds in both cases.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="9" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">21.6</span> The counterpart, the adversary and the probability</h2>
+<div id="cell-suppliers" class="cx-py" data-title="Three suppliers, checked by an adversary that tries every choice">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> robust(cost, dev, need, cap, budget):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cheapest orders that deliver `need` at every point of the set."""</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(cost)                                <span class="co"># columns: x, z, s</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> np.vstack([np.r_[np.ones(n), <span class="op">-</span>budget, <span class="op">-</span>np.ones(n)],</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                      np.c_[<span class="op">-</span>np.diag(dev), np.ones(n), np.eye(n)]])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(np.r_[cost, np.zeros(n <span class="op">+</span> <span class="dv">1</span>)], rows, np.r_[need, np.zeros(n)],</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>           ub<span class="op">=</span>np.r_[np.full(n, cap), np.full(n <span class="op">+</span> <span class="dv">1</span>, np.inf)])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r.x[:n], r.cost</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> delivered(x, dev, budget):                   <span class="co"># after every choice</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(x.<span class="bu">sum</span>() <span class="op">-</span> <span class="bu">sum</span>(dev[i] <span class="op">*</span> x[i] <span class="cf">for</span> i <span class="kw">in</span> chosen)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>               <span class="cf">for</span> chosen <span class="kw">in</span> combinations(<span class="bu">range</span>(<span class="bu">len</span>(x)), budget))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>cost, dev <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">15</span>]), np.array([<span class="fl">0.5</span>, <span class="fl">0.3</span>, <span class="fl">0.1</span>])</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> budget <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    x, total <span class="op">=</span> robust(cost, dev, <span class="dv">100</span>, <span class="dv">60</span>, budget)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"budget </span><span class="sc">{</span>budget<span class="sc">}</span><span class="ss">:"</span>, <span class="op">*</span>(<span class="ss">f"</span><span class="sc">{</span>v<span class="sc">:.2f}</span><span class="ss">"</span> <span class="cf">for</span> v <span class="kw">in</span> x), <span class="st">"MW,"</span>,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>total<span class="sc">:,.2f}</span><span class="ss"> $, </span><span class="sc">{</span>delivered(x, dev, budget)<span class="sc">:.1f}</span><span class="ss"> MW arrive,"</span>,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>delivered(x, dev, <span class="dv">3</span>)<span class="sc">:.1f}</span><span class="ss"> if all fail"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>budget 0: 60.00 40.00 0.00 MW, 1,080.00 $, 100.0 MW arrive, 58.0 if all fail
+budget 1: 36.00 60.00 22.00 MW, 1,410.00 $, 100.0 MW arrive, 79.8 if all fail
+budget 2: 12.00 48.57 60.00 MW, 1,602.86 $, 100.0 MW arrive, 94.0 if all fail
+budget 3: 8.00 60.00 60.00 MW, 1,700.00 $, 100.0 MW arrive, 100.0 if all fail</code></pre>
+</div>
+<div id="cell-hundred" class="cx-py" data-title="A hundred plants: cost and violations against the budget">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n, rng <span class="op">=</span> <span class="dv">100</span>, np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dev <span class="op">=</span> rng.uniform(<span class="fl">0.1</span>, <span class="fl">0.5</span>, n)                 <span class="co"># as a share of the order</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> <span class="dv">60</span> <span class="op">-</span> <span class="dv">40</span> <span class="op">*</span> dev <span class="op">+</span> rng.uniform(<span class="dv">0</span>, <span class="dv">5</span>, n)    <span class="co"># $: risky plants are cheap</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>sign <span class="op">=</span> rng.choice([<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>], (<span class="dv">20000</span>, n))         <span class="co"># independent and symmetric</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> budget <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">100</span>):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    x, total <span class="op">=</span> robust(cost, dev, <span class="dv">2500</span>, <span class="dv">40</span>, budget)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    arrives <span class="op">=</span> (<span class="dv">1</span> <span class="op">+</span> dev <span class="op">*</span> sign) <span class="op">@</span> x             <span class="co"># MW in 20,000 cases</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    short <span class="op">=</span> np.mean(arrives <span class="op">&lt;</span> <span class="dv">2500</span> <span class="op">-</span> <span class="fl">1e-6</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"budget </span><span class="sc">{</span>budget<span class="sc">:3d}</span><span class="ss">: </span><span class="sc">{</span>total<span class="sc">:,.0f}</span><span class="ss"> $, short in </span><span class="sc">{</span>short<span class="sc">:.2%}</span><span class="ss">"</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"of the cases, guarantee </span><span class="sc">{</span>np<span class="sc">.</span>exp(<span class="op">-</span>budget<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> n))<span class="sc">:.2%}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>budget   0: 118,147 $, short in 49.93% of the cases, guarantee 100.00%
+budget  10: 127,418 $, short in 8.72% of the cases, guarantee 60.65%
+budget  20: 134,937 $, short in 0.75% of the cases, guarantee 13.53%
+budget  30: 140,927 $, short in 0.03% of the cases, guarantee 1.11%
+budget 100: 177,970 $, short in 0.00% of the cases, guarantee 0.00%</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>What the budget buys.</strong> A budget of 30 costs 19% more than no protection, and the whole box 51% more. The simulated violations stay far below the guarantee, because the exponential bound is loose. The sharper bound of Bertsimas and Sim allows 18.4%, 2.8% and 0.2% at budgets of 10, 20 and 30, for every row and every symmetric distribution. The rest of the gap comes from this particular row, which is not the worst one.</p>
+</div>
+<p>The next cell takes the 24 hours of a day as the uncertain coefficients of a row. A wind plant promises its energy for tomorrow: that of a mean day minus a cover for <span class="math inline">\(\Gamma\)</span> hours at their worst. The hourly shape of its output is real: Form EIA-930, Southwest Power Pool, 2025.</p>
+<p>The deviations in these data have mean zero, but they are not symmetric. For independent hours the bound of <a href="#prop-budget-guarantee" class="cx-ref">Proposition 21.4</a> holds for them too: if a deviation <span class="math inline">\(\xi\)</span> has mean zero and <span class="math inline">\(|\xi| \le 1\)</span>, Hoeffding’s lemma gives <span class="math inline">\(\mathrm{E}\big[ e^{\theta \xi} \big] \le e^{\theta^2/2}\)</span>, and this replaces line 4 of the proof.</p>
+<div id="cell-wind" class="cx-py cx-home" data-title="A common cause breaks the probability">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>wind <span class="op">=</span> load(<span class="st">"island_2025"</span>)[<span class="st">"wind"</span>].reshape(<span class="dv">365</span>, <span class="dv">24</span>)   <span class="co"># MW per MW built</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>mean <span class="op">=</span> wind.mean(axis<span class="op">=</span><span class="dv">0</span>)                              <span class="co"># for each hour</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>dev <span class="op">=</span> np.<span class="bu">abs</span>(wind <span class="op">-</span> mean).<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">0</span>)                 <span class="co"># largest deviation</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>zeta <span class="op">=</span> (wind <span class="op">-</span> mean) <span class="op">/</span> dev                            <span class="co"># between -1 and 1</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>mixed <span class="op">=</span> np.column_stack([rng.choice(zeta[:, hour], <span class="dv">20000</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                         <span class="cf">for</span> hour <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">24</span>)])      <span class="co"># hours of many days</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>cover <span class="op">=</span> np.r_[<span class="dv">0</span>, np.cumsum(np.sort(dev)[::<span class="op">-</span><span class="dv">1</span>])]       <span class="co"># worst hours first</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>budgets <span class="op">=</span> np.arange(<span class="dv">25</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>real <span class="op">=</span> np.array([np.mean(zeta <span class="op">@</span> dev <span class="op">&lt;</span> <span class="op">-</span>c) <span class="cf">for</span> c <span class="kw">in</span> cover])</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>apart <span class="op">=</span> np.array([np.mean(mixed <span class="op">@</span> dev <span class="op">&lt;</span> <span class="op">-</span>c) <span class="cf">for</span> c <span class="kw">in</span> cover])</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>bound <span class="op">=</span> np.exp(<span class="op">-</span>budgets<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">48</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">6</span>, <span class="dv">10</span>, <span class="dv">14</span>, <span class="dv">18</span>):</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    promise <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> cover[b] <span class="op">/</span> mean.<span class="bu">sum</span>()               <span class="co"># of a mean day</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"budget </span><span class="sc">{</span>b<span class="sc">:2d}</span><span class="ss">: short on </span><span class="sc">{</span>real[b]<span class="sc">:.1%}</span><span class="ss"> of real days,"</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>apart[b]<span class="sc">:.1%}</span><span class="ss"> mixed, bound </span><span class="sc">{</span>bound[b]<span class="sc">:.1%}</span><span class="ss">, promise </span><span class="sc">{</span>promise<span class="sc">:.0%}</span><span class="ss">"</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>chart(budgets, {<span class="st">"Real days"</span>: <span class="dv">100</span> <span class="op">*</span> real, <span class="st">"Hours of many days"</span>: <span class="dv">100</span> <span class="op">*</span> apart,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Guarantee for independent hours"</span>: <span class="dv">100</span> <span class="op">*</span> bound},</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Budget, hours at their worst"</span>, ylabel<span class="op">=</span><span class="st">"Days short, %"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>budget  0: short on 49.0% of real days, 49.4% mixed, bound 100.0%, promise 100%
+budget  6: short on 29.9% of real days, 0.2% mixed, bound 47.2%, promise 75%
+budget 10: short on 15.3% of real days, 0.0% mixed, bound 12.5%, promise 59%
+budget 14: short on 6.6% of real days, 0.0% mixed, bound 1.7%, promise 43%
+budget 18: short on 2.2% of real days, 0.0% mixed, bound 0.1%, promise 28%</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24],"series":{"Real days":[49.0411,44.3836,41.0959,37.8082,35.8904,32.6027,29.863,24.9315,21.3699,18.6301,15.3425,12.0548,9.31507,7.67123,6.57534,5.20548,3.56164,2.46575,2.19178,0.821918,0,0,0,0,0],"Hours of many days":[49.36,30.625,16.165,7.04,2.54,0.81,0.175,0.04,0.005,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"Guarantee for independent hours":[100,97.9382,92.0044,82.9029,71.6531,59.4025,47.2367,36.0295,26.3597,18.4981,12.4514,8.03926,4.97871,2.95748,1.68512,0.920968,0.482795,0.242765,0.117088,0.0541681,0.0240369,0.010231,0.004177,0.00163573,0.000614421]},"xlabel":"Budget, hours at their worst","ylabel":"Days short, %"}</script>
+</div>
+<div class="cx-say">
+<p><strong>The same hours, another probability.</strong> Mixing the days keeps each hour’s distribution but removes the link between hours, and the promise holds. On real days neighboring hours have a correlation of 0.99. With a budget of 14 the guarantee says 1.7%, but 24 of the 365 days fall short.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">21.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student asks an AI assistant: “Three suppliers charge 10, 12 and 15 dollars per megawatt and deliver at most 60 MW each. Each may fall short by up to 50%, 30% and 10% of its order. 100 MW must arrive. Find a cheap plan that is safe against any one shortfall.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>If nothing falls short, the cheapest plan is (60, 40, 0) for $1,080.</li>
+<li>Safe against any one supplier falling short, the cheapest plan is (36, 60, 22) for $1,410: the possible shortfalls are 18, 18 and 2.2 MW, and <span class="math inline">\(118 - 18 = 100\)</span>.</li>
+<li>The price of this protection is $330.</li>
+<li>Because the shortfall of each supplier is covered, this plan also delivers 100 MW if all three fall short together.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. Every shortfall is covered by the same 18 MW, which can be used only once. If all three fall short, <span class="math inline">\(118 - 38.2 = 79.8\)</span> MW arrive. Protection against all three is the plan for <span class="math inline">\(\Gamma = 3\)</span>, (8, 60, 60) for $1,700. A robust plan is guaranteed for the set that was written down and for nothing outside it. The check that catches the error: evaluate the plan in the case in question.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>When a set is the right description of what is not known</strong></p>
+<ul>
+<li><strong>It needs</strong> a limit for every uncertain number and a rule for how many can be bad together. It needs no probabilities.</li>
+<li><strong>It fits</strong> when a plan must survive every case on a list, such as the loss of any one unit, and when limits are easier to defend than probabilities.</li>
+<li><strong>It does not fit</strong> when decisions can still react (session 22), or when a rare violation is acceptable and its probability is known (session 23).</li>
+<li><strong>It guarantees</strong> the row at every point of the set, at a known extra cost. For a point outside it guarantees nothing.</li>
+</ul>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Robust counterpart with a budget of uncertainty
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The uncertainty set: at most <span class="math inline">\(\Gamma\)</span> suppliers fall short
+</dd>
+<dt>What comes back</dt>
+<dd>
+The worst case, written through its dual as linear rows
+</dd>
+<dt>Bound</dt>
+<dd>
+A guarantee, not a bound: the plan is feasible for every point of the set. It costs $1,080, $1,410 and $1,700 for <span class="math inline">\(\Gamma = 0\)</span>, 1 and 3.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>A robust constraint contains an inner problem: the row must hold for the worst coefficients in the set. The set is chosen by the modeler, and the guarantee reaches as far as the set.</li>
+<li>For a budget set the inner problem is a linear program. Its dual replaces the worst case by linear rows, with one variable <span class="math inline">\(z\)</span> and one <span class="math inline">\(s_i\)</span> for each uncertain coefficient, and nothing is lost.</li>
+<li>Protection against any one failure costs less than protection against all, because one cover serves every single case. With many independent deviations a budget on the order of <span class="math inline">\(\sqrt{n}\)</span> is enough. With a common cause it is not.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 22.</strong> Here every megawatt was ordered before the shortfall was known. If the operator can react after seeing the demand, which part of the worst case changes?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-two" class="level3 cx-prob" data-kind="hand" data-min="10">
+<h3 class="anchored" data-anchor-id="p-two"><span class="cx-no">Exercise 21.1</span> The adversary’s problem for two suppliers</h3>
+<p>A plan orders 50 MW from a supplier that may deliver up to 40% less, and 80 MW from one that may deliver up to 20% less. The budget is <span class="math inline">\(\Gamma = 1.5\)</span>.</p>
+<ol type="a">
+<li><p>Write the adversary’s linear program and solve it.</p></li>
+<li><p>Write its dual. Find an optimal pair <span class="math inline">\(z, s\)</span> and compare the two values.</p></li>
+<li><p>Take <span class="math inline">\(\Gamma = 1\)</span> instead. Which values of <span class="math inline">\(z\)</span> are optimal, and what do the two ends of their range mean?</p></li>
+</ol>
+<div class="cx-check" data-answer="28" data-tol="0.1" data-unit="MW">
+<p>Largest loss for <span class="math inline">\(\Gamma = 1.5\)</span></p>
+</div>
+<div class="cx-check" data-answer="16" data-tol="0.1" data-unit="MW">
+<p>Optimal <span class="math inline">\(z\)</span> in part (b)</p>
+</div>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="MW">
+<p>Largest loss for <span class="math inline">\(\Gamma = 1\)</span></p>
+</div>
+<div class="cx-hint">
+<p>The possible losses are 20 and 16 MW. The adversary spends its budget on the larger one first.</p>
+</div>
+<div class="cx-hint">
+<p>In part (b) the second supplier falls short only partially. What does complementary slackness say about <span class="math inline">\(s_2\)</span> and about the row of supplier 2?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Maximize <span class="math inline">\(20t_1 + 16t_2\)</span> subject to <span class="math inline">\(t_1 + t_2 \le 1.5\)</span> and <span class="math inline">\(0 \le t_1, t_2 \le 1\)</span>. The larger loss comes first: <span class="math inline">\(t = (1, 0.5)\)</span>, and the adversary takes <span class="math inline">\(20 + 8 = 28\)</span> MW.</p></li>
+<li><p>Minimize <span class="math inline">\(1.5z + s_1 + s_2\)</span> subject to <span class="math inline">\(z + s_1 \ge 20\)</span>, <span class="math inline">\(z + s_2 \ge 16\)</span> and <span class="math inline">\(z, s_1, s_2 \ge 0\)</span>. Because <span class="math inline">\(t_2 &lt; 1\)</span>, the price <span class="math inline">\(s_2\)</span> is zero. Because <span class="math inline">\(t_2 &gt; 0\)</span>, the second row is active, so <span class="math inline">\(z = 16\)</span> and <span class="math inline">\(s_1 = 4\)</span>. The value is <span class="math inline">\(24 + 4 = 28\)</span> MW, the same as in part (a).</p></li>
+<li><p>The loss is 20 MW. For every <span class="math inline">\(z\)</span> from 16 to 20 the dual value is <span class="math inline">\(z + (20 - z) = 20\)</span>. The ends are the two prices of the budget at <span class="math inline">\(\Gamma = 1\)</span>: a little more budget takes 16 MW per unit, and a little less gives back 20 MW per unit.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-fourth" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-fourth"><span class="cx-no">Exercise 21.2</span> A fourth supplier</h3>
+<p>A fourth supplier joins the three of <a href="#ex-suppliers" class="cx-ref">Example 21.1</a>. It charges $11 per megawatt, delivers at most 60 MW and may fall short by up to 25%. The plan must survive any one failure.</p>
+<ol type="a">
+<li><p>Find the cheapest plan with the single number <span class="math inline">\(z\)</span> of the example.</p></li>
+<li><p>What happens to the order from supplier 3, the most reliable one? Explain why.</p></li>
+<li><p>Find the price of robustness with four suppliers.</p></li>
+</ol>
+<div class="cx-check" data-answer="12" data-tol="0.1" data-unit="MW">
+<p>Largest possible loss <span class="math inline">\(z\)</span> of the optimal plan</p>
+</div>
+<div class="cx-check" data-answer="1248" data-tol="2" data-unit="$">
+<p>Cost of the plan</p>
+</div>
+<div class="cx-check" data-answer="208" data-tol="2" data-unit="$">
+<p>Price of robustness</p>
+</div>
+<div class="cx-hint">
+<p>For a given <span class="math inline">\(z\)</span>, fill the orders from the cheapest supplier up: 10, 11, 12, then 15 dollars. For which <span class="math inline">\(z\)</span> is supplier 3 no longer needed?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The limits are <span class="math inline">\(x_1 \le 2z\)</span>, <span class="math inline">\(x_4 \le 4z\)</span>, <span class="math inline">\(x_2 \le z/0.3\)</span> and <span class="math inline">\(x_3 \le 10z\)</span>, and the orders add up to <span class="math inline">\(100 + z\)</span>. Supplier 3 delivers the rest, <span class="math inline">\(100 - 8.33z\)</span>, which stays within its limit of <span class="math inline">\(10z\)</span> only from <span class="math inline">\(z = 60/11 \approx 5.45\)</span> on. No plan has a smaller largest loss. From there the cost is <span class="math inline">\(1{,}500 - 21z\)</span>, and it falls until the rest is zero at <span class="math inline">\(z = 12\)</span>. Beyond this point supplier 2 delivers less, and the cost, now <span class="math inline">\(1{,}200 + 4z\)</span>, rises. The plan is <span class="math inline">\(x = (24, 40, 0, 48)\)</span>, 112 MW for $1,248, and the three possible losses are 12 MW each.</p></li>
+<li><p>It gets no order. The plan delivers 100 MW for $1,248, or $12.48 per megawatt with the cover included. No limit of 60 MW is active, so one more megawatt costs the same, whereas supplier 3 charges $15. Three small risky orders are cheaper than one safe order.</p></li>
+<li><p>Without protection the plan is 60 MW from supplier 1 and 40 MW from supplier 4, for $1,040. The price of robustness is $208, against $330 with three suppliers. The new supplier saves $40 without protection and $162 with it.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-outages" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-outages"><span class="cx-no">Exercise 21.3</span> Enough units for any one outage</h3>
+<p>Six units can run tomorrow. A unit that runs delivers up to its capacity, unless it fails.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Unit</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Capacity <span class="math inline">\(\overline P_i\)</span>, MW</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cost, thousand $</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table>
+<p>The units that run must be able to serve a load of 700 MW after any <span class="math inline">\(\Gamma\)</span> of them have failed. Let <span class="math inline">\(u_i\)</span> be 1 if unit <span class="math inline">\(i\)</span> runs and 0 if it does not.</p>
+<ol type="a">
+<li><p>Write the rule as linear rows with <span class="math inline">\(z\)</span> and <span class="math inline">\(s_i\)</span>. Is the result exact even though <span class="math inline">\(u_i\)</span> is binary?</p></li>
+<li><p>Find the cheapest choice for <span class="math inline">\(\Gamma = 1\)</span> by hand.</p></li>
+<li><p>Unit 1 has the lowest cost per megawatt. Why does it stay off? What changes for <span class="math inline">\(\Gamma = 2\)</span>?</p></li>
+</ol>
+<div class="cx-check" data-answer="58" data-tol="0.1" data-unit="thousand $">
+<p>Lowest cost for <span class="math inline">\(\Gamma = 1\)</span></p>
+</div>
+<div class="cx-check" data-answer="1000" data-tol="1" data-unit="MW">
+<p>Running capacity for <span class="math inline">\(\Gamma = 1\)</span></p>
+</div>
+<div class="cx-check" data-answer="78" data-tol="0.1" data-unit="thousand $">
+<p>Lowest cost for <span class="math inline">\(\Gamma = 2\)</span></p>
+</div>
+<div class="cx-hint">
+<p>For <span class="math inline">\(\Gamma = 1\)</span> compare the best choice with unit 1 and the best choice without it. If unit 1 runs and fails, who serves the load?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(\sum_i \overline P_i u_i - \Gamma z - \sum_i s_i \ge 700\)</span> and <span class="math inline">\(z + s_i \ge \overline P_i u_i\)</span> with <span class="math inline">\(z, s_i \ge 0\)</span>. The theorem holds for every vector <span class="math inline">\(u\)</span>, including every binary one, so the result is exact.</p></li>
+<li><p>If unit 1 runs, the others must be able to serve 700 MW alone. The cheapest way costs 41, for example with units 2, 3 and 6, so the total is 61. Without unit 1 the largest unit has 300 MW, so 1,000 MW must run. Units 2, 3, 4 and 5 do this for <span class="math inline">\(16 + 17 + 12 + 13 = 58\)</span>, which is the optimum.</p></li>
+<li><p>Its size determines the largest loss. If unit 1 runs, it is the largest unit, and its 400 MW never count, because the others must serve the load alone. For <span class="math inline">\(\Gamma = 2\)</span>, units 1 to 5 run at a cost of 78: <span class="math inline">\(1{,}400 - 700 = 700\)</span> MW remain after the two largest outages. Without unit 1 the other five keep only <span class="math inline">\(1{,}100 - 600 = 500\)</span> MW.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-sign" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-sign"><span class="cx-no">Exercise 21.4</span> Protection that costs nothing</h3>
+<p>A student dualizes the inner problem of <a href="#ex-suppliers" class="cx-ref">Example 21.1</a> and gives a solver these rows, with <span class="math inline">\(z, s_i \ge 0\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; x_1 + x_2 + x_3 - \Gamma z - s_1 - s_2 - s_3 \ge 100 \\
+&amp; z + s_1 \le 0.5x_1 \\
+&amp; z + s_2 \le 0.3x_2 \\
+&amp; z + s_3 \le 0.1x_3
+\end{aligned}
+\]</span></p>
+<p>The solver reports an optimal plan.</p>
+<ol type="a">
+<li><p>Which plan is it, and how does it change with <span class="math inline">\(\Gamma\)</span>?</p></li>
+<li><p>Which line of the proof of <a href="#thm-budget-counterpart" class="cx-ref">Theorem 21.2</a> fails for these rows?</p></li>
+<li><p>Describe a test that reveals the error even if you do not know the correct cost.</p></li>
+</ol>
+<div class="cx-check" data-answer="1080" data-tol="1" data-unit="$">
+<p>Cost that the solver reports for <span class="math inline">\(\Gamma = 1\)</span></p>
+</div>
+<div class="cx-check" data-answer="70" data-tol="0.1" data-unit="MW">
+<p>Delivery of this plan if supplier 1 falls short</p>
+</div>
+<div class="cx-hint">
+<p>The solver chooses <span class="math inline">\(z\)</span> and <span class="math inline">\(s\)</span> as well. Which values are cheapest for it?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The values <span class="math inline">\(z = 0\)</span> and <span class="math inline">\(s = 0\)</span> satisfy every row, and then the first row asks only for orders of 100 MW in total. The plan is (60, 40, 0) at a cost of $1,080, for every <span class="math inline">\(\Gamma\)</span>.</p></li>
+<li><p>Line 4. A pair bounds the loss from above only if <span class="math inline">\(z + s_i\)</span> is at least the possible loss of supplier <span class="math inline">\(i\)</span>: the dual of a maximization with rows <span class="math inline">\(\le\)</span> has rows <span class="math inline">\(\ge\)</span>. With the sign reversed the pair bounds nothing.</p></li>
+<li><p>Let the adversary answer the plan: supplier 1 delivers 30 MW less, and 70 MW arrive. Or raise <span class="math inline">\(\Gamma\)</span> from 0 to 3. A cost that does not respond to the budget shows that there is no protection. Both tests also catch a model in which the adversary’s <span class="math inline">\(t_i\)</span> were left as variables: the solver then sets them to zero.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-corners" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-corners"><span class="cx-no">Exercise 21.5</span> Worst cases one by one</h3>
+<p>Let <span class="math inline">\(\Gamma\)</span> be a whole number with <span class="math inline">\(1 \le \Gamma \le n\)</span>, and let <span class="math inline">\(T\)</span> be the set of all <span class="math inline">\(t \in \mathbb{R}^n\)</span> with <span class="math inline">\(0 \le t_i \le 1\)</span> and <span class="math inline">\(\sum_i t_i \le \Gamma\)</span>.</p>
+<ol type="a">
+<li><p>Show that the extreme points of <span class="math inline">\(T\)</span> are the vectors of zeros and ones with at most <span class="math inline">\(\Gamma\)</span> ones.</p></li>
+<li><p>Deduce that a plan <span class="math inline">\(x \ge 0\)</span> satisfies the robust constraint if and only if <span class="math inline">\(\bar a^\top x - \sum_{i \in S} \hat a_i x_i \ge b\)</span> for every set <span class="math inline">\(S\)</span> of <span class="math inline">\(\Gamma\)</span> indices. How many rows is this for <span class="math inline">\(n = 40\)</span> and <span class="math inline">\(\Gamma = 5\)</span>? How many does <a href="#thm-budget-counterpart" class="cx-ref">Theorem 21.2</a> need?</p></li>
+<li><p>Describe a loop that starts without protection and adds rows from part (b) only when they are violated. How do you find the most violated row, and why does the loop end?</p></li>
+</ol>
+<div class="cx-check" data-answer="658008" data-tol="1">
+<p>Rows in part (b)</p>
+</div>
+<div class="cx-check" data-answer="41" data-tol="0.1">
+<p>Rows of the counterpart</p>
+</div>
+<div class="cx-hint">
+<p>Suppose that one coordinate of <span class="math inline">\(t\)</span> lies strictly between 0 and 1. Is there a second one? If not, can the budget row be active?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Let <span class="math inline">\(t\)</span> be an extreme point, and suppose <span class="math inline">\(0 &lt; t_j &lt; 1\)</span>. If a second coordinate <span class="math inline">\(t_k\)</span> is also fractional, raise one of them and lower the other by a small <span class="math inline">\(\delta\)</span>, then do the reverse. Both points lie in <span class="math inline">\(T\)</span>, and <span class="math inline">\(t\)</span> is their midpoint. If <span class="math inline">\(t_j\)</span> is the only fractional coordinate, <span class="math inline">\(\sum_i t_i\)</span> is not a whole number, so the budget row is not active and <span class="math inline">\(t_j\)</span> can move in both directions. In both cases <span class="math inline">\(t\)</span> is not extreme. Conversely, a vector of zeros and ones is not the midpoint of two other points of the cube <span class="math inline">\(0 \le t_i \le 1\)</span>, which contains <span class="math inline">\(T\)</span>.</p></li>
+<li><p>The adversary maximizes a linear function over the polytope <span class="math inline">\(T\)</span>, so some extreme point is a worst case. No loss is negative, so there is one with exactly <span class="math inline">\(\Gamma\)</span> ones. This makes <span class="math inline">\(\binom{40}{5} = 658{,}008\)</span> rows. The theorem needs 41 rows and 41 additional variables.</p></li>
+<li><p>Solve the problem with the rows found so far. Sort the losses <span class="math inline">\(\hat a_i x_i\)</span> of its solution: the <span class="math inline">\(\Gamma\)</span> largest give the most violated row. If this row is satisfied, the plan is robust, and it is also optimal, because the problem had only some of the rows. If not, add it and solve again. Each row is added at most once, and there are finitely many rows. This is a cutting-plane method, and session 22 extends it to decisions that react.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Is a budget of one the same as planning for the worst supplier?</dt>
+<dd>
+<p>No, because the worst supplier depends on the orders. A plan that watches only supplier 1, the one with the highest percentage, avoids it: (0, 60, 40) for $1,320. If supplier 2 falls short, 82 MW arrive. The robust plan is safe whichever supplier fails.</p>
+</dd>
+<dt>Must the budget be a whole number?</dt>
+<dd>
+<p>No.&nbsp;With <span class="math inline">\(\Gamma = 1.5\)</span> the adversary takes the largest loss and half of the next one, and the optimal plan costs $1,526.09. A count of failures is a whole number. A budget that comes from a probability, as in <a href="#prop-budget-guarantee" class="cx-ref">Proposition 21.4</a>, rarely is.</p>
+</dd>
+<dt>What if the costs or the demand are uncertain?</dt>
+<dd>
+<p>An uncertain cost moves into a row: minimize a number <span class="math inline">\(v\)</span> with <span class="math inline">\(v \ge c^\top x\)</span> for every <span class="math inline">\(c\)</span> in the set. An uncertain demand is the coefficient of a variable that is fixed at one. If it is the only uncertain number in its row, the counterpart is the row with the largest demand, and every budget <span class="math inline">\(\Gamma \ge 1\)</span> gives this row.</p>
+</dd>
+<dt>Can an equation be made robust?</dt>
+<dd>
+<p>Rarely. For the three sets of this session, <span class="math inline">\(a^\top x = b\)</span> holds for every <span class="math inline">\(a\)</span> only if <span class="math inline">\(x\)</span> avoids the uncertain coefficients. Write the balance as served <span class="math inline">\(\ge\)</span> needed, or let some variables react once the coefficients are known, as in session 22.</p>
+</dd>
+<dt>How does a set differ from a risk measure?</dt>
+<dd>
+<p>Less than it seems. By <a href="20-risk.html#prop-cvar-dual" class="cx-ref">Proposition 20.4</a> a tail mean is also a worst case, over probabilities instead of coefficients. The risk measure needs probabilities and speaks about the mean of the bad outcomes. The set needs limits and speaks about every outcome inside it.</p>
+</dd>
+<dt>When does the method fail?</dt>
+<dd>
+It fails when the truth lies outside the set: one failure more than <span class="math inline">\(\Gamma\)</span>, or a deviation above <span class="math inline">\(\hat a_i\)</span>. When a product of uncertain numbers enters the row, the inner problem is not linear. When a common cause moves many coefficients, the probability is wrong. And when decisions can still react, the plan pays for protection that it does not need.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>D. Bertsimas and M. Sim, <a href="https://doi.org/10.1287/opre.1030.0065">“The price of robustness,”</a> <em>Operations Research</em>, vol.&nbsp;52, no. 1, pp.&nbsp;35–53, 2004. Section 3 introduces the budget and the counterpart, with <span class="math inline">\(p\)</span> for the <span class="math inline">\(s\)</span> of this page. Section 4 proves the bound used here and states a sharper one, which the appendix proves. Section 5 treats correlated data.</li>
+<li>A. Ben-Tal and A. Nemirovski, <a href="https://doi.org/10.1016/s0167-6377(99)00016-4">“Robust solutions of uncertain linear programs,”</a> <em>Operations Research Letters</em>, vol.&nbsp;25, no. 1, pp.&nbsp;1–13, 1999. Section 2 defines the robust counterpart and protection row by row. Theorem 3.1 shows that ellipsoids lead to second-order cone constraints.</li>
+<li>A. Ben-Tal, L. El Ghaoui and A. Nemirovski, <a href="https://doi.org/10.1515/9781400831050"><em>Robust Optimization</em></a>, Princeton University Press, 2009. Chapter 1 forms the counterparts of linear problems, with the budget set in Example 1.3.8. Section 2.3 gives the probabilities. Its Proposition 2.3.4 has the bound of this page for independent deviations with mean zero, symmetric or not.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/21.md"><pre tabindex="0">You are my study partner for session 21 of a university course on energy systems optimization: "Safe against one failure, not against all".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="20-risk.html"><span>Session 20</span><b>What the average hides</b></a><a class="nx" href="22-adaptive-robust.html"><span>Session 22</span><b>The worst case moves when you build</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2021">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/21-robust-counterparts.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

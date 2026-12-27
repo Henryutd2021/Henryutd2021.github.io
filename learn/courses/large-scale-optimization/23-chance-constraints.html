@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Two wind farms with independent forecast errors need 60 and 80 MW of reserve for their own errors. Does the pair need 140 MW?">
+
+<title>Chance constraints with affine rules · Session 23 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Chance constraints with affine rules · Session 23">
+<meta property="og:description" content="Two wind farms with independent forecast errors need 60 and 80 MW of reserve for their own errors. Does the pair need 140 MW?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/23-chance-constraints.html">
+<meta name="twitter:title" content="Chance constraints with affine rules · Session 23">
+<meta name="twitter:description" content="Two wind farms with independent forecast errors need 60 and 80 MW of reserve for their own errors. Does the pair need 140 MW?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/23-chance-constraints.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Reserve needs do not add up</h1>
+<p class="subtitle lead">Session 23 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 23 of Large-Scale Optimization for Energy Systems: Two wind farms with independent forecast errors need 60 and 80 MW of reserve for their own errors. Does the pair need 140 MW?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/23-chance-constraints.html#learningresource", "name": "Reserve needs do not add up", "description": "Two wind farms with independent forecast errors need 60 and 80 MW of reserve for their own errors. Does the pair need 140 MW?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["chance constraint", "second-order cone program", "affine decision rule", "distributionally robust optimization", "safety factor"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/23-chance-constraints.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-23" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 23</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>12</dd></div><div><dt>Module</dt><dd>Decisions under uncertainty</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/23.py" download="large-scale-optimization-23.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Derive the deterministic equivalent of an individual Gaussian chance constraint as a second-order cone constraint, with its condition on the risk level.</li><li>Formulate a dispatch with an affine response to forecast error and solve it as a second-order cone program.</li><li>Compare the Gaussian and the distribution-free safety factors and evaluate a solution out of sample.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../04-forecasts.html">Forecasts and surprises: how do you plan for weather you can’t see yet?</a>, 15 minutes</li></ul><p class="kw"><b>Key terms</b> chance constraint, second-order cone program, affine decision rule, distributionally robust optimization, safety factor</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:8"><a href="#chance"><b>The constraint</b><span>8 min</span></a></li><li style="--m:15"><a href="#cone"><b>A norm</b><span>15 min</span></a></li><li class="work" style="--m:10"><a href="#lab"><b>The lab</b><span>10 min</span></a></li><li style="--m:9"><a href="#any"><b>Any distribution</b><span>9 min</span></a></li><li style="--m:13"><a href="#response"><b>Two units</b><span>13 min</span></a></li><li class="work" style="--m:8"><a href="#code"><b>In code</b><span>8 min</span></a></li><li class="work" style="--m:6"><a href="#close"><b>Closing</b><span>6 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 30 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">23.1</span> Reserve for two wind farms</h2>
+<div id="v-pair" class="cx-vote" data-answer="C">
+<p>A forecast error is positive when wind is missing. At wind farm 1 more than 60 MW are missing in 2.275% of the hours, and at wind farm 2 more than 80 MW are missing equally often. If this risk is accepted, the farms need reserves of 60 and 80 MW for their own errors. The errors are independent and Gaussian with mean zero. How much reserve does the pair need for the same risk?</p>
+<ol type="1">
+<li>70 MW, because this is the average need of a farm.</li>
+<li>80 MW, because the larger need covers the smaller.</li>
+<li>100 MW, because they are seldom short together.</li>
+<li>140 MW, because each farm still has its own need.</li>
+</ol>
+<div class="cx-argue">
+<p>Suppose 140 MW are held ready. What has to happen at both farms before all of it is used?</p>
+</div>
+<div class="cx-answer">
+<p>100 MW. A Gaussian quantity lies more than two standard deviations above its mean with a probability of 2.275%, so the errors have standard deviations of 30 and 40 MW. For independent errors the variances add: <span class="math inline">\(30^2 + 40^2 = 50^2\)</span>. The total error has a standard deviation of 50 MW, and two standard deviations are 100 MW. The fourth answer adds the needs. A reserve of 140 MW would be too small in only 0.26% of the hours, a ninth of the accepted risk.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Units.</strong> A risk of 2.275% means 199 hours a year, or one hour in 44. The level looks odd because it corresponds to a round factor: exactly two standard deviations.</p>
+</div>
+</section>
+<section id="chance" class="level2 cx-seg" data-min="8" data-short="The constraint">
+<h2 class="anchored" data-anchor-id="chance"><span class="cx-no">23.2</span> A constraint that may fail</h2>
+<section id="def-chance-constraint" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-chance-constraint"><span class="cx-no">Definition 23.1</span> Chance constraint</h3>
+<p>Let <span class="math inline">\(\xi\)</span> be a random vector, and let <span class="math inline">\(x\)</span> be chosen before <span class="math inline">\(\xi\)</span> is known. A <strong>chance constraint</strong> with the <strong>risk level</strong> <span class="math inline">\(\varepsilon\)</span>, <span class="math inline">\(0 &lt; \varepsilon &lt; 1\)</span>, requires</p>
+<p><span class="math display">\[
+\Pr\big[\, g(x, \xi) \le 0 \,\big] \ \ge\ 1 - \varepsilon
+\]</span></p>
+<p>It is <strong>individual</strong> if <span class="math inline">\(g(x, \xi) \le 0\)</span> is a single inequality. It is <strong>joint</strong> if it stands for several inequalities that have to hold at the same time.</p>
+</section>
+<div class="cx-say">
+<p><strong>From session 20.</strong> An individual chance constraint limits a value-at-risk: <span class="math inline">\(\mathrm{VaR}_{1-\varepsilon}(g(x, \xi)) \le 0\)</span> in <a href="20-risk.html#def-cvar" class="cx-ref">Definition 20.1</a>. It says how often the inequality may fail, but not by how much.</p>
+</div>
+<div class="cx-board">
+<p><strong>In general not convex.</strong> Take the two suppliers of <a href="20-risk.html#ex-basket" class="cx-ref">Example 20.2</a>. Each is out of service in 15% of all years, independently of the other. Full supply is required at a risk level of 20%.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Order</th>
+<th style="text-align: left;">Probability of full supply</th>
+<th style="text-align: left;">At least 80%?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">All from supplier 1</td>
+<td style="text-align: left;">85%</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All from supplier 2</td>
+<td style="text-align: left;">85%</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Half from each</td>
+<td style="text-align: left;">72.25%</td>
+<td style="text-align: left;">no</td>
+</tr>
+</tbody>
+</table>
+<p>Two orders are feasible, but their average is not. With such a constraint a local optimum need not be a global one, unless the distribution has a helpful shape.</p>
+</div>
+<div class="cx-board">
+<p><strong>Individual and joint.</strong> If each of <span class="math inline">\(m\)</span> rows fails with a probability of at most <span class="math inline">\(\varepsilon\)</span>, at least one of them fails with a probability of at most <span class="math inline">\(m\varepsilon\)</span> (Boole’s inequality). The bound can be reached: if two rows have a risk of 2.275% each and never fail together, one of them fails in 4.55% of the hours.</p>
+<p>So individual constraints at the level <span class="math inline">\(\varepsilon\)</span> do not imply a joint one at this level. Individual constraints at the levels <span class="math inline">\(\varepsilon_1, \dots, \varepsilon_m\)</span> do, if <span class="math inline">\(\varepsilon_1 + \dots + \varepsilon_m \le \varepsilon\)</span>.</p>
+</div>
+</section>
+<section id="cone" class="level2 cx-seg" data-min="15" data-short="A norm">
+<h2 class="anchored" data-anchor-id="cone"><span class="cx-no">23.3</span> A standard deviation is a norm</h2>
+<section id="def-soc" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-soc"><span class="cx-no">Definition 23.2</span> Second-order cone constraint</h3>
+<p>A <strong>second-order cone constraint</strong> on the variables <span class="math inline">\(x\)</span> has the form</p>
+<p><span class="math display">\[
+\lVert F x + f \rVert_2 \ \le\ c^\top x + d
+\]</span></p>
+<p>with a given matrix <span class="math inline">\(F\)</span>, given vectors <span class="math inline">\(f\)</span> and <span class="math inline">\(c\)</span> and a given number <span class="math inline">\(d\)</span>. The left side is the Euclidean norm, <span class="math inline">\(\lVert u \rVert_2 = (u_1^2 + \dots + u_m^2)^{1/2}\)</span>. A linear objective with linear and second-order cone constraints is a <strong>second-order cone program</strong>.</p>
+</section>
+<div class="cx-say">
+<p><strong>Convex.</strong> By the triangle inequality the norm of an average is at most the average of the norms, and the right side is linear. So the feasible set is convex. Interior-point solvers such as <a href="https://clarabel.org">Clarabel</a> solve programs with such constraints.</p>
+</div>
+<section id="thm-gaussian-chance" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-gaussian-chance"><span class="cx-no">Theorem 23.3</span> Gaussian chance constraint as a second-order cone constraint</h3>
+<p>Let <span class="math inline">\(\tilde a\)</span> be a Gaussian vector with mean <span class="math inline">\(\bar a\)</span> and covariance matrix <span class="math inline">\(\Sigma = (\Sigma^{1/2})^\top \Sigma^{1/2}\)</span>, and let <span class="math inline">\(0 &lt; \varepsilon &lt; 1\)</span>. The <strong>safety factor</strong> is <span class="math inline">\(z = \Phi^{-1}(1 - \varepsilon)\)</span>, where <span class="math inline">\(\Phi\)</span> is the distribution function of a standard normal random variable.</p>
+<ol type="a">
+<li>The row <span class="math inline">\(\tilde a^\top x \le b\)</span> holds with a probability of at least <span class="math inline">\(1 - \varepsilon\)</span> if and only if</li>
+</ol>
+<p><span class="math display">\[
+\bar a^\top x + z\, \lVert \Sigma^{1/2} x \rVert_2 \ \le\ b
+\tag{23.1}\label{eq-gaussian}
+\]</span></p>
+<ol start="2" type="a">
+<li>If <span class="math inline">\(\varepsilon \le \tfrac12\)</span>, then <span class="math inline">\(z \ge 0\)</span>, and this is a second-order cone constraint. For <span class="math inline">\(\varepsilon &gt; \tfrac12\)</span> its feasible set need not be convex.</li>
+</ol>
+</section>
+<section id="proof-of-theorem-23.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-23.3">Proof of <a href="#thm-gaussian-chance" class="cx-ref">Theorem 23.3</a></h3>
+<p>Fix <span class="math inline">\(x\)</span>, and let <span class="math inline">\(\sigma(x)\)</span> be the standard deviation of <span class="math inline">\(\tilde a^\top x\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(\tilde a^\top x\)</span> is Gaussian with mean <span class="math inline">\(\bar a^\top x\)</span> and variance <span class="math inline">\(x^\top \Sigma x\)</span> <span class="cx-why">A weighted sum of jointly Gaussian random variables is Gaussian. Its variance contains every pair of weights, multiplied by their covariance.</span></li>
+<li><span class="math inline">\(\sigma(x) = (x^\top \Sigma x)^{1/2} = \lVert \Sigma^{1/2} x \rVert_2\)</span> <span class="cx-why">With <span class="math inline">\(\Sigma = (\Sigma^{1/2})^\top \Sigma^{1/2}\)</span> the variance is a sum of squares.</span></li>
+<li><span class="math inline">\(\Pr[\tilde a^\top x \le b] = \Phi\big( (b - \bar a^\top x) / \sigma(x) \big)\)</span> if <span class="math inline">\(\sigma(x) &gt; 0\)</span> <span class="cx-why">Subtract the mean and divide by the standard deviation. The result is a standard normal random variable.</span></li>
+<li>This is at least <span class="math inline">\(1 - \varepsilon\)</span> if and only if <span class="math inline">\(b - \bar a^\top x \ge z\, \sigma(x)\)</span> <span class="cx-why"><span class="math inline">\(\Phi\)</span> is strictly increasing, and <span class="math inline">\(\Phi(z) = 1 - \varepsilon\)</span>. This is (a).</span></li>
+<li>If <span class="math inline">\(\sigma(x) = 0\)</span>, statement (a) holds as well <span class="cx-why">The row is then certain. It holds with probability one if <span class="math inline">\(\bar a^\top x \le b\)</span> and with probability zero otherwise.</span></li>
+<li><span class="math inline">\(z \ge 0\)</span> if and only if <span class="math inline">\(\varepsilon \le \tfrac12\)</span> <span class="cx-why"><span class="math inline">\(\Phi(0) = \tfrac12\)</span>. A factor <span class="math inline">\(z \ge 0\)</span> can be moved into the norm. In <a href="#def-soc" class="cx-ref">Definition 23.2</a> set <span class="math inline">\(F = z\, \Sigma^{1/2}\)</span>, <span class="math inline">\(f = 0\)</span>, <span class="math inline">\(c = -\bar a\)</span> and <span class="math inline">\(d = b\)</span>.</span></li>
+<li>For <span class="math inline">\(\varepsilon &gt; \tfrac12\)</span> take one standard normal random variable <span class="math inline">\(\tilde a\)</span> and the row <span class="math inline">\(\tilde a x \le -1\)</span> <span class="cx-why">Now <span class="math inline">\(z &lt; 0\)</span>, and (a) says <span class="math inline">\(\lvert x \rvert \ge 1 / \lvert z \rvert\)</span>. This set has two separate pieces.</span></li>
+</ol>
+</section>
+<section id="ex-pair" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-pair"><span class="cx-no">Example 23.1</span> One reserve for both farms</h3>
+<p>The errors <span class="math inline">\(\delta_1\)</span> and <span class="math inline">\(\delta_2\)</span> are Gaussian with mean zero and standard deviations <span class="math inline">\(\sigma_1 = 30\)</span> and <span class="math inline">\(\sigma_2 = 40\)</span> MW. A reserve <span class="math inline">\(R\)</span> must cover their sum with a probability of 97.725%, so <span class="math inline">\(z = 2\)</span>.</p>
+<ol type="1">
+<li><strong>Each farm alone.</strong> The row <span class="math inline">\(\delta_j \le R_j\)</span> requires <span class="math inline">\(R_j \ge 2\sigma_j\)</span>: 60 MW for farm 1 and 80 MW for farm 2.</li>
+<li><strong>The pair, independent errors.</strong> Set <span class="math inline">\(\tilde a = (\delta_1, \delta_2)\)</span>, <span class="math inline">\(x = (1, 1)\)</span> and <span class="math inline">\(b = R\)</span> in <a href="#thm-gaussian-chance" class="cx-ref">Theorem 23.3</a>. Then <span class="math inline">\(\Sigma^{1/2} x = (30, 40)\)</span> has the norm 50, and the pair needs <span class="math inline">\(2 \cdot 50 = 100\)</span> MW.</li>
+<li><strong>The pair, correlation</strong> <span class="math inline">\(\rho\)</span>. The variance of the sum is <span class="math inline">\(2{,}500 + 2\rho \cdot 30 \cdot 40\)</span>, that is <span class="math inline">\(2{,}500 + 2{,}400\rho\)</span>. For <span class="math inline">\(\rho = 1\)</span> the standard deviation is 70 MW, and the pair needs the full 140 MW. For <span class="math inline">\(\rho = -0.5\)</span> it is 36.06 MW, and the pair needs 72.1 MW, less than farm 2 alone.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-arrows">
+<div class="cx-panels small">
+<svg viewbox="0 0 184 240" role="img" aria-label="Correlation 0. An arrow of 60 megawatts to the right, then an arrow of 80 megawatts straight up. The sum is the diagonal, 100 megawatts long.">
+<path class="ln s1" d="M52 150L109 150"></path><path class="hd s1" d="M118 150L107 155L107 145Z"></path><path class="ln s3" d="M118 150L118 71"></path><path class="hd s3" d="M118 62L123 73L113 73Z"></path><path class="ln cx thick" d="M52 150L111.4 70.8"></path><path class="hd cx" d="M118 62L115 76L105.4 68.8Z"></path>
+<g class="ink"><text class="tx" x="83" y="168" text-anchor="middle">60</text><text class="tx" x="128" y="116">80</text><text class="tx b" x="76" y="102" text-anchor="end">100</text><text class="tx" x="92" y="206" text-anchor="middle">Correlation 0</text></g>
+<g class="soft"><text class="tx" x="92" y="226" text-anchor="middle">the pair: 100 MW</text></g>
+</svg>
+<svg viewbox="0 0 184 240" role="img" aria-label="Correlation 1. An arrow of 60 megawatts and an arrow of 80 megawatts in the same direction, one behind the other. The sum is 140 megawatts long.">
+<path class="ln s1" d="M15 104L72 104"></path><path class="hd s1" d="M81 104L70 109L70 99Z"></path><path class="ln s3" d="M81 104L160 104"></path><path class="hd s3" d="M169 104L158 109L158 99Z"></path><path class="ln cx thick" d="M15 122L158 122"></path><path class="hd cx" d="M169 122L156 128L156 116Z"></path>
+<g class="ink"><text class="tx" x="46" y="94" text-anchor="middle">60</text><text class="tx" x="123" y="94" text-anchor="middle">80</text><text class="tx b" x="92" y="146" text-anchor="middle">140</text><text class="tx" x="92" y="206" text-anchor="middle">Correlation 1</text></g>
+<g class="soft"><text class="tx" x="92" y="226" text-anchor="middle">the pair: 140 MW</text></g>
+</svg>
+<svg viewbox="0 0 184 240" role="img" aria-label="Correlation minus 0.5. An arrow of 60 megawatts to the right, then an arrow of 80 megawatts that turns back by 120 degrees. The sum is 72.1 megawatts long, shorter than the second arrow.">
+<path class="ln s1" d="M62 150L119 150"></path><path class="hd s1" d="M128 150L117 155L117 145Z"></path><path class="ln s3" d="M128 150L88.5 81.6"></path><path class="hd s3" d="M84 73.8L93.8 80.8L85.2 85.8Z"></path><path class="ln cx thick" d="M62 150L80.9 84.4"></path><path class="hd cx" d="M84 73.8L86.2 87.9L74.6 84.6Z"></path>
+<g class="ink"><text class="tx" x="93" y="168" text-anchor="middle">60</text><text class="tx" x="116" y="112">80</text><text class="tx b" x="62" y="112" text-anchor="end">72.1</text><text class="tx" x="92" y="206" text-anchor="middle">Correlation −0.5</text></g>
+<g class="soft"><text class="tx" x="92" y="226" text-anchor="middle">the pair: 72.1 MW</text></g>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 23.1</b> The needs of the two farms as arrows of 60 and 80 MW. The correlation of the errors is the cosine of the angle between the arrows, and the pair's need is the length of their sum, drawn thick. The needs add up only when both arrows point the same way.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>From session 21.</strong> The robust row for an ellipsoid of radius <span class="math inline">\(\kappa = z\)</span> is this same constraint. For two Gaussian errors the ellipse of radius 2 contains only 86.5% of all cases, and yet the row holds in 97.7%. A set may miss many cases that do the row no harm.</p>
+</div>
+</section>
+<section id="lab" class="level2 cx-seg" data-min="10" data-kind="work" data-short="The lab">
+<h2 class="anchored" data-anchor-id="lab"><span class="cx-no">23.4</span> Move the correlation</h2>
+<section id="predict" class="level3 cx-discuss" data-clock="2 alone, 2 in pairs">
+<h3 class="anchored" data-anchor-id="predict">When does the pair need less than farm 2 alone?</h3>
+<p>Farm 2 alone needs 80 MW. Compute the correlation at which the pair needs exactly as much, and test a value on each side of it in <a href="#lab-pair" class="cx-ref">Lab 23</a>.</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-23-chance-constraints" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-pair"><b class="cx-no">Lab 23</b> One reserve for two errors</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Correlation</th><th scope="col">Standard deviation of the sum</th><th scope="col">Smallest reserve, Gaussian errors</th><th scope="col">Smallest reserve, any distribution</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>70 MW</td><td>140 MW</td><td>458.8 MW</td></tr>
+<tr><td>0.5</td><td>60.83 MW</td><td>121.7 MW</td><td>398.7 MW</td></tr>
+<tr><td>0</td><td>50 MW</td><td>100 MW</td><td>327.7 MW</td></tr>
+<tr><td>−0.5</td><td>36.06 MW</td><td>72.1 MW</td><td>236.3 MW</td></tr>
+<tr><td>−1</td><td>10 MW</td><td>20 MW</td><td>65.5 MW</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">Risk level 2.275%. With JavaScript on, you set the reserve, the correlation and the risk level, and choose what is known about the errors.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>The threshold.</strong> The pair needs as much as farm 2 alone if <span class="math inline">\({2{,}500 + 2{,}400\rho = 40^2}\)</span>, at <span class="math inline">\({\rho = -0.375}\)</span>. Below this correlation farm 1 cancels more error than it adds, so building it in addition to farm 2 lowers the reserve.</p>
+</div>
+</section>
+<section id="any" class="level2 cx-seg" data-min="9" data-short="Any distribution">
+<h2 class="anchored" data-anchor-id="any"><span class="cx-no">23.5</span> What if the errors are not Gaussian?</h2>
+<section id="prop-distribution-free" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-distribution-free"><span class="cx-no">Proposition 23.4</span> Distribution-free safety factor</h3>
+<p>Let <span class="math inline">\(0 &lt; \varepsilon &lt; 1\)</span>, and let only the mean <span class="math inline">\(\bar a\)</span> and the covariance matrix <span class="math inline">\(\Sigma\)</span> of the vector <span class="math inline">\(\tilde a\)</span> be known. The row <span class="math inline">\(\tilde a^\top x \le b\)</span> holds with a probability of at least <span class="math inline">\(1 - \varepsilon\)</span> for every distribution with this mean and this covariance matrix if and only if</p>
+<p><span class="math display">\[
+\bar a^\top x + \sqrt{\frac{1 - \varepsilon}{\varepsilon}}\ \lVert \Sigma^{1/2} x \rVert_2 \ \le\ b
+\]</span></p>
+<p>The factor is positive, so this is a second-order cone constraint for every such <span class="math inline">\(\varepsilon\)</span>.</p>
+</section>
+<section id="proof-of-proposition-23.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-23.4">Proof of <a href="#prop-distribution-free" class="cx-ref">Proposition 23.4</a></h3>
+<p>A row without variance is certain, as before. Otherwise let <span class="math inline">\(X = \tilde a^\top x\)</span> have the mean <span class="math inline">\(\mu\)</span> and the standard deviation <span class="math inline">\(\sigma\)</span>. Write <span class="math inline">\(t = b - \mu\)</span> and <span class="math inline">\(z = \sqrt{(1 - \varepsilon)/\varepsilon}\)</span>.</p>
+<ol type="1">
+<li>For <span class="math inline">\(t &gt; 0\)</span> and <span class="math inline">\(s \ge 0\)</span>: <span class="math inline">\(\ \Pr[X &gt; b] \le \Pr\big[ (X - \mu + s)^2 \ge (t + s)^2 \big]\)</span> <span class="cx-why">If <span class="math inline">\(X &gt; b\)</span>, then <span class="math inline">\(X - \mu + s &gt; t + s &gt; 0\)</span>. Now square.</span></li>
+<li>The right side is at most <span class="math inline">\((\sigma^2 + s^2) / (t + s)^2\)</span> <span class="cx-why">Markov’s inequality: a nonnegative random variable reaches a level with a probability of at most its mean divided by the level. The mean of the square is <span class="math inline">\(\sigma^2 + s^2\)</span>.</span></li>
+<li><span class="math inline">\(\Pr[X &gt; b] \le \sigma^2 / (\sigma^2 + t^2)\)</span> <span class="cx-why">Set <span class="math inline">\(s = \sigma^2 / t\)</span>, the best choice. This is Cantelli’s inequality.</span></li>
+<li>This is at most <span class="math inline">\(\varepsilon\)</span> if and only if <span class="math inline">\(t \ge z \sigma\)</span> <span class="cx-why">Solve for <span class="math inline">\(t\)</span>. So the factor <span class="math inline">\(z\)</span> is safe for every distribution.</span></li>
+<li>If <span class="math inline">\(t &lt; z\sigma\)</span>, choose <span class="math inline">\(u &gt; 0\)</span> with <span class="math inline">\(t &lt; u &lt; z\sigma\)</span>. Let <span class="math inline">\(X = \mu + u\)</span> with probability <span class="math inline">\(p = \sigma^2 / (\sigma^2 + u^2)\)</span>, and <span class="math inline">\(X = \mu - \sigma^2 / u\)</span> otherwise <span class="cx-why">The mean is <span class="math inline">\(\mu\)</span>, the variance is <span class="math inline">\(\sigma^2\)</span>, and the row fails with a probability of at least <span class="math inline">\(p &gt; \varepsilon\)</span>. So no smaller factor is safe.</span></li>
+<li>Some vector <span class="math inline">\(\tilde a\)</span> with the given mean and covariance matrix has the row value <span class="math inline">\(X\)</span> of line 5 <span class="cx-why">Take <span class="math inline">\(\tilde a = \bar a + \Sigma x (X - \mu) / \sigma^2 + w\)</span>, where <span class="math inline">\(w\)</span> is independent of <span class="math inline">\(X\)</span> and has mean zero and covariance matrix <span class="math inline">\(\Sigma - \Sigma x x^\top \Sigma / \sigma^2\)</span>. The variance of <span class="math inline">\(w^\top x\)</span> is zero.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>The price of an unknown shape.</strong> The pair has a total error with a standard deviation of 50 MW.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Risk level</th>
+<th style="text-align: right;">Gaussian factor</th>
+<th style="text-align: right;">Reserve, MW</th>
+<th style="text-align: right;">Factor for any distribution</th>
+<th style="text-align: right;">Reserve, MW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">0.8416</td>
+<td style="text-align: right;">42.1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;">1.6449</td>
+<td style="text-align: right;">82.2</td>
+<td style="text-align: right;">4.3589</td>
+<td style="text-align: right;">217.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2.275%</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">6.554</td>
+<td style="text-align: right;">327.7</td>
+</tr>
+</tbody>
+</table>
+<p>The mean and the variance allow an error just above 100 MW in almost 20% of the hours and of about −25 MW in all others. Against this distribution a reserve of 100 MW is too small in almost one hour out of five.</p>
+</div>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Taking the factor from a table for intervals. An interval at 95% uses 1.96, because an error can leave it at either end. A reserve is exceeded at one end only, so a risk of 5% uses 1.645.</p>
+</div>
+<div class="cx-board">
+<p><strong>Between the two: samples.</strong> The distribution is unknown, but 201 independent errors have been observed. Hold a reserve as large as the largest of them. With a confidence of 99% its risk is at most 2.275%, whatever the distribution. Otherwise all 201 errors would lie below a level that a single one reaches with a probability of at least 2.275%, and <span class="math inline">\(0.97725^{201} &lt; 1\%\)</span>. For Gaussian errors this reserve is 137 MW on average.</p>
+<p><strong>The scenario approach</strong> does the same for a convex program with <span class="math inline">\(d\)</span> variables: solve it with one copy of the uncertain constraint for each of <span class="math inline">\(N\)</span> independent samples. If every such program has a feasible set with interior points and a unique solution, the solution violates the chance constraint with a probability of at most</p>
+<p><span class="math display">\[
+\sum_{i=0}^{d-1} \binom{N}{i}\, \varepsilon^i (1 - \varepsilon)^{N-i}
+\]</span></p>
+<p>This is a theorem of Campi and Garatti, stated here without proof.</p>
+</div>
+<div class="cx-say">
+<p><strong>In practice.</strong> ERCOT, the grid operator of Texas, also takes a quantile from its data. The base of its upward regulation service for an hour is the 95th percentile of the positive net load forecast error in the same month of the two previous years (<a href="https://www.ercot.com/files/MarketNotice/2026/12/373977/2027%20ERCOT%20Methodologies%20Min.%20AS%20Requirements_v2.pdf">methodology for 2027</a>, Attachment A, page 3).</p>
+</div>
+</section>
+<section id="response" class="level2 cx-seg" data-min="13" data-short="Two units">
+<h2 class="anchored" data-anchor-id="response"><span class="cx-no">23.6</span> Two units share the error</h2>
+<section id="def-affine-rule" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-affine-rule"><span class="cx-no">Definition 23.5</span> Affine response to forecast error</h3>
+<p>Let <span class="math inline">\(\delta\)</span> be the total forecast error, positive when power is missing. Unit <span class="math inline">\(i\)</span> has a schedule <span class="math inline">\(g_i\)</span>, fixed before <span class="math inline">\(\delta\)</span> is known. Under an <strong>affine response</strong> its output is</p>
+<p><span class="math display">\[
+P_i = g_i + \alpha_i\, \delta, \qquad \textstyle \sum_i \alpha_i = 1, \quad \alpha_i \ge 0
+\]</span></p>
+<p>The <strong>participation factors</strong> <span class="math inline">\(\alpha_i\)</span> are fixed together with the schedule. They add up to one, so the units change their total output by exactly <span class="math inline">\(\delta\)</span>, and the balance holds for every error.</p>
+</section>
+<div class="cx-say">
+<p><strong>In the grid.</strong> The frequency control of a power system works this way: the units that take part move in fixed proportions to the total imbalance, without a new optimization.</p>
+</div>
+<div id="v-share" class="cx-vote" data-answer="B">
+<p>Unit 1 costs $20 per megawatt-hour and unit 2 $50. Each can run between 0 and 200 MW. The net load is forecast at 250 MW, and its error is Gaussian with a standard deviation of 50 MW. Every limit may fail with a probability of 2.275%. Which unit follows the error in the cheapest dispatch?</p>
+<ol type="1">
+<li>Unit 1 alone, because its energy is the cheaper of the two.</li>
+<li>Both units, and unit 2 takes the larger part of it.</li>
+<li>Both units, and each of them takes exactly half of it.</li>
+<li>Unit 2 alone, because unit 1 can then run at its limit.</li>
+</ol>
+<div class="cx-argue">
+<p>Let unit 2 follow alone. What does its lower limit require in an hour with more wind than forecast?</p>
+</div>
+<div class="cx-answer">
+<p>Both units, with 25% for unit 1 and 75% for unit 2 (<a href="#ex-share" class="cx-ref">Example 23.2</a>). The fourth answer looks only at unit 1. If unit 2 follows alone, it must be able to go down by 100 MW, so it has to be scheduled at 100 MW or more, and the cheaper unit cannot run at its limit. That dispatch costs $8,000 for the hour, against $7,250 for the best one. If unit 1 follows alone, it has to stay 100 MW below its limit, at a cost of $9,500.</p>
+</div>
+</div>
+<section id="der-margins" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-margins">What the response does to the limits</h3>
+<p>The error <span class="math inline">\(\delta\)</span> is Gaussian with mean zero and standard deviation <span class="math inline">\(\sigma\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(\Pr[\, g_i + \alpha_i \delta \le \overline P_i \,] \ge 1 - \varepsilon\)</span> <span class="cx-why">The upper limit of a unit is an individual linear constraint on <span class="math inline">\((g_i, \alpha_i)\)</span> with the random coefficients <span class="math inline">\((1, \delta)\)</span>.</span></li>
+<li><span class="math inline">\(g_i + z\, \alpha_i \sigma \le \overline P_i\)</span> <span class="cx-why">By <a href="#thm-gaussian-chance" class="cx-ref">Theorem 23.3</a>. The output has the mean <span class="math inline">\(g_i\)</span> and the standard deviation <span class="math inline">\(\alpha_i \sigma\)</span>.</span></li>
+<li><span class="math inline">\(g_i - z\, \alpha_i \sigma \ge \underline P_i\)</span> <span class="cx-why">The same holds for the lower limit, because <span class="math inline">\(-\delta\)</span> has the same distribution as <span class="math inline">\(\delta\)</span>.</span></li>
+<li><span class="math inline">\(\sum_i z\, \alpha_i \sigma = z \sigma\)</span> <span class="cx-why">The factors add up to one. The margins of all units together are the reserve of <a href="#ex-pair" class="cx-ref">Example 23.1</a>, 100 MW. The dispatch decides who holds it.</span></li>
+<li><span class="math inline">\(\mathrm{E}\big[ \sum_i c_i P_i \big] = \sum_i c_i g_i\)</span> <span class="cx-why">The error has mean zero, so the response costs nothing on average. An uncertain forecast is paid for through the margins.</span></li>
+</ol>
+</section>
+<section id="ex-share" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-share"><span class="cx-no">Example 23.2</span> The cheapest division of the error</h3>
+<p>With <span class="math inline">\(z\sigma = 100\)</span> MW every limit of the two units is linear, because it contains only one error: minimize <span class="math inline">\(20 g_1 + 50 g_2\)</span> subject to <span class="math inline">\(g_1 + g_2 = 250\)</span>, <span class="math inline">\(\alpha_1 + \alpha_2 = 1\)</span> and <span class="math inline">\(100\alpha_i \le g_i \le 200 - 100\alpha_i\)</span> for both units.</p>
+<ol type="1">
+<li><strong>Without an error</strong> unit 1 runs at 200 MW and unit 2 at 50 MW, for $6,500 an hour.</li>
+<li><strong>Two limits hold unit 1 back.</strong> Its own upper limit gives <span class="math inline">\(g_1 \le 200 - 100\alpha_1\)</span>. The lower limit of unit 2 is <span class="math inline">\(g_2 \ge 100\alpha_2\)</span>, which gives <span class="math inline">\(g_1 \le 250 - 100(1 - \alpha_1)\)</span>, that is <span class="math inline">\(g_1 \le 150 + 100\alpha_1\)</span>.</li>
+<li><strong>Optimum.</strong> The cost is <span class="math inline">\(12{,}500 - 30 g_1\)</span>, so <span class="math inline">\(g_1\)</span> should be as large as possible. One bound falls with <span class="math inline">\(\alpha_1\)</span>, the other rises, and they meet at <span class="math inline">\(\alpha_1 = 0.25\)</span>, <span class="math inline">\(g_1 = 175\)</span> MW. Unit 2 runs at 75 MW with <span class="math inline">\(\alpha_2 = 0.75\)</span>.</li>
+<li><strong>Cost.</strong> <span class="math inline">\(20 \cdot 175 + 50 \cdot 75 = 7{,}250\)</span> dollars. The uncertain forecast costs $750 an hour.</li>
+<li><strong>If the needs of the farms are added</strong>, the margin is 140 MW instead of 100. The two bounds then meet at <span class="math inline">\(g_1 = 155\)</span> MW, and the hour costs $7,850. The wrong sum costs $600 an hour.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> One more megawatt of margin moves half a megawatt from unit 1 to unit 2 and costs $15. A forecast error with a standard deviation that is 1 MW smaller saves two megawatts of margin, or $30 an hour. Both hold for margins from 50 to 150 MW. The first 50 MW cost nothing, because unit 2 runs at 50 MW anyway.</p>
+</div>
+<div class="cx-board">
+<p><strong>A line brings the norm back.</strong> Unit 1 and farm 1 share a line. It has room for 200 MW from unit 1 when farm 1 delivers its forecast. If farm 1 delivers less, unit 1 delivers more, and part of the change cancels: the flow changes by <span class="math inline">\(\alpha_1 (\delta_1 + \delta_2) - \delta_1\)</span>, that is, by <span class="math inline">\(\alpha_1 \delta_2 - (1 - \alpha_1)\, \delta_1\)</span>. For independent errors and <span class="math inline">\(z = 2\)</span> the limit of the line becomes</p>
+<p><span class="math display">\[
+g_1 + 2\, \big\lVert \big( 30 (1 - \alpha_1),\ 40 \alpha_1 \big) \big\rVert_2 \ \le\ 200
+\tag{23.2}\label{eq-line}
+\]</span></p>
+<p>Two errors with different weights remain, so the dispatch is a second-order cone program. The margin of the line is smallest at <span class="math inline">\(\alpha_1 = 0.36\)</span>, with 48 MW. The optimum lies there: <span class="math inline">\(g = (152, 98)\)</span> MW for $7,940.</p>
+</div>
+<figure class="cx-fig figure" id="fig-region">
+<div class="cx-panels">
+<svg viewbox="0 0 330 226" role="img" aria-label="Without the line. The feasible region is a quadrilateral. Above, the lower limit of unit 2 rises from 150 megawatts at the share 0 to 175 at 0.25, and the upper limit of unit 1 falls to 100 at the share 1. Below, the upper limit of unit 2 falls from 150 megawatts to 75 at the share 0.75, and the lower limit of unit 1 rises to 100. The optimum is the highest corner, at the share 0.25 and the schedule 175 megawatts.">
+<path class="fl cx" d="M44 73.3L109 46.7L304 126.7L239 153.3Z"></path>
+<path class="ln soft thin" d="M44 14V180H312M39 20H44M39 73.3H44M39 126.7H44M39 180H44M44 185V180M174 185V180M304 185V180"></path>
+<path class="ln s1" d="M109 46.7L304 126.7"></path><path class="ln s1" d="M304 126.7L239 153.3"></path>
+<path class="ln s3" d="M44 73.3L109 46.7"></path><path class="ln s3" d="M239 153.3L44 73.3"></path>
+<circle class="dt ink" cx="109" cy="46.7" r="6"></circle>
+<g class="ink"><text class="tx" x="125" y="50">(0.25, 175)</text><text class="tx" x="50" y="31">unit 2, lower limit</text><text class="tx" x="316" y="80" text-anchor="end">unit 1, upper limit</text><text class="tx" x="50" y="150">unit 2, upper limit</text><text class="tx" x="316" y="172" text-anchor="end">unit 1, lower limit</text></g>
+<g class="soft"><text class="tx" x="34" y="25" text-anchor="end">200</text><text class="tx" x="34" y="78.3" text-anchor="end">150</text><text class="tx" x="34" y="131.7" text-anchor="end">100</text><text class="tx" x="34" y="185" text-anchor="end">50</text><text class="tx" x="44" y="202" text-anchor="middle">0</text><text class="tx" x="174" y="202" text-anchor="middle">0.5</text><text class="tx" x="304" y="202" text-anchor="middle">1</text><text class="tx" x="312" y="221" text-anchor="end">share of unit 1</text><text class="tx" x="312" y="12" text-anchor="end">schedule of unit 1, MW</text></g>
+</svg>
+<svg viewbox="0 0 330 226" role="img" aria-label="With the line. No schedule is feasible at a share below 0.06. From there the limit of the line is the upper edge. It is curved, rises from 144 megawatts to 152 at the share 0.36 and falls to 150 at the share 0.5. After that the upper limit of unit 1 is the lower one. The optimum is the highest point of the curve and not a corner.">
+<path class="fl cx" d="M60.6 80.2L64.8 79.3L75.2 77.2L85.6 75.5L96 74L106.4 72.8L116.8 71.9L127.2 71.4L137.6 71.2L148 71.4L158.4 71.9L168.8 72.8L174 73.3L304 126.7L239 153.3Z"></path>
+<path class="ln soft thin" d="M44 14V180H312M39 20H44M39 73.3H44M39 126.7H44M39 180H44M44 185V180M174 185V180M304 185V180"></path>
+<path class="ln s1" d="M174 73.3L304 126.7L239 153.3"></path><path class="ln s3" d="M239 153.3L60.6 80.2"></path>
+<path class="ln cx thick" d="M60.6 80.2L64.8 79.3L75.2 77.2L85.6 75.5L96 74L106.4 72.8L116.8 71.9L127.2 71.4L137.6 71.2L148 71.4L158.4 71.9L168.8 72.8L174 73.3"></path>
+<path class="ln cx dash" d="M44 84L60.6 80.2"></path><path class="ln cx dash" d="M174 73.3L179.2 74L189.6 75.5L200 77.2L210.4 79.3L220.8 81.5L231.2 84L241.6 86.6L252 89.5L262.4 92.4L272.8 95.5L283.2 98.7L293.6 102L304 105.3"></path>
+<circle class="dt ink" cx="137.6" cy="71.2" r="6"></circle>
+<g class="ink"><text class="tx" x="137.6" y="57.2" text-anchor="middle">(0.36, 152)</text><text class="tx" x="316" y="68.2" text-anchor="end">limit of the line</text></g>
+<g class="soft"><text class="tx" x="34" y="25" text-anchor="end">200</text><text class="tx" x="34" y="78.3" text-anchor="end">150</text><text class="tx" x="34" y="131.7" text-anchor="end">100</text><text class="tx" x="34" y="185" text-anchor="end">50</text><text class="tx" x="44" y="202" text-anchor="middle">0</text><text class="tx" x="174" y="202" text-anchor="middle">0.5</text><text class="tx" x="304" y="202" text-anchor="middle">1</text><text class="tx" x="312" y="221" text-anchor="end">share of unit 1</text><text class="tx" x="312" y="12" text-anchor="end">schedule of unit 1, MW</text></g>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 23.2</b> Feasible pairs of share and schedule of unit 1, without the line and with it. A higher schedule is cheaper. In the first drawing every edge is a limit of one unit, and the optimum is a corner. In the second the limit of the line adds a curved edge, and the optimum lies on it, away from any corner.</figcaption>
+</figure>
+</section>
+<section id="code" class="level2 cx-seg" data-min="8" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">23.7</span> Solve the dispatch, then test it</h2>
+<div id="cell-dispatch" class="cx-py" data-title="The dispatch as a second-order cone program">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cost, limit <span class="op">=</span> np.array([<span class="dv">20</span>, <span class="dv">50</span>]), <span class="dv">200</span>     <span class="co"># $/MWh; MW, both units</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>sigma <span class="op">=</span> np.array([<span class="dv">30</span>, <span class="dv">40</span>])                <span class="co"># MW, error of farm 1 and farm 2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dispatch(z, line<span class="op">=</span><span class="va">None</span>):               <span class="co"># line: MW it can take from unit 1</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)       <span class="co"># schedule, MW</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)       <span class="co"># participation factors</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> [cp.<span class="bu">sum</span>(g) <span class="op">==</span> <span class="dv">250</span>, cp.<span class="bu">sum</span>(a) <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>):</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        margin <span class="op">=</span> z <span class="op">*</span> cp.norm(a[i] <span class="op">*</span> sigma)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        rows <span class="op">+=</span> [g[i] <span class="op">+</span> margin <span class="op">&lt;=</span> limit, g[i] <span class="op">-</span> margin <span class="op">&gt;=</span> <span class="dv">0</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> line:</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        change <span class="op">=</span> cp.multiply(a[<span class="dv">0</span>] <span class="op">-</span> np.array([<span class="dv">1</span>, <span class="dv">0</span>]), sigma)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        rows.append(g[<span class="dv">0</span>] <span class="op">+</span> z <span class="op">*</span> cp.norm(change) <span class="op">&lt;=</span> line)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    problem <span class="op">=</span> cp.Problem(cp.Minimize(cost <span class="op">@</span> g), rows)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> problem.solve(solver<span class="op">=</span>cp.CLARABEL), g.value, a.value</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> line <span class="kw">in</span> (<span class="va">None</span>, <span class="dv">200</span>):</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    total, g, a <span class="op">=</span> dispatch(<span class="dv">2</span>, line)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>total<span class="sc">:,.0f}</span><span class="ss">: </span><span class="sc">{</span>g<span class="sc">.</span><span class="bu">round</span>(<span class="dv">1</span>)<span class="sc">}</span><span class="ss"> MW, shares </span><span class="sc">{</span>a<span class="sc">.</span><span class="bu">round</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="ss">, line </span><span class="sc">{</span>line<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> z <span class="kw">in</span> (<span class="dv">0</span>, <span class="fl">6.55</span>):</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>dispatch(z)[<span class="dv">0</span>]<span class="sc">:,.0f}</span><span class="ss"> at z = </span><span class="sc">{</span>z<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>$7,250: [175.  75.] MW, shares [0.25 0.75], line None
+$7,940: [152.  98.] MW, shares [0.36 0.64], line 200
+$6,500 at z = 0
+$inf at z = 6.55</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>No dispatch.</strong> At <span class="math inline">\(z = 6.55\)</span>, the factor for any distribution, the units would have to hold 328 MW. At a load of 250 MW they have 150 MW of upward room. An infinite cost is the value of an infeasible minimization.</p>
+</div>
+<div id="cell-sample" class="cx-py" data-title="A million errors against three rules">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">6</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> rng.normal(<span class="dv">0</span>, sigma, (<span class="dv">1_000_000</span>, <span class="dv">2</span>)).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)       <span class="co"># MW, the pair</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> {<span class="st">"Gaussian, 2.275%"</span>: <span class="dv">2</span>, <span class="st">"Gaussian, 12.5%"</span>: <span class="fl">1.1503</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>         <span class="st">"any distribution, 12.5%"</span>: <span class="dv">7</span><span class="op">**</span><span class="fl">0.5</span>}</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"unit 1 high  unit 2 low  either    cost  rule"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rule, z <span class="kw">in</span> rules.items():</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    total, g, a <span class="op">=</span> dispatch(z)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> g <span class="op">+</span> np.outer(error, a)       <span class="co"># MW, one row for every error</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    high, low <span class="op">=</span> output <span class="op">&gt;</span> limit, output <span class="op">&lt;</span> <span class="dv">0</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    either <span class="op">=</span> (high <span class="op">|</span> low).<span class="bu">any</span>(axis<span class="op">=</span><span class="dv">1</span>).mean()</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>high[:, <span class="dv">0</span>]<span class="sc">.</span>mean()<span class="sc">:11.2%}</span><span class="ss">  </span><span class="sc">{</span>low[:, <span class="dv">1</span>]<span class="sc">.</span>mean()<span class="sc">:10.2%}</span><span class="ss">  </span><span class="sc">{</span>either<span class="sc">:6.2%}</span><span class="ss">"</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f" $</span><span class="sc">{</span>total<span class="sc">:,.0f}</span><span class="ss">  </span><span class="sc">{</span>rule<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>unit 1 high  unit 2 low  either    cost  rule
+      2.27%       2.30%   4.57%  $7,250  Gaussian, 2.275%
+     12.54%      12.52%  25.06%  $6,613  Gaussian, 12.5%
+      0.41%       0.41%   0.82%  $7,734  any distribution, 12.5%</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Reading the rates.</strong> At 2.275% both limits that hold the dispatch back use up their risk, and at least one of them fails in 4.6% of the cases. At 12.5%, safety against every distribution costs about $1,120 more, and Gaussian errors then hardly ever violate a limit.</p>
+</div>
+<p>The next cell leaves the Gaussian world. A fictional region has 4,000 MW of wind and 3,000 MW of solar plants, and the forecast is made one hour ahead: the wind stays as it is, and the sunshine changes as it did at the same hour of the day before. The reserve is sized with the errors from June to December 2024 and tested on those of the same months of 2025. The hourly shapes of the wind and the sunshine are real, from Form EIA-930. In the first months of both years the sunshine record has faulty days, on which it does not change or is zero at noon. The cell therefore starts in June, and it leaves out two such days of 2025.</p>
+<div id="cell-weather" class="cx-py cx-home" data-title="Two standard deviations, three standard deviations and real weather">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> errors(year, faulty<span class="op">=</span>()):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""MW missing against the forecast of one hour before, wind and sun."""</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> load(<span class="ss">f"island_</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    wind, sun <span class="op">=</span> <span class="dv">4000</span> <span class="op">*</span> data[<span class="st">"wind"</span>], <span class="dv">3000</span> <span class="op">*</span> data[<span class="st">"solar"</span>]      <span class="co"># MW</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    sun.reshape(<span class="dv">365</span>, <span class="dv">24</span>)[[<span class="op">*</span><span class="bu">range</span>(<span class="dv">151</span>), <span class="op">*</span>faulty]] <span class="op">=</span> np.nan      <span class="co"># from 1 June</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    ahead <span class="op">=</span> sun[<span class="dv">24</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> sun[<span class="dv">1</span>:<span class="op">-</span><span class="dv">24</span>] <span class="op">-</span> sun[:<span class="op">-</span><span class="dv">25</span>]    <span class="co"># change of the day before</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    missing <span class="op">=</span> np.array([wind[<span class="dv">24</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> wind[<span class="dv">25</span>:], ahead <span class="op">-</span> sun[<span class="dv">25</span>:]])</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> missing[:, <span class="op">~</span>np.isnan(missing[<span class="dv">1</span>])]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># the record of the sun is faulty on 12 September and 13 October 2025</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>known, new <span class="op">=</span> errors(<span class="dv">2024</span>), errors(<span class="dv">2025</span>, faulty<span class="op">=</span>[<span class="dv">254</span>, <span class="dv">285</span>])</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>alone <span class="op">=</span> known.std(axis<span class="op">=</span><span class="dv">1</span>)                          <span class="co"># MW, wind and sun</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>both <span class="op">=</span> known.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>).std()                     <span class="co"># MW, contains correlation</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> both<span class="sc">:.0f}</span><span class="ss"> MW for both, not </span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> alone<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0f}</span><span class="ss">: "</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> alone[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> for the wind and </span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> alone[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss"> for the sun"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>factors <span class="op">=</span> [<span class="fl">1.5</span>, <span class="dv">2</span>, <span class="fl">2.5</span>, <span class="dv">3</span>, <span class="fl">3.5</span>]</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>promised <span class="op">=</span> [norm.sf(z) <span class="op">*</span> new.shape[<span class="dv">1</span>] <span class="cf">for</span> z <span class="kw">in</span> factors]</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>found <span class="op">=</span> [(new.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>) <span class="op">&gt;</span> z <span class="op">*</span> both).<span class="bu">sum</span>() <span class="cf">for</span> z <span class="kw">in</span> factors]</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> z, p, f <span class="kw">in</span> <span class="bu">zip</span>(factors, promised, found):</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss"> hours beyond </span><span class="sc">{</span>z<span class="sc">}</span><span class="ss"> standard deviations, </span><span class="sc">{</span>p<span class="sc">:.0f}</span><span class="ss"> promised"</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>chart([<span class="bu">str</span>(z) <span class="cf">for</span> z <span class="kw">in</span> factors], {<span class="st">"Gaussian promise"</span>: promised,</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Found in 2025"</span>: found}, kind<span class="op">=</span><span class="st">"bar"</span>, ylabel<span class="op">=</span><span class="st">"Hours"</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Reserve in standard deviations"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>397 MW for both, not 548: 203 for the wind and 345 for the sun
+295 hours beyond 1.5 standard deviations, 335 promised
+154 hours beyond 2 standard deviations, 114 promised
+69 hours beyond 2.5 standard deviations, 31 promised
+35 hours beyond 3 standard deviations, 7 promised
+21 hours beyond 3.5 standard deviations, 1 promised</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"bar","x":["1.5","2","2.5","3","3.5"],"series":{"Gaussian promise":[334.904,114.046,31.1291,6.76704,1.16617],"Found in 2025":[295,154,69,35,21]},"xlabel":"Reserve in standard deviations","ylabel":"Hours"}</script>
+</div>
+<div class="cx-say">
+<p><strong>What holds and what fails.</strong> The two needs of 203 and 345 MW shrink to 397 MW together, close to the root of the sum of squares. Uncorrelated errors add in this way under every distribution. The Gaussian factor fails in the tail. There were 154 hours beyond two standard deviations, where 114 were promised, and 35 beyond three, where 7 were promised.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">23.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="2">
+<p>A post in an online forum answers this question: “Two wind farms have independent Gaussian forecast errors with standard deviations of 30 and 40 MW. The reserve must cover the error with a probability of 97.7%, two standard deviations. How much is needed?” The post contains one wrong line.</p>
+<ol type="1">
+<li>Alone, the farms need 60 and 80 MW of reserve.</li>
+<li>Together they therefore need 60 + 80 = 140 MW.</li>
+<li>If only the mean and the variance of the error are known, the factor 2 becomes 6.55.</li>
+<li>If two units share the error in the proportions 0.25 and 0.75, the dispatch costs $7,250 against $6,500 without the error.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 2. The post adds standard deviations, but for independent errors the variances add. The standard deviation of the sum is <span class="math inline">\(\sqrt{30^2 + 40^2} = 50\)</span> MW, and the pair needs 100 MW. The need is a norm of the vector (60, 80), which is why the constraint is a second-order cone constraint. Line 4 uses the correct total: with 140 MW of margin the dispatch would cost $7,850. The check that catches the error: simulate the sum of the two errors and read its 97.7% quantile.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>When a probability is the right description of what is not known</strong></p>
+<ul>
+<li><strong>It needs</strong> a distribution of the error, or its mean and covariance matrix, or independent samples of it.</li>
+<li><strong>It fits</strong> when a limit may fail now and then, and when the error occurs often enough for its distribution to be known.</li>
+<li><strong>It does not fit</strong> when the size of a failure matters more than its frequency (session 20), or when the event is too rare for a defensible probability (session 21).</li>
+<li><strong>It guarantees</strong> each constraint, taken alone, with the probability <span class="math inline">\(1 - \varepsilon\)</span> under the stated distribution. It guarantees neither all constraints together nor a small violation.</li>
+</ul>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Chance constraint with an affine response
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The risk level <span class="math inline">\(\varepsilon\)</span>, as a safety factor <span class="math inline">\(z\)</span>
+</dd>
+<dt>What comes back</dt>
+<dd>
+A dispatch in which every limit keeps a margin of <span class="math inline">\(z\)</span> times the standard deviation of the unit’s share of the error
+</dd>
+<dt>Bound</dt>
+<dd>
+A guarantee on each constraint under the stated distribution: <span class="math inline">\(z = 2\)</span> for a Gaussian error at <span class="math inline">\(\varepsilon = 2.275\%\)</span>, and 6.55 when only the mean and the variance are known
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The standard deviation of a sum is a norm. Independent Gaussian errors with needs of 60 and 80 MW need 100 MW together. The needs add up only if the errors are perfectly correlated.</li>
+<li>A chance constraint on a single linear row with Gaussian coefficients is a second-order cone constraint if <span class="math inline">\(\varepsilon \le \tfrac12\)</span>. If only the mean and the covariance matrix are known, the safety factor is <span class="math inline">\(\sqrt{(1 - \varepsilon)/\varepsilon}\)</span>, and no smaller one is safe.</li>
+<li>Under an affine response every unit takes a fixed share of the total error, and its limits keep a margin proportional to this share. The dispatch chooses the shares together with the schedule.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 24.</strong> The cone constraint appeared because a standard deviation is a norm. Where else in a power system does the square root of a sum of squares appear, and is that constraint convex too?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-three" class="level3 cx-prob" data-kind="hand" data-min="20">
+<h3 class="anchored" data-anchor-id="p-three"><span class="cx-no">Exercise 23.1</span> Three farms, two of them neighbors</h3>
+<p>Three wind farms have Gaussian forecast errors with mean zero and standard deviations of 20, 30 and 60 MW. The risk level is 2.275%.</p>
+<ol type="a">
+<li><p>The errors are independent. Find the reserve for all three, and compare it with the sum of the three needs.</p></li>
+<li><p>Farms 1 and 2 are neighbors, and their errors have a correlation of 0.5. Find the reserve.</p></li>
+<li><p>The errors are independent again. A better forecast can lower one of the three standard deviations by 10 MW. At which farm does this save the most, and how much?</p></li>
+<li><p>Give the saving from a small improvement at farm <span class="math inline">\(j\)</span> as a formula. What does it say about where money for forecasts should be spent?</p></li>
+</ol>
+<div class="cx-check" data-answer="140" data-tol="0.5" data-unit="MW">
+<p>Reserve in part (a)</p>
+</div>
+<div class="cx-check" data-answer="148.3" data-tol="0.3" data-unit="MW">
+<p>Reserve in part (b)</p>
+</div>
+<div class="cx-check" data-answer="16.7" data-tol="0.2" data-unit="MW">
+<p>Saving in part (c)</p>
+</div>
+<div class="cx-hint">
+<p>In part (b) only one pair of errors has a covariance. It enters the variance of the sum twice.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The variances 400, 900 and 3,600 add up to 4,900. The standard deviation is 70 MW, and the reserve is 140 MW. The separate needs of the farms are 40, 60 and 120 MW, which add up to 220.</p></li>
+<li><p>The covariance of farms 1 and 2 is <span class="math inline">\(0.5 \cdot 20 \cdot 30 = 300\)</span> and enters twice. The variance is 5,500, the standard deviation 74.16 MW, and the reserve 148.3 MW.</p></li>
+<li><p>At farm 1 the variance falls from 400 to 100, the sum to 4,600 and the reserve to 135.6 MW, which saves 4.4 MW. At farm 2 the sum falls to 4,400, which saves 7.3 MW, and at farm 3 to 3,800, which saves 16.7 MW.</p></li>
+<li><p>With <span class="math inline">\(\sigma = (\sum_j \sigma_j^2)^{1/2}\)</span> the derivative of <span class="math inline">\(z\sigma\)</span> with respect to <span class="math inline">\(\sigma_j\)</span> is <span class="math inline">\(z \sigma_j / \sigma\)</span>: 0.57, 0.86 and 1.71 MW of reserve per megawatt. The money should go to the farm with the largest error. Alone, each farm would save 2 MW per megawatt.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-line" class="level3 cx-prob" data-kind="formulate" data-min="30">
+<h3 class="anchored" data-anchor-id="p-line"><span class="cx-no">Exercise 23.2</span> A line that everybody uses</h3>
+<p>In a network a share of every injection flows over a line with the limit <span class="math inline">\(\overline f\)</span>. The shares are 0.6 for unit 1, 0.1 for unit 2, 0.5 for farm 1 and 0.25 for farm 2. The farms have the independent Gaussian errors of this session, with standard deviations of 30 and 40 MW. The units share the total error with <span class="math inline">\(\alpha_1 + \alpha_2 = 1\)</span>, and <span class="math inline">\(z = 2\)</span>. At the forecast the flow is <span class="math inline">\(f^0 + 0.6 g_1 + 0.1 g_2\)</span>.</p>
+<ol type="a">
+<li><p>Write the deviation of the flow from this value as <span class="math inline">\(m_1 \delta_1 + m_2 \delta_2\)</span>, with <span class="math inline">\(m_1\)</span> and <span class="math inline">\(m_2\)</span> as functions of <span class="math inline">\(\alpha_1\)</span>.</p></li>
+<li><p>The limit <span class="math inline">\(\overline f\)</span> may be exceeded with a probability of 2.275%. Write this as a second-order cone constraint on <span class="math inline">\(g\)</span> and <span class="math inline">\(\alpha\)</span>. What changes for a flow in the other direction?</p></li>
+<li><p>Which <span class="math inline">\(\alpha_1\)</span> needs the smallest margin on the line, and how large is this margin? How large is it at <span class="math inline">\(\alpha_1 = 0.25\)</span>?</p></li>
+<li><p>Let every farm have its own participation factors, so that unit <span class="math inline">\(i\)</span> changes its output by <span class="math inline">\(\alpha_{i1}\delta_1 + \alpha_{i2}\delta_2\)</span>. Which sums must equal one? Find factors with which the line needs no margin.</p></li>
+</ol>
+<div class="cx-check" data-answer="0.48" data-tol="0.005">
+<p>Share <span class="math inline">\(\alpha_1\)</span> with the smallest margin</p>
+</div>
+<div class="cx-check" data-answer="12" data-tol="0.1" data-unit="MW">
+<p>Smallest margin</p>
+</div>
+<div class="cx-check" data-answer="16.6" data-tol="0.1" data-unit="MW">
+<p>Margin at <span class="math inline">\(\alpha_1 = 0.25\)</span></p>
+</div>
+<div class="cx-hint">
+<p>If farm 1 delivers one megawatt less, the line carries 0.5 MW less from the farm, <span class="math inline">\(0.6\alpha_1\)</span> more from unit 1 and <span class="math inline">\(0.1\alpha_2\)</span> more from unit 2.</p>
+</div>
+<div class="cx-hint">
+<p>For part (c), minimize the square of the norm. It is a quadratic function of <span class="math inline">\(\alpha_1\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The units add <span class="math inline">\(0.6\alpha_1 + 0.1(1 - \alpha_1)\)</span>, that is <span class="math inline">\(0.1 + 0.5\alpha_1\)</span>, for each megawatt of error. So <span class="math inline">\(m_1 = 0.5\alpha_1 - 0.4\)</span> and <span class="math inline">\(m_2 = 0.5\alpha_1 - 0.15\)</span>.</p></li>
+<li><p>By <a href="#thm-gaussian-chance" class="cx-ref">Theorem 23.3</a></p></li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; f^0 + 0.6 g_1 + 0.1 g_2 \\
+&amp; \quad {} + 2\, \lVert (30 m_1,\ 40 m_2) \rVert_2 \ \le\ \overline f
+\end{aligned}
+\]</span></p>
+<p>The norm contains linear functions of <span class="math inline">\(\alpha_1\)</span>, so this has the form of <a href="#def-soc" class="cx-ref">Definition 23.2</a>. In the other direction the margin is subtracted from the flow, and the result has to be at least <span class="math inline">\(-\overline f\)</span>. This is also a second-order cone constraint.</p>
+<ol start="3" type="a">
+<li><p>The square of the norm is <span class="math inline">\(900 m_1^2 + 1{,}600 m_2^2\)</span>. Both <span class="math inline">\(m_1\)</span> and <span class="math inline">\(m_2\)</span> grow by 0.5 for each unit of <span class="math inline">\(\alpha_1\)</span>, so the derivative is <span class="math inline">\(900 m_1 + 1{,}600 m_2\)</span>, which is <span class="math inline">\(1{,}250\alpha_1 - 600\)</span>. It is zero at <span class="math inline">\(\alpha_1 = 0.48\)</span>. There <span class="math inline">\(30 m_1 = -4.8\)</span> and <span class="math inline">\(40 m_2 = 3.6\)</span>, the norm is 6, and the margin is 12 MW. At <span class="math inline">\(\alpha_1 = 0.25\)</span> the two terms are −8.25 and −1, and the margin is 16.6 MW.</p></li>
+<li><p><span class="math inline">\(\alpha_{11} + \alpha_{21} = 1\)</span> and <span class="math inline">\(\alpha_{12} + \alpha_{22} = 1\)</span>: each error has to be balanced on its own. Now <span class="math inline">\(\alpha_{11}\)</span> takes the place of <span class="math inline">\(\alpha_1\)</span> in <span class="math inline">\(m_1\)</span>, and <span class="math inline">\(\alpha_{12}\)</span> does so in <span class="math inline">\(m_2\)</span>. Both vanish for <span class="math inline">\(\alpha_{11} = 0.8\)</span> and <span class="math inline">\(\alpha_{12} = 0.3\)</span>. The line then carries the same flow for every error. Such factors need a separate signal for each farm instead of the total imbalance.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-battery" class="level3 cx-prob" data-kind="error" data-min="15">
+<h3 class="anchored" data-anchor-id="p-battery"><span class="cx-no">Exercise 23.3</span> A battery for four hours</h3>
+<p>A battery is to cover the energy that the two farms of this session fail to deliver during four consecutive hours, with a probability of 97.725%. In every hour the errors are the independent Gaussian errors with standard deviations of 30 and 40 MW. The total errors of any two of the four hours have a correlation of 0.8. A student writes:</p>
+<ol type="1">
+<li>In one hour the standard deviation of the total error is <span class="math inline">\(30 + 40 = 70\)</span> MW.</li>
+<li>Over four hours the standard deviation is <span class="math inline">\(\sqrt{4} \cdot 70 = 140\)</span> MWh.</li>
+<li>The battery needs <span class="math inline">\(2 \cdot 140 = 280\)</span> MWh.</li>
+</ol>
+<ol type="a">
+<li><p>Lines 1 and 2 are both wrong. What do the two mistakes have in common?</p></li>
+<li><p>Find the right size.</p></li>
+<li><p>How often would the student’s battery be too small?</p></li>
+</ol>
+<div class="cx-check" data-answer="368.8" data-tol="1" data-unit="MWh">
+<p>Right size of the battery</p>
+</div>
+<div class="cx-check" data-answer="6.4" data-tol="0.1" data-unit="%">
+<p>Risk of the battery with 280 MWh</p>
+</div>
+<div class="cx-hint">
+<p>Write the variance of a sum of four errors with their covariances. How many ordered pairs of different hours are there?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Both use a rule for sums without asking about the correlation. Line 1 adds standard deviations, which is right for a correlation of 1, and the farms have 0. Line 2 takes the square root of the number of hours, which is right for a correlation of 0, and the hours have 0.8.</p></li>
+<li><p>In one hour the standard deviation is 50 MW. The variance of the sum over four hours contains four variances of <span class="math inline">\(50^2\)</span> and twelve covariances of <span class="math inline">\(0.8 \cdot 50^2\)</span>, because there are 12 ordered pairs of different hours. Together they are <span class="math inline">\(13.6 \cdot 50^2\)</span>. The standard deviation is 184.4 MWh, and the battery needs 368.8 MWh.</p></li>
+<li><p>The 280 MWh are 1.52 standard deviations, and <span class="math inline">\(1 - \Phi(1.52) = 6.4\%\)</span>. This is almost three times the accepted risk. The first mistake makes the battery 1.4 times the right size, the second makes it 0.54 times the right size, and the second one dominates. Errors at different places tend to cancel. Errors that last for hours do not.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-shape" class="level3 cx-prob" data-kind="code" data-min="25">
+<h3 class="anchored" data-anchor-id="p-shape"><span class="cx-no">Exercise 23.4</span> Other shapes with the same variance</h3>
+<p>The total error of the two farms has mean zero and a standard deviation of 50 MW, but its shape is in doubt. The reserve is <span class="math inline">\(R = 50 z\)</span> MW.</p>
+<ol type="a">
+<li><p>Compute the risk <span class="math inline">\(\Pr[\delta &gt; R]\)</span> for <span class="math inline">\(z = 2\)</span> and <span class="math inline">\(z = 3\)</span> if the error has a Gaussian, a Laplace or a Student distribution with three degrees of freedom, each scaled to a standard deviation of 50 MW.</p></li>
+<li><p>Which factor does each of the three need for a risk of 0.135%, the Gaussian risk at <span class="math inline">\(z = 3\)</span>?</p></li>
+<li><p>Write down a distribution with two values and the same mean and standard deviation under which the error exceeds the reserve of 100 MW in more than 19% of the hours. Check it with a million samples.</p></li>
+<li><p>An operator says that two standard deviations are a safe rule and three are safer. Comment in two sentences.</p></li>
+</ol>
+<div class="cx-check" data-answer="2.96" data-tol="0.02" data-unit="%">
+<p>Laplace distribution, risk at <span class="math inline">\(z = 2\)</span></p>
+</div>
+<div class="cx-check" data-answer="0.72" data-tol="0.01" data-unit="%">
+<p>Laplace distribution, risk at <span class="math inline">\(z = 3\)</span></p>
+</div>
+<div class="cx-check" data-answer="5.32" data-tol="0.03">
+<p>Factor of the Student distribution in part (b)</p>
+</div>
+<div class="cx-hint">
+<p>A Laplace distribution with scale <span class="math inline">\(s\)</span> has variance <span class="math inline">\(2s^2\)</span>. A Student distribution with <span class="math inline">\(\nu &gt; 2\)</span> degrees of freedom has variance <span class="math inline">\(\nu / (\nu - 2)\)</span>.</p>
+</div>
+<div class="cx-hint">
+<p>Line 5 of the proof of <a href="#prop-distribution-free" class="cx-ref">Proposition 23.4</a> contains the distribution for part (c).</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm, laplace, t</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>shapes <span class="op">=</span> {<span class="st">"Gaussian"</span>: norm(scale<span class="op">=</span><span class="dv">50</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>          <span class="st">"Laplace"</span>: laplace(scale<span class="op">=</span><span class="dv">50</span> <span class="op">/</span> <span class="dv">2</span><span class="op">**</span><span class="fl">0.5</span>),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>          <span class="st">"Student"</span>: t(<span class="dv">3</span>, scale<span class="op">=</span><span class="dv">50</span> <span class="op">/</span> <span class="dv">3</span><span class="op">**</span><span class="fl">0.5</span>)}</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, shape <span class="kw">in</span> shapes.items():</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(name, shape.std(), shape.sf([<span class="dv">100</span>, <span class="dv">150</span>]),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>          shape.isf(norm.sf(<span class="dv">3</span>)) <span class="op">/</span> <span class="dv">50</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> <span class="dv">101</span>                                    <span class="co"># MW, a little above the reserve</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="dv">50</span><span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (<span class="dv">50</span><span class="op">**</span><span class="dv">2</span> <span class="op">+</span> u<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>error <span class="op">=</span> np.where(rng.random(<span class="dv">1_000_000</span>) <span class="op">&lt;</span> p, u, <span class="op">-</span><span class="dv">50</span><span class="op">**</span><span class="dv">2</span> <span class="op">/</span> u)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(error.mean(), error.std(), (error <span class="op">&gt;</span> <span class="dv">100</span>).mean())</span></code></pre></div>
+<ol type="a">
+<li><p>At <span class="math inline">\(z = 2\)</span> the risks are 2.28%, 2.96% and 2.03%. At <span class="math inline">\(z = 3\)</span> they are 0.135%, 0.72% and 0.69%.</p></li>
+<li><p>The factors are 3, 4.18 and 5.32. The bound for every distribution would be 27.2.</p></li>
+<li><p>With <span class="math inline">\(u = 101\)</span> MW the error is 101 MW in 19.7% of the hours and −24.8 MW in the others. The mean is 0, the standard deviation 50 MW, and the reserve of 100 MW is too small in 19.7% of the hours.</p></li>
+<li><p>For the three common shapes, two standard deviations mean a risk between 2% and 3%, so the rule is robust among them. The risk at three standard deviations depends on the shape by a factor of five, and nobody should promise 0.135% without having looked at the tail.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-symmetric" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-symmetric"><span class="cx-no">Exercise 23.5</span> Symmetric errors need a smaller factor</h3>
+<p>The vector <span class="math inline">\(\tilde a\)</span> has mean <span class="math inline">\(\bar a\)</span> and covariance matrix <span class="math inline">\(\Sigma\)</span>. Its distribution is symmetric around the mean: <span class="math inline">\(\tilde a - \bar a\)</span> and <span class="math inline">\(\bar a - \tilde a\)</span> have the same distribution. Nothing else is known.</p>
+<ol type="a">
+<li>Let <span class="math inline">\(0 &lt; \varepsilon \le \tfrac12\)</span>. Show that the row <span class="math inline">\(\tilde a^\top x \le b\)</span> holds with a probability of at least <span class="math inline">\(1 - \varepsilon\)</span> if</li>
+</ol>
+<p><span class="math display">\[
+\bar a^\top x + \frac{1}{\sqrt{2\varepsilon}}\ \lVert \Sigma^{1/2} x \rVert_2 \ \le\ b
+\]</span></p>
+<ol start="2" type="a">
+<li><p>Show for a single random variable and <span class="math inline">\(\varepsilon &lt; \tfrac12\)</span> that no smaller factor is safe.</p></li>
+<li><p>What happens at <span class="math inline">\(\varepsilon = \tfrac12\)</span>?</p></li>
+<li><p>Compare the reserves of the pair at <span class="math inline">\(\varepsilon = 2.275\%\)</span> for a Gaussian, a symmetric and an arbitrary distribution. Is the new factor always below the one of <a href="#prop-distribution-free" class="cx-ref">Proposition 23.4</a>?</p></li>
+</ol>
+<div class="cx-check" data-answer="234.4" data-tol="0.3" data-unit="MW">
+<p>Reserve for symmetric errors</p>
+</div>
+<div class="cx-hint">
+<p>The two events <span class="math inline">\(X - \mu &gt; t\)</span> and <span class="math inline">\(X - \mu &lt; -t\)</span> are mutually exclusive for <span class="math inline">\(t \ge 0\)</span>. What does symmetry say about their probabilities?</p>
+</div>
+<div class="cx-hint">
+<p>For part (b), try a distribution with the three values <span class="math inline">\(-u\)</span>, 0 and <span class="math inline">\(u\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Let <span class="math inline">\(X = \tilde a^\top x\)</span> have the mean <span class="math inline">\(\mu\)</span> and the standard deviation <span class="math inline">\(\sigma\)</span>. If <span class="math inline">\(\sigma = 0\)</span>, the row is certain. Otherwise let <span class="math inline">\(t = b - \mu \ge \sigma / \sqrt{2\varepsilon} &gt; 0\)</span>. The distribution of <span class="math inline">\(X - \mu = (\tilde a - \bar a)^\top x\)</span> is symmetric around zero, which gives the first line. The second is Markov’s inequality for <span class="math inline">\((X - \mu)^2\)</span>, that is, Chebyshev’s inequality:</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\Pr[X - \mu &gt; t] &amp;= \tfrac12 \Pr\big[\, \lvert X - \mu \rvert &gt; t \,\big] \\
+&amp;\le \frac{\sigma^2}{2t^2} \ \le\ \varepsilon
+\end{aligned}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>Let the reserve be <span class="math inline">\(t\)</span> with <span class="math inline">\(0 \le t &lt; \sigma / \sqrt{2\varepsilon}\)</span>. Because <span class="math inline">\(\varepsilon &lt; \tfrac12\)</span>, the right side is above <span class="math inline">\(\sigma\)</span>, and there is a <span class="math inline">\(u\)</span> with <span class="math inline">\(u &gt; t\)</span> and <span class="math inline">\(\sigma \le u &lt; \sigma / \sqrt{2\varepsilon}\)</span>. Let <span class="math inline">\(X - \mu\)</span> be <span class="math inline">\(u\)</span> and <span class="math inline">\(-u\)</span> with the probability <span class="math inline">\(\sigma^2/(2u^2)\)</span> each, and 0 otherwise. These two probabilities add up to <span class="math inline">\(\sigma^2/u^2 \le 1\)</span>, the distribution is symmetric, and its variance is <span class="math inline">\(\sigma^2\)</span>. The row fails with the probability <span class="math inline">\(\sigma^2/(2u^2) &gt; \varepsilon\)</span>.</p></li>
+<li><p>The factor in (a) is 1, and it is not needed. A symmetric random variable lies above its mean with a probability of at most <span class="math inline">\(\tfrac12\)</span>, so the factor 0 is safe.</p></li>
+<li><p>The reserves are 100, 234.4 and 327.7 MW. The new factor is smaller for every <span class="math inline">\(\varepsilon &lt; \tfrac12\)</span>, because <span class="math inline">\(1/(2\varepsilon) &lt; (1 - \varepsilon)/\varepsilon\)</span> is the same as <span class="math inline">\(\varepsilon &lt; \tfrac12\)</span>. For small <span class="math inline">\(\varepsilon\)</span> the ratio of the two tends to <span class="math inline">\(1/\sqrt 2\)</span>: symmetry saves at most 30%. The step to the Gaussian factor needs knowledge of the tail.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>What happens in the hours in which the reserve is too small?</dt>
+<dd>
+<p>The constraint does not say. Another service has to act, or load is shed. For the pair of farms these hours need 118.7 MW on average, 18.7 more than the reserve. A limit on the conditional value-at-risk (session 20) counts this amount as well. It is stricter than the chance constraint, and it stays convex for every distribution. For Gaussian errors it has the same form, with the factor 2.37 in place of 2.</p>
+</dd>
+<dt>Can I promise all limits together?</dt>
+<dd>
+<p>Yes. In the example all limits depend on one number, the total error. If it is large, the upper limit of unit 1 fails first, and if it is very negative, the lower limit of unit 2. Give each side half of the risk: the factor rises from 2 to 2.28 and the cost from $7,250 to $7,458 an hour.</p>
+</dd>
+<dt>Is a linear response the best reaction?</dt>
+<dd>
+<p>No.&nbsp;A free reaction (session 22) would keep unit 1 at 200 MW and let unit 2 follow until its output reaches zero. The hour would cost about $6,625 on average instead of $7,250. The linear rule is used because the program stays convex with a few more variables, and because the units can follow it without solving anything.</p>
+</dd>
+<dt>Why not choose a very small risk level?</dt>
+<dd>
+<p>Because the promise then rests on the part of the distribution that is known least. With real weather the Gaussian model promised 7 hours beyond three standard deviations, and there were 35. To estimate a risk of 2.275% with a standard error of a tenth of its value takes about 4,300 independent errors, and a risk of 0.1% takes about 100,000 (<a href="17-sampling.html#prop-rare-event" class="cx-ref">Proposition 17.4</a>).</p>
+</dd>
+<dt>When does the method fail?</dt>
+<dd>
+<p>It fails when the shape or the correlations are wrong: the factor 2 no longer means 2.275%, and strongly correlated farms need up to 140 MW. It also fails when the row is not linear in the random variables, as with the product of two of them. And for a joint constraint or a risk level above one half, the problem need not be convex.</p>
+</dd>
+<dt>Which of the four descriptions should I use: a tail mean, a set, a set with recourse, or a probability?</dt>
+<dd>
+Ask first what a failure means. If it must not happen for the cases on a list, take a set, and let the later decisions react if they can. If it may happen now and then and its frequency can be estimated, take a chance constraint. If its size matters, put a price on the tail.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>D. Bienstock, M. Chertkov and S. Harnett, <a href="https://doi.org/10.1137/130910312">“Chance-constrained optimal power flow: Risk-aware network control under uncertainty,”</a> <em>SIAM Review</em>, vol.&nbsp;56, no. 3, pp.&nbsp;461–495, 2014. The dispatch of this session for a whole network. In the preprint, Section 1.6 introduces the affine response, Section 2.2 gives the conic program, and Section 3.7 tests the result with errors that are not Gaussian. Preprint: <a href="https://arxiv.org/abs/1209.5779">arXiv:1209.5779</a>, 2012.</li>
+<li>G. C. Calafiore and L. El Ghaoui, <a href="https://doi.org/10.1007/s10957-006-9084-x">“On distributionally robust chance-constrained linear programs,”</a> <em>Journal of Optimization Theory and Applications</em>, vol.&nbsp;130, no. 1, pp.&nbsp;1–22, 2006. Theorem 2.1 covers the Gaussian case among all radial distributions (Section 2.1), and Theorem 3.1 gives the distribution-free factor. Lemma 3.1 gives the factor for symmetric distributions, the subject of <a href="#p-symmetric" class="cx-ref">Exercise 23.5</a>.</li>
+<li>M. C. Campi and S. Garatti, <a href="https://doi.org/10.1137/07069821X">“The exact feasibility of randomized solutions of uncertain convex programs,”</a> <em>SIAM Journal on Optimization</em>, vol.&nbsp;19, no. 3, pp.&nbsp;1211–1230, 2008. Theorem 2.4 is the bound of the scenario approach, with its assumptions and a table of sample sizes.</li>
+<li>A. Charnes and W. W. Cooper, <a href="https://doi.org/10.1287/mnsc.6.1.73">“Chance-constrained programming,”</a> <em>Management Science</em>, vol.&nbsp;6, no. 1, pp.&nbsp;73–79, 1959. The authors plan over time under uncertainty and look for decision rules of a prescribed form. The affine response is such a rule.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/23.md"><pre tabindex="0">You are my study partner for session 23 of a university course on energy systems optimization: "Reserve needs do not add up".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="22-adaptive-robust.html"><span>Session 22</span><b>The worst case moves when you build</b></a><a class="nx" href="24-conic-relaxation.html"><span>Session 24</span><b>A relaxation that returns the exact answer</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2023">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/23-chance-constraints.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

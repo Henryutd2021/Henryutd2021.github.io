@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A storage model has no rule against charging and discharging in the same hour. Will an optimal solution ever do both?">
+
+<title>Tight formulations · Session 9 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Tight formulations · Session 9">
+<meta property="og:description" content="A storage model has no rule against charging and discharging in the same hour. Will an optimal solution ever do both?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/09-tight-formulations.html">
+<meta name="twitter:title" content="Tight formulations · Session 9">
+<meta name="twitter:description" content="A storage model has no rule against charging and discharging in the same hour. Will an optimal solution ever do both?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/09-tight-formulations.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The same integers, a different model</h1>
+<p class="subtitle lead">Session 9 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 9 of Large-Scale Optimization for Energy Systems: A storage model has no rule against charging and discharging in the same hour. Will an optimal solution ever do both?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/09-tight-formulations.html#learningresource", "name": "The same integers, a different model", "description": "A storage model has no rule against charging and discharging in the same hour. Will an optimal solution ever do both?", "learningResourceType": "Clinic", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["McCormick envelope", "big-M", "complementarity", "convex hull", "LP relaxation"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/09-tight-formulations.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-09" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 9</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>5</dd></div><div><dt>Module</dt><dd>Integers</dd></div><div><dt>Format</dt><dd>Clinic</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/09.py" download="large-scale-optimization-09.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Linearize the product of a binary and a bounded continuous variable exactly, and relax a bilinear term with McCormick inequalities.</li><li>Formulate a complementarity condition with big-M and state the bounds it needs.</li><li>Compare two formulations by their LP relaxations and identify the convex hull in a small case.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../m04-storage-multienergy.html">Storage and coupled carriers: modeling power, hydrogen and heat together</a>, 40 minutes</li></ul><p class="kw"><b>Key terms</b> McCormick envelope, big‑M, complementarity, convex hull, LP relaxation</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:15"><a href="#store"><b>The store</b><span>15 min</span></a></li><li style="--m:17"><a href="#tight"><b>Tight models</b><span>17 min</span></a></li><li style="--m:10"><a href="#products"><b>Products</b><span>10 min</span></a></li><li class="work" style="--m:16"><a href="#clinic"><b>Clinic</b><span>16 min</span></a></li><li class="work" style="--m:6"><a href="#code"><b>In code</b><span>6 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 33 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">9.1</span> Charging and discharging at once</h2>
+<div id="v-both" class="cx-vote" data-answer="B">
+<p>A store loses 10% of the energy when it charges and another 10% when it discharges. It trades at the hourly price. Its model limits the power and the stored energy, and nothing in it forbids charging and discharging in the same hour. Will an optimal schedule ever do both?</p>
+<ol type="1">
+<li>No.&nbsp;Doing both wastes energy.</li>
+<li>Yes, in hours with a negative price.</li>
+<li>Yes, in the hours with the highest prices.</li>
+<li>Yes, in any hour, because the model allows it.</li>
+</ol>
+<div class="cx-argue">
+<p>Take a schedule that does both in some hour. Lower both powers a little, so that the energy in the store at the end of the hour stays the same. What happens to the profit?</p>
+</div>
+<div class="cx-answer">
+<p>Yes, in hours with a negative price. Suppose the store does both. If it takes 1 kWh less from the grid and returns 0.81 kWh less, the stored energy stays the same and 0.19 kWh is no longer lost. At a positive price this saves money, so no optimal schedule does both. At a negative price the store is paid for what it takes, and every kilowatt-hour that it destroys makes room for another one. The first answer assumes that energy always has a positive value.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Negative prices.</strong> They are not rare. In the area of the California ISO, 8.8% of the day-ahead intervals of 2024 had a negative price, up from 2.6% in 2023 (<a href="https://www.caiso.com/documents/2024-annual-report-on-market-issues-and-performance-aug-07-2025.pdf">annual report of the market monitor</a>, page 134).</p>
+</div>
+</section>
+<section id="store" class="level2 cx-seg" data-min="15" data-short="The store">
+<h2 class="anchored" data-anchor-id="store"><span class="cx-no">9.2</span> A rule that the relaxation ignores</h2>
+<div class="cx-board">
+<p>A store charges with <span class="math inline">\(P^{\mathrm{ch}}_t\)</span> and discharges with <span class="math inline">\(P^{\mathrm{dis}}_t\)</span>, at most 1 MW each, with an efficiency of <span class="math inline">\(\eta = 0.9\)</span> each way. <span class="math inline">\(E_t\)</span> is the stored energy at the end of hour <span class="math inline">\(t = 1, \dots, T\)</span>, in MWh. For given prices <span class="math inline">\(\lambda_t\)</span> the store solves</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\ \,&amp; \sum_t \lambda_t \big( P^{\mathrm{dis}}_t - P^{\mathrm{ch}}_t \big) \\
+\text{s.t.}\ \,&amp; E_t = E_{t-1} + \eta P^{\mathrm{ch}}_t - P^{\mathrm{dis}}_t / \eta \\
+&amp; 0 \le E_t \le \overline E, \quad E_T = E_0 \\
+&amp; 0 \le P^{\mathrm{ch}}_t \le 1 \\
+&amp; 0 \le P^{\mathrm{dis}}_t \le 1
+\end{aligned}
+\tag{9.1}\label{eq-store}
+\]</span></p>
+<p>The missing rule, <span class="math inline">\(P^{\mathrm{ch}}_t P^{\mathrm{dis}}_t = 0\)</span>, is not linear.</p>
+</div>
+<section id="prop-store-exact" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-store-exact"><span class="cx-no">Proposition 9.1</span> When a store needs no rule</h3>
+<p>Let <span class="math inline">\(0 &lt; \eta &lt; 1\)</span>. Every optimal schedule of <span class="math inline">\(\eqref{eq-store}\)</span> satisfies <span class="math inline">\(P^{\mathrm{ch}}_t P^{\mathrm{dis}}_t = 0\)</span> in every hour <span class="math inline">\(t\)</span> with <span class="math inline">\(\lambda_t &gt; 0\)</span>.</p>
+</section>
+<section id="proof-of-proposition-9.1" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-9.1">Proof of <a href="#prop-store-exact" class="cx-ref">Proposition 9.1</a></h3>
+<p>Suppose that a schedule has <span class="math inline">\(P^{\mathrm{ch}}_t &gt; 0\)</span> and <span class="math inline">\(P^{\mathrm{dis}}_t &gt; 0\)</span> in an hour with <span class="math inline">\(\lambda_t &gt; 0\)</span>.</p>
+<ol type="1">
+<li>Lower <span class="math inline">\(P^{\mathrm{ch}}_t\)</span> by <span class="math inline">\(\varepsilon\)</span> and <span class="math inline">\(P^{\mathrm{dis}}_t\)</span> by <span class="math inline">\(\eta^2 \varepsilon\)</span> <span class="cx-why">For a small <span class="math inline">\(\varepsilon &gt; 0\)</span> both stay positive and within their limits.</span></li>
+<li>The stored energy does not change in any hour <span class="cx-why">The store receives <span class="math inline">\(\eta \varepsilon\)</span> less and gives up <span class="math inline">\(\eta^2 \varepsilon / \eta = \eta \varepsilon\)</span> less.</span></li>
+<li>The profit rises by <span class="math inline">\(\lambda_t (1 - \eta^2)\, \varepsilon &gt; 0\)</span> <span class="cx-why">The store buys <span class="math inline">\(\varepsilon\)</span> less and sells only <span class="math inline">\(\eta^2 \varepsilon\)</span> less. So the schedule was not optimal.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Zero and below.</strong> At <span class="math inline">\(\lambda_t &lt; 0\)</span> the same step in the other direction raises the profit until a power limit stops it. At a price of exactly zero the step does not change the profit, so schedules that do both and schedules that do not can be equally good.</p>
+</div>
+<section id="def-complementarity-big-m" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-complementarity-big-m"><span class="cx-no">Definition 9.2</span> Complementarity with a binary and big-M</h3>
+<p>Two quantities satisfy the <strong>complementarity condition</strong> <span class="math inline">\(0 \le a \perp b \ge 0\)</span> if neither is negative and at least one of them is zero. With a binary variable <span class="math inline">\(z\)</span> and constants <span class="math inline">\(M_a\)</span> and <span class="math inline">\(M_b\)</span> this becomes linear:</p>
+<p><span class="math display">\[
+\begin{aligned}
+0 \le a &amp;\le M_a z \\
+0 \le b &amp;\le M_b (1 - z)
+\end{aligned}
+\tag{9.2}\label{eq-bigm}
+\]</span></p>
+<p><span class="math inline">\(M_a\)</span> is <strong>valid</strong> if <span class="math inline">\(a \le M_a\)</span> in every solution that the model must keep, and <span class="math inline">\(M_b\)</span> likewise for <span class="math inline">\(b\)</span>. The <strong>big-M</strong> form exists only if both quantities have finite upper bounds.</p>
+</section>
+<section id="safe" class="level3 cx-discuss" data-clock="1 alone, 1 in pairs">
+<h3 class="anchored" data-anchor-id="safe">Is a constant of 10 a safe choice?</h3>
+<p>The store has a power of 1 MW. A colleague writes <span class="math inline">\(M = 10\)</span> in both limits, so that nothing can go wrong. Which schedules does the model lose? What does a solver see before it has fixed the binary?</p>
+</section>
+<section id="ex-hour" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-hour"><span class="cx-no">Example 9.1</span> One hour at a price of −20 $/MWh</h3>
+<p>The store must end the hour as full as it began, so <span class="math inline">\(0.9\,P^{\mathrm{ch}} = P^{\mathrm{dis}} / 0.9\)</span> and <span class="math inline">\(P^{\mathrm{dis}} = 0.81\,P^{\mathrm{ch}}\)</span>.</p>
+<ol type="1">
+<li><strong>No rule.</strong> The best schedule has <span class="math inline">\(P^{\mathrm{ch}} = 1\)</span> and <span class="math inline">\(P^{\mathrm{dis}} = 0.81\)</span> MW. The store is paid for the 0.19 MWh that it destroys: <span class="math inline">\(20 \cdot 0.19 = 3.80\)</span> dollars.</li>
+<li><strong>The rule.</strong> Add <span class="math inline">\(P^{\mathrm{ch}} \le Mz\)</span> and <span class="math inline">\(P^{\mathrm{dis}} \le M(1 - z)\)</span> with a binary <span class="math inline">\(z\)</span>. For every <span class="math inline">\(M \ge 1\)</span> the model loses only the schedules that do both at once. In this hour one power is then zero, so by the balance the other is zero too, and the store earns $0.</li>
+<li><strong>Relaxation, <span class="math inline">\(M = 10\)</span>.</strong> A solver starts with <span class="math inline">\(0 \le z \le 1\)</span>. The two limits then say only <span class="math inline">\(P^{\mathrm{ch}} + P^{\mathrm{dis}} \le 10\)</span>, and the store never wants more than 1.81 MW in total. The relaxation still earns $3.80.</li>
+<li><strong>Relaxation, <span class="math inline">\(M = 1\)</span>.</strong> Now <span class="math inline">\(P^{\mathrm{ch}} + P^{\mathrm{dis}} \le 1\)</span>, and with the balance <span class="math inline">\(1.81\,P^{\mathrm{ch}} \le 1\)</span>. The best point has <span class="math inline">\(P^{\mathrm{ch}} = 0.55\)</span> MW with <span class="math inline">\(z = 0.55\)</span>, and it earns $2.10.</li>
+</ol>
+</section>
+</section>
+<section id="tight" class="level2 cx-seg" data-min="17" data-short="Tight models">
+<h2 class="anchored" data-anchor-id="tight"><span class="cx-no">9.3</span> What makes a model tight</h2>
+<section id="def-formulation" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-formulation"><span class="cx-no">Definition 9.3</span> Formulation, LP relaxation and convex hull</h3>
+<p>Let <span class="math inline">\(S\)</span> be a nonempty, bounded set of points <span class="math inline">\(q = (u, x)\)</span> with binary <span class="math inline">\(u\)</span>: the solutions that a model must describe.</p>
+<ol type="a">
+<li><p>A <strong>formulation</strong> of <span class="math inline">\(S\)</span> is a bounded polyhedron <span class="math inline">\(Q\)</span> with <span class="math inline">\(0 \le u \le 1\)</span> whose points with binary <span class="math inline">\(u\)</span> are exactly the points of <span class="math inline">\(S\)</span>. Its <strong>LP relaxation</strong> optimizes over all of <span class="math inline">\(Q\)</span>, including fractional <span class="math inline">\(u\)</span>.</p></li>
+<li><p>The <strong>convex hull</strong> <span class="math inline">\(\operatorname{conv}(S)\)</span> is the set of all convex combinations of points of <span class="math inline">\(S\)</span>, that is, of their weighted averages.</p></li>
+<li><p><span class="math inline">\(Q_1\)</span> is <strong>tighter</strong> than <span class="math inline">\(Q_2\)</span> if <span class="math inline">\(Q_1 \subseteq Q_2\)</span> and the two differ. <span class="math inline">\(Q\)</span> is <strong>ideal</strong> if <span class="math inline">\(Q = \operatorname{conv}(S)\)</span>.</p></li>
+</ol>
+</section>
+<section id="prop-compare-formulations" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-compare-formulations"><span class="cx-no">Proposition 9.4</span> Comparing two formulations</h3>
+<p>Let <span class="math inline">\(Q_1\)</span> and <span class="math inline">\(Q_2\)</span> be formulations of <span class="math inline">\(S\)</span>. For a linear cost <span class="math inline">\(c\)</span> let <span class="math inline">\(v_1(c)\)</span>, <span class="math inline">\(v_2(c)\)</span> and <span class="math inline">\(v_S(c)\)</span> be its minima over <span class="math inline">\(Q_1\)</span>, <span class="math inline">\(Q_2\)</span> and <span class="math inline">\(S\)</span>.</p>
+<ol type="a">
+<li><p>If <span class="math inline">\(Q_1 \subseteq Q_2\)</span>, then <span class="math inline">\(v_2(c) \le v_1(c) \le v_S(c)\)</span> for every <span class="math inline">\(c\)</span>.</p></li>
+<li><p>If <span class="math inline">\(Q_1 \not\subseteq Q_2\)</span>, then <span class="math inline">\(v_1(c) &lt; v_2(c)\)</span> for at least one <span class="math inline">\(c\)</span>.</p></li>
+<li><p><span class="math inline">\(\operatorname{conv}(S)\)</span> is a formulation of <span class="math inline">\(S\)</span>. It is contained in every other formulation, and the minimum over it is <span class="math inline">\(v_S(c)\)</span> for every <span class="math inline">\(c\)</span>.</p></li>
+</ol>
+<p>For a maximum the inequalities are reversed, and a relaxation gives an upper bound.</p>
+</section>
+<section id="proof-of-proposition-9.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-9.4">Proof of <a href="#prop-compare-formulations" class="cx-ref">Proposition 9.4</a></h3>
+<p>All sets are bounded and closed, so the minima exist.</p>
+<ol type="1">
+<li><span class="math inline">\(S \subseteq Q_1 \subseteq Q_2\)</span> gives <span class="math inline">\(v_2(c) \le v_1(c) \le v_S(c)\)</span> <span class="cx-why">The minimum over a larger set cannot be larger. This is (a).</span></li>
+<li>If <span class="math inline">\(\hat q \in Q_1\)</span> is not in <span class="math inline">\(Q_2\)</span>, then <span class="math inline">\(a^\top \hat q &lt; \beta\)</span> for one of the inequalities <span class="math inline">\(a^\top q \ge \beta\)</span> that describe <span class="math inline">\(Q_2\)</span> <span class="cx-why">A polyhedron is described by finitely many linear inequalities, and <span class="math inline">\(\hat q\)</span> violates at least one.</span></li>
+<li>With the cost <span class="math inline">\(c = a\)</span>, <span class="math inline">\(v_1(a) \le a^\top \hat q &lt; \beta \le v_2(a)\)</span> <span class="cx-why">The point <span class="math inline">\(\hat q\)</span> belongs to <span class="math inline">\(Q_1\)</span>, and every point of <span class="math inline">\(Q_2\)</span> costs at least <span class="math inline">\(\beta\)</span>. This is (b).</span></li>
+<li><span class="math inline">\(\operatorname{conv}(S) \subseteq Q\)</span> for every formulation <span class="math inline">\(Q\)</span>, and its points with binary <span class="math inline">\(u\)</span> are those of <span class="math inline">\(S\)</span> <span class="cx-why"><span class="math inline">\(Q\)</span> is convex and contains <span class="math inline">\(S\)</span>, so it contains all averages. A point with binary <span class="math inline">\(u\)</span> in <span class="math inline">\(Q\)</span> belongs to <span class="math inline">\(S\)</span>. As the hull of finitely many polytopes, one for each value of <span class="math inline">\(u\)</span>, <span class="math inline">\(\operatorname{conv}(S)\)</span> is a polyhedron.</span></li>
+<li>The minimum over <span class="math inline">\(\operatorname{conv}(S)\)</span> is <span class="math inline">\(v_S(c)\)</span> <span class="cx-why">The cost of an average is the average of the costs, so no average is cheaper than the cheapest point of <span class="math inline">\(S\)</span>. This is (c).</span></li>
+</ol>
+</section>
+<section id="der-unit" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-unit">The convex hull of one unit</h3>
+<ol type="1">
+<li><span class="math inline">\(S = \{(0, 0)\} \cup \{(1, P) : 40 \le P \le 100\}\)</span> <span class="cx-why">A unit with commitment <span class="math inline">\(u\)</span> and output <span class="math inline">\(P\)</span>, in MW, is off or runs between 40 and 100 MW.</span></li>
+<li><span class="math inline">\(Q = \{(u, P) : 40u \le P \le 100u,\ 0 \le u \le 1\}\)</span> is a formulation of <span class="math inline">\(S\)</span> <span class="cx-why"><span class="math inline">\(u = 0\)</span> leaves only <span class="math inline">\(P = 0\)</span>, and <span class="math inline">\(u = 1\)</span> leaves <span class="math inline">\(40 \le P \le 100\)</span>.</span></li>
+<li>For <span class="math inline">\(0 &lt; u &lt; 1\)</span>: <span class="math inline">\((u, P) = (1 - u)\,(0, 0) + u\,(1, P/u)\)</span> <span class="cx-why">Split the point by its binary into a part that is off and a part that is on. Their weights are <span class="math inline">\(1 - u\)</span> and <span class="math inline">\(u\)</span>.</span></li>
+<li><span class="math inline">\(40 \le P/u \le 100\)</span>, so both parts belong to <span class="math inline">\(S\)</span> <span class="cx-why">Divide the two constraints of <span class="math inline">\(Q\)</span> by <span class="math inline">\(u\)</span>.</span></li>
+<li><span class="math inline">\(Q = \operatorname{conv}(S)\)</span>: the formulation is ideal <span class="cx-why">By line 4 every point of <span class="math inline">\(Q\)</span> is an average of points of <span class="math inline">\(S\)</span>. The other inclusion holds for every formulation.</span></li>
+<li>With <span class="math inline">\(P \le 100\)</span> and <span class="math inline">\(P \le Mu\)</span> for some <span class="math inline">\(M &gt; 100\)</span> the solutions are the same, but the hull is lost <span class="cx-why">The point <span class="math inline">\(u = 100/M\)</span>, <span class="math inline">\(P = 100\)</span> is feasible. Its second part is a unit that delivers <span class="math inline">\(M\)</span> megawatts.</span></li>
+</ol>
+</section>
+<section id="two-points" class="level3 cx-discuss" data-clock="1 alone, 1 in pairs">
+<h3 class="anchored" data-anchor-id="two-points">Split two points of the unit</h3>
+<p>Split <span class="math inline">\((u, P) = (0.6,\ 30\ \text{MW})\)</span> and <span class="math inline">\((0.5,\ 100\ \text{MW})\)</span> by the binary. Which of the two is an average of solutions? Which value of <span class="math inline">\(M\)</span> lets the other one through?</p>
+</section>
+<figure class="cx-fig figure" id="fig-hulls">
+<div class="cx-panels">
+<svg viewbox="0 0 320 300" style="width:100%" role="img" aria-label="Plane of charging and discharging. The solutions of the rule are the two axes from 0 to 1 megawatt. The relaxation with M = 10 is the whole square, with M = 1 the triangle between the axes. On the line of equal energy the best points earn 3.80 dollars, 2.10 dollars and 0 dollars.">
+<rect class="bg" x="52" y="16" width="250" height="240"></rect>
+<path class="fl cx faint" d="M52 256H252V56H52Z"></path><path class="fl cx" d="M52 256H252L52 56Z"></path>
+<path class="ln soft thin dash" d="M52 256L302 53.5"></path>
+<path class="ln ink thick" d="M52 56V256H252"></path>
+<circle class="dt cx" cx="252" cy="94" r="6"></circle><circle class="dt cx" cx="162.5" cy="166.5" r="6"></circle><circle class="dt ink" cx="52" cy="256" r="6"></circle>
+<g class="ink"><text class="tx" x="244" y="74" text-anchor="end">M = 10</text><text class="tx" x="66" y="118">M = 1</text>
+<text class="tx" x="262" y="106">$3.80</text><text class="tx" x="172" y="184">$2.10</text><text class="tx" x="66" y="248">$0</text>
+<text class="tx" x="52" y="11">Discharging, MW</text><text class="tx" x="302" y="11" text-anchor="end">Store</text><text class="tx" x="302" y="295" text-anchor="end">Charging, MW</text></g>
+<g class="soft"><text class="tx" x="44" y="261" text-anchor="end">0</text><text class="tx" x="44" y="161" text-anchor="end">0.5</text><text class="tx" x="44" y="61" text-anchor="end">1</text>
+<text class="tx" x="52" y="274" text-anchor="middle">0</text><text class="tx" x="152" y="274" text-anchor="middle">0.5</text><text class="tx" x="252" y="274" text-anchor="middle">1</text></g>
+</svg>
+<svg viewbox="320 0 320 300" style="width:100%" role="img" aria-label="Plane of commitment u and output. The solutions are the point 0, 0 and the segment from 40 to 100 megawatts at u = 1. The relaxation with M = 100 is the triangle between them. With M = 200 it reaches farther left. A point of the triangle splits into off and a unit at 50 megawatts. A point outside splits into off and a unit at 200 megawatts.">
+<rect class="bg" x="372" y="16" width="250" height="240"></rect>
+<path class="fl cx faint" d="M372 256L482 56H592V176Z"></path><path class="fl cx" d="M372 256L592 56V176Z"></path>
+<path class="ln warn dash" d="M372 256L504 16"></path><path class="ln soft dash" d="M372 256L592 156"></path>
+<path class="ln ink thick" d="M592 56V176"></path>
+<circle class="dt ink" cx="372" cy="256" r="6"></circle><circle class="dt cx" cx="482" cy="56" r="6"></circle><circle class="dt cx" cx="504" cy="196" r="6"></circle><circle class="dt ink" cx="592" cy="156" r="6"></circle>
+<g class="ink"><text class="tx" x="512" y="34">to 200 MW</text><text class="tx" x="502" y="82">M = 200</text><text class="tx" x="527" y="142">M = 100</text>
+<text class="tx" x="414" y="253">off</text><text class="tx" x="600" y="120">on</text><text class="tx" x="372" y="11">Output, MW</text><text class="tx" x="622" y="11" text-anchor="end">Unit</text><text class="tx" x="622" y="295" text-anchor="end">Commitment u</text></g>
+<g class="soft"><text class="tx" x="364" y="261" text-anchor="end">0</text><text class="tx" x="364" y="161" text-anchor="end">50</text><text class="tx" x="364" y="61" text-anchor="end">100</text>
+<text class="tx" x="372" y="274" text-anchor="middle">0</text><text class="tx" x="482" y="274" text-anchor="middle">0.5</text><text class="tx" x="592" y="274" text-anchor="middle">1</text></g>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 9.1</b> Thick lines and the dot at zero: the solutions that a model must keep. Stronger tint: their convex hull. Weaker tint: what a larger M adds. For the store the three dots are the best points on the line of equal energy. For the unit the dashed lines lead from a fractional point to the part that is on: at 50 MW it is a solution, at 200 MW it is not.</figcaption>
+</figure>
+<section id="ex-split" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-split"><span class="cx-no">Example 9.2</span> The split applied to the store</h3>
+<p>Take the limits <span class="math inline">\(P^{\mathrm{ch}} \le z\)</span> and <span class="math inline">\(P^{\mathrm{dis}} \le 1 - z\)</span>, that is, <span class="math inline">\(M = 1\)</span>.</p>
+<ol type="1">
+<li><strong>Split.</strong> A fractional point is the average of <span class="math inline">\((P^{\mathrm{ch}}/z,\ 0)\)</span> with weight <span class="math inline">\(z\)</span> and <span class="math inline">\((0,\ P^{\mathrm{dis}}/(1 - z))\)</span> with weight <span class="math inline">\(1 - z\)</span>.</li>
+<li><strong>Check.</strong> Both parts obey the rule and stay within 1 MW, so the two limits are ideal, and no other formulation of the rule gives a better bound.</li>
+<li><strong>The rest.</strong> The best point of the relaxation splits into charging at 1 MW, with weight 0.55, and discharging at 1 MW. In neither part does the store end the hour as full as it began. The $2.10 that remains comes from the balance.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Ideal parts, loose whole.</strong> Each block of constraints may be ideal on its own. Together the blocks describe the intersection of the hulls, which can be larger than the hull of the common solutions. That is why solvers still branch, and why session 10 adds cuts.</p>
+</div>
+</section>
+<section id="products" class="level2 cx-seg" data-min="10" data-short="Products">
+<h2 class="anchored" data-anchor-id="products"><span class="cx-no">9.4</span> Products of two variables</h2>
+<section id="def-mccormick" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-mccormick"><span class="cx-no">Definition 9.5</span> McCormick inequalities</h3>
+<p>Let <span class="math inline">\(x^L \le x \le x^U\)</span> and <span class="math inline">\(y^L \le y \le y^U\)</span> with finite bounds. The <strong>McCormick inequalities</strong> for the product <span class="math inline">\(w = xy\)</span> are</p>
+<p><span class="math display">\[
+\begin{aligned}
+w &amp;\ge x^L y + y^L x - x^L y^L \\
+w &amp;\ge x^U y + y^U x - x^U y^U \\
+w &amp;\le x^U y + y^L x - x^U y^L \\
+w &amp;\le x^L y + y^U x - x^L y^U
+\end{aligned}
+\tag{9.3}\label{eq-mccormick}
+\]</span></p>
+<p>They are a relaxation: every product satisfies them, and other values of <span class="math inline">\(w\)</span> may satisfy them too.</p>
+</section>
+<section id="der-mccormick" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-mccormick">Products of distances</h3>
+<ol type="1">
+<li><span class="math inline">\((x - x^L)(y - y^L) \ge 0\)</span> <span class="cx-why">Both factors are distances to a lower bound, so neither is negative.</span></li>
+<li><span class="math inline">\(xy \ge x^L y + y^L x - x^L y^L\)</span> <span class="cx-why">Multiply out. With <span class="math inline">\(w\)</span> in place of <span class="math inline">\(xy\)</span> this is linear, and it is the first inequality.</span></li>
+<li><span class="math inline">\((x^U - x)(y^U - y)\)</span>, <span class="math inline">\((x^U - x)(y - y^L)\)</span> and <span class="math inline">\((x - x^L)(y^U - y)\)</span> give the other three <span class="cx-why">They are products of two distances as well.</span></li>
+<li>If one variable is at a bound, the inequalities leave only <span class="math inline">\(w = xy\)</span> <span class="cx-why">At <span class="math inline">\(x = x^L\)</span> the first says <span class="math inline">\(w \ge x^L y\)</span> and the fourth <span class="math inline">\(w \le x^L y\)</span>. The other three bounds work the same way.</span></li>
+</ol>
+</section>
+<section id="ex-box" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-box"><span class="cx-no">Example 9.3</span> The middle of a box</h3>
+<p>Let <span class="math inline">\(0 \le x \le 2\)</span> and <span class="math inline">\(0 \le y \le 3\)</span>, and consider <span class="math inline">\(x = 1\)</span>, <span class="math inline">\(y = 1.5\)</span>.</p>
+<ol type="1">
+<li><strong>Below.</strong> The first two inequalities give <span class="math inline">\(w \ge 0\)</span> and <span class="math inline">\(w \ge 3 + 3 - 6 = 0\)</span>.</li>
+<li><strong>Above.</strong> The other two give <span class="math inline">\(w \le 3\)</span> and <span class="math inline">\(w \le 3\)</span>. The relaxation allows every <span class="math inline">\(w\)</span> from 0 to 3, and the product is 1.5.</li>
+<li><strong>Cut the range at <span class="math inline">\(x = 1\)</span>.</strong> In both halves <span class="math inline">\(x\)</span> is now at a bound, so only <span class="math inline">\(w = 1.5\)</span> is left. A solver for nonconvex problems branches on continuous variables in this way.</li>
+</ol>
+</section>
+<section id="prop-binary-product" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-binary-product"><span class="cx-no">Proposition 9.6</span> Exact linearization of a binary times a bounded continuous variable</h3>
+<p>Let <span class="math inline">\(0 \le P \le \overline P\)</span> with a finite <span class="math inline">\(\overline P\)</span>. For binary <span class="math inline">\(u\)</span> the equation <span class="math inline">\(w = uP\)</span> holds exactly when</p>
+<p><span class="math display">\[
+\begin{aligned}
+0 \le w &amp;\le \overline P u \\
+P - \overline P (1 - u) \le w &amp;\le P
+\end{aligned}
+\tag{9.4}\label{eq-product}
+\]</span></p>
+<p>With <span class="math inline">\(0 \le u \le 1\)</span> these inequalities describe the convex hull of the points <span class="math inline">\((u, P, uP)\)</span> with binary <span class="math inline">\(u\)</span>.</p>
+</section>
+<section id="proof-of-proposition-9.6" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-9.6">Proof of <a href="#prop-binary-product" class="cx-ref">Proposition 9.6</a></h3>
+<ol type="1">
+<li><span class="math inline">\(\eqref{eq-product}\)</span> is <span class="math inline">\(\eqref{eq-mccormick}\)</span> for <span class="math inline">\(u \in [0, 1]\)</span> and <span class="math inline">\(P \in [0, \overline P]\)</span> <span class="cx-why">Substitute the four bounds <span class="math inline">\(0\)</span>, <span class="math inline">\(1\)</span>, <span class="math inline">\(0\)</span> and <span class="math inline">\(\overline P\)</span>.</span></li>
+<li>For binary <span class="math inline">\(u\)</span> only <span class="math inline">\(w = uP\)</span> is left <span class="cx-why">A binary variable is always at one of its bounds.</span></li>
+<li>For <span class="math inline">\(0 &lt; u &lt; 1\)</span>, <span class="math inline">\((u, P, w)\)</span> is the average of <span class="math inline">\((1, \tfrac{w}{u}, \tfrac{w}{u})\)</span> and <span class="math inline">\((0, \tfrac{P - w}{1 - u}, 0)\)</span> with weights <span class="math inline">\(u\)</span> and <span class="math inline">\(1 - u\)</span> <span class="cx-why">Split by the binary. In both parts the third entry is the product of the first two.</span></li>
+<li>Both outputs lie between <span class="math inline">\(0\)</span> and <span class="math inline">\(\overline P\)</span> <span class="cx-why"><span class="math inline">\(0 \le w \le \overline P u\)</span>, and <span class="math inline">\(0 \le P - w \le \overline P(1 - u)\)</span>. So both parts are solutions, and the inequalities describe the hull.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Bounds do the work.</strong> Without finite bounds there are no McCormick inequalities. With them, the interval for <span class="math inline">\(w\)</span> in the middle of the box has the width <span class="math inline">\(\tfrac12 (x^U - x^L)(y^U - y^L)\)</span>. Tight bounds are to a product what a small <span class="math inline">\(M\)</span> is to a binary.</p>
+</div>
+</section>
+<section id="clinic" class="level2 cx-seg" data-min="16" data-kind="work" data-short="Clinic">
+<h2 class="anchored" data-anchor-id="clinic"><span class="cx-no">9.5</span> The clinic</h2>
+<div class="cx-board">
+<p><strong>Five tests, in this order</strong></p>
+<ol type="1">
+<li>Solve the relaxation. Which binaries are fractional, and how far is its value from that of the best plan you know?</li>
+<li>Find the constraint that lets the fraction through, or the <span class="math inline">\(w\)</span> that is not the product of its factors.</li>
+<li>Compute the smallest valid <span class="math inline">\(M\)</span>, or the tightest bounds, from the data.</li>
+<li>Check that no solution is lost. The best known plan must still be feasible.</li>
+<li>Solve the relaxation again. If a binary is still fractional, split the point. The constraint that one of its parts violates is the next one to look at.</li>
+</ol>
+</div>
+<section id="rounds" class="level3 cx-discuss" data-clock="9 in groups, 6 present">
+<h3 class="anchored" data-anchor-id="rounds">Diagnose, repair, report</h3>
+<p>Work in groups of three or four, one patient for each group. Find the defect with the five tests and repair the model. Then present in two minutes: the symptom, the constraint that causes it, the repair, and the value of the relaxation before and after.</p>
+</section>
+<p>If you read alone, take the patients in order. Write down the repair before you try it in the lab below.</p>
+<section id="p-site" class="level3 cx-prob" data-kind="formulate" data-min="8">
+<h3 class="anchored" data-anchor-id="p-site"><span class="cx-no">Exercise 9.1</span> Patient A: a site that buys and sells at once</h3>
+<p>A site has a load of 4 MW, solar panels that can produce up to 6 MW this hour, and a grid connection of 10 MW. It buys at $30/MWh and sells at $50/MWh. Its linear program reports an income of $260 for the hour. The owner added a binary <span class="math inline">\(z\)</span> with <span class="math inline">\(P^{\mathrm{buy}} \le 10z\)</span> and <span class="math inline">\(P^{\mathrm{sell}} \le 10(1 - z)\)</span>, and the relaxation still reports $180.</p>
+<div class="cx-check" data-answer="4" data-tol="0.05" data-unit="MW">
+<p>Smallest valid <span class="math inline">\(M\)</span> for buying</p>
+</div>
+<div class="cx-check" data-answer="2" data-tol="0.05" data-unit="MW">
+<p>Smallest valid <span class="math inline">\(M\)</span> for selling</p>
+</div>
+<div class="cx-check" data-answer="100" data-tol="0.5" data-unit="$">
+<p>Relaxation after the repair</p>
+</div>
+<div class="cx-hint">
+<p>How much can the site sell in an hour in which it buys nothing?</p>
+</div>
+<div class="cx-sol">
+<p><strong>Symptom.</strong> A megawatt-hour bought at $30 and sold at $50 earns $20 without any sun. The first model repeats this until the connection is full: it buys 8 MW and sells 10, which gives <span class="math inline">\(500 - 240 = 260\)</span> dollars. <strong>Cause.</strong> With <span class="math inline">\(M = 10\)</span> on both sides the relaxation takes <span class="math inline">\(z = 0.4\)</span>, buys 4 MW and sells 6: <span class="math inline">\(300 - 120 = 180\)</span> dollars. <strong>Repair.</strong> While it sells nothing, the site buys at most its load, 4 MW. While it buys nothing, it sells at most its surplus, <span class="math inline">\(6 - 4 = 2\)</span> MW. With <span class="math inline">\(P^{\mathrm{buy}} \le 4z\)</span> and <span class="math inline">\(P^{\mathrm{sell}} \le 2(1 - z)\)</span> the relaxation gives $100, the income of the best plan: sell the surplus and buy nothing. These limits already contain the balance, so both parts of any fractional point are solutions, and the formulation is ideal.</p>
+</div>
+</section>
+<section id="p-unit" class="level3 cx-prob" data-kind="error" data-min="8">
+<h3 class="anchored" data-anchor-id="p-unit"><span class="cx-no">Exercise 9.2</span> Patient B: a unit that is 7% on</h3>
+<p>A unit costs $1,000 for the hour if it is on, plus $20/MWh. It runs between 40 and 100 MW. The load is 70 MW. What the unit does not deliver is bought at $50/MWh, and nothing can be sold. The model contains <span class="math inline">\(P \le 100\)</span> and links output and commitment by <span class="math inline">\(40u \le P \le 1{,}000u\)</span>, “to be on the safe side”. The relaxation reports <span class="math inline">\(u = 0.07\)</span> and $1,470. The best known plan costs $2,400.</p>
+<div class="cx-check" data-answer="2100" data-tol="5" data-unit="$">
+<p>Relaxation with <span class="math inline">\(M = 100\)</span></p>
+</div>
+<div class="cx-check" data-answer="70" data-tol="0.5" data-unit="MW">
+<p>Smallest valid <span class="math inline">\(M\)</span></p>
+</div>
+<div class="cx-check" data-answer="2700" data-tol="5" data-unit="$">
+<p>Cost that the model reports with <span class="math inline">\(M = 60\)</span></p>
+</div>
+<div class="cx-hint">
+<p>The rating of the unit is one bound on its output. Which other number in the text limits it?</p>
+</div>
+<div class="cx-sol">
+<p><strong>Symptom.</strong> The model pays 7% of the fixed cost for a unit that serves the whole load: <span class="math inline">\(70 + 20 \cdot 70 = 1{,}470\)</span> dollars. <strong>Cause.</strong> <span class="math inline">\(P \le 1{,}000u\)</span> allows 70 MW at <span class="math inline">\(u = 0.07\)</span>. <strong>Repair.</strong> The rating gives <span class="math inline">\(M = 100\)</span>, <span class="math inline">\(u = 0.7\)</span> and $2,100. The data give a smaller constant: nothing can be sold, so the output never exceeds the load of 70 MW. With <span class="math inline">\(M = 70\)</span> the relaxation has <span class="math inline">\(u = 1\)</span> and costs $2,400. A plan with this cost is known, so it is optimal. <strong>Too small.</strong> With <span class="math inline">\(M = 60\)</span> the model reports $2,700 as its optimum: 60 MW from the unit and 10 MW bought. The status says optimal. Only the comparison with a known plan shows that a solution was lost.</p>
+</div>
+</section>
+<section id="p-revenue" class="level3 cx-prob" data-kind="formulate" data-min="8">
+<h3 class="anchored" data-anchor-id="p-revenue"><span class="cx-no">Exercise 9.3</span> Patient C: a revenue that is twice the true value</h3>
+<p>A producer chooses an output <span class="math inline">\(x\)</span> between 0 and 2, in units of 100 MW. The price falls with the output, <span class="math inline">\(y = 3 - 1.5x\)</span>, in units of $10/MWh. The revenue <span class="math inline">\(w = xy\)</span> is then in thousands of dollars an hour. The model replaces this product with the McCormick inequalities for <span class="math inline">\(0 \le x \le 2\)</span> and <span class="math inline">\(0 \le y \le 3\)</span>, and the relaxation reports <span class="math inline">\(x = 1\)</span>, <span class="math inline">\(y = 1.5\)</span> and <span class="math inline">\(w = 3\)</span>.</p>
+<div class="cx-check" data-answer="1.5" data-tol="0.01">
+<p>Actual revenue at <span class="math inline">\(x = 1\)</span></p>
+</div>
+<div class="cx-check" data-answer="1.5" data-tol="0.01">
+<p>Largest <span class="math inline">\(w\)</span> in the relaxation for <span class="math inline">\(0 \le x \le 1\)</span></p>
+</div>
+<div class="cx-check" data-answer="1.5" data-tol="0.01">
+<p>Largest <span class="math inline">\(w\)</span> in the relaxation for <span class="math inline">\(1 \le x \le 2\)</span></p>
+</div>
+<div class="cx-hint">
+<p>Each half of the range has its own bounds on the price. Compute them from the relation between price and output.</p>
+</div>
+<div class="cx-sol">
+<p><strong>Symptom.</strong> <span class="math inline">\(w = 3\)</span>, but <span class="math inline">\(xy = 1.5\)</span>. <strong>Cause.</strong> Both variables are in the middle of their ranges, where the four inequalities leave the widest interval. <strong>Repair.</strong> Cut the range at the point that the relaxation chose. For <span class="math inline">\(0 \le x \le 1\)</span> the price lies between 1.5 and 3, and the third inequality reads <span class="math inline">\(w \le y + 1.5x - 1.5 = 1.5\)</span>. For <span class="math inline">\(1 \le x \le 2\)</span> the price lies between 0 and 1.5, and the fourth reads <span class="math inline">\(w \le y + 1.5x - 1.5 = 1.5\)</span>. So no output earns more than $1,500 an hour, and 100 MW at $15/MWh earns exactly that. A binary variable that chooses the half puts both cases into one model.</p>
+</div>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-09-tight-formulations" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-relaxations"><b class="cx-no">Lab 9</b> Four relaxations and their solutions</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Model</th><th scope="col">Bounds</th><th scope="col">Relaxation</th><th scope="col">Best plan</th></tr></thead>
+<tbody>
+<tr><td>Store at −20 $/MWh, profit</td><td>M = 10 MW</td><td>$3.80</td><td>$0</td></tr>
+<tr><td>Store at −20 $/MWh, profit</td><td>M = 1 MW</td><td>$2.10</td><td>$0</td></tr>
+<tr><td>Site, income</td><td>M = 10 and 10 MW</td><td>$180</td><td>$100</td></tr>
+<tr><td>Site, income</td><td>M = 4 and 2 MW</td><td>$100</td><td>$100</td></tr>
+<tr><td>Unit, cost</td><td>M = 1,000 MW</td><td>$1,470</td><td>$2,400</td></tr>
+<tr><td>Unit, cost</td><td>M = 70 MW</td><td>$2,400</td><td>$2,400</td></tr>
+<tr><td>Product, revenue</td><td>0 to 200 MW</td><td>$3,000</td><td>$1,500</td></tr>
+<tr><td>Product, revenue</td><td>0 to 100 and 100 to 200 MW</td><td>$1,500</td><td>$1,500</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can change every bound, see the relaxation shrink around the solutions and watch what a fractional point splits into.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Debrief.</strong> Patients A and B have one defect in common: a constant that nobody computed. Patient C has no binary, and there the range of <span class="math inline">\(x\)</span> plays the role of <span class="math inline">\(M\)</span>. Every repair used a number from the data, and none needed another solver.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="6" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">9.6</span> A day with negative prices</h2>
+<div id="cell-hour" class="cx-py" data-title="One hour, four models">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> store(price, M<span class="op">=</span><span class="va">None</span>, whole<span class="op">=</span><span class="va">False</span>, fee<span class="op">=</span><span class="fl">0.0</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Best schedule of a store of 1 MW and 2 MWh, empty at both ends."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    price, T <span class="op">=</span> np.asarray(price, <span class="bu">float</span>), <span class="bu">len</span>(price)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    I, none <span class="op">=</span> np.eye(T), np.zeros((T, T))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    energy <span class="op">=</span> np.hstack([<span class="fl">0.9</span> <span class="op">*</span> np.tri(T), <span class="op">-</span>np.tri(T) <span class="op">/</span> <span class="fl">0.9</span>, none])   <span class="co"># MWh</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    A, b <span class="op">=</span> [<span class="op">-</span>energy, energy], [np.full(T, <span class="op">-</span><span class="dv">2</span>), np.zeros(T)]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> M <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:               <span class="co"># charge &lt;= M z, discharge &lt;= M (1 - z)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        A <span class="op">+=</span> [np.hstack([<span class="op">-</span>I, none, M <span class="op">*</span> I]), np.hstack([none, <span class="op">-</span>I, <span class="op">-</span>M <span class="op">*</span> I])]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        b <span class="op">+=</span> [np.zeros(T), np.full(T, <span class="op">-</span>M)]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp(np.r_[price <span class="op">+</span> fee, fee <span class="op">-</span> price, np.zeros(T)],</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>           np.vstack(A), np.hstack(b), ub<span class="op">=</span><span class="dv">1</span>, equal<span class="op">=</span>[<span class="dv">2</span> <span class="op">*</span> T <span class="op">-</span> <span class="dv">1</span>],</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>           integer<span class="op">=</span><span class="bu">range</span>(<span class="dv">2</span> <span class="op">*</span> T, <span class="dv">3</span> <span class="op">*</span> T) <span class="cf">if</span> whole <span class="cf">else</span> <span class="va">None</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.x[:T], s.x[T:<span class="dv">2</span> <span class="op">*</span> T]    <span class="co"># charge, discharge</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, M, whole <span class="kw">in</span> ((<span class="st">"no rule"</span>, <span class="va">None</span>, <span class="va">False</span>),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                       (<span class="st">"relaxed, M = 10"</span>, <span class="dv">10</span>, <span class="va">False</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>                       (<span class="st">"relaxed, M = 1"</span>, <span class="dv">1</span>, <span class="va">False</span>),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>                       (<span class="st">"integer, M = 1"</span>, <span class="dv">1</span>, <span class="va">True</span>)):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    (charge,), (discharge,) <span class="op">=</span> store([<span class="op">-</span><span class="dv">20</span>], M, whole)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="dv">20</span> <span class="op">*</span> (charge <span class="op">-</span> discharge)<span class="sc">:.2f}</span><span class="ss"> $  </span><span class="sc">{</span>name<span class="sc">:15}</span><span class="ss">"</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>charge<span class="sc">:.2f}</span><span class="ss"> MW in, </span><span class="sc">{</span>discharge<span class="sc">:.2f}</span><span class="ss"> MW out"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>3.80 $  no rule         1.00 MW in, 0.81 MW out
+3.80 $  relaxed, M = 10 1.00 MW in, 0.81 MW out
+2.10 $  relaxed, M = 1  0.55 MW in, 0.45 MW out
+0.00 $  integer, M = 1  0.00 MW in, 0.00 MW out</code></pre>
+</div>
+<div id="cell-day" class="cx-py" data-title="Twenty-four hours, eight of them with a negative price">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>day <span class="op">=</span> np.array([<span class="dv">24</span>, <span class="dv">22</span>, <span class="dv">21</span>, <span class="dv">20</span>, <span class="dv">23</span>, <span class="dv">27</span>, <span class="dv">32</span>, <span class="dv">25</span>, <span class="dv">8</span>, <span class="op">-</span><span class="dv">4</span>, <span class="op">-</span><span class="dv">12</span>, <span class="op">-</span><span class="dv">19</span>, <span class="op">-</span><span class="dv">24</span>, <span class="op">-</span><span class="dv">26</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                <span class="op">-</span><span class="dv">21</span>, <span class="op">-</span><span class="dv">15</span>, <span class="op">-</span><span class="dv">6</span>, <span class="dv">14</span>, <span class="dv">38</span>, <span class="dv">55</span>, <span class="dv">48</span>, <span class="dv">39</span>, <span class="dv">31</span>, <span class="dv">28</span>])    <span class="co"># $/MWh</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"  profit  both at once"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, options <span class="kw">in</span> ((<span class="st">"no rule"</span>, {}), (<span class="st">"relaxed, M = 10"</span>, {<span class="st">"M"</span>: <span class="dv">10</span>}),</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>                      (<span class="st">"relaxed, M = 1"</span>, {<span class="st">"M"</span>: <span class="dv">1</span>}),</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>                      (<span class="st">"integer, M = 10"</span>, {<span class="st">"M"</span>: <span class="dv">10</span>, <span class="st">"whole"</span>: <span class="va">True</span>}),</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                      (<span class="st">"integer, M = 1"</span>, {<span class="st">"M"</span>: <span class="dv">1</span>, <span class="st">"whole"</span>: <span class="va">True</span>}),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>                      (<span class="st">"fee of 1 $/MWh"</span>, {<span class="st">"fee"</span>: <span class="dv">1</span>}),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>                      (<span class="st">"fee of 3 $/MWh"</span>, {<span class="st">"fee"</span>: <span class="dv">3</span>})):</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    charge, discharge <span class="op">=</span> store(day, <span class="op">**</span>options)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    both <span class="op">=</span> np.<span class="bu">sum</span>((charge <span class="op">&gt;</span> <span class="fl">1e-6</span>) <span class="op">&amp;</span> (discharge <span class="op">&gt;</span> <span class="fl">1e-6</span>))</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>day <span class="op">@</span> (discharge <span class="op">-</span> charge)<span class="sc">:6.2f}</span><span class="ss"> $  </span><span class="sc">{</span>both<span class="sc">}</span><span class="ss"> hours  </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>  profit  both at once
+169.55 $  6 hours  no rule
+169.55 $  6 hours  relaxed, M = 10
+163.40 $  6 hours  relaxed, M = 1
+155.81 $  0 hours  integer, M = 10
+155.81 $  0 hours  integer, M = 1
+166.98 $  4 hours  fee of 1 $/MWh
+153.99 $  0 hours  fee of 3 $/MWh</code></pre>
+</div>
+<div class="cx-say trap">
+<p><strong>A fee is not the rule.</strong> Doing both gains <span class="math inline">\(0.19\,|\lambda|\)</span> and pays the fee on 1.81 MWh, so on this day a fee above $2.73 is certain to prevent it. The fee also changes other hours: with a fee of $3 the store earns $153.99 in the market, but the best schedule earns $155.81.</p>
+</div>
+<div id="cell-m" class="cx-py cx-home" data-title="What a larger or smaller M does to the bound">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> profit(M, whole):</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    charge, discharge <span class="op">=</span> store(day, M, whole)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> day <span class="op">@</span> (discharge <span class="op">-</span> charge)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>sizes <span class="op">=</span> np.arange(<span class="dv">5</span>, <span class="dv">26</span>) <span class="op">/</span> <span class="dv">10</span>                                 <span class="co"># MW</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>relaxed <span class="op">=</span> [profit(M, <span class="va">False</span>) <span class="cf">for</span> M <span class="kw">in</span> sizes]</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>integer <span class="op">=</span> [profit(M, <span class="va">True</span>) <span class="cf">for</span> M <span class="kw">in</span> sizes]</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> (<span class="dv">3</span>, <span class="dv">5</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"M = </span><span class="sc">{</span>sizes[i]<span class="sc">:.1f}</span><span class="ss"> MW: relaxed </span><span class="sc">{</span>relaxed[i]<span class="sc">:.2f}</span><span class="ss"> $,"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"integer </span><span class="sc">{</span>integer[i]<span class="sc">:.2f}</span><span class="ss"> $"</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>chart(sizes, {<span class="st">"Relaxation"</span>: relaxed, <span class="st">"Integer optimum"</span>: integer},</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"M, MW"</span>, ylabel<span class="op">=</span><span class="st">"Profit of the day, $"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      marks<span class="op">=</span>[(<span class="dv">1</span>, integer[<span class="dv">5</span>], <span class="st">"power limit"</span>)])</span></code></pre></div>
+<pre class="cx-out"><code>M = 0.8 MW: relaxed 154.55 $, integer 149.46 $
+M = 1.0 MW: relaxed 163.40 $, integer 155.81 $
+M = 2.5 MW: relaxed 169.55 $, integer 155.81 $</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0.5,0.6,0.7,0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.4,2.5],"series":{"Relaxation":[136.195,143.151,149.011,154.553,159.876,163.4,164.208,165.016,165.825,166.633,167.441,168.249,168.903,169.491,169.55,169.55,169.55,169.55,169.55,169.55,169.55],"Integer optimum":[134.603,140.466,145.14,149.459,153.533,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807,155.807]},"xlabel":"M, MW","ylabel":"Profit of the day, $","marks":[[1,155.807,"power limit"]]}</script>
+</div>
+<div class="cx-say">
+<p><strong>Read the chart from the right.</strong> Down to 1.81 MW a smaller <span class="math inline">\(M\)</span> changes nothing. From there down to 1 MW it tightens the bound. Below 1 MW both curves fall: the model no longer describes the store, and its optimum is too low.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">9.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="3">
+<p>An energy trader asks a consultant: “A store of 1 MW with an efficiency of 90% each way faces a price of −20 $/MWh for one hour and must end as full as it began. Write a model in which it cannot charge and discharge at once.” The consultant’s memo contains one wrong line.</p>
+<ol type="1">
+<li>Without a rule the linear program charges 1 MW and discharges 0.81 MW in the same hour. It is paid <span class="math inline">\(20 \cdot 0.19 = 3.80\)</span> dollars for destroying energy.</li>
+<li>A binary <span class="math inline">\(z\)</span> with <span class="math inline">\(P^{\mathrm{ch}} \le Mz\)</span> and <span class="math inline">\(P^{\mathrm{dis}} \le M(1 - z)\)</span> forbids this. The integer optimum is 0.</li>
+<li>Every <span class="math inline">\(M\)</span> that is large enough keeps all schedules, so all these values give the same model, and <span class="math inline">\(M = 10\)</span> is a safe choice.</li>
+<li>With <span class="math inline">\(M = 1\)</span>, the power limit, the relaxation gives $2.10 at <span class="math inline">\(z = 0.55\)</span>.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. All these models have the same integer solutions, but the solver works with the relaxation, and there <span class="math inline">\(M\)</span> matters: with <span class="math inline">\(M = 10\)</span> it still reports $3.80, as if the binary were not there. The smallest value that is valid in every hour is the power limit. The check that catches the error is to solve the relaxation for both values of <span class="math inline">\(M\)</span>.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Reformulation
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The same set of integer solutions, written with a different <span class="math inline">\(M\)</span>
+</dd>
+<dt>What comes back</dt>
+<dd>
+A different LP relaxation: $3.80 with <span class="math inline">\(M = 10\)</span> and $2.10 with <span class="math inline">\(M = 1\)</span>, against an integer optimum of $0
+</dd>
+<dt>Bound</dt>
+<dd>
+The value of the relaxation. The tighter formulation gives a bound that is at least as good at every node of the search tree.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>Two models with the same integer solutions can have different LP relaxations. The one whose relaxation lies inside the other gives a bound that is at least as good for every cost, and the convex hull gives the best bound.</li>
+<li>To test a formulation, split a fractional point by its binary. If both parts are always solutions, the formulation is ideal.</li>
+<li>The smallest valid <span class="math inline">\(M\)</span> comes from the data. A larger one weakens the bound, and a smaller one removes solutions without warning.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 10.</strong> A tight model can need a very large number of constraints. If most of them will never bind, which ones must be in the model at the start?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-heat" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-heat"><span class="cx-no">Exercise 9.4</span> Bounds for a flow times a temperature</h3>
+<p>The heat that a pipe delivers is <span class="math inline">\(w = xy\)</span>, the product of a flow <span class="math inline">\(1 \le x \le 3\)</span> and a temperature drop <span class="math inline">\(0 \le y \le 4\)</span>, both in scaled units.</p>
+<ol type="a">
+<li><p>Which values of <span class="math inline">\(w\)</span> do the McCormick inequalities allow at <span class="math inline">\(x = 2\)</span>, <span class="math inline">\(y = 1\)</span>, and what is the product?</p></li>
+<li><p>At which point of the box is the interval for <span class="math inline">\(w\)</span> widest, and how wide is it?</p></li>
+<li><p>The range of the flow is halved to <span class="math inline">\(1.5 \le x \le 2.5\)</span>. What happens to the two intervals?</p></li>
+</ol>
+<div class="cx-check" data-answer="1" data-tol="0.01">
+<p>Smallest <span class="math inline">\(w\)</span> in part (a)</p>
+</div>
+<div class="cx-check" data-answer="3" data-tol="0.01">
+<p>Largest <span class="math inline">\(w\)</span> in part (a)</p>
+</div>
+<div class="cx-check" data-answer="4" data-tol="0.01">
+<p>Widest interval in part (b)</p>
+</div>
+<div class="cx-hint">
+<p>The width is the smaller of the two upper bounds minus the larger of the two lower bounds. Write each of the four differences as a product of a range and a distance.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Below: <span class="math inline">\(1 \cdot 1 + 0 \cdot 2 - 0 = 1\)</span> and <span class="math inline">\(3 \cdot 1 + 4 \cdot 2 - 12 = -1\)</span>. Above: <span class="math inline">\(3 \cdot 1 + 0 \cdot 2 - 0 = 3\)</span> and <span class="math inline">\(1 \cdot 1 + 4 \cdot 2 - 4 = 5\)</span>. So <span class="math inline">\(1 \le w \le 3\)</span>, and the product is 2.</p></li>
+<li><p>The first upper bound minus the first lower bound is <span class="math inline">\((x^U - x^L)(y - y^L) = 2y\)</span>, and the first upper bound minus the second lower bound is <span class="math inline">\((y^U - y^L)(x^U - x) = 4(3 - x)\)</span>. The second upper bound gives <span class="math inline">\(4(x - 1)\)</span> and <span class="math inline">\(2(4 - y)\)</span>. The width is the smallest of the four. It is largest in the middle, at <span class="math inline">\((2, 2)\)</span>, where all four are 4.</p></li>
+<li><p>At <span class="math inline">\((2, 1)\)</span> the bounds become <span class="math inline">\(1.5 \le w \le 2.5\)</span>, and the widest interval, at <span class="math inline">\((2, 2)\)</span>, falls from 4 to 2. Halving one range halves the width in the middle.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-three" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-three"><span class="cx-no">Exercise 9.5</span> Three expressions in a maximization</h3>
+<p>Each expression below appears with a positive weight in an objective that is maximized. Replace it by a variable <span class="math inline">\(w\)</span> and linear constraints with as few binary variables as possible.</p>
+<ol type="a">
+<li><p>The earnings <span class="math inline">\(uP\)</span> of a unit with binary <span class="math inline">\(u\)</span> and <span class="math inline">\(0 \le P \le 80\)</span> MW.</p></li>
+<li><p>The delivery <span class="math inline">\(\min(a, b)\)</span>, the smaller of the available wind power <span class="math inline">\(a\)</span> and the free line capacity <span class="math inline">\(b\)</span>.</p></li>
+<li><p>The size <span class="math inline">\(|f|\)</span> of a line flow with <span class="math inline">\(-60 \le f \le 100\)</span> MW. Then find the largest <span class="math inline">\(w\)</span> that your relaxation allows at <span class="math inline">\(f = 0\)</span>.</p></li>
+</ol>
+<div class="cx-check" data-answer="75" data-tol="0.1" data-unit="MW">
+<p>Largest <span class="math inline">\(w\)</span> at <span class="math inline">\(f = 0\)</span> in part (c)</p>
+</div>
+<div class="cx-hint">
+<p>A maximization pushes <span class="math inline">\(w\)</span> up. Which of the constraints must then hold it down, and which ones may be left out?</p>
+</div>
+<div class="cx-hint">
+<p>For (c) write <span class="math inline">\(f = f^+ - f^-\)</span> and <span class="math inline">\(w = f^+ + f^-\)</span>. What does the relaxation do with the two parts if nothing forbids both?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(w \le 80u\)</span> and <span class="math inline">\(w \le P\)</span>. The objective pushes <span class="math inline">\(w\)</span> up, so the two lower bounds of <a href="#prop-binary-product" class="cx-ref">Proposition 9.6</a> hold at an optimum without being written.</p></li>
+<li><p><span class="math inline">\(w \le a\)</span> and <span class="math inline">\(w \le b\)</span>, without a binary: at an optimum <span class="math inline">\(w\)</span> equals the smaller one.</p></li>
+<li><p>Here <span class="math inline">\(w\)</span> must be kept from growing beyond <span class="math inline">\(|f|\)</span>, and without a rule both parts grow together, as in the store. With <span class="math inline">\(f = f^+ - f^-\)</span> and <span class="math inline">\(w = f^+ + f^-\)</span> add</p></li>
+</ol>
+<p><span class="math display">\[
+\begin{gathered}
+0 \le f^+ \le 100z \\
+0 \le f^- \le 60(1 - z) .
+\end{gathered}
+\]</span></p>
+<p>Both constants are the smallest valid ones. At <span class="math inline">\(f = 0\)</span> the relaxation has <span class="math inline">\(f^+ = f^- = s\)</span> with <span class="math inline">\(s/100 + s/60 \le 1\)</span>, so <span class="math inline">\(s = 37.5\)</span> and <span class="math inline">\(w = 75\)</span>. This is the value at <span class="math inline">\(f = 0\)</span> of the straight line from <span class="math inline">\((-60, 60)\)</span> to <span class="math inline">\((100, 100)\)</span>, the upper edge of the convex hull of the graph of <span class="math inline">\(|f|\)</span>. With 100 in place of 60 the relaxation would allow <span class="math inline">\(w = 100\)</span>.</p>
+</div>
+</section>
+<section id="p-line" class="level3 cx-prob" data-kind="error" data-min="20">
+<h3 class="anchored" data-anchor-id="p-line"><span class="cx-no">Exercise 9.6</span> A line that builds itself</h3>
+<p>Region A has a plant with 300 MW at $20/MWh. Region B needs 150 MW and has a plant at $50/MWh. A line with a susceptance of 10 MW per degree and a limit of 150 MW joins them. A second line would have a susceptance of 20 MW per degree and a limit of 200 MW. It would cost $1,000 for this hour. With <span class="math inline">\(\delta\)</span> for the difference of the two bus angles in degrees, a planner writes</p>
+<p><span class="math display">\[
+\begin{aligned}
+f_1 &amp;= 10\,\delta, \quad |f_1| \le 150 \\
+|f_2| &amp;\le 200\,x \\
+|f_2 - 20\,\delta| &amp;\le 200\,(1 - x)
+\end{aligned}
+\]</span></p>
+<p>with <span class="math inline">\(x = 1\)</span> if the second line is built, “because no flow on the new line exceeds 200 MW”. The model builds the line. Is that right?</p>
+<div class="cx-check" data-answer="100" data-tol="0.5" data-unit="MW">
+<p>Largest flow <span class="math inline">\(f_1\)</span> that the model allows without the new line</p>
+</div>
+<div class="cx-check" data-answer="300" data-tol="0.5" data-unit="MW">
+<p>Smallest valid constant in the last constraint</p>
+</div>
+<div class="cx-check" data-answer="3000" data-tol="5" data-unit="$">
+<p>Least total cost of the correct model</p>
+</div>
+<div class="cx-hint">
+<p>Set <span class="math inline">\(x = 0\)</span>. What does the last constraint say about <span class="math inline">\(\delta\)</span> when no second line exists?</p>
+</div>
+<div class="cx-sol">
+<p>With <span class="math inline">\(x = 0\)</span> there is no flow <span class="math inline">\(f_2\)</span>, and the last constraint becomes <span class="math inline">\(|20\,\delta| \le 200\)</span>, so <span class="math inline">\(|\delta| \le 10\)</span> and <span class="math inline">\(f_1 \le 100\)</span> MW. The model restricts the old line because of a line that does not exist. It serves B with 100 MW from A and 50 MW from its own plant for <span class="math inline">\(2{,}000 + 2{,}500 = 4{,}500\)</span> dollars. With the new line it brings all 150 MW from A, 50 MW on the old line and 100 MW on the new one, for <span class="math inline">\(3{,}000 + 1{,}000 = 4{,}000\)</span> dollars, so it builds the line.</p>
+<p>The constant must cover the largest value of <span class="math inline">\(|20\,\delta|\)</span> without the line. The old line allows 15 degrees, so the constant is 300. With this constant the old line carries 150 MW alone, the total cost is $3,000, and nothing is built. The quantity that the constant must bound is <span class="math inline">\(f_2 - 20\,\delta\)</span>, which can be larger than the flow. The test that finds the error is to fix <span class="math inline">\(x = 0\)</span> and compare the cost with that of the existing system.</p>
+</div>
+</section>
+<section id="p-rest" class="level3 cx-prob" data-kind="proof" data-min="35" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-rest"><span class="cx-no">Exercise 9.7</span> The rest of the gap</h3>
+<p>In model <span class="math inline">\(\eqref{eq-store}\)</span> with the binary <span class="math inline">\(z_t\)</span> and <span class="math inline">\(M = 1\)</span>, add for every hour</p>
+<p><span class="math display">\[
+\begin{aligned}
+E_{t-1} + \eta\, P^{\mathrm{ch}}_t &amp;\le \overline E \\
+P^{\mathrm{dis}}_t / \eta &amp;\le E_{t-1}
+\end{aligned}
+\]</span></p>
+<ol type="a">
+<li><p>Show that every schedule that obeys the rule satisfies both inequalities.</p></li>
+<li><p>Consider one hour, with <span class="math inline">\(E_{t-1}\)</span> as a variable between <span class="math inline">\(0\)</span> and <span class="math inline">\(\overline E\)</span> and no condition on <span class="math inline">\(E_t\)</span> besides its limits. Let <span class="math inline">\(\overline E \ge 1/\eta\)</span>. Prove that the formulation with these two inequalities is ideal.</p></li>
+<li><p>Add them to the function <code>store</code> and solve the relaxation for the day used on this page. What is left of the gap?</p></li>
+</ol>
+<div class="cx-check" data-answer="155.81" data-tol="0.02" data-unit="$">
+<p>Relaxation in part (c)</p>
+</div>
+<div class="cx-hint">
+<p>For (b) split a fractional point into an hour of charging that starts at an energy <span class="math inline">\(E'\)</span> and an hour of discharging that starts at <span class="math inline">\(E''\)</span>. Which values of <span class="math inline">\(z_t E' + (1 - z_t) E''\)</span> can you reach?</p>
+</div>
+<div class="cx-hint">
+<p>For (c) the energy before hour <span class="math inline">\(t\)</span> is row <span class="math inline">\(t - 1\)</span> of the matrix <code>energy</code>, and it is zero before the first hour.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>If the store charges, then <span class="math inline">\(P^{\mathrm{dis}}_t = 0\)</span> and <span class="math inline">\(E_t = E_{t-1} + \eta P^{\mathrm{ch}}_t \le \overline E\)</span>. If it does not, the first inequality is <span class="math inline">\(E_{t-1} \le \overline E\)</span>. The second follows in the same way from <span class="math inline">\(E_t \ge 0\)</span>.</p></li>
+<li><p>Drop the index <span class="math inline">\(t\)</span>, and write <span class="math inline">\(E\)</span> for the energy at the start. For <span class="math inline">\(0 &lt; z &lt; 1\)</span> the parts are <span class="math inline">\((E', P^{\mathrm{ch}}/z, 0)\)</span> with weight <span class="math inline">\(z\)</span> and <span class="math inline">\((E'', 0, P^{\mathrm{dis}}/(1 - z))\)</span> with weight <span class="math inline">\(1 - z\)</span>. Their powers are at most 1. The first is a solution if <span class="math inline">\(0 \le zE' \le z\overline E - \eta P^{\mathrm{ch}}\)</span>, the second if <span class="math inline">\(P^{\mathrm{dis}}/\eta \le (1 - z)E'' \le (1 - z)\overline E\)</span>. Both intervals are nonempty, because <span class="math inline">\(\eta P^{\mathrm{ch}} \le \eta z \le z\overline E\)</span> and <span class="math inline">\(P^{\mathrm{dis}}/\eta \le (1 - z)/\eta \le (1 - z)\overline E\)</span>. The sum <span class="math inline">\(E = zE' + (1 - z)E''\)</span> therefore takes every value from <span class="math inline">\(P^{\mathrm{dis}}/\eta\)</span> to <span class="math inline">\(\overline E - \eta P^{\mathrm{ch}}\)</span>, and these two limits are the two inequalities. For <span class="math inline">\(z = 0\)</span> or <span class="math inline">\(z = 1\)</span> the point is already a solution.</p></li>
+<li><p>In the function, after the line that defines <code>A</code> and <code>b</code>:</p></li>
+</ol>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>    before <span class="op">=</span> np.vstack([np.zeros(<span class="dv">3</span> <span class="op">*</span> T), energy[:<span class="op">-</span><span class="dv">1</span>]])</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    A <span class="op">+=</span> [<span class="op">-</span>before <span class="op">-</span> np.hstack([<span class="fl">0.9</span> <span class="op">*</span> I, none, none]),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>          before <span class="op">-</span> np.hstack([none, I <span class="op">/</span> <span class="fl">0.9</span>, none])]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    b <span class="op">+=</span> [np.full(T, <span class="op">-</span><span class="dv">2</span>), np.zeros(T)]</span></code></pre></div>
+<p>The equality is still in row <code>2 * T - 1</code>. The relaxation with <span class="math inline">\(M = 1\)</span> falls from $163.40 to $155.81, the integer optimum, and in no hour does the store do both. On this day nothing is left for branching. On other days a gap can remain, because the hull of every single hour is not the hull of the day.</p>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Does the solver repair a loose <span class="math inline">\(M\)</span> by itself?</dt>
+<dd>
+<p>Often. Before the search, presolve looks for bounds in the model and lowers coefficients that are larger than needed. If the model contains the rating of a unit as a bound on its output, HiGHS replaces a constant of 1,000 with the rating. But it can use only what the model says. A bound that you know from the data but have not written down remains unknown to it.</p>
+</dd>
+<dt>What is wrong with a very large <span class="math inline">\(M\)</span> if the integer optimum is the same?</dt>
+<dd>
+<p>A solver accepts a value close to an integer, in HiGHS by default within <a href="https://ergo-code.github.io/HiGHS/stable/options/definitions/">one millionth</a>. With <span class="math inline">\(M = 10^8\)</span> in Patient B, <span class="math inline">\(u = 70 / 10^8\)</span> can pass for zero. The unit then delivers 70 MW while it counts as off, and its fixed cost disappears.</p>
+</dd>
+<dt>Is the tighter formulation always the faster one?</dt>
+<dd>
+<p>No.&nbsp;Tighter often means more variables or constraints, and then every node takes longer. In the comparison of unit commitment models by Knueven, Ostrowski and Watson (see the readings) the tight formulation was the fastest on average on the two larger test systems, but a compact one was faster on the smallest. Test it on your own instances.</p>
+</dd>
+<dt>How do I model a cost curve made of straight pieces?</dt>
+<dd>
+<p>A convex cost that is minimized needs no binaries: it is the maximum of its lines. Otherwise the pieces must be used in order. In the incremental form a binary for each inner breakpoint lets a piece start only when the previous one is full. The alternative puts weights on the breakpoints and allows at most two neighbors to be nonzero, a special ordered set of type 2 (SOS2).</p>
+</dd>
+<dt>When does the big-M method fail?</dt>
+<dd>
+When no finite bound is known. The multiplier of a constraint, for example, can be arbitrarily large, and a guessed <span class="math inline">\(M\)</span> may cut off the true solution while the solver reports an optimum. A bound must then be derived from the problem, or the condition must be handled by branching. This happens in sessions 22 and 25.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>H. P. Williams, <em>Model Building in Mathematical Programming</em>, 5th ed., Wiley, 2013. Chapter 9, “Building Integer Programming Models I,” turns logical conditions into constraints with binary variables. Chapter 10 compares good and bad formulations of the same problem.</li>
+<li>G. P. McCormick, <a href="https://doi.org/10.1007/bf01580665">“Computability of global solutions to factorable nonconvex programs: Part I, convex underestimating problems,”</a> <em>Mathematical Programming</em>, vol.&nbsp;10, pp.&nbsp;147–175, 1976. The source of the four inequalities, as one step in bounding functions that are built from sums and products.</li>
+<li>J. Fortuny-Amat and B. McCarl, <a href="https://doi.org/10.1057/jors.1981.156">“A representation and economic interpretation of a two-level programming problem,”</a> <em>Journal of the Operational Research Society</em>, vol.&nbsp;32, no. 9, pp.&nbsp;783–792, 1981. Uses the either-or form of complementary slackness to write optimality conditions with binary variables. Session 25 returns to it.</li>
+<li>B. Knueven, J. Ostrowski and J.-P. Watson, <a href="https://doi.org/10.1287/ijoc.2019.0944">“On mixed-integer programming formulations for the unit commitment problem,”</a> <em>INFORMS Journal on Computing</em>, vol.&nbsp;32, no. 4, pp.&nbsp;857–876, 2020. Collects the known formulations, weighs tight against compact ones, and tests them on instances with up to about 1,000 units.</li>
+<li>D. Pozo, <a href="https://doi.org/10.1109/tpwrs.2023.3304131">“Convex hull formulations for linear modeling of energy storage systems,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;38, no. 6, pp.&nbsp;5934–5936, 2023. A letter with two descriptions of the convex hull of a store.</li>
+<li>M. B. Elgersma, G. Morales-España, K. I. Aardal, N. Helistö, J. Kiviluoma and M. M. de Weerdt, <a href="https://doi.org/10.1109/tpwrs.2026.3669407">“Tight MIP formulations for optimal operation and investment of storage including reserves,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;41, no. 4, pp.&nbsp;2428–2440, 2026. Derives the convex hull of one hour of a store by such a split. The two inequalities of the last exercise are (4a) and (4b) there, and the authors note that Pozo had found both. Preprint: <a href="https://arxiv.org/abs/2411.17484">arXiv:2411.17484</a>, 2024.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/09.md"><pre tabindex="0">You are my study partner for session 9 of a university course on energy systems optimization: "The same integers, a different model".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="08-faster-benders.html"><span>Session 8</span><b>Why the fast version takes smaller steps</b></a><a class="nx" href="10-lazy-constraints.html"><span>Session 10</span><b>Ten thousand constraints you never write</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%209">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/09-tight-formulations.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

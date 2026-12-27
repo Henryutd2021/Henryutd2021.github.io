@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A cap of 70 tonnes has a shadow price of 50 dollars per tonne. Must a carbon tax of 50 dollars per tonne give the same dispatch?">
+
+<title>Carbon constraints · Session 24 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Carbon constraints · Session 24">
+<meta property="og:description" content="A cap of 70 tonnes has a shadow price of 50 dollars per tonne. Must a carbon tax of 50 dollars per tonne give the same dispatch?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/24-carbon.html">
+<meta name="twitter:title" content="Carbon constraints · Session 24">
+<meta name="twitter:description" content="A cap of 70 tonnes has a shadow price of 50 dollars per tonne. Must a carbon tax of 50 dollars per tonne give the same dispatch?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/24-carbon.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A cap and a tax are the same line</h1>
+<p class="subtitle lead">Session 24 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 24 of Optimization and Economics of Energy Systems: A cap of 70 tonnes has a shadow price of 50 dollars per tonne. Must a carbon tax of 50 dollars per tonne give the same dispatch?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/24-carbon.html#learningresource", "name": "A cap and a tax are the same line", "description": "A cap of 70 tonnes has a shadow price of 50 dollars per tonne. Must a carbon tax of 50 dollars per tonne give the same dispatch?", "learningResourceType": "Debate", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["emissions cap", "carbon tax", "marginal abatement cost", "epsilon-constraint method", "cost-emissions frontier", "Pareto frontier"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/24-carbon.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-24" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 24</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>12</dd></div><div><dt>Module</dt><dd>Planning</dd></div><div><dt>Format</dt><dd>Debate</dd></div><div><dt>In class</dt><dd>Graded check, 5 minutes</dd></div><div><dt>Due</dt><dd>Problem set 5</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/24.py" download="energy-optimization-24.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Derive the shadow price of an emissions cap as the marginal abatement cost.</li><li>Explain when a cap and a tax give the same dispatch, and why a linear program leaves a tie.</li><li>Construct a cost-emissions frontier with the epsilon-constraint method and explain what a weighted sum misses.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../a12-policy-instruments.html">How do governments steer energy? Taxes, credits, standards and carbon prices</a>, 25 minutes</li><li><a href="08-shadow-prices.html#thm-shadow-price">Theorem 8.2</a>, 10 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../m06-carbon-in-models.html">Putting carbon in the model: caps, prices, frontiers and procurement rules</a>, 40 minutes</p><p class="kw"><b>Key terms</b> emissions cap, carbon tax, marginal abatement cost, epsilon-constraint method, cost-emissions frontier, Pareto frontier</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:11"><a href="#cap"><b>Cap: a constraint</b><span>11 min</span></a></li><li style="--m:13"><a href="#tax"><b>Tax: a cost</b><span>13 min</span></a></li><li class="work" style="--m:7"><a href="#lab"><b>Lab</b><span>7 min</span></a></li><li style="--m:8"><a href="#frontier"><b>The frontier</b><span>8 min</span></a></li><li class="work" style="--m:10"><a href="#island"><b>The island</b><span>10 min</span></a></li><li class="work" style="--m:12"><a href="#debate"><b>Debate</b><span>12 min</span></a></li><li class="work" style="--m:8"><a href="#close"><b>Check and close</b><span>8 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 43 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">24.1</span> A tax instead of the cap</h2>
+<div class="cx-board">
+<p>Two plants serve a load of 100 MW for one hour. A cap allows them to emit 70 tonnes of carbon dioxide.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plant</th>
+<th style="text-align: left;">Running cost</th>
+<th style="text-align: left;">Emissions</th>
+<th style="text-align: left;">Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coal</td>
+<td style="text-align: left;">$20/MWh</td>
+<td style="text-align: left;">1.0 t/MWh</td>
+<td style="text-align: left;">80 MW</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gas</td>
+<td style="text-align: left;">$50/MWh</td>
+<td style="text-align: left;">0.4 t/MWh</td>
+<td style="text-align: left;">80 MW</td>
+</tr>
+</tbody>
+</table>
+<p>This is the toy system of <a href="05-corners.html#ex-corners" class="cx-ref">Example 5.1</a>. The cheapest dispatch is <span class="math inline">\((50, 50)\)</span>, 50 MW from each plant, for $3,500. The cap has a shadow price of $50 per tonne: one tonne less costs $50 more.</p>
+</div>
+<div id="v-tax" class="cx-vote" data-answer="D">
+<p>The cap is lifted, and each tonne is taxed at $50 instead. Must the dispatch stay the same?</p>
+<ol type="1">
+<li>Yes. The tax equals the shadow price, so it has the same effect as the cap.</li>
+<li>No.&nbsp;The tax makes gas the cheaper plant, so gas runs at its limit.</li>
+<li>No.&nbsp;The tax is too low, so coal stays the cheaper plant and runs first.</li>
+<li>No.&nbsp;The dispatch stays optimal, and many others are optimal as well.</li>
+</ol>
+<div class="cx-argue">
+<p>Add the tax to the running cost of each plant. What does a megawatt-hour from coal cost now, and what does one from gas cost?</p>
+</div>
+<div class="cx-answer">
+<p>The fourth. With the tax, a megawatt-hour costs <span class="math inline">\(20 + 50 \cdot 1.0 = 70\)</span> dollars from coal and <span class="math inline">\(50 + 50 \cdot 0.4 = 70\)</span> dollars from gas. Every way to split the load costs $7,000, from <span class="math inline">\((80, 20)\)</span> with 88 tonnes to <span class="math inline">\((20, 80)\)</span> with 52. The dispatch under the cap is one of them. The first answer has the right price but expects too much of it: a price that makes two plants equally expensive does not determine how much each of them runs.</p>
+</div>
+</div>
+<section id="motion" class="level3 cx-discuss" data-clock="1 alone, 1 vote">
+<h3 class="anchored" data-anchor-id="motion">The motion, first vote</h3>
+<p><em>Meridian should set a price on carbon, not a cap.</em> Vote for or against, and note your strongest reason in one sentence. The class debates the motion at the end of the session and votes again.</p>
+</section>
+</section>
+<section id="cap" class="level2 cx-seg" data-min="11" data-short="Cap: a constraint">
+<h2 class="anchored" data-anchor-id="cap"><span class="cx-no">24.2</span> A cap is a constraint</h2>
+<div class="cx-board">
+<p>Let <span class="math inline">\(X\)</span> be the set of plans <span class="math inline">\(x\)</span> that satisfy all limits except the one on emissions. A plan costs <span class="math inline">\(c^\top x\)</span> and emits <span class="math inline">\(e^\top x\)</span> tonnes, where <span class="math inline">\(e_i\)</span> is the emission rate of source <span class="math inline">\(i\)</span> in t/MWh. An <strong>emissions cap</strong> adds one row, with multiplier <span class="math inline">\(\tau \ge 0\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+Z(\varepsilon) = \min_{x \in X}\quad &amp; c^\top x \\
+\text{s.t.}\quad &amp; e^\top x \le \varepsilon \quad [\tau]
+\end{aligned}
+\tag{24.1}\label{eq-cap}
+\]</span></p>
+<p>A <strong>carbon tax</strong> <span class="math inline">\(\tau\)</span> in $ per tonne adds no row. Instead it changes the costs: source <span class="math inline">\(i\)</span> now runs at <span class="math inline">\(c_i + \tau e_i\)</span>:</p>
+<p><span class="math display">\[
+\min_{x \in X}\quad c^\top x + \tau\, e^\top x
+\tag{24.2}\label{eq-tax}
+\]</span></p>
+</div>
+<div class="cx-say">
+<p><strong>Notation.</strong> For a plan of the year, <span class="math inline">\(e^\top x\)</span> stands for <span class="math inline">\(\sum_t w_t \sum_i e_i P_{i,t}\)</span>, with the weights of <a href="22-wind-solar-storage.html#def-representative-periods" class="cx-ref">Definition 22.3</a>. The cost <span class="math inline">\(c^\top x\)</span> of a plan never contains the tax, which is a payment from the plants to the government.</p>
+</div>
+<section id="prop-abatement-cost" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-abatement-cost"><span class="cx-no">Proposition 24.1</span> The shadow price of a cap is the marginal abatement cost</h3>
+<p>Let <span class="math inline">\(X\)</span> be given by linear constraints, and let problem <span class="math inline">\(\eqref{eq-cap}\)</span> have an optimal plan.</p>
+<ol type="1">
+<li>The least cost <span class="math inline">\(Z\)</span> is convex and never rises with the cap. Where its slope is unique, <span class="math inline">\(\tau = -Z'(\varepsilon)\)</span>. This is the <strong>marginal abatement cost</strong>: the cost of emitting one tonne less.</li>
+<li>Let two plants with emission rates <span class="math inline">\(e_1 &gt; e_2\)</span> run in the same hour, neither at a limit, and let their outputs appear in no rows other than the balance of the hour, their own limits and the cap. Then</li>
+</ol>
+<p><span class="math display">\[
+\tau = \frac{c_2 - c_1}{e_1 - e_2} .
+\]</span></p>
+</section>
+<section id="proof-of-proposition-24.1" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-24.1">Proof of <a href="#prop-abatement-cost" class="cx-ref">Proposition 24.1</a></h3>
+<p>Part 1 repeats the argument of <a href="22-wind-solar-storage.html#cor-declining-value" class="cx-ref">Corollary 22.2</a>. Part 2 reads two rows of the dual.</p>
+<ol type="1">
+<li><span class="math inline">\(Z\)</span> never rises with <span class="math inline">\(\varepsilon\)</span>. <span class="cx-why">A higher cap rules out fewer plans.</span></li>
+<li><span class="math inline">\(Z\)</span> is convex. <span class="cx-why">The mixture of the optimal plans for two caps is feasible for the mixture of the caps, and its cost is the mixture of the two costs.</span></li>
+<li><span class="math inline">\(\tau = -Z'(\varepsilon)\)</span> <span class="cx-why">A multiplier is the rate at which the least cost changes with the right-hand side (<a href="08-shadow-prices.html#thm-shadow-price" class="cx-ref">Theorem 8.2</a>). It is written without the sign, because the cost falls when the cap rises.</span></li>
+<li><span class="math inline">\(c_1 + \tau e_1 = \lambda_t = c_2 + \tau e_2\)</span> <span class="cx-why">Both plants run in hour <span class="math inline">\(t\)</span>, so their dual rows have no slack. Neither is at its limit, so the multipliers of the limits are zero, and no other row contains the two outputs. The price <span class="math inline">\(\lambda_t\)</span> is the multiplier of the balance, divided by the weight of the hour.</span></li>
+<li><span class="math inline">\(\tau\,(e_1 - e_2) = c_2 - c_1\)</span> <span class="cx-why">Subtract.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p>In the toy system both plants have room. A megawatt-hour moved from coal to gas costs $30 more and saves 0.6 tonnes:</p>
+<p><span class="math display">\[
+\tau = \frac{50 - 20}{1.0 - 0.4} = 50 \ \text{dollars per tonne} .
+\]</span></p>
+<p>The price of energy is <span class="math inline">\(\lambda = 20 + 50 \cdot 1.0 = 70\)</span> dollars per megawatt-hour, more than either plant costs to run, because it includes the price of the tonnes. For one more megawatt-hour of load at the same emissions, gas produces 1.67 MWh more and coal 0.67 MWh less.</p>
+<p>If a full line separates two plants, each has its own energy price, and the formula does not hold.</p>
+</div>
+<section id="task-range" class="level3 cx-discuss" data-clock="2 in pairs, 1 together">
+<h3 class="anchored" data-anchor-id="task-range">How long does the price hold?</h3>
+<p>The cap is lowered tonne by tonne from 70. Down to what cap does the next tonne cost $50? What stops the dispatch there, and what would have to change so that the system could emit less?</p>
+</section>
+<div class="cx-board">
+<p><strong>Down to 52 t.</strong> There gas runs at its limit of 80 MW, and the two plants cannot serve the load with fewer tonnes. Only a lower load, a larger gas plant or another plant with low emissions would help.</p>
+</div>
+</section>
+<section id="tax" class="level2 cx-seg" data-min="13" data-short="Tax: a cost">
+<h2 class="anchored" data-anchor-id="tax"><span class="cx-no">24.3</span> A tax is a cost</h2>
+<section id="thm-cap-tax" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-cap-tax"><span class="cx-no">Theorem 24.2</span> Cap and tax</h3>
+<p>Let <span class="math inline">\(X\)</span> be given by linear constraints.</p>
+<ol type="1">
+<li>If <span class="math inline">\(x^\star\)</span> is optimal under the cap <span class="math inline">\(\varepsilon\)</span> and <span class="math inline">\(\tau\)</span> is a shadow price of this cap, then <span class="math inline">\(x^\star\)</span> is optimal under the tax <span class="math inline">\(\tau\)</span>.</li>
+<li>If <span class="math inline">\(\hat x\)</span> is optimal under a tax <span class="math inline">\(\tau \ge 0\)</span>, then <span class="math inline">\(\hat x\)</span> is optimal under the cap <span class="math inline">\(\hat\varepsilon = e^\top \hat x\)</span>.</li>
+<li>If the <span class="math inline">\(\tau\)</span> of part 1 is positive, the optimal plans under the cap are those optimal plans under the tax that emit exactly <span class="math inline">\(\varepsilon\)</span> tonnes. The tax can have other optimal plans, with more or fewer emissions.</li>
+</ol>
+</section>
+<section id="proof-of-theorem-24.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-24.2">Proof of <a href="#thm-cap-tax" class="cx-ref">Theorem 24.2</a></h3>
+<p>Every plan in <span class="math inline">\(X\)</span> is feasible for a cap equal to its own emissions.</p>
+<ol type="1">
+<li><span class="math inline">\(c^\top x \ge Z(e^\top x) \ge Z(\varepsilon) - \tau\,(e^\top x - \varepsilon)\)</span> for every <span class="math inline">\(x \in X\)</span>. <span class="cx-why">The plan respects the cap <span class="math inline">\(e^\top x\)</span>, so it costs at least <span class="math inline">\(Z(e^\top x)\)</span>. The second inequality is <a href="08-shadow-prices.html#thm-shadow-price" class="cx-ref">Theorem 8.2</a> (b), with slope <span class="math inline">\(-\tau\)</span>.</span></li>
+<li><span class="math inline">\(c^\top x + \tau\, e^\top x \ge Z(\varepsilon) + \tau \varepsilon\)</span> <span class="cx-why">Line 1, rearranged: no plan has a lower taxed cost than the right side.</span></li>
+<li><em>Part 1.</em> <span class="math inline">\(c^\top x^\star + \tau\, e^\top x^\star = Z(\varepsilon) + \tau \varepsilon\)</span> <span class="cx-why">The plan <span class="math inline">\(x^\star\)</span> costs <span class="math inline">\(Z(\varepsilon)\)</span>. By <a href="08-shadow-prices.html#thm-complementary-slackness" class="cx-ref">Theorem 8.1</a> it emits exactly <span class="math inline">\(\varepsilon\)</span>, or <span class="math inline">\(\tau = 0\)</span>.</span></li>
+<li><em>Part 2.</em> If <span class="math inline">\(e^\top x \le \hat\varepsilon\)</span>, then <span class="math inline">\(c^\top x \ge c^\top \hat x + \tau\,(\hat\varepsilon - e^\top x) \ge c^\top \hat x\)</span>. <span class="cx-why">The first inequality holds because <span class="math inline">\(\hat x\)</span> has the least taxed cost, the second because <span class="math inline">\(\tau \ge 0\)</span>.</span></li>
+<li><em>Part 3.</em> A plan that emits <span class="math inline">\(\varepsilon\)</span> tonnes is optimal under the tax if and only if it costs <span class="math inline">\(Z(\varepsilon)\)</span>. <span class="cx-why">Its taxed cost is <span class="math inline">\(c^\top x + \tau \varepsilon\)</span>, and the least taxed cost is <span class="math inline">\(Z(\varepsilon) + \tau \varepsilon\)</span>. For <span class="math inline">\(\tau &gt; 0\)</span> all optimal plans under the cap emit <span class="math inline">\(\varepsilon\)</span> tonnes, as in line 3.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Scope.</strong> Line 4 holds for any set of plans. Line 1 needs the convexity of <span class="math inline">\(Z\)</span>. With on-off decisions, a cap can have an optimal plan that no tax supports (<a href="#p-blocks" class="cx-ref">Exercise 24.5</a>).</p>
+</div>
+<section id="ex-tie" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-tie"><span class="cx-no">Example 24.1</span> The tie at 50 dollars</h3>
+<p>Coal costs $20/MWh and emits 1.0 t/MWh, gas costs $50/MWh and emits 0.4 t/MWh. Each can produce up to 80 MW, and the load is 100 MW.</p>
+<ol type="1">
+<li><strong>Cap of 70 t.</strong> The dispatch is <span class="math inline">\((50, 50)\)</span> for $3,500. Neither plant is at a limit, so the shadow price is <span class="math inline">\(30/0.6 = 50\)</span> dollars per tonne.</li>
+<li><strong>Tax of $49.</strong> A megawatt-hour costs $69.00 from coal and $69.60 from gas. Coal runs first: <span class="math inline">\((80, 20)\)</span> emits 88 t and costs $2,600.</li>
+<li><strong>Tax of $51.</strong> A megawatt-hour costs $71.00 from coal and $70.40 from gas. Gas runs first: <span class="math inline">\((20, 80)\)</span> emits 52 t and costs $4,400.</li>
+<li><strong>Tax of $50.</strong> Both cost $70. Every mix of the two dispatches costs $7,000 with the tax and is optimal. The emissions range from 52 to 88 t.</li>
+<li><strong>The dispatch of the cap</strong> is one of these mixes. The tax supports it but does not select it.</li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> At a tax of $50, an interior-point solver returns <span class="math inline">\((50, 50)\)</span>, as if the tax had reproduced the cap. The solver stopped in the middle of the tie. For a cap of 60 t the tax is again $50, but the solver still returns <span class="math inline">\((50, 50)\)</span>.</p>
+</div>
+<div id="cell-toy" class="cx-py" data-title="Find every optimal dispatch of a tax">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.array([<span class="dv">20</span>, <span class="dv">50</span>])               <span class="co"># coal and gas, $ per MWh</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>rate <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">0.4</span>])             <span class="co"># t per MWh</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>power <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)     <span class="co"># MW for one hour</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>tonnes <span class="op">=</span> rate <span class="op">@</span> power</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> [cp.<span class="bu">sum</span>(power) <span class="op">&gt;=</span> <span class="dv">100</span>, power <span class="op">&lt;=</span> <span class="dv">80</span>]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> solve(goal, extra):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    cp.Problem(goal, rules <span class="op">+</span> extra).solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    coal, gas <span class="op">=</span> power.value</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>tonnes<span class="sc">.</span>value<span class="sc">:4.0f}</span><span class="ss"> t with coal </span><span class="sc">{</span>coal<span class="sc">:.0f}</span><span class="ss"> and gas </span><span class="sc">{</span>gas<span class="sc">:.0f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>cap <span class="op">=</span> tonnes <span class="op">&lt;=</span> <span class="dv">70</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>solve(cp.Minimize(cost <span class="op">@</span> power), [cap])</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>cap<span class="sc">.</span>dual_value<span class="sc">:4.0f}</span><span class="ss"> $ for one tonne less"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>taxed <span class="op">=</span> (cost <span class="op">+</span> cap.dual_value <span class="op">*</span> rate) <span class="op">@</span> power       <span class="co"># the tax is this price</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>least <span class="op">=</span> cp.Problem(cp.Minimize(taxed), rules).solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>least<span class="sc">:,.0f}</span><span class="ss"> $ with the tax, between"</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>solve(cp.Minimize(tonnes), [taxed <span class="op">&lt;=</span> least])         <span class="co"># least emissions</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>solve(cp.Maximize(tonnes), [taxed <span class="op">&lt;=</span> least])         <span class="co"># most emissions</span></span></code></pre></div>
+<pre class="cx-out"><code>  70 t with coal 50 and gas 50 MW
+  50 $ for one tonne less
+7,000 $ with the tax, between
+  52 t with coal 20 and gas 80 MW
+  88 t with coal 80 and gas 20 MW</code></pre>
+</div>
+<section id="task-target" class="level3 cx-discuss" data-clock="2 in pairs, 1 together">
+<h3 class="anchored" data-anchor-id="task-target">One target, one tax</h3>
+<p>A planner wants exactly 70 tonnes and may only set a tax. Which tax do you recommend? What else would you have to tell the owners of the two plants?</p>
+</section>
+<div class="cx-board">
+<p><strong>A tax of $50</strong>, and the instruction that each plant produce 50 MW. The tax alone leaves the emissions undetermined between 52 and 88 t. The instruction does the work of the cap.</p>
+</div>
+</section>
+<section id="lab" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Lab">
+<h2 class="anchored" data-anchor-id="lab"><span class="cx-no">24.4</span> Two instruments on one drawing</h2>
+<div class="cx-board">
+<p>Every dispatch is a point, with its emissions on the horizontal axis and its cost on the vertical axis. A cap is a vertical line: the cheapest point that is not to the right of it is optimal. A tax is a slope. All points on a line that falls by <span class="math inline">\(\tau\)</span> dollars per tonne have the same taxed cost, and the lowest such line that still touches a dispatch gives the optimum.</p>
+<p>A third plant can be added: a clean one with up to 40 MW at $100/MWh.</p>
+<p>Predict before you move anything: what tax brings the emissions to 60 tonnes?</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c1-24-carbon" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-instruments"><b class="cx-no">Lab 24</b> The frontier under a cap and under a tax</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Rule</th><th scope="col">Coal, gas</th><th scope="col">Emissions</th><th scope="col">Cost</th><th scope="col">Price of a tonne</th></tr></thead>
+<tbody>
+<tr><td>Cap above 88 t</td><td>80, 20 MW</td><td>88 t</td><td>$2,600</td><td>$0</td></tr>
+<tr><td>Cap of 70 t</td><td>50, 50 MW</td><td>70 t</td><td>$3,500</td><td>$50</td></tr>
+<tr><td>Cap of 60 t</td><td>33.3, 66.7 MW</td><td>60 t</td><td>$4,000</td><td>$50</td></tr>
+<tr><td>Cap of 52 t</td><td>20, 80 MW</td><td>52 t</td><td>$4,400</td><td>$50 or more</td></tr>
+<tr><td>Tax below $50</td><td>80, 20 MW</td><td>88 t</td><td>$2,600</td><td>the tax</td></tr>
+<tr><td>Tax of $50</td><td>any mix of the two</td><td>52 to 88 t</td><td>$2,600 to $4,400</td><td>$50</td></tr>
+<tr><td>Tax above $50</td><td>20, 80 MW</td><td>52 t</td><td>$4,400</td><td>the tax</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move the cap and the tax over the frontier, change the cost of gas, and add the clean plant.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Slide or jump.</strong> Under a cap the optimum slides along the edge. Under a tax it stays at a corner until the tax reaches the slope of an edge, and then jumps to the next corner. The cap moves a limit; the tax changes the costs.</p>
+</div>
+</section>
+<section id="frontier" class="level2 cx-seg" data-min="8" data-short="The frontier">
+<h2 class="anchored" data-anchor-id="frontier"><span class="cx-no">24.5</span> What each level of emissions costs</h2>
+<section id="def-frontier" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-frontier"><span class="cx-no">Definition 24.3</span> Cost-emissions frontier</h3>
+<p>A plan is <strong>efficient</strong> if no other plan is at least as good in both cost and emissions and better in one of them. It is <strong>weakly efficient</strong> if no other plan is better in both. The <strong>cost-emissions frontier</strong>, a <strong>Pareto frontier</strong>, consists of the pairs <span class="math inline">\((e^\top x, c^\top x)\)</span> of all efficient plans.</p>
+</section>
+<section id="alg-epsilon-constraint" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-epsilon-constraint"><span class="cx-no">Algorithm 24.4</span> Epsilon-constraint method</h3>
+<p>The <strong>epsilon-constraint method</strong> keeps one objective and turns the other into a constraint. Its input is problem <span class="math inline">\(\eqref{eq-cap}\)</span> and a number <span class="math inline">\(N\)</span> of points.</p>
+<ol type="1">
+<li><strong>Right end.</strong> Solve without a cap, and note the emissions <span class="math inline">\(\varepsilon_{\max}\)</span> of the plan found.</li>
+<li><strong>Left end.</strong> Minimize the emissions. The least value is <span class="math inline">\(\varepsilon_{\min}\)</span>.</li>
+<li><strong>Between.</strong> Choose <span class="math inline">\(N\)</span> caps from <span class="math inline">\(\varepsilon_{\min}\)</span> to <span class="math inline">\(\varepsilon_{\max}\)</span>. For each of them, solve <span class="math inline">\(\eqref{eq-cap}\)</span>, and record the emissions, the cost and the shadow price <span class="math inline">\(\tau\)</span>.</li>
+<li><strong>Check.</strong> If <span class="math inline">\(\tau &gt; 0\)</span>, the plan is efficient. If <span class="math inline">\(\tau = 0\)</span>, minimize the emissions among the plans with this cost, and record that plan.</li>
+<li><strong>Stop</strong> after <span class="math inline">\(N\)</span> caps.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Why step 4.</strong> For <span class="math inline">\(\tau &gt; 0\)</span> every plan with fewer emissions costs more, by line 1 of the proof of <a href="#thm-cap-tax" class="cx-ref">Theorem 24.2</a>. For <span class="math inline">\(\tau = 0\)</span> another plan may cost the same and emit less. The plan found is then only weakly efficient.</p>
+</div>
+<div class="cx-board">
+<p>A second method adds the two objectives. It minimizes <span class="math inline">\(c^\top x + \tau\, e^\top x\)</span> for many weights <span class="math inline">\(\tau &gt; 0\)</span> and plots the results. This is the taxed problem <span class="math inline">\(\eqref{eq-tax}\)</span>. Every result is efficient, because a better plan would have a lower sum.</p>
+<p>The results do not cover the frontier. A weight between the slopes of two edges gives the corner between them. At the slope of an edge, every plan on it is optimal, and a solver returns one of them. No weight can single out a chosen point inside an edge. A cap can.</p>
+</div>
+<figure class="cx-fig figure" id="fig-frontier">
+<div class="cx-panels">
+<svg viewbox="0 0 350 262" role="img" aria-label="The frontier of the three plants, a line with three edges from 24 tonnes for 7,000 dollars to 88 tonnes for 2,600 dollars. Nine evenly spaced caps give nine points on it: 24 t for 7,000 dollars, 32 t for 6,000 dollars, 40 t for 5,360 dollars, 48 t for 4,720 dollars, 56 t for 4,200 dollars, 64 t for 3,800 dollars, 72 t for 3,400 dollars, 80 t for 3,000 dollars, 88 t for 2,600 dollars.">
+<path class="ln soft" d="M52 16V212H340"></path>
+<text class="tx soft" style="font-size:17px" x="46" y="218" text-anchor="end">2,000</text>
+<text class="tx soft" style="font-size:17px" x="46" y="145.4" text-anchor="end">4,000</text>
+<text class="tx soft" style="font-size:17px" x="46" y="72.8" text-anchor="end">6,000</text>
+<text class="tx soft" style="font-size:17px" x="68" y="231" text-anchor="middle">24</text>
+<text class="tx soft" style="font-size:17px" x="180" y="231" text-anchor="middle">52</text>
+<text class="tx soft" style="font-size:17px" x="324" y="231" text-anchor="middle">88</text>
+<path class="ln soft thin" d="M68 212V30.5M100 212V66.8M132 212V90M164 212V113.3M196 212V132.1M228 212V146.7M260 212V161.2M292 212V175.7M324 212V190.2"></path>
+<path class="ln cx thick" d="M324 190.2L180 124.9L100 66.8L68 30.5"></path>
+<circle class="dt ink" cx="68" cy="30.5" r="5"></circle>
+<circle class="dt ink" cx="100" cy="66.8" r="5"></circle>
+<circle class="dt ink" cx="132" cy="90" r="5"></circle>
+<circle class="dt ink" cx="164" cy="113.3" r="5"></circle>
+<circle class="dt ink" cx="196" cy="132.1" r="5"></circle>
+<circle class="dt ink" cx="228" cy="146.7" r="5"></circle>
+<circle class="dt ink" cx="260" cy="161.2" r="5"></circle>
+<circle class="dt ink" cx="292" cy="175.7" r="5"></circle>
+<circle class="dt ink" cx="324" cy="190.2" r="5"></circle>
+<text class="tx ink" style="font-size:17px" x="340" y="52.8" text-anchor="end">nine caps,</text>
+<text class="tx ink" style="font-size:17px" x="340" y="73.8" text-anchor="end">nine points</text>
+<text class="tx ink" style="font-size:17px" x="340" y="253" text-anchor="end">emissions, t</text>
+<text class="tx ink" style="font-size:17px" x="60" y="14">cost, $</text>
+</svg>
+<svg viewbox="0 0 350 262" role="img" aria-label="The same frontier. Nine weights give only its four corners: 15, 30 and 45 dollars per tonne give 88 tonnes; 60 and 75 give 52; 90, 105 and 120 give 32; and 135 gives 24.">
+<path class="ln soft" d="M52 16V212H340"></path>
+<text class="tx soft" style="font-size:17px" x="46" y="218" text-anchor="end">2,000</text>
+<text class="tx soft" style="font-size:17px" x="46" y="145.4" text-anchor="end">4,000</text>
+<text class="tx soft" style="font-size:17px" x="46" y="72.8" text-anchor="end">6,000</text>
+<text class="tx soft" style="font-size:17px" x="68" y="231" text-anchor="middle">24</text>
+<text class="tx soft" style="font-size:17px" x="180" y="231" text-anchor="middle">52</text>
+<text class="tx soft" style="font-size:17px" x="324" y="231" text-anchor="middle">88</text>
+<path class="ln cx thick" d="M324 190.2L180 124.9L100 66.8L68 30.5"></path>
+<circle class="dt ink" cx="324" cy="190.2" r="6"></circle>
+<circle class="dt ink" cx="180" cy="124.9" r="6"></circle>
+<circle class="dt ink" cx="100" cy="66.8" r="6"></circle>
+<circle class="dt ink" cx="68" cy="30.5" r="6"></circle>
+<text class="tx ink" style="font-size:17px" x="80" y="36.5" text-anchor="start">135</text>
+<text class="tx ink" style="font-size:17px" x="112" y="71.8" text-anchor="start">90, 105, 120</text>
+<text class="tx ink" style="font-size:17px" x="191" y="121.9" text-anchor="start">60, 75</text>
+<text class="tx ink" style="font-size:17px" x="309" y="205.2" text-anchor="end">15, 30, 45</text>
+<text class="tx ink" style="font-size:17px" x="340" y="253" text-anchor="end">emissions, t</text>
+<text class="tx ink" style="font-size:17px" x="60" y="14">cost, $</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 24.1</b> The frontier of the lab with its three plants: coal and gas as before, and a clean one with up to 40 MW at $100/MWh. In the first drawing, nine caps from 24 to 88 t give nine points. In the second, nine weights from 15 to 135 dollars per tonne give four, and each weight is written beside the point that it finds.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Corners and edges.</strong> At a corner, one plan is optimal for a range of taxes: here 52 t for every tax from $50 to $80. On an edge, one tax has a range of optimal plans. A smooth curve has neither.</p>
+</div>
+</section>
+<section id="island" class="level2 cx-seg" data-min="10" data-kind="work" data-short="The island">
+<h2 class="anchored" data-anchor-id="island"><span class="cx-no">24.6</span> The frontier of the island</h2>
+<p>The plan of session 22 gets one more row and one more term. In the data of the island, Mid emits 0.37 t/MWh and Peaker 0.55 t/MWh. Base, wind and solar emit nothing. Five representative weeks stand for the year. The hourly shapes of load, wind and solar are those of one U.S. grid region in 2025, from Form EIA-930 of the Energy Information Administration.</p>
+<div id="cell-model" class="cx-py" data-title="The plan of session 22, with its emissions">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>island <span class="op">=</span> load(<span class="st">"island_2025"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> island[<span class="st">"load"</span>]                           <span class="co"># MW</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>fixed <span class="op">=</span> np.array([<span class="dv">339</span>, <span class="dv">159</span>, <span class="dv">99</span>, <span class="dv">138</span>, <span class="dv">71</span>, <span class="dv">124</span>])    <span class="co"># k$ per MW-yr, battery last</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">40</span>, <span class="dv">100</span>, <span class="dv">0</span>, <span class="dv">0</span>])           <span class="co"># $ per MWh</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>rates <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="fl">0.37</span>, <span class="fl">0.55</span>, <span class="dv">0</span>, <span class="dv">0</span>])           <span class="co"># t per MWh</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> island_plan(hours, weight, period):</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Variables, rules, cost (k$) and emissions (thousand t) of a plan."""</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(hours)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    K, P <span class="op">=</span> cp.Variable(<span class="dv">6</span>, nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable((<span class="dv">5</span>, n), nonneg<span class="op">=</span><span class="va">True</span>)  <span class="co"># MW</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    lost, charge, out, stored <span class="op">=</span> [cp.Variable(n, nonneg<span class="op">=</span><span class="va">True</span>) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    before <span class="op">=</span> np.arange(n) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    before[::period] <span class="op">+=</span> period                    <span class="co"># last hour of the period</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, island[<span class="st">"wind"</span>][hours], island[<span class="st">"solar"</span>][hours]]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">=</span> [P[i] <span class="op">&lt;=</span> share[i] <span class="op">*</span> K[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)]</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    supply <span class="op">=</span> <span class="bu">sum</span>(P[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)) <span class="op">+</span> out <span class="op">+</span> lost</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">+=</span> [supply <span class="op">&gt;=</span> demand[hours] <span class="op">+</span> charge,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>              stored <span class="op">==</span> stored[before] <span class="op">+</span> <span class="fl">0.85</span> <span class="op">*</span> charge <span class="op">-</span> out,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>              charge <span class="op">&lt;=</span> K[<span class="dv">5</span>], out <span class="op">&lt;=</span> K[<span class="dv">5</span>], stored <span class="op">&lt;=</span> <span class="dv">4</span> <span class="op">*</span> K[<span class="dv">5</span>]]</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> fixed <span class="op">@</span> K <span class="op">+</span> (running <span class="op">@</span> P <span class="op">+</span> <span class="dv">10_000</span> <span class="op">*</span> lost) <span class="op">@</span> weight <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> K, P, lost, rules, cost, rates <span class="op">@</span> P <span class="op">@</span> weight <span class="op">/</span> <span class="dv">1000</span></span></code></pre></div>
+</div>
+<div id="cell-rules" class="cx-py" data-title="One more row and one more term">
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>weeks <span class="op">=</span> np.array([<span class="dv">5</span>, <span class="dv">23</span>, <span class="dv">30</span>, <span class="dv">50</span>, <span class="dv">29</span>])             <span class="co"># the weeks of session 22</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> (<span class="dv">168</span> <span class="op">*</span> weeks[:, <span class="va">None</span>] <span class="op">+</span> np.arange(<span class="dv">168</span>)).ravel()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>weight <span class="op">=</span> np.repeat([<span class="dv">13</span>, <span class="dv">13</span>, <span class="dv">12</span>, <span class="dv">13</span>, <span class="dv">1</span>], <span class="dv">168</span>) <span class="op">*</span> <span class="dv">8760</span> <span class="op">/</span> <span class="dv">8736</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>K, P, lost, rules, cost, tonnes <span class="op">=</span> island_plan(hours, weight, period<span class="op">=</span><span class="dv">168</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>cap, tax <span class="op">=</span> cp.Parameter(nonneg<span class="op">=</span><span class="va">True</span>), cp.Parameter(nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> tonnes <span class="op">&lt;=</span> cap                             <span class="co"># one more row</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>goal <span class="op">=</span> cp.Minimize(cost <span class="op">+</span> tax <span class="op">*</span> tonnes)           <span class="co"># one more term</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> cp.Problem(goal, rules <span class="op">+</span> [limit])</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plan(cap_is<span class="op">=</span><span class="fl">1e6</span>, tax_is<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cost (million $), emissions (thousand t), price of a tonne ($)."""</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    cap.value, tax.value <span class="op">=</span> cap_is, tax_is         <span class="co"># 1e6 is no limit</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    model.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cost.value <span class="op">/</span> <span class="dv">1000</span>, tonnes.value, limit.dual_value</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>plan()[<span class="dv">1</span>]<span class="sc">:5.1f}</span><span class="ss"> thousand t without a rule"</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>price <span class="op">=</span> plan(cap_is<span class="op">=</span><span class="dv">60</span>)[<span class="dv">2</span>]                        <span class="co"># shadow price of the cap</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> level <span class="kw">in</span> (price <span class="op">-</span> <span class="fl">0.01</span>, price <span class="op">+</span> <span class="fl">0.01</span>):</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>plan(tax_is<span class="op">=</span>level)[<span class="dv">1</span>]<span class="sc">:5.1f}</span><span class="ss"> thousand t, tax $</span><span class="sc">{</span>level<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>129.0 thousand t without a rule
+ 60.3 thousand t, tax $76.94
+ 59.9 thousand t, tax $76.96</code></pre>
+</div>
+<section id="task-half" class="level3 cx-discuss" data-clock="1 alone, 1 together">
+<h3 class="anchored" data-anchor-id="task-half">The price of a cleaner island</h3>
+<p>Without a rule the plan costs 312.2 million dollars a year and emits 129,000 tonnes. What does a plan with 60,000 tonnes cost, and one with 10,000? Write down both numbers before you run the next cell.</p>
+</section>
+<div id="cell-frontier" class="cx-py" data-title="Ten caps and the cost of each">
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>caps <span class="op">=</span> <span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">101</span>, <span class="dv">10</span>)                         <span class="co"># thousand tonnes a year</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>found <span class="op">=</span> [plan(cap_is<span class="op">=</span>size) <span class="cf">for</span> size <span class="kw">in</span> caps]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"cap, least cost, last tonne"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">9</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">0</span>):</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    value, _, price <span class="op">=</span> found[k]</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>caps[k]<span class="sc">:3}</span><span class="ss">: </span><span class="sc">{</span>value<span class="sc">:.1f}</span><span class="ss"> million $, </span><span class="sc">{</span>price<span class="sc">:3.0f}</span><span class="ss"> $/t"</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>chart(caps, {<span class="st">"Least cost"</span>: [value <span class="cf">for</span> value, _, _ <span class="kw">in</span> found]},</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Cap, thousand tonnes a year"</span>, ylabel<span class="op">=</span><span class="st">"Million $ a year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>cap, least cost, last tonne
+100: 312.7 million $,  26 $/t
+ 60: 314.5 million $,  77 $/t
+ 30: 318.1 million $, 149 $/t
+ 10: 323.1 million $, 571 $/t</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[10,20,30,40,50,60,70,80,90,100],"series":{"Least cost":[323.077,319.958,318.127,316.691,315.417,314.456,313.793,313.343,312.969,312.664]},"xlabel":"Cap, thousand tonnes a year","ylabel":"Million $ a year"}</script>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The cap of 60,000 t raises the cost by 0.7%, the cap of 10,000 t by 3.5%. A tax one cent below or above the shadow price misses 60,000 t by less than 1%: this frontier has hundreds of short edges, while the toy system has one long edge.</p>
+</div>
+</section>
+<section id="debate" class="level2 cx-seg" data-min="12" data-kind="work" data-short="Debate">
+<h2 class="anchored" data-anchor-id="debate"><span class="cx-no">24.7</span> Debate: a price or a cap?</h2>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Three groups</h3>
+<dl>
+<dt>For the motion: a price</dt>
+<dd>
+You know the frontier of the island. A card tells you what the cap did when the plants, planned on five weeks, had to serve the whole year.
+</dd>
+<dt>Against the motion: a cap</dt>
+<dd>
+You know the frontier of the island. A card tells you what the tax did with the same plants in the same year.
+</dd>
+<dt>Judges</dt>
+<dd>
+You know the frontier but neither card. Sort every argument into one of three columns: computed with the model, assumed about the world, or a judgment about who should pay.
+</dd>
+</dl>
+</section>
+<section id="argue" class="level3 cx-discuss" data-clock="3 prepare, 5 debate, 1 judges, 1 vote">
+<h3 class="anchored" data-anchor-id="argue">Argue, then vote again</h3>
+<p>Each side speaks for 90 seconds and replies for one minute. A number counts only with its source: the frontier, the lab or the card. The judges read out their three columns. Then the class votes on the motion again, and those who changed their vote name the argument that changed it.</p>
+</section>
+<p>If you are reading on your own, write down the best argument of each side in one sentence before you go on.</p>
+<div class="cx-board">
+<p><strong>Closing board.</strong> Something changes after the rule is set. In the toy system, gas turns out to cost $35 or $65, each with probability one half. On the island, the plants of the plan for 60,000 t face all 8,760 hours of the year.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Cap</th>
+<th style="text-align: left;">Tax</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Toy system, rule</td>
+<td style="text-align: left;">70 t</td>
+<td style="text-align: left;">$50 per tonne</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Gas at $35</td>
+<td style="text-align: left;">70 t for $2,750, a tonne costs $25</td>
+<td style="text-align: left;">52 t for $3,200</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gas at $65</td>
+<td style="text-align: left;">70 t for $4,250, a tonne costs $75</td>
+<td style="text-align: left;">88 t for $2,900</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">On average</td>
+<td style="text-align: left;">70 t for $3,500</td>
+<td style="text-align: left;">70 t for $3,050</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Island, rule</td>
+<td style="text-align: left;">60,000 t</td>
+<td style="text-align: left;">$77 per tonne</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The whole year</td>
+<td style="text-align: left;">60,000 t for $664 million, $353 million of it for 35,300 MWh not served</td>
+<td style="text-align: left;">79,100 t for $321 million, $7 million of it for 700 MWh not served</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cx-board">
+<p><strong>What the model settles.</strong> It gives the cost of every level of emissions. Cap and tax agree as long as costs and weather are those of the plan. When they are not, the cap fixes the tonnes and lets the cost move, while the tax fixes the price and lets the tonnes move.</p>
+<p><strong>What it leaves open.</strong> The model does not say how much damage one more tonne does, who receives the money for the tonnes, or whether a rule made today will still be in force when the plants are twenty years old.</p>
+</div>
+<div class="cx-say">
+<p><strong>What decides.</strong> If one more tonne does the same damage at every level, the tax is better on average. If the damage rises steeply beyond some level, the cap is better. M. L. Weitzman derived this rule in 1974.</p>
+</div>
+<p>The next cell, for after class, computes the two cards.</p>
+<div id="cell-year" class="cx-py cx-home" data-title="The plants of the plan in the whole year">
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>chosen <span class="op">=</span> plan(cap_is<span class="op">=</span><span class="dv">60</span>)[<span class="dv">2</span>]                       <span class="co"># $ per tonne</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>built <span class="op">=</span> K.value                                   <span class="co"># MW, for 60,000 t</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>capacity, _, unserved, limits, paid, emitted <span class="op">=</span> island_plan(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    np.arange(<span class="dv">8760</span>), np.ones(<span class="dv">8760</span>), period<span class="op">=</span><span class="dv">8760</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>limits <span class="op">+=</span> [capacity <span class="op">==</span> built]</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, term, extra <span class="kw">in</span> ((<span class="st">"cap"</span>, <span class="dv">0</span>, [emitted <span class="op">&lt;=</span> <span class="dv">60</span>]), (<span class="st">"tax"</span>, chosen, [])):</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    goal <span class="op">=</span> cp.Minimize(paid <span class="op">+</span> term <span class="op">*</span> emitted)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    cp.Problem(goal, limits <span class="op">+</span> extra).solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>paid<span class="sc">.</span>value <span class="op">/</span> <span class="dv">1000</span><span class="sc">:6.1f}</span><span class="ss"> million $ under the </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>emitted<span class="sc">.</span>value<span class="sc">:6.1f}</span><span class="ss"> thousand tonnes"</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>unserved<span class="sc">.</span>value<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:6,.0f}</span><span class="ss"> MWh not served"</span>)</span></code></pre></div>
+<pre class="cx-out"><code> 663.6 million $ under the cap
+  60.0 thousand tonnes
+35,339 MWh not served
+ 320.7 million $ under the tax
+  79.1 thousand tonnes
+   707 MWh not served</code></pre>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="8" data-kind="work" data-short="Check and close">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">24.8</span> Before you leave</h2>
+<section id="check" class="level3 cx-discuss" data-label="In-class check" data-clock="5 alone">
+<h3 class="anchored" data-anchor-id="check">Another cap, another tax</h3>
+<p>On paper, without aids. The instructor changes one number of <a href="#ex-tie" class="cx-ref">Example 24.1</a>. Find the dispatch under the cap of 70 t and the shadow price of the cap. Then say what the tax of $50 does now, and give the reason in one sentence. <a href="#p-three" class="cx-ref">Exercise 24.1</a> is a version to practice with.</p>
+</section>
+<div class="cx-audit" data-bad="3">
+<p>A student asks an AI assistant: “Coal costs $20/MWh and emits 1.0 t/MWh. Gas costs $50/MWh and emits 0.4 t/MWh. Each can produce up to 80 MW, the load is 100 MW, and a cap of 70 t has a shadow price of $50 per tonne. Replace the cap with a tax of $50 per tonne and find the dispatch.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>Under the cap the optimum is <span class="math inline">\((50, 50)\)</span>. It costs $3,500 and emits 70 t.</li>
+<li>A megawatt-hour moved from coal to gas costs $30 more and saves 0.6 t. This is $50 per tonne, the shadow price of the cap.</li>
+<li>With the tax, both plants cost $70/MWh. An interior-point solver returns <span class="math inline">\((50, 50)\)</span>, so the tax reproduces the cap.</li>
+<li>A tax of $51 gives <span class="math inline">\((20, 80)\)</span> and 52 t; a tax of $49 gives <span class="math inline">\((80, 20)\)</span> and 88 t.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. It mistakes one of many optimal dispatches for the only one. At equal costs, every mix from <span class="math inline">\((80, 20)\)</span> to <span class="math inline">\((20, 80)\)</span> is optimal, and a solver returns one of them. A check finds the mistake: among all dispatches with the least taxed cost of $7,000, minimize the emissions and then maximize them. The results are 52 and 88 t. If the tax fixed the dispatch, they would be equal.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+Emissions cap of 70 t, <span class="math inline">\(P_1 + 0.4 P_2 \le 70\)</span>
+</dd>
+<dt>Its price</dt>
+<dd>
+50, the extra cost of a megawatt-hour from gas, $30, divided by the 0.6 t that it saves
+</dd>
+<dt>Unit</dt>
+<dd>
+$ per tonne
+</dd>
+<dt>What it tells you</dt>
+<dd>
+The marginal abatement cost, and the tax at which the planner is indifferent between the two plants
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The shadow price of an emissions cap is the marginal abatement cost: the extra cost of the cheapest change to the plan, divided by the tonnes that it saves.</li>
+<li>In a linear program every optimal plan of a cap is optimal under a tax equal to its shadow price. The tax can have other optimal plans, so it supports the plan of the cap but does not select it.</li>
+<li>The epsilon-constraint method reaches every point of the cost-emissions frontier. A weighted sum is a tax: it gives the corners, and at the slope of an edge it leaves the choice to the solver.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 25.</strong> Drawing the frontier took ten solves of the model. A model of a whole year with investment is large. Could a planner and an operator solve it in two smaller parts?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-three" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-three"><span class="cx-no">Exercise 24.1</span> Three plants and two instruments</h3>
+<p>Three plants serve a load of 160 MW for one hour.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plant</th>
+<th style="text-align: right;">Limit, MW</th>
+<th style="text-align: right;">Running cost, $/MWh</th>
+<th style="text-align: right;">Emissions, t/MWh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">0.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li><p>Find the cheapest dispatch without a rule, its cost and its emissions.</p></li>
+<li><p>What does it cost to save one tonne by moving energy from A to B, from A to C, and from B to C?</p></li>
+<li><p>Find the dispatch, the cost and the shadow price under a cap of 110 t and under a cap of 90 t.</p></li>
+<li><p>Under the cap of 90 t the load rises by one megawatt-hour. Which plants change their output, and what does it cost?</p></li>
+<li><p>Which levels of emissions can a tax bring about as the only optimum?</p></li>
+</ol>
+<div class="cx-check" data-answer="4920" data-tol="1" data-unit="$">
+<p>Least cost under the cap of 110 t</p>
+</div>
+<div class="cx-check" data-answer="6540" data-tol="1" data-unit="$">
+<p>Least cost under the cap of 90 t</p>
+</div>
+<div class="cx-check" data-answer="99" data-tol="0.1" data-unit="$">
+<p>Cost of one more megawatt-hour under the cap of 90 t</p>
+</div>
+<div class="cx-hint">
+<p>Use the cheapest way to save a tonne until a plant reaches its limit. Then use the next one.</p>
+</div>
+<div class="cx-hint">
+<p>In (d) the load changes by 1 and the emissions by 0. Only plants that are not at a limit can change.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>A runs at its limit, and B produces the rest. The dispatch <span class="math inline">\((120, 40, 0)\)</span> costs <span class="math inline">\(2{,}160 + 1{,}680 = 3{,}840\)</span> dollars and emits <span class="math inline">\(108 + 20 = 128\)</span> t.</p></li>
+<li><p><span class="math inline">\(24/0.4 = 60\)</span> dollars from A to B, <span class="math inline">\(72/0.8 = 90\)</span> from A to C, and <span class="math inline">\(48/0.4 = 120\)</span> from B to C.</p></li>
+<li><p>The cap of 110 t requires 18 t less. That means moving <span class="math inline">\(18/0.4 = 45\)</span> MWh from A to B. The dispatch is <span class="math inline">\((75, 85, 0)\)</span>. It costs <span class="math inline">\(3{,}840 + 18 \cdot 60 = 4{,}920\)</span> dollars, and the shadow price is $60 per tonne. At 104 t plant B reaches its limit, at a cost of $5,280. The cap of 90 t requires another 14 t less, which means moving <span class="math inline">\(14/0.8 = 17.5\)</span> MWh from A to C. The dispatch is <span class="math inline">\((42.5, 100, 17.5)\)</span>. It costs <span class="math inline">\(5{,}280 + 14 \cdot 90 = 6{,}540\)</span> dollars, and the shadow price is $90.</p></li>
+<li><p>B is at its limit. The changes <span class="math inline">\(a\)</span> and <span class="math inline">\(c\)</span> of the other two satisfy <span class="math inline">\(a + c = 1\)</span> and <span class="math inline">\(0.9a + 0.1c = 0\)</span>, so A produces 0.125 MWh less and C produces 1.125 MWh more. This costs <span class="math inline">\(1.125 \cdot 90 - 0.125 \cdot 18 = 99\)</span> dollars. The dual rows give the same price: <span class="math inline">\(18 + 90 \cdot 0.9 = 99\)</span> for A and <span class="math inline">\(90 + 90 \cdot 0.1 = 99\)</span> for C.</p></li>
+<li><p>The corners of the frontier: 128 t for a tax below $60, 104 t between $60 and $90, and 72 t above $90. At the last corner, B and C are both at their limits, and no dispatch emits less.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-share" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-share"><span class="cx-no">Exercise 24.2</span> A share instead of a cap</h3>
+<p>The toy system of <a href="#ex-tie" class="cx-ref">Example 24.1</a> now also has the clean plant of the lab: up to 40 MW at $100/MWh, without emissions. A council wants at most 70 t. Instead of the cap, it considers a <strong>clean-share standard</strong>: at least 30% of the load has to come from the clean plant.</p>
+<ol type="a">
+<li><p>Write the standard as one row with multiplier <span class="math inline">\(\sigma \ge 0\)</span>. What is the unit of <span class="math inline">\(\sigma\)</span>? Then write the row for a year with representative periods and several clean sources.</p></li>
+<li><p>Find the cheapest dispatch under the standard, its cost, its emissions and <span class="math inline">\(\sigma\)</span>.</p></li>
+<li><p>Compare it with the cap of 70 t. Where does the difference in cost come from?</p></li>
+<li><p>What does one more megawatt-hour of load cost under each rule?</p></li>
+</ol>
+<div class="cx-check" data-answer="4400" data-tol="1" data-unit="$">
+<p>Least cost under the standard</p>
+</div>
+<div class="cx-check" data-answer="80" data-tol="0.1" data-unit="$/MWh">
+<p>Multiplier of the standard</p>
+</div>
+<div class="cx-check" data-answer="44" data-tol="0.1" data-unit="$">
+<p>Cost of one more megawatt-hour of load under the standard</p>
+</div>
+<div class="cx-hint">
+<p>Which of the other two plants produces the remaining 70 MWh?</p>
+</div>
+<div class="cx-hint">
+<p>In (d) the standard grows with the load.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><span class="math inline">\(P_3 \ge 0.3\,D\)</span>, with multiplier <span class="math inline">\(\sigma\)</span> in $ per megawatt-hour of clean energy. For a year with the set <span class="math inline">\(G\)</span> of clean sources and the share <span class="math inline">\(s\)</span>, the row is</li>
+</ol>
+<p><span class="math display">\[
+\sum_t w_t \sum_{i \in G} P_{i,t} \ \ge\ s \sum_t w_t D_t \quad [\sigma] .
+\]</span></p>
+<p>If energy can be wasted, or lost in a battery, the same standard is written as a limit on the other sources, with unserved load counted as one of them: <span class="math inline">\(\sum_t w_t \sum_{i \notin G} P_{i,t} \le (1 - s) \sum_t w_t D_t\)</span>. <a href="#p-island" class="cx-ref">Exercise 24.3</a> needs this form.</p>
+<ol start="2" type="a">
+<li><p>The clean plant produces 30 MW, and coal, the cheaper of the other two, produces 70 MW. The dispatch costs <span class="math inline">\(1{,}400 + 3{,}000 = 4{,}400\)</span> dollars and emits 70 t. One more megawatt-hour from the clean plant replaces coal, so <span class="math inline">\(\sigma = 100 - 20 = 80\)</span> dollars per megawatt-hour.</p></li>
+<li><p>Both rules give 70 t. The cap costs $3,500, and the standard costs $900 more. The standard rewards clean energy, whatever it replaces. Clean energy replaces all 20 MWh from gas first, because gas is the more expensive of the two, and only 10 MWh from coal. The cheapest way to save a tonne, a move from coal to gas for $50, earns nothing under this rule.</p></li>
+<li><p>Under the cap it costs $70. Under the standard one more megawatt-hour takes 0.3 MWh from the clean plant and 0.7 MWh from coal: <span class="math inline">\(0.3 \cdot 100 + 0.7 \cdot 20 = 44\)</span> dollars. The rule with the higher cost has the lower price. Under the cap the load pays $7,000. This includes the value of 70 t, $3,500, and someone receives this money.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-island" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-island"><span class="cx-no">Exercise 24.3</span> Half of the load from wind and sun</h3>
+<p>The island considers a standard as well: wind and solar have to cover at least half of the year’s load.</p>
+<ol type="a">
+<li><p>Before you compute: will the emissions fall below the 129,000 t of the plan without a rule?</p></li>
+<li><p>Add the row to the rules of <a href="#cell-rules">the cell</a> and solve. Which capacities change the most?</p></li>
+<li><p>The plan does not depend on the emission rates. How would the standard change the emissions of an island whose Base emits 0.9 t/MWh?</p></li>
+<li><p>What should a rule specify if its purpose is fewer tonnes?</p></li>
+</ol>
+<div class="cx-check" data-answer="230.8" data-tol="0.5" data-unit="thousand t">
+<p>Emissions with half of the load from wind and sun</p>
+</div>
+<div class="cx-check" data-answer="321.54" data-tol="0.1" data-unit="million $">
+<p>Cost of this plan</p>
+</div>
+<div class="cx-hint">
+<p>Limit the energy from the other plants plus the unserved load, <code>(P[0] + P[1] + P[2] + lost) @ weight</code>. A requirement on the output of wind and solar would also count the energy that is wasted or lost in the battery.</p>
+</div>
+<div class="cx-hint">
+<p>Which plant do wind and solar replace when they are built, and which plant fills the hours without wind and sun?</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>others <span class="op">=</span> (P[<span class="dv">0</span>] <span class="op">+</span> P[<span class="dv">1</span>] <span class="op">+</span> P[<span class="dv">2</span>] <span class="op">+</span> lost) <span class="op">@</span> weight</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>half <span class="op">=</span> others <span class="op">&lt;=</span> <span class="fl">0.5</span> <span class="op">*</span> (demand[hours] <span class="op">@</span> weight)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>cp.Problem(cp.Minimize(cost), rules <span class="op">+</span> [half]).solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>tonnes<span class="sc">.</span>value<span class="sc">:.1f}</span><span class="ss"> thousand t, </span><span class="sc">{</span>cost<span class="sc">.</span>value <span class="op">/</span> <span class="dv">1000</span><span class="sc">:.1f}</span><span class="ss"> million $"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(K.value.<span class="bu">round</span>(), (P.value <span class="op">@</span> weight <span class="op">/</span> <span class="dv">1000</span>).<span class="bu">round</span>())    <span class="co"># MW, GWh</span></span></code></pre></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rule</th>
+<th style="text-align: right;">Base</th>
+<th style="text-align: right;">Mid</th>
+<th style="text-align: right;">Peaker</th>
+<th style="text-align: right;">Wind</th>
+<th style="text-align: right;">Solar</th>
+<th style="text-align: right;">Battery</th>
+<th style="text-align: right;">Million $</th>
+<th style="text-align: right;">Thousand t</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">None</td>
+<td style="text-align: right;">511</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">312.2</td>
+<td style="text-align: right;">129.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cap of 60,000 t</td>
+<td style="text-align: right;">576</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">122</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">368</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">314.5</td>
+<td style="text-align: right;">60.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Half from wind and sun</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">593</td>
+<td style="text-align: right;">593</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">321.5</td>
+<td style="text-align: right;">230.8</td>
+</tr>
+</tbody>
+</table>
+<p>A row for the output of wind and solar would give 223.4 thousand t and 321.4 million dollars, because it counts the 25 GWh that the battery loses in a year.</p>
+<ol type="a">
+<li><p>They rise, by 79%.</p></li>
+<li><p>Wind grows by 499 MW and solar by 241 MW, and Base shrinks by 234 MW. Base has the highest yearly cost and is the first to go. In the hours without wind and sun, Mid runs in its place, and Mid emits.</p></li>
+<li><p>Base produces 4,368 GWh without the standard and 2,229 GWh with it. At 0.9 t/MWh the emissions fall from 4.06 to 2.24 million tonnes, by 45%.</p></li>
+<li><p>Tonnes. A share of wind and sun raises the emissions of one island and lowers those of the other. What it does depends on the plant that is replaced. The cap of 60,000 t shows the other side. Its plan has more Base and no wind plant, because Base also serves the hours without wind.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-weights" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-weights"><span class="cx-no">Exercise 24.4</span> Nine weights and two points</h3>
+<p>A report computes the frontier of the toy system of <a href="#ex-tie" class="cx-ref">Example 24.1</a> with a weighted sum. It uses the weights 10, 20, 30 and so on up to 90 dollars per tonne and finds two different points: 88 t for $2,600 and 52 t for $4,400. It concludes: “The system has two efficient dispatches. A target of 70 t can only be met by wasting money.”</p>
+<ol type="a">
+<li><p>Show that the dispatch <span class="math inline">\((50, 50)\)</span> is efficient.</p></li>
+<li><p>Which of the nine weights could have found it, and why did it not?</p></li>
+<li><p>The author adds the weights 49.9 and 50.1. What do they add?</p></li>
+<li><p>The report needs the least cost at 61 t. What computation gives it, and what is the cost?</p></li>
+</ol>
+<div class="cx-check" data-answer="3950" data-tol="1" data-unit="$">
+<p>Least cost at 61 t</p>
+</div>
+<div class="cx-hint">
+<p>For (a), write the cost as a combination of the load and the emissions: <span class="math inline">\(20P_1 + 50P_2 = 70\,(P_1 + P_2) - 50\,(P_1 + 0.4P_2)\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>By the formula in the hint, a dispatch that serves the load and emits at most 70 t costs at least <span class="math inline">\(70 \cdot 100 - 50 \cdot 70 = 3{,}500\)</span> dollars. So nothing is cheaper at 70 t or less. The formula also shows that a dispatch for $3,500 emits at least 70 t.</p></li>
+<li><p>The weight 50. Both plants then cost $70/MWh, every dispatch between the two points is optimal, and the solver returned one end of the edge.</p></li>
+<li><p>The same two points. Below 50, coal is the cheaper plant; above 50, gas is. No finer set of weights finds a third point.</p></li>
+<li><p>The problem with a cap of 61 t. Its optimum is <span class="math inline">\((35, 65)\)</span> for $3,950. Nine caps would have given nine points of the frontier.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-blocks" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-blocks"><span class="cx-no">Exercise 24.5</span> A cap that no tax can replace</h3>
+<p>One of three plants has to serve the load of an hour alone. Each of them either runs at full output or is off.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plant</th>
+<th style="text-align: right;">Cost, $</th>
+<th style="text-align: right;">Emissions, t</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">2,500</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">3,000</td>
+<td style="text-align: right;">40</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li><p>Give the least cost <span class="math inline">\(Z(\varepsilon)\)</span> for all caps from 40 t upward. Which line of the proof of <a href="#thm-cap-tax" class="cx-ref">Theorem 24.2</a> fails?</p></li>
+<li><p>Show that B is optimal under the cap of 60 t, and that no tax makes it optimal.</p></li>
+<li><p>Write <span class="math inline">\(c_j\)</span> and <span class="math inline">\(e_j\)</span> for the cost and the emissions of plan <span class="math inline">\(j\)</span>. Prove that <span class="math inline">\(Z(\varepsilon) \ge \min_j \{c_j + \tau\,(e_j - \varepsilon)\}\)</span> for every tax <span class="math inline">\(\tau \ge 0\)</span>. Which tax gives the best bound for the cap of 60 t?</p></li>
+<li><p>Let a problem have finitely many plans. Prove: plan <span class="math inline">\(k\)</span> is optimal under some tax <span class="math inline">\(\tau \ge 0\)</span> if and only if no mixture of plans with at most <span class="math inline">\(e_k\)</span> tonnes costs less than <span class="math inline">\(c_k\)</span>.</p></li>
+</ol>
+<div class="cx-check" data-answer="2333.3" data-tol="0.5" data-unit="$">
+<p>Best bound for the cap of 60 t</p>
+</div>
+<div class="cx-hint">
+<p>For (d), the weights of a mixture are the variables of a linear program. Apply the theorem to it.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(Z = 3{,}000\)</span> for <span class="math inline">\(40 \le \varepsilon &lt; 60\)</span>, <span class="math inline">\(Z = 2{,}500\)</span> for <span class="math inline">\(60 \le \varepsilon &lt; 100\)</span>, and <span class="math inline">\(Z = 1{,}000\)</span> from 100 t on. This function is not convex: the segment from <span class="math inline">\((40, 3{,}000)\)</span> to <span class="math inline">\((100, 1{,}000)\)</span> passes 60 t at $2,333, below <span class="math inline">\(Z(60) = 2{,}500\)</span>. Line 1 fails at its second inequality.</p></li>
+<li><p>The cap of 60 t allows B and C, and B is cheaper. Under a tax B costs <span class="math inline">\(2{,}500 + 60\tau\)</span>. This is at most the taxed cost of A, <span class="math inline">\(1{,}000 + 100\tau\)</span>, only for <span class="math inline">\(\tau \ge 37.5\)</span>, and at most that of C, <span class="math inline">\(3{,}000 + 40\tau\)</span>, only for <span class="math inline">\(\tau \le 25\)</span>.</p></li>
+<li><p>If plan <span class="math inline">\(j\)</span> respects the cap, then <span class="math inline">\(\tau\,(e_j - \varepsilon) \le 0\)</span>, so its cost is at least <span class="math inline">\(c_j + \tau\,(e_j - \varepsilon)\)</span> and at least the minimum over all plans. This holds for the cheapest of them, whose cost is <span class="math inline">\(Z(\varepsilon)\)</span>. For 60 t the three values are <span class="math inline">\(1{,}000 + 40\tau\)</span>, <span class="math inline">\(2{,}500\)</span> and <span class="math inline">\(3{,}000 - 20\tau\)</span>. The smallest of them is largest where the first equals the third, at <span class="math inline">\(\tau = 33.33\)</span>. The bound is $2,333.33, which is $166.67 below <span class="math inline">\(Z(60)\)</span>. This difference is a duality gap.</p></li>
+<li><p>Let the weights <span class="math inline">\(\theta_j \ge 0\)</span> add up to 1. The mixture problem, minimize <span class="math inline">\(\sum_j \theta_j c_j\)</span> subject to <span class="math inline">\(\sum_j \theta_j e_j \le e_k\)</span>, is a linear program, and <span class="math inline">\(\theta_k = 1\)</span> is feasible for it. If no mixture with at most <span class="math inline">\(e_k\)</span> tonnes costs less than <span class="math inline">\(c_k\)</span>, then <span class="math inline">\(\theta_k = 1\)</span> is optimal. By part 1 of <a href="#thm-cap-tax" class="cx-ref">Theorem 24.2</a> it is optimal under a tax equal to a shadow price of the cap <span class="math inline">\(e_k\)</span>, among all mixtures and so among all plans. Conversely, let plan <span class="math inline">\(k\)</span> be optimal under a tax <span class="math inline">\(\tau \ge 0\)</span>. The taxed cost of a mixture is a weighted average of the taxed costs of plans, so it is at least <span class="math inline">\(c_k + \tau e_k\)</span>. If the mixture emits at most <span class="math inline">\(e_k\)</span> tonnes, its cost is at least <span class="math inline">\(c_k\)</span>.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>A tax is already in force. What does a cap add?</dt>
+<dd>
+<p>Only what is missing. With a tax of $20 per tonne in the toy system, the cap of 70 t has a shadow price of $30, and together they make up the $50 that moves the planner. With a tax above $50, the emissions are at 52 t, the cap does not bind, and its shadow price is zero.</p>
+</dd>
+<dt>Consumers pay $70 for energy that costs $20 or $50. Who receives the rest?</dt>
+<dd>
+<p>In the toy system they pay $7,000, and the plants cost $3,500 to run. The other $3,500 is for 70 tonnes at $50. Under a tax this money goes to the government. Under a cap it goes to the first owner of the rights to emit: the plants, if they get these rights for free, or the government, if it sells them. The model gives only the amount.</p>
+</dd>
+<dt>Costs are never known in advance. Is a tax or a cap better then?</dt>
+<dd>
+<p>Compare the slopes. In the table of the closing board, the tax saves $450 an hour on average, and both rules emit 70 t on average. Under the tax, the emissions lie 18 t above or below that level. So the cap is the better rule only if a tonne above 70 does at least $50 more damage than a tonne below.</p>
+</dd>
+<dt>Would a cap really cut off 35,300 MWh of load?</dt>
+<dd>
+<p>In the model there is no other way. The plants are already built, and each tonne less means less energy from Peaker, so the last tonne costs <span class="math inline">\((10{,}000 - 100)/0.55 = 18{,}000\)</span> dollars. A cap can be written with a ceiling price, at which additional tonnes are sold. Such a rule is a cap below the ceiling and a tax at the ceiling.</p>
+</dd>
+<dt>When does the equivalence of cap and tax fail?</dt>
+<dd>
+<p>With on-off decisions, because the least cost is then not convex and an optimal plan under the cap can lie above every line of a tax (<a href="#p-blocks" class="cx-ref">Exercise 24.5</a>). It can also fail when costs, load or weather differ from those for which the tax was computed. The theorem compares the two rules for one set of data.</p>
+</dd>
+<dt>How far can the frontier from five weeks be trusted?</dt>
+<dd>
+Trust its shape: convex, and steep near zero. The numbers change. With all 8,760 hours the plan without a rule emits 212,000 t instead of 129,000. The cap of 60,000 t costs 317.1 million dollars instead of 314.5, and its shadow price is $123 instead of $77. Test a plan on all hours, as in session 22.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>M. L. Weitzman, <a href="https://doi.org/10.2307/2296698">“Prices vs.&nbsp;quantities,”</a> <em>The Review of Economic Studies</em>, vol.&nbsp;41, no. 4, pp.&nbsp;477–491, 1974. With known costs, a price and a quantity are equivalent. Section IV shows what decides between them when costs are uncertain: the slopes of marginal cost and marginal benefit.</li>
+<li>N. A. Sepulveda, J. D. Jenkins, F. J. de Sisternes, and R. K. Lester, <a href="https://doi.org/10.1016/j.joule.2018.08.006">“The role of firm low-carbon electricity resources in deep decarbonization of power generation,”</a> <em>Joule</em>, vol.&nbsp;2, no. 11, pp.&nbsp;2403–2420, 2018. A planning model under limits on carbon dioxide from 200 grams per kilowatt-hour to zero, in nearly 1,000 cases. Figure 1 shows how the cost rises as the limit approaches zero.</li>
+<li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, Cambridge University Press, 2004. Section 4.7.4 proves that a weighted sum with positive weights gives efficient points, and draws an efficient point that no weights can reach. Free online from the authors.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/24.md"><pre tabindex="0">You are my study partner for session 24 of a university course on energy systems optimization: "A cap and a tax are the same line".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="23-networks.html"><span>Session 23</span><b>A new line that raises the cost</b></a><a class="nx" href="25-benders.html"><span>Session 25</span><b>Planner and operator pass notes</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2024">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/24-carbon.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

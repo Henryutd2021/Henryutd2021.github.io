@@ -4,7 +4,7 @@
     "version": "r8-v2",
     "as_of": "2026-11-05",
     "note": "The three charts are drawn in the page from the course's own data: cf_targets.json (EIA, Electric Power Monthly, Table 6.07.B, 2025 monthly capacity factors) and town_year.json (the course's cleaned and normalized series of SPP's 2025 hourly demand and wind, EIA-930: implausible demand hours and frozen wind readings replaced, each series divided by its 2025 maximum, in thousandths). The briefing and the public paragraph report R6's fictional study; fromR6 holds its numbers, which the test recomputes with R6's model. Text in braces, such as {c90}, is filled from these numbers on the page.",
-    "license": "CC BY 4.0"
+    "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html)."
   },
   "fromR6": {
     "about": "R6's model (assets/learn/r06-uncertainty-properly.js): 1,000 runs, seed 6, demand added hour by hour unless named; MW rounded to 5. The test recomputes every value.",

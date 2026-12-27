@@ -4,7 +4,7 @@
     "version": "r1-v1",
     "as_of": "2026-11-03",
     "note": "The twenty questions, the rewrites, the co-op, Meridian Town, Meridian City and the exemplars are illustrative. Two answers quote public numbers, with their sources below.",
-    "license": "CC BY 4.0"
+    "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html)."
   },
   "bins": [
     { "id": "research", "label": "Researchable", "sub": "specific, open, answerable", "color": "var(--lx-good)" },

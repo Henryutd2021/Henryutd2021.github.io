@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="The generator with the lowest cost always earns the most by offering at cost. True?">
+
+<title>Bilevel optimization · Session 25 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Bilevel optimization · Session 25">
+<meta property="og:description" content="The generator with the lowest cost always earns the most by offering at cost. True?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/25-bilevel.html">
+<meta name="twitter:title" content="Bilevel optimization · Session 25">
+<meta name="twitter:description" content="The generator with the lowest cost always earns the most by offering at cost. True?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/25-bilevel.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The offer that moves the price</h1>
+<p class="subtitle lead">Session 25 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 25 of Large-Scale Optimization for Energy Systems: The generator with the lowest cost always earns the most by offering at cost. True?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/25-bilevel.html#learningresource", "name": "The offer that moves the price", "description": "The generator with the lowest cost always earns the most by offering at cost. True?", "learningResourceType": "Game", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["bilevel optimization", "Stackelberg game", "KKT reformulation", "market power", "optimistic and pessimistic solutions"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/25-bilevel.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-25" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 25</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>13</dd></div><div><dt>Module</dt><dd>Nonconvexity, strategy and honest answers</dd></div><div><dt>Format</dt><dd>Game</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/25.py" download="large-scale-optimization-25.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate a strategic offer as a bilevel problem with market clearing as the lower level.</li><li>Reformulate the lower-level linear program by its KKT conditions and big-M, and linearize the leader’s revenue with strong duality.</li><li>Distinguish optimistic and pessimistic solutions when the lower level has several optima.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../08-merit-order.html">Who runs, and what sets the price?</a>, 15 minutes</li><li><a href="02-duality.html#thm-strong-duality">Theorem 2.5</a> and <a href="09-tight-formulations.html#def-complementarity-big-m">Definition 9.2</a>, 15 minutes</li></ul><p class="kw"><b>Key terms</b> bilevel optimization, Stackelberg game, KKT reformulation, market power, optimistic and pessimistic solutions</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:11"><a href="#round-1"><b>Round 1</b><span>11 min</span></a></li><li style="--m:9"><a href="#inside"><b>Two problems</b><span>9 min</span></a></li><li class="work" style="--m:8"><a href="#tie"><b>The tie</b><span>8 min</span></a></li><li style="--m:15"><a href="#kkt"><b>KKT conditions</b><span>15 min</span></a></li><li style="--m:8"><a href="#revenue"><b>Linear revenue</b><span>8 min</span></a></li><li class="work" style="--m:9"><a href="#code"><b>In code</b><span>9 min</span></a></li><li class="work" style="--m:10"><a href="#round-2"><b>Round 2</b><span>10 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 43 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="round-1" class="level2 cx-seg" data-min="11" data-kind="work" data-short="Round 1">
+<h2 class="anchored" data-anchor-id="round-1"><span class="cx-no">25.1</span> One offer for 100 MW</h2>
+<div id="v-open" class="cx-vote" data-answer="B">
+<p>The plant with the lowest running cost in the market knows all the other offers. The load is fixed, and every accepted offer is paid the price of the last accepted one. Which offer earns the plant the most?</p>
+<ol type="1">
+<li>Its running cost, because a higher offer can only lose the sale</li>
+<li>Its running cost, unless its own offer can set the price</li>
+<li>The highest offer that is still accepted first</li>
+<li>The highest offer that the rules of the market allow</li>
+</ol>
+<div class="cx-argue">
+<p>A higher offer has two effects. Which one hurts the plant, and when does the other one occur?</p>
+</div>
+<div class="cx-answer">
+<p>The answer is B. As long as another plant sets the price, no offer earns more than an offer at the running cost. This is the rule for a <strong>price-taker</strong>, whose offer cannot move the price. If all owners are price-takers, they offer their costs, and the market finds the least-cost dispatch. A plant whose own offer can become the last accepted one is a <strong>price-maker</strong>: it can sell less at a higher price. Whether this pays depends on the other offers and on the load. An owner who can raise the price above the competitive level in this way, and gains by it, has <strong>market power</strong>. If the load is larger than the plant, the offer in option C is accepted first and is paid the same price as an offer at cost, so it gains nothing. If the plant can serve the load alone, its own offer sets the price, and this is the exception in option B.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>Round 1.</strong> One hour with a load of 150 MW. Three plants of 100 MW offer their power.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plant</th>
+<th style="text-align: right;">Running cost, $/MWh</th>
+<th style="text-align: right;">Offer, $/MWh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">The leader, your plant</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">you decide</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rival 1</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rival 2</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">60</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The operator accepts the lowest offers until the load is served. Every accepted offer is paid the price of the last one.</li>
+<li>An offer is one price for all 100 MW, from 0 to 80 dollars, in whole cents.</li>
+<li>Between equal offers the operator may choose.</li>
+</ul>
+</div>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Who does what</h3>
+<dl>
+<dt>Owners, up to eight teams of two or three</dt>
+<dd>
+Every team owns the leader’s plant in its own copy of this market. Write one offer on a slip. The highest profit wins.
+</dd>
+<dt>Operator, one student</dt>
+<dd>
+Collect the slips, type the offers into <a href="#lab-offer" class="cx-ref">Lab 25.1</a> and record each result.
+</dd>
+<dt>Load, one student</dt>
+<dd>
+Write on the board what the load pays for the lowest and for the highest offer of the class.
+</dd>
+</dl>
+</section>
+<div class="cx-say">
+<p><strong>Playing alone.</strong> Write down your offer before you touch the lab, then look for a better one. In this round the rivals never react: they offer their costs whatever you do.</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-25-bilevel" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-offer"><b class="cx-no">Lab 25.1</b> One offer against two rivals</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Leader's offer</th><th scope="col">Price</th><th scope="col">Leader sells</th><th scope="col">Its profit</th><th scope="col">Load pays</th></tr></thead>
+<tbody>
+<tr><td>10, its cost</td><td>$30/MWh</td><td>100 MW</td><td>$2,000</td><td>$4,500</td></tr>
+<tr><td>45</td><td>$45/MWh</td><td>50 MW</td><td>$1,750</td><td>$6,750</td></tr>
+<tr><td>59.99</td><td>$59.99/MWh</td><td>50 MW</td><td>$2,499.50</td><td>$8,998.50</td></tr>
+<tr><td>60, leader first</td><td>$60/MWh</td><td>50 MW</td><td>$2,500</td><td>$9,000</td></tr>
+<tr><td>60, rival first</td><td>$60/MWh</td><td>0 MW</td><td>$0</td><td>$9,000</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you move the offer, see the merit order change and follow the profit with its two jumps.</p>
+</div>
+</div>
+</section>
+<section id="inside" class="level2 cx-seg" data-min="9" data-short="Two problems">
+<h2 class="anchored" data-anchor-id="inside"><span class="cx-no">25.2</span> A market inside the decision</h2>
+<section id="def-bilevel" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-bilevel"><span class="cx-no">Definition 25.1</span> Bilevel problem</h3>
+<p>Two decisions are made in a fixed order. The <strong>leader</strong> chooses <span class="math inline">\(x \in X\)</span>. The <strong>follower</strong> observes <span class="math inline">\(x\)</span> and solves the <strong>lower-level problem</strong>: minimize <span class="math inline">\(f(x, y)\)</span> over <span class="math inline">\(y \in Y(x)\)</span>. Let <span class="math inline">\(S(x)\)</span> be the set of its optimal solutions. The leader knows this problem and anticipates the answer. The <strong>bilevel problem</strong> is</p>
+<p><span class="math display">\[
+\max_{x,\, y}\ F(x, y) \quad \text{s.t.} \quad x \in X, \quad y \in S(x) .
+\tag{25.1}\label{eq-bilevel}
+\]</span></p>
+<p>If <span class="math inline">\(F\)</span> contains a price, the multipliers of the lower level are counted as part of the answer <span class="math inline">\(y\)</span>. A decision of this kind is also called a <strong>Stackelberg game</strong>.</p>
+</section>
+<div class="cx-board">
+<p>In round 1 the leader chooses its offer <span class="math inline">\(b\)</span>. The market answers with the outputs <span class="math inline">\(P_i\)</span> and the price <span class="math inline">\(\lambda\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max_{0 \,\le\, b \,\le\, 80}\quad &amp; (\lambda - 10)\, P_1 \\
+\text{where}\quad &amp; P \text{ and } \lambda \text{ solve} \\
+\min_{P}\quad &amp; b\, P_1 + 30\, P_2 + 60\, P_3 \\
+\text{s.t.}\quad &amp; P_1 + P_2 + P_3 = 150 \quad (\lambda) \\
+&amp; 0 \le P_i \le 100 \quad (\mu_i)
+\end{aligned}
+\tag{25.2}\label{eq-offer}
+\]</span></p>
+<p>The multipliers are in parentheses. The price is the multiplier of the balance, the cost of one more megawatt-hour. The profit is a product of price and quantity, and both are part of the lower level’s answer.</p>
+</div>
+<section id="ex-offers" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-offers"><span class="cx-no">Example 25.1</span> Every offer and its profit</h3>
+<p>Take the market of round 1, and find the leader’s profit for every offer <span class="math inline">\(b\)</span>.</p>
+<ol type="1">
+<li><strong>Below 30.</strong> The leader is accepted first and sells 100 MW. Rival 1 serves the other 50 MW and sets the price at 30. The profit is <span class="math inline">\((30 - 10) \cdot 100 = 2{,}000\)</span> dollars, whatever the offer.</li>
+<li><strong>Between 30 and 60.</strong> Rival 1 runs at full output. The leader serves the other 50 MW and sets the price. The profit is <span class="math inline">\(50\,(b - 10)\)</span>: $1,000 just above 30, $2,450 at 59.</li>
+<li><strong>Above 60.</strong> The rivals serve the load, and the leader sells nothing.</li>
+<li><strong>Best offer.</strong> It lies just below 60. In whole cents it is 59.99, with a profit of $2,499.50.</li>
+<li><strong>Who pays.</strong> The load pays <span class="math inline">\(150 \cdot 59.99 = 8{,}998.50\)</span> dollars instead of $4,500. Of the additional $4,498.50 the leader gets $499.50 and rival 1 gets $2,999. The other $1,000 is lost, because 50 MW are produced at 30 instead of 10.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-profit">
+<svg viewbox="0 0 370 295" style="width:100%;max-width:492px" role="img" aria-label="The leader's profit over its offer. Below 30 it is constant at 2,000 dollars. At 30 it drops to 1,000 and then rises in a straight line to 2,500 at 60. Above 60 it is zero. At 30 and at 60 a filled circle marks the profit if the leader goes first among equal offers, 2,000 and 2,500, and an open circle the profit if the rival goes first, 1,000 and 0.">
+<rect class="bg" x="48" y="24" width="315" height="222"></rect>
+<path class="ln soft thin dash" d="M183 86V166M318 46V246"></path>
+<path class="ln cx thick" d="M48 86H183M183 166L318 46M318 246H363"></path>
+<g class="cx"><circle class="dt" cx="183" cy="86" r="6.5"></circle><circle class="dt" cx="318" cy="46" r="6.5"></circle><circle class="dt ring" cx="183" cy="166" r="6"></circle><circle class="dt ring" cx="318" cy="246" r="6"></circle></g>
+<g class="ink"><text class="tx" x="56" y="76">below 30: 2,000</text>
+<text class="tx" x="172" y="107" text-anchor="end">leader first: 2,000</text><text class="tx" x="170" y="171" text-anchor="end">rival 1 first: 1,000</text>
+<text class="tx" x="306" y="41" text-anchor="end">leader first: 2,500</text><text class="tx" x="305" y="237" text-anchor="end">rival 2 first: 0</text></g>
+<g class="soft"><text class="tx" x="41" y="251" text-anchor="end">0</text><text class="tx" x="41" y="171" text-anchor="end">1,000</text><text class="tx" x="41" y="91" text-anchor="end">2,000</text>
+<text class="tx" x="48" y="267" text-anchor="middle">0</text><text class="tx" x="93" y="267" text-anchor="middle">10</text><text class="tx" x="138" y="267" text-anchor="middle">20</text><text class="tx" x="183" y="267" text-anchor="middle">30</text><text class="tx" x="228" y="267" text-anchor="middle">40</text><text class="tx" x="273" y="267" text-anchor="middle">50</text><text class="tx" x="318" y="267" text-anchor="middle">60</text></g>
+<g class="ink"><text class="tx" x="363" y="288" text-anchor="end">Leader's offer, $/MWh</text><text class="tx" x="48" y="15">Its profit, $</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 25.1</b> The leader's profit. At an offer equal to a rival's, it depends on who is accepted first: filled, the leader; open, the rival.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Scope.</strong> The model assumes an owner who knows the other offers and maximizes profit. It computes what such an owner would do. Whether a real owner does so is a question of evidence, which the model cannot answer.</p>
+</div>
+</section>
+<section id="tie" class="level2 cx-seg" data-min="8" data-kind="work" data-short="The tie">
+<h2 class="anchored" data-anchor-id="tie"><span class="cx-no">25.3</span> An offer of exactly 60</h2>
+<div id="v-tie" class="cx-vote" data-answer="D">
+<p>The leader offers exactly 60, the same as rival 2. Rival 1 runs at full output, and 50 MW are left. What does the bilevel problem <span class="math inline">\(\eqref{eq-offer}\)</span> say about the leader’s profit?</p>
+<ol type="1">
+<li>$2,500, because the leader has the lower cost</li>
+<li>$1,250, because equal offers share the quantity</li>
+<li>Nothing, because the operator prefers the rival</li>
+<li>Anything from $0 to $2,500 is an answer of the market</li>
+</ol>
+<div class="cx-argue">
+<p>What does the lower level minimize? Compute it for two different splits of the 50 MW.</p>
+</div>
+<div class="cx-answer">
+<p>The answer is D. The lower level minimizes the sum of the accepted offers. Every split of the 50 MW between the leader and rival 2 gives <span class="math inline">\(30 \cdot 100 + 60 \cdot 50 = 6{,}000\)</span> dollars, so every split is optimal. The operator does not see costs, only offers. The other options each add a rule that the model does not contain.</p>
+</div>
+</div>
+<section id="def-optimistic-pessimistic" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-optimistic-pessimistic"><span class="cx-no">Definition 25.2</span> Optimistic and pessimistic solutions</h3>
+<p>Let the lower level have an optimal solution for every <span class="math inline">\(x \in X\)</span>. The <strong>optimistic value</strong> and the <strong>pessimistic value</strong> of a bilevel problem are</p>
+<p><span class="math display">\[
+\sup_{x \in X}\ \sup_{y \in S(x)} F(x, y) \qquad \text{and} \qquad \sup_{x \in X}\ \inf_{y \in S(x)} F(x, y) .
+\tag{25.3}\label{eq-two-values}
+\]</span></p>
+<p>In the first, the follower’s ties are broken in the leader’s favor; in the second, against it. A pair <span class="math inline">\((x, y)\)</span> that attains the first value is an <strong>optimistic solution</strong>. An <span class="math inline">\(x\)</span> that attains the second is a <strong>pessimistic solution</strong>. The pessimistic value is never above the optimistic one, and it need not be attained.</p>
+</section>
+<p>Problem <span class="math inline">\(\eqref{eq-bilevel}\)</span> maximizes over <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> together, so it is the optimistic problem. In round 1 both values are $2,500. The optimistic one is attained at <span class="math inline">\(b = 60\)</span>. The pessimistic one is not: below 60 the profit comes as close to $2,500 as one likes, and at 60 it is zero. In whole cents the pessimistic solution is 59.99, with $2,499.50.</p>
+<div class="cx-say">
+<p><strong>What to report.</strong> A leader cannot choose how the operator breaks a tie. A careful report gives the offer of 59.99 with its profit, and mentions $2,500 as the optimistic value.</p>
+</div>
+</section>
+<section id="kkt" class="level2 cx-seg" data-min="15" data-short="KKT conditions">
+<h2 class="anchored" data-anchor-id="kkt"><span class="cx-no">25.4</span> Replace the market by its conditions</h2>
+<p>A solver cannot accept an optimization problem as a constraint, but a linear program can be replaced by the conditions that prove its optimum. The result is called a <strong>mathematical program with equilibrium constraints</strong>. The notation <span class="math inline">\(0 \le s \perp t \ge 0\)</span> means <span class="math inline">\(s \ge 0\)</span>, <span class="math inline">\(t \ge 0\)</span> and <span class="math inline">\(s_i\, t_i = 0\)</span> for every <span class="math inline">\(i\)</span>.</p>
+<section id="prop-kkt-reformulation" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-kkt-reformulation"><span class="cx-no">Proposition 25.3</span> KKT reformulation of a linear lower level</h3>
+<p>For every <span class="math inline">\(x \in X\)</span> let the lower level be the linear program</p>
+<p><span class="math display">\[
+\min_{y \,\ge\, 0}\ q(x)^\top y \quad \text{s.t.} \quad T x + W y \ge h
+\tag{25.4}\label{eq-lower}
+\]</span></p>
+<p>with an optimal solution, and let <span class="math inline">\(\pi\)</span> be the multipliers of its rows.</p>
+<ol type="a">
+<li>The vectors <span class="math inline">\(y\)</span> and <span class="math inline">\(\pi\)</span> are optimal for <span class="math inline">\(\eqref{eq-lower}\)</span> and its dual problem if and only if</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+0 \le \pi \ &amp;\perp\ T x + W y - h \ge 0 \\
+0 \le y \ &amp;\perp\ q(x) - W^\top \pi \ge 0 .
+\end{aligned}
+\tag{25.5}\label{eq-kkt}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>The bilevel problem <span class="math inline">\(\eqref{eq-bilevel}\)</span> keeps its value if <span class="math inline">\(y \in S(x)\)</span> is replaced by <span class="math inline">\(\eqref{eq-kkt}\)</span>. This is its <strong>KKT reformulation</strong>.</p></li>
+<li><p>Replace every condition <span class="math inline">\(s_i\, t_i = 0\)</span> by <span class="math inline">\(s_i \le M_i z_i\)</span> and <span class="math inline">\(t_i \le M'_i (1 - z_i)\)</span> with a binary <span class="math inline">\(z_i\)</span> (<a href="09-tight-formulations.html#def-complementarity-big-m" class="cx-ref">Definition 9.2</a>). The value of the new problem is never above that of (b). The two are equal if the constants are valid for one optimal solution of (b): <span class="math inline">\(s_i \le M_i\)</span> and <span class="math inline">\(t_i \le M'_i\)</span> for all <span class="math inline">\(i\)</span>.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-25.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-25.3">Proof of <a href="#prop-kkt-reformulation" class="cx-ref">Proposition 25.3</a></h3>
+<p>Let <span class="math inline">\(y\)</span> be feasible for <span class="math inline">\(\eqref{eq-lower}\)</span>, and let <span class="math inline">\(\pi\)</span> be feasible for its dual problem: maximize <span class="math inline">\((h - T x)^\top \pi\)</span> subject to <span class="math inline">\(W^\top \pi \le q(x)\)</span> and <span class="math inline">\(\pi \ge 0\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(q(x)^\top y - (h - T x)^\top \pi = {y^\top (q(x) - W^\top \pi)} + {\pi^\top (T x + W y - h)}\)</span> <span class="cx-why">Multiply out. The two terms with <span class="math inline">\(\pi^\top W y\)</span> cancel.</span></li>
+<li>Both terms on the right are at least zero <span class="cx-why">Each is a product of nonnegative vectors. This is weak duality, <a href="02-duality.html#thm-weak-duality" class="cx-ref">Theorem 2.2</a>, for a linear program.</span></li>
+<li>The points <span class="math inline">\(y\)</span> and <span class="math inline">\(\pi\)</span> are both optimal if and only if both terms are zero, which is <span class="math inline">\(\eqref{eq-kkt}\)</span> <span class="cx-why">A linear program with an optimal solution has strong duality (<a href="02-duality.html#thm-strong-duality" class="cx-ref">Theorem 2.5</a>), so optimal points have equal values. Conversely, by line 2 no point can improve on equal values.</span></li>
+<li>Statement (b) follows <span class="cx-why">By line 3 a vector <span class="math inline">\(y\)</span> satisfies <span class="math inline">\(\eqref{eq-kkt}\)</span> with some <span class="math inline">\(\pi\)</span> exactly when <span class="math inline">\(y \in S(x)\)</span>.</span></li>
+<li>Every feasible point of the problem with binaries satisfies <span class="math inline">\(\eqref{eq-kkt}\)</span> <span class="cx-why">If <span class="math inline">\(z_i = 0\)</span>, then <span class="math inline">\(s_i = 0\)</span>; if <span class="math inline">\(z_i = 1\)</span>, then <span class="math inline">\(t_i = 0\)</span>. So its value cannot exceed that of (b).</span></li>
+<li>An optimal solution of (b) within the constants is feasible for it <span class="cx-why">Set <span class="math inline">\(z_i = 1\)</span> where <span class="math inline">\(s_i &gt; 0\)</span> and <span class="math inline">\(z_i = 0\)</span> elsewhere. The two values agree.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Convex followers only.</strong> Line 3 needs strong duality. A convex follower that satisfies Slater’s condition also has it (<a href="02-duality.html#def-slater" class="cx-ref">Definition 2.4</a>). A plant that is either on or off does not, and no KKT conditions describe its choice.</p>
+</div>
+<section id="ex-conditions" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-conditions"><span class="cx-no">Example 25.2</span> The market as constraints</h3>
+<p>Take the lower level of <span class="math inline">\(\eqref{eq-offer}\)</span> with the offers <span class="math inline">\(b_1 = b\)</span>, <span class="math inline">\(b_2 = 30\)</span>, <span class="math inline">\(b_3 = 60\)</span>. A row with <span class="math inline">\(=\)</span> has a free multiplier and no complementarity condition.</p>
+<ol type="1">
+<li><strong>Conditions.</strong> For each plant <span class="math inline">\(0 \le \mu_i \perp 100 - P_i \ge 0\)</span> and <span class="math inline">\(0 \le P_i \perp b_i - \lambda + \mu_i \ge 0\)</span>. A plant that offers less than the price runs at full output, one that offers more stays off, and only an offer equal to the price can be accepted in part.</li>
+<li><strong>A bound on the price.</strong> The rivals offer 200 MW together, and the load is 150 MW. So one of them has spare capacity. Its multiplier is zero, and <span class="math inline">\(\lambda \le b_i \le 60\)</span>.</li>
+<li><strong>Bounds on the rest.</strong> If <span class="math inline">\(\mu_i &gt; 0\)</span>, plant <span class="math inline">\(i\)</span> runs at full output and <span class="math inline">\(\mu_i = \lambda - b_i \le 60\)</span>. If <span class="math inline">\(P_i = 0\)</span>, then <span class="math inline">\(\mu_i = 0\)</span> and <span class="math inline">\(b_i - \lambda \le 80\)</span>, because some plant runs and so <span class="math inline">\(\lambda \ge 0\)</span>. The constants 60, 80 and, for outputs, 100 MW are valid.</li>
+<li><strong>A constant that is too small.</strong> The best offer needs <span class="math inline">\(\mu_2 = 60 - 30 = 30\)</span>. With <span class="math inline">\(M = 25\)</span> for the multipliers the price cannot exceed 55 while rival 1 runs at full output, and the model returns 55 and $2,250.</li>
+<li><strong>Smaller still.</strong> With <span class="math inline">\(M = 10\)</span> the price in this case cannot exceed 40, at which the leader earns $1,500. The model then reports $2,000, the profit of an offer at cost, as the best value.</li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Raising <span class="math inline">\(M\)</span> until no multiplier of the solution reaches it. With <span class="math inline">\(M = 10\)</span> the model accepts an offer of 30 with all multipliers at zero, and nothing looks wrong. A valid constant comes from a proof.</p>
+</div>
+</section>
+<section id="revenue" class="level2 cx-seg" data-min="8" data-short="Linear revenue">
+<h2 class="anchored" data-anchor-id="revenue"><span class="cx-no">25.5</span> Revenue without a product</h2>
+<p>One product remains: the revenue <span class="math inline">\(\lambda P_1\)</span> multiplies two of the market’s answers.</p>
+<section id="prop-revenue-linearization" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-revenue-linearization"><span class="cx-no">Proposition 25.4</span> Linear revenue by strong duality</h3>
+<p>Let the lower level clear a market with a fixed load <span class="math inline">\(D\)</span>, as in <span class="math inline">\(\eqref{eq-offer}\)</span>. The leader owns the plants <span class="math inline">\(i \in \mathcal{L}\)</span> and chooses their offers <span class="math inline">\(b_i\)</span>. The rivals own the plants <span class="math inline">\(i \in \mathcal{R}\)</span>, with fixed offers <span class="math inline">\(c_i\)</span> and capacities <span class="math inline">\(\overline P_i\)</span>. At all optimal outputs <span class="math inline">\(P\)</span>, prices <span class="math inline">\(\lambda\)</span> and multipliers <span class="math inline">\(\mu\)</span> of the capacities, the leader’s revenue is</p>
+<p><span class="math display">\[
+\lambda \sum_{i \in \mathcal{L}} P_i = \lambda D - \sum_{i \in \mathcal{R}} \left(c_i P_i + \overline P_i\, \mu_i\right),
+\tag{25.6}\label{eq-revenue}
+\]</span></p>
+<p>a linear function of <span class="math inline">\(P\)</span>, <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu\)</span>.</p>
+</section>
+<section id="proof-of-proposition-25.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-25.4">Proof of <a href="#prop-revenue-linearization" class="cx-ref">Proposition 25.4</a></h3>
+<p>The dual problem of the clearing maximizes <span class="math inline">\({\lambda D - \sum_i \overline P_i\, \mu_i}\)</span> over <span class="math inline">\(\mu \ge 0\)</span> with <span class="math inline">\(\lambda - \mu_i\)</span> at most the offer of plant <span class="math inline">\(i\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\({\sum_{i \in \mathcal{L}} b_i P_i} + {\sum_{i \in \mathcal{R}} c_i P_i} = {\lambda D} - {\sum_i \overline P_i\, \mu_i}\)</span> <span class="cx-why">Strong duality: the accepted offers and the dual objective have the same value. The sum on the right runs over all plants.</span></li>
+<li><span class="math inline">\(b_i P_i = \lambda P_i - \mu_i P_i\)</span> for <span class="math inline">\(i \in \mathcal{L}\)</span> <span class="cx-why">Complementarity: <span class="math inline">\(P_i\,(b_i - \lambda + \mu_i) = 0\)</span>.</span></li>
+<li><span class="math inline">\(b_i P_i = \lambda P_i - \overline P_i\, \mu_i\)</span> for <span class="math inline">\(i \in \mathcal{L}\)</span> <span class="cx-why">Complementarity again: <span class="math inline">\(\mu_i\,(\overline P_i - P_i) = 0\)</span>, so <span class="math inline">\(\mu_i P_i = \overline P_i\, \mu_i\)</span>.</span></li>
+<li>Substitute line 3 into line 1 and solve for the revenue <span class="cx-why">The terms <span class="math inline">\(\overline P_i\, \mu_i\)</span> of the leader’s plants cancel. What is left is <span class="math inline">\(\eqref{eq-revenue}\)</span>, in which <span class="math inline">\(D\)</span>, <span class="math inline">\(c_i\)</span> and <span class="math inline">\(\overline P_i\)</span> are constants.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>In words.</strong> The load pays <span class="math inline">\(\lambda D\)</span>. A rival receives its offer <span class="math inline">\(c_i P_i\)</span> plus its margin <span class="math inline">\(\overline P_i\, \mu_i\)</span>. The rest is the leader’s. At the offer of 60: <span class="math inline">\(9{,}000 - (3{,}000 + 3{,}000) = 3{,}000 = 60 \cdot 50\)</span> dollars.</p>
+</div>
+<div class="cx-board">
+<p>The bilevel problem <span class="math inline">\(\eqref{eq-offer}\)</span> as one mixed-integer linear program, with <span class="math inline">\(i = 1, 2, 3\)</span>, <span class="math inline">\(b_2 = 30\)</span> and <span class="math inline">\(b_3 = 60\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; 150\, \lambda - 30 P_2 - 60 P_3 \\
+&amp; {} - 100\, (\mu_2 + \mu_3) - 10 P_1 \\
+\text{s.t.}\quad &amp; P_1 + P_2 + P_3 = 150 \\
+&amp; 0 \le \mu_i \le 60\, z_i \\
+&amp; 100\, z_i \le P_i \le 100\, (1 - w_i) \\
+&amp; 0 \le b_i - \lambda + \mu_i \le 80\, w_i \\
+&amp; 0 \le b_1 \le 80 \\
+&amp; z_i,\, w_i \in \{0, 1\}
+\end{aligned}
+\tag{25.7}\label{eq-milp}
+\]</span></p>
+<p>The binaries describe the merit order. If <span class="math inline">\(z_i = 1\)</span>, plant <span class="math inline">\(i\)</span> runs at full output. If <span class="math inline">\(w_i = 1\)</span>, it is off.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="9" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">25.6</span> Let the solver choose the offer</h2>
+<div id="cell-kkt" class="cx-py" data-title="The market as rows of a mixed-integer program">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hour(demand, rivals, size, M, cost<span class="op">=</span><span class="dv">10</span>, cap<span class="op">=</span><span class="dv">80</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""KKT conditions of one hour as rows A z &gt;= h; plant 0 leads."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    n, size, known <span class="op">=</span> <span class="bu">len</span>(size), np.array(size), np.r_[<span class="dv">0</span>, rivals]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    I, O, S <span class="op">=</span> np.eye(n), np.zeros((n, n)), np.diag(size)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    zero, one, lead <span class="op">=</span> np.zeros((n, <span class="dv">1</span>)), np.ones((n, <span class="dv">1</span>)), np.eye(n, <span class="dv">1</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.vstack([            <span class="co"># offer, price, P, mu, full, off</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        np.r_[<span class="dv">0</span>, <span class="dv">0</span>, np.ones(n), np.zeros(<span class="dv">3</span> <span class="op">*</span> n)],    <span class="co"># serve the load</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        np.hstack([zero, zero, O, <span class="op">-</span>I, M <span class="op">*</span> I, O]),    <span class="co"># mu &lt;= M full</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        np.hstack([zero, zero, I, O, <span class="op">-</span>S, O]),        <span class="co"># full: P = size</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        np.hstack([zero, zero, <span class="op">-</span>I, O, O, <span class="op">-</span>S]),       <span class="co"># off: P = 0</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        np.hstack([lead, <span class="op">-</span>one, O, I, O, O]),         <span class="co"># b - price + mu &gt;= 0</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        np.hstack([<span class="op">-</span>lead, one, O, <span class="op">-</span>I, O, cap <span class="op">*</span> I]),  <span class="co"># ... and 0 unless off</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> np.r_[demand, np.zeros(<span class="dv">2</span> <span class="op">*</span> n), <span class="op">-</span>size, <span class="op">-</span>known, known]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    gain <span class="op">=</span> np.r_[<span class="dv">0</span>, demand, <span class="op">-</span>cost, <span class="op">-</span>known[<span class="dv">1</span>:], <span class="dv">0</span>, <span class="op">-</span>size[<span class="dv">1</span>:], np.zeros(<span class="dv">2</span> <span class="op">*</span> n)]</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> np.r_[cap, np.full(<span class="dv">1</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> n, np.inf), np.ones(<span class="dv">2</span> <span class="op">*</span> n)]</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> A, h, gain, top     <span class="co"># gain: the profit, linear by duality</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M <span class="kw">in</span> (<span class="dv">60</span>, <span class="dv">25</span>, <span class="dv">10</span>):</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    A, h, gain, top <span class="op">=</span> hour(<span class="dv">150</span>, [<span class="dv">30</span>, <span class="dv">60</span>], [<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">100</span>], M)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(<span class="op">-</span>gain, A, h, top, equal<span class="op">=</span>[<span class="dv">0</span>], integer<span class="op">=</span><span class="bu">range</span>(<span class="dv">8</span>, <span class="dv">14</span>))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"M = </span><span class="sc">{</span>M<span class="sc">}</span><span class="ss">: profit </span><span class="sc">{</span><span class="op">-</span>r<span class="sc">.</span>cost<span class="sc">:,.0f}</span><span class="ss"> $, price </span><span class="sc">{</span>r<span class="sc">.</span>x[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss"> $/MWh,"</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>r<span class="sc">.</span>x[<span class="dv">2</span>]<span class="sc">:.0f}</span><span class="ss"> MW sold"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>M = 60: profit 2,500 $, price 60 $/MWh, 50 MW sold
+M = 25: profit 2,250 $, price 55 $/MWh, 50 MW sold
+M = 10: profit 2,000 $, price 30 $/MWh, 100 MW sold</code></pre>
+</div>
+<div id="cell-search" class="cx-py" data-title="Every offer in whole cents, for both ways to break a tie">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> clear(offers, size, demand, last<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Accept the lowest offers; among equal ones plant `last` waits."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    order <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">range</span>(<span class="bu">len</span>(size)), key<span class="op">=</span><span class="kw">lambda</span> i: (offers[i], i <span class="op">==</span> last))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> np.zeros(<span class="bu">len</span>(size))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> order:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        output[i] <span class="op">=</span> <span class="bu">min</span>(size[i], demand <span class="op">-</span> output.<span class="bu">sum</span>())</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    price <span class="op">=</span> <span class="bu">max</span>(offers[i] <span class="cf">for</span> i <span class="kw">in</span> order <span class="cf">if</span> output[i] <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> output, price</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>offers <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">8001</span>) <span class="op">/</span> <span class="dv">100</span>              <span class="co"># $/MWh</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> last, who <span class="kw">in</span> ((<span class="va">None</span>, <span class="st">"the leader"</span>), (<span class="dv">0</span>, <span class="st">"the rivals"</span>)):</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    profit <span class="op">=</span> []</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> offers:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        output, price <span class="op">=</span> clear([b, <span class="dv">30</span>, <span class="dv">60</span>], [<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">100</span>], <span class="dv">150</span>, last)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        profit.append((price <span class="op">-</span> <span class="dv">10</span>) <span class="op">*</span> output[<span class="dv">0</span>])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> np.argmax(profit)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"offer </span><span class="sc">{</span>offers[k]<span class="sc">:.2f}</span><span class="ss">: profit </span><span class="sc">{</span>profit[k]<span class="sc">:,.2f}</span><span class="ss"> $"</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"if ties go to </span><span class="sc">{</span>who<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>offer 60.00: profit 2,500.00 $ if ties go to the leader
+offer 59.99: profit 2,499.50 $ if ties go to the rivals</code></pre>
+</div>
+<p>In the next cell the leader makes one offer for a whole day, against five rivals. The day is 16 January on Meridian Island, scaled to a small system; the shape of its load is real, from Form EIA-930 for 2025.</p>
+<div id="cell-day" class="cx-py cx-home" data-title="One offer for 24 markets">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> sparse</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>rivals, size <span class="op">=</span> [<span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">45</span>, <span class="dv">60</span>, <span class="dv">75</span>], [<span class="dv">100</span>, <span class="dv">60</span>, <span class="dv">60</span>, <span class="dv">60</span>, <span class="dv">60</span>, <span class="dv">60</span>]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>day <span class="op">=</span> np.<span class="bu">round</span>(<span class="fl">0.35</span> <span class="op">*</span> load(<span class="st">"island_2025"</span>)[<span class="st">"load"</span>][<span class="dv">360</span>:<span class="dv">384</span>])      <span class="co"># MW</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>A, h, gain, top <span class="op">=</span> <span class="bu">zip</span>(<span class="op">*</span>[hour(d, rivals, size, M<span class="op">=</span><span class="dv">80</span>) <span class="cf">for</span> d <span class="kw">in</span> day])</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>shared <span class="op">=</span> np.vstack([a[:, :<span class="dv">1</span>] <span class="cf">for</span> a <span class="kw">in</span> A])    <span class="co"># the offer, the same all day</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>own <span class="op">=</span> sparse.block_diag([sparse.csr_array(a[:, <span class="dv">1</span>:]) <span class="cf">for</span> a <span class="kw">in</span> A])</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> np.r_[<span class="dv">80</span>, np.concatenate([t[<span class="dv">1</span>:] <span class="cf">for</span> t <span class="kw">in</span> top])]</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> lp(<span class="op">-</span>np.r_[<span class="dv">0</span>, np.concatenate([g[<span class="dv">1</span>:] <span class="cf">for</span> g <span class="kw">in</span> gain])],</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>       sparse.hstack([shared, own]), np.concatenate(h), top,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>       equal<span class="op">=</span><span class="bu">range</span>(<span class="dv">0</span>, own.shape[<span class="dv">0</span>], <span class="bu">len</span>(h[<span class="dv">0</span>])),   <span class="co"># the 24 balances</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>       integer<span class="op">=</span>top <span class="op">==</span> <span class="dv">1</span>)                          <span class="co"># the binaries</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="op">-</span>r<span class="sc">.</span>cost<span class="sc">:,.0f}</span><span class="ss"> $ a day, offer </span><span class="sc">{</span>r<span class="sc">.</span>x[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">, by the solver;"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"upper bound </span><span class="sc">{</span><span class="op">-</span>r<span class="sc">.</span>bound<span class="sc">:,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> earned(b):</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Profit of the day in k$ if equal offers go against the leader."""</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    hours <span class="op">=</span> [clear([b] <span class="op">+</span> rivals, size, d, last<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> d <span class="kw">in</span> day]</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>((price <span class="op">-</span> <span class="dv">10</span>) <span class="op">*</span> output[<span class="dv">0</span>] <span class="cf">for</span> output, price <span class="kw">in</span> hours) <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b, note <span class="kw">in</span> ((<span class="fl">44.99</span>, <span class="st">"sure at every tie"</span>), (<span class="dv">10</span>, <span class="st">"at cost"</span>)):</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="dv">1000</span> <span class="op">*</span> earned(b)<span class="sc">:,.0f}</span><span class="ss"> $ a day, offer </span><span class="sc">{</span>b<span class="sc">:.2f}</span><span class="ss">, </span><span class="sc">{</span>note<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>tries <span class="op">=</span> np.arange(<span class="fl">0.99</span>, <span class="dv">80</span>, <span class="dv">1</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>chart(tries, [earned(b) <span class="cf">for</span> b <span class="kw">in</span> tries], xlabel<span class="op">=</span><span class="st">"Offer, $/MWh"</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>      ylabel<span class="op">=</span><span class="st">"Profit of the day, k$"</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>      marks<span class="op">=</span>[(<span class="fl">44.99</span>, earned(<span class="fl">44.99</span>), <span class="st">"best offer"</span>)])</span></code></pre></div>
+<pre class="cx-out"><code>80,395 $ a day, offer 45.00, by the solver; upper bound 80,395 $
+80,383 $ a day, offer 44.99, sure at every tie
+64,500 $ a day, offer 10.00, at cost</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0.99,1.99,2.99,3.99,4.99,5.99,6.99,7.99,8.99,9.99,10.99,11.99,12.99,13.99,14.99,15.99,16.99,17.99,18.99,19.99,20.99,21.99,22.99,23.99,24.99,25.99,26.99,27.99,28.99,29.99,30.99,31.99,32.99,33.99,34.99,35.99,36.99,37.99,38.99,39.99,40.99,41.99,42.99,43.99,44.99,45.99,46.99,47.99,48.99,49.99,50.99,51.99,52.99,53.99,54.99,55.99,56.99,57.99,58.99,59.99,60.99,61.99,62.99,63.99,64.99,65.99,66.99,67.99,68.99,69.99,70.99,71.99,72.99,73.99,74.99,75.99,76.99,77.99,78.99,79.99],"series":{"Profit of the day, k$":[64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,64.5,63.625,64.822,66.019,67.216,68.413,69.61,70.807,72.004,73.201,74.398,75.595,76.792,77.989,79.186,80.383,35.0902,36.0652,37.0403,38.0153,38.9902,39.9652,40.9402,41.9152,42.8902,43.8652,44.8402,45.8152,46.7902,47.7652,48.7402,0.76485,0.77985,0.79485,0.80985,0.82485,0.83985,0.85485,0.86985,0.88485,0.89985,0.91485,0.92985,0.94485,0.95985,0.97485,0,0,0,0,0]},"xlabel":"Offer, $/MWh","ylabel":"Profit of the day, k$","marks":[[44.99,80.383,"best offer"]]}</script>
+</div>
+<div class="cx-say">
+<p><strong>Why 45.</strong> In 13 hours the load is below 220 MW. An offer at cost is then paid 30, and an offer of 45 sells 83 to 99 MW at 45. With ties broken against the leader, the curve peaks just below the rivals’ offers; in the optimistic problem it peaks at them (<a href="#p-candidates" class="cx-ref">Exercise 25.4</a>).</p>
+</div>
+</section>
+<section id="round-2" class="level2 cx-seg" data-min="10" data-kind="work" data-short="Round 2">
+<h2 class="anchored" data-anchor-id="round-2"><span class="cx-no">25.7</span> Two owners</h2>
+<div class="cx-board">
+<p><strong>Round 2.</strong> The same hour, with two owners who choose. Owner A has the plant at 10, owner B the plant at 30. Plant 3 still offers its cost of 60.</p>
+<ul>
+<li>Each owner writes one offer on a slip, and both show their slips at the same moment.</li>
+<li>The plant with the lowest offer runs at 100 MW. The one with the second lowest serves the other 50 MW and sets the price.</li>
+<li>Play three hours and add up your profits.</li>
+</ul>
+</div>
+<section id="pairs" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="pairs">Pairs of teams</h3>
+<dl>
+<dt>Team A</dt>
+<dd>
+You own the plant at 10. In round 1 the best offer was 59.99, and it earned $2,499.50.
+</dd>
+<dt>Team B</dt>
+<dd>
+You own the plant at 30. In round 1 your plant offered its cost. When the leader offered 59.99, you earned $2,999.
+</dd>
+<dt>A team without a partner</dt>
+<dd>
+Play A in <a href="#lab-owners" class="cx-ref">Lab 25.2</a>. The button “B answers” gives B’s best offer against yours.
+</dd>
+</dl>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-25-bilevel-pair" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-owners"><b class="cx-no">Lab 25.2</b> Two owners and one market</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Offer of A</th><th scope="col">Offer of B</th><th scope="col">Price</th><th scope="col">Profit of A</th><th scope="col">Profit of B</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>30</td><td>$30/MWh</td><td>$2,000</td><td>$0</td></tr>
+<tr><td>59.99</td><td>30</td><td>$59.99/MWh</td><td>$2,499.50</td><td>$2,999</td></tr>
+<tr><td>10</td><td>59.99</td><td>$59.99/MWh</td><td>$4,999</td><td>$1,499.50</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you type both offers, clear the hour, add up the profits, and let each owner give its best answer to the other.</p>
+</div>
+</div>
+<section id="debrief" class="level3 cx-discuss" data-clock="1 alone, 2 together">
+<h3 class="anchored" data-anchor-id="debrief">Who should set the price?</h3>
+<p>In the hours you played, compare the profit of the owner who set the price with that of the other one. Which role would A choose, and which would B?</p>
+</section>
+<div class="cx-board">
+<p>Profits of A and B in dollars, if each offers either its cost or 59.99:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">B offers 30</th>
+<th style="text-align: right;">B offers 59.99</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A offers 10</td>
+<td style="text-align: right;">2,000 and 0</td>
+<td style="text-align: right;">4,999 and 1,499.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A offers 59.99</td>
+<td style="text-align: right;">2,499.50 and 2,999</td>
+<td style="text-align: right;">a tie</td>
+</tr>
+</tbody>
+</table>
+<p>A pair of offers is an <strong>equilibrium</strong> if neither owner can earn more by changing its own offer alone. Each owner then solves a bilevel problem in which the other’s offer is given. If a tie with plant 3 goes against an owner, the pair 10 and 59.99 is an equilibrium, and so is 59.99 and 30. A prefers the first and B the second: each earns more when the other one sets the price. The model does not decide between them.</p>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Against rivals who never react, A’s best offer is 59.99. Against an owner who answers, an offer at cost earns twice as much, because B then sets the price. The optimum of a bilevel model holds for the followers it assumes.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">25.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>An owner asks an AI assistant for the best offer in the market of <a href="#ex-offers" class="cx-ref">Example 25.1</a>. The answer contains one wrong line.</p>
+<ol type="1">
+<li>The market clearing is a linear program, so its KKT conditions can take its place in the leader’s problem.</li>
+<li>The constant <span class="math inline">\(M = 60\)</span> is valid for the multipliers, because the rivals alone can serve the load and the price never exceeds 60.</li>
+<li>The mixed-integer program returns an offer of 60, a price of 60 and 50 MW sold. No offer can earn more than $2,500.</li>
+<li>The owner should therefore offer 60, and will earn $2,500.</li>
+<li>At this offer the load pays <span class="math inline">\(150 \cdot 60 = 9{,}000\)</span> dollars, against $4,500 with an offer at cost.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. The program solves the optimistic problem: among the optimal dispatches it picks the one that suits the leader. At an offer of exactly 60 there are several, and the operator may give the last 50 MW to rival 2. The leader then earns nothing. The offer 59.99 has one optimal dispatch and earns $2,499.50. To catch the error, clear the market twice, with the tie broken each way.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Bilevel optimization with a KKT reformulation
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The leader’s offer
+</dd>
+<dt>What comes back</dt>
+<dd>
+The dispatch and the price of the market, as KKT conditions with binaries for complementarity
+</dd>
+<dt>Bound</dt>
+<dd>
+The mixed-integer solver bounds the optimistic problem, here $2,500. The pessimistic value, also $2,500, is not attained; in whole cents the best is $2,499.50 at 59.99.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>A plant that can set the price may earn more by selling less. Its choice is a bilevel problem, with the market clearing as the lower level.</li>
+<li>A linear lower level can be replaced by its KKT conditions, with binaries and constants that have to be proved valid. Strong duality makes the leader’s revenue linear. A constant that is too small gives a wrong optimum without a warning.</li>
+<li>The reformulation solves the optimistic problem for followers who behave as assumed. Ties, and rivals who also choose, can wipe out the reported profit.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 26.</strong> The offers 59.99 and 60 differ by one cent, and their values by half a dollar or by everything. How would you find out, for a whole planning model, how far the plan can change if its cost may rise a little?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-stack" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-stack"><span class="cx-no">Exercise 25.1</span> Three rivals</h3>
+<p>The leader has 120 MW at a running cost of $15/MWh. Its rivals offer their costs: 100 MW at 25, 80 MW at 45 and 100 MW at 60. The load is 200 MW.</p>
+<ol type="a">
+<li><p>Find the price, the leader’s sales and its profit for an offer <span class="math inline">\(b\)</span> below 25, between 25 and 45, and between 45 and 60.</p></li>
+<li><p>Ties are broken against the leader. What is its best offer in whole cents, and what does it earn?</p></li>
+<li><p>What does it earn at an offer of exactly 45, in the best and in the worst case?</p></li>
+</ol>
+<div class="cx-check" data-answer="44.99" data-tol="0.004" data-unit="$/MWh">
+<p>Best offer</p>
+</div>
+<div class="cx-check" data-answer="2999" data-tol="1" data-unit="$">
+<p>Its profit</p>
+</div>
+<div class="cx-check" data-answer="600" data-tol="1" data-unit="$">
+<p>Profit at 45 in the worst case</p>
+</div>
+<div class="cx-hint">
+<p>For each range, write down which plants are accepted before the leader. The rest of the load is what the leader sells, up to its 120 MW.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Below 25 the leader sells 120 MW, the rival at 25 serves the other 80 MW and sets the price, and the profit is <span class="math inline">\(10 \cdot 120 = 1{,}200\)</span> dollars. Between 25 and 45 the leader serves <span class="math inline">\(200 - 100 = 100\)</span> MW at its own offer and earns <span class="math inline">\(100\,(b - 15)\)</span>. Between 45 and 60 it serves 20 MW and earns <span class="math inline">\(20\,(b - 15)\)</span>, less than $900.</p></li>
+<li><p>The best offer is 44.99, with a profit of <span class="math inline">\(100 \cdot 29.99 = 2{,}999\)</span> dollars. The highest offer that is still accepted, 59.99, earns only $899.80.</p></li>
+<li><p>If the leader goes first, it sells 100 MW at 45 and earns $3,000. If the rival at 45 goes first, the rivals serve 180 MW, and the leader earns <span class="math inline">\(20 \cdot 30 = 600\)</span> dollars.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-investor" class="level3 cx-prob" data-kind="formulate" data-min="25">
+<h3 class="anchored" data-anchor-id="p-investor"><span class="cx-no">Exercise 25.2</span> An investor and a line</h3>
+<p>An area needs 80 MW. Its own plants deliver at $40/MWh, and a neighboring area delivers at $10/MWh. An investor chooses the capacity <span class="math inline">\(x\)</span> of a line between the two, from 0 to 100 MW, at a cost of $12 per megawatt per hour. The investor is paid the difference of the two prices for every megawatt-hour that flows. The operator chooses the import <span class="math inline">\(y_1\)</span> and the local output <span class="math inline">\(y_2\)</span> at least cost.</p>
+<ol type="a">
+<li><p>Write the lower-level problem with its multipliers, and its KKT conditions.</p></li>
+<li><p>Give a valid constant for each multiplier, and say why it is valid.</p></li>
+<li><p>Write the investor’s profit without a product of variables.</p></li>
+<li><p>Solve the problem by hand. What is special about <span class="math inline">\(x = 80\)</span>?</p></li>
+</ol>
+<div class="cx-check" data-answer="1440" data-tol="1" data-unit="$">
+<p>Optimistic value</p>
+</div>
+<div class="cx-check" data-answer="-960" data-tol="1" data-unit="$">
+<p>Worst profit at x = 80</p>
+</div>
+<div class="cx-hint">
+<p>The price of the local area is the multiplier of its balance. The multiplier of the line is the difference of the two prices. For (c), write the revenue as the product of this multiplier and <span class="math inline">\(x\)</span>, then use strong duality.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Minimize <span class="math inline">\(10 y_1 + 40 y_2\)</span> subject to <span class="math inline">\(y_1 + y_2 \ge 80\)</span> with the multiplier <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(y_1 \le x\)</span> with the multiplier <span class="math inline">\(\mu\)</span>, and <span class="math inline">\(y \ge 0\)</span>. The conditions are</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+0 \le \lambda \ &amp;\perp\ y_1 + y_2 - 80 \ge 0 \\
+0 \le \mu \ &amp;\perp\ x - y_1 \ge 0 \\
+0 \le y_1 \ &amp;\perp\ 10 - \lambda + \mu \ge 0 \\
+0 \le y_2 \ &amp;\perp\ 40 - \lambda \ge 0
+\end{aligned}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>The last condition gives <span class="math inline">\(\lambda \le 40\)</span>. If <span class="math inline">\(x &gt; 0\)</span> and <span class="math inline">\(\mu &gt; 0\)</span>, then <span class="math inline">\(y_1 = x &gt; 0\)</span> and <span class="math inline">\(\mu = \lambda - 10 \le 30\)</span>. At <span class="math inline">\(x = 0\)</span> the multiplier <span class="math inline">\(\mu\)</span> has no upper bound, but <span class="math inline">\(\mu = 30\)</span> satisfies the conditions there. So 40 and 30 are valid.</p></li>
+<li><p>The revenue is <span class="math inline">\((\lambda - 10)\, y_1 = \mu y_1 = \mu x\)</span> by the third and the second condition. Strong duality gives <span class="math inline">\(10 y_1 + 40 y_2 = 80 \lambda - \mu x\)</span>. The profit is therefore <span class="math inline">\(80 \lambda - 10 y_1 - 40 y_2 - 12 x\)</span>.</p></li>
+<li><p>For <span class="math inline">\(0 &lt; x &lt; 80\)</span> local plants run, <span class="math inline">\(\lambda = 40\)</span>, and the profit is <span class="math inline">\((30 - 12)\, x = 18x\)</span>. For <span class="math inline">\(x &gt; 80\)</span> the price falls to 10, and the profit is <span class="math inline">\(-12x\)</span>. At <span class="math inline">\(x = 80\)</span> the dispatch is unique, but every price from 10 to 40 satisfies the conditions. The optimistic problem takes 40 and reports $1,440. At a price of 10 the investor loses $960. The tie is in the multipliers this time, and a careful investor builds a little less than 80 MW.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-pivotal" class="level3 cx-prob" data-kind="error" data-min="12">
+<h3 class="anchored" data-anchor-id="p-pivotal"><span class="cx-no">Exercise 25.3</span> A constant from another hour</h3>
+<p>In another hour the load is 250 MW, and offers up to $200/MWh are allowed. A colleague changes these two numbers in the program of the first cell, keeps <span class="math inline">\(M = 60\)</span>, and writes: “The mixed-integer program is solved to optimality. No offer earns more than $5,000, the profit of an offer at cost.”</p>
+<ol type="a">
+<li><p>Find the best offer and its profit by hand.</p></li>
+<li><p>Which step of <a href="#ex-conditions" class="cx-ref">Example 25.2</a> fails for this load?</p></li>
+<li><p>What is the smallest constant <span class="math inline">\(M\)</span> for the multipliers that gives the right answer?</p></li>
+</ol>
+<div class="cx-check" data-answer="9500" data-tol="1" data-unit="$">
+<p>Best profit</p>
+</div>
+<div class="cx-check" data-answer="170" data-tol="0.5" data-unit="$/MWh">
+<p>Smallest constant</p>
+</div>
+<div class="cx-hint">
+<p>How much of the load can the rivals serve without the leader?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The rivals have 200 MW, so 50 MW must come from the leader at any price. An offer up to 60 sells 100 MW at 60 and earns $5,000. An offer <span class="math inline">\(b\)</span> above 60 sells 50 MW at <span class="math inline">\(b\)</span> and earns <span class="math inline">\(50\,(b - 10)\)</span>, which is $9,500 at the limit of 200.</p></li>
+<li><p>Step 2. The rivals cannot serve the load alone, so both can be full, and the price is no longer bounded by 60.</p></li>
+<li><p>At the optimum <span class="math inline">\(\lambda = 200\)</span> and <span class="math inline">\(\mu_2 = 200 - 30 = 170\)</span>, so <span class="math inline">\(M\)</span> must be at least 170. With <span class="math inline">\(M = 60\)</span> a price above 60 can reach 90 at most, at which the leader earns $4,000. The model falls back to $5,000 and reports it as optimal. A plant without which the load cannot be served is called <strong>pivotal</strong>. The old constant hides the market power in the hour in which it is largest.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-candidates" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-candidates"><span class="cx-no">Exercise 25.4</span> Only the rivals’ offers matter</h3>
+<p>The leader has one plant with running cost <span class="math inline">\(c\)</span>. The rivals have fixed offers <span class="math inline">\(a_1 &lt; a_2 &lt; \dots &lt; a_n\)</span>, the load is fixed, and offers may not exceed <span class="math inline">\(\overline b &gt; a_n\)</span>. All plants together can serve the load. The price is the offer of the last accepted plant.</p>
+<ol type="a">
+<li><p>Show that between two neighboring offers of the rivals, the leader’s profit does not fall when <span class="math inline">\(b\)</span> rises.</p></li>
+<li><p>Conclude that the optimistic problem has an optimal offer among <span class="math inline">\(a_1, \dots, a_n\)</span> and <span class="math inline">\(\overline b\)</span>.</p></li>
+<li><p>The leader of <a href="#ex-offers" class="cx-ref">Example 25.1</a> makes one offer for three hours with loads of 80, 150 and 250 MW. Find its best offer and the optimistic profit of the three hours.</p></li>
+</ol>
+<div class="cx-check" data-answer="30" data-tol="0.01" data-unit="$/MWh">
+<p>Best offer for the three hours</p>
+</div>
+<div class="cx-check" data-answer="8600" data-tol="1" data-unit="$">
+<p>Optimistic profit</p>
+</div>
+<div class="cx-hint">
+<p>Between two neighboring offers of the rivals the merit order does not change. What can change is the price, and only if the leader is the last accepted plant.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>For <span class="math inline">\(a_k &lt; b &lt; a_{k+1}\)</span> the merit order is fixed, so every output is fixed. If the leader is the last accepted plant, the price is <span class="math inline">\(b\)</span>, and its profit <span class="math inline">\((b - c)\, P_1\)</span> does not fall when <span class="math inline">\(b\)</span> rises. If a rival is the last accepted plant, or the leader is not accepted, the profit does not depend on <span class="math inline">\(b\)</span>. The same holds below <span class="math inline">\(a_1\)</span> and above <span class="math inline">\(a_n\)</span>.</p></li>
+<li><p>Let <span class="math inline">\(b = a_{k+1}\)</span>, and let the leader go first among equal offers. The merit order is that of the interval below <span class="math inline">\(a_{k+1}\)</span>, and so are the outputs. The price is the limit of the prices in this interval. So the profit at <span class="math inline">\(a_{k+1}\)</span> is the supremum over the interval. The interval above <span class="math inline">\(a_n\)</span> contains its right end <span class="math inline">\(\overline b\)</span>. The best of these <span class="math inline">\(n + 1\)</span> offers is therefore optimal.</p></li>
+<li><p>The profits of the three hours add up, and each of them satisfies (a), so the candidates are 30, 60 and 80. At 30 the leader earns <span class="math inline">\(1{,}600 + 2{,}000 + 5{,}000 = 8{,}600\)</span> dollars, at 60 it earns <span class="math inline">\(0 + 2{,}500 + 5{,}000 = 7{,}500\)</span>, and at 80 only $3,500 in the last hour. The best offer for the three hours is 30, although 60 is the best one for the second hour alone.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-answers" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-answers"><span class="cx-no">Exercise 25.5</span> Best answers</h3>
+<p>Let owner B choose too, as in round 2. An owner who changes its offer goes last among equal offers.</p>
+<ol type="a">
+<li><p>Use <code>clear</code> to find A’s best offer against each offer of B from 10 to 59 in whole dollars. From which offer of B upward does A prefer an offer below B’s?</p></li>
+<li><p>Do the same for B against A.</p></li>
+<li><p>Describe all equilibria in which both offers are below 60.</p></li>
+</ol>
+<div class="cx-check" data-answer="35" data-tol="0.02" data-unit="$/MWh">
+<p>Offer of B from which A offers low</p>
+</div>
+<div class="cx-check" data-answer="45" data-tol="0.02" data-unit="$/MWh">
+<p>Offer of A from which B offers low</p>
+</div>
+<div class="cx-hint">
+<p>It is enough to try offers one cent below each whole dollar. An owner who offers less than the other sells 100 MW at the other’s price.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> best(owner, other):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Best offer of plant 0 or 1 against an offer of the other one."""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    cost, tries <span class="op">=</span> (<span class="dv">10</span>, <span class="dv">30</span>)[owner], np.arange(<span class="dv">1</span>, <span class="dv">81</span>) <span class="op">-</span> <span class="fl">0.01</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    profit <span class="op">=</span> []</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> tries:</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        offers <span class="op">=</span> [b, other, <span class="dv">60</span>] <span class="cf">if</span> owner <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> [other, b, <span class="dv">60</span>]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        output, price <span class="op">=</span> clear(offers, [<span class="dv">100</span>] <span class="op">*</span> <span class="dv">3</span>, <span class="dv">150</span>, last<span class="op">=</span>owner)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        profit.append((price <span class="op">-</span> cost) <span class="op">*</span> output[owner])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tries[np.argmax(profit)]</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> owner <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">1</span>):</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    low <span class="op">=</span> [other <span class="cf">for</span> other <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">60</span>) <span class="cf">if</span> best(owner, other) <span class="op">&lt;</span> other]</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"owner </span><span class="sc">{</span><span class="st">'AB'</span>[owner]<span class="sc">}</span><span class="ss"> offers low from </span><span class="sc">{</span>low[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> $/MWh on"</span>)</span></code></pre></div>
+<ol type="a">
+<li><p>A gains <span class="math inline">\(100\,(b_B - 10)\)</span> by offering less than <span class="math inline">\(b_B\)</span>, and $2,499.50 by offering 59.99. The first is larger from <span class="math inline">\(b_B = 35\)</span> on.</p></li>
+<li><p>B gains <span class="math inline">\(100\,(b_A - 30)\)</span> or $1,499.50. The first is larger from <span class="math inline">\(b_A = 45\)</span> on.</p></li>
+<li><p>Either A offers 59.99 and B at most 34.99, or B offers 59.99 and A at most 44.99. In both cases the owner with the low offer sells 100 MW and is content with any low offer, and the other one has no better answer than 59.99.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>When does the reformulation fail?</dt>
+<dd>
+<p>It fails when the follower’s problem is not convex. A plant with a minimum output is on or off, and no multipliers prove that its choice is best. An owner who answers as in round 2 is another example. The method also needs valid constants. If the load cannot be served without the leader and no rule limits its offer, the price has no bound, and no constant is valid.</p>
+</dd>
+<dt>Why not take a constant of <span class="math inline">\(10^9\)</span> and be safe?</dt>
+<dd>
+<p>Solvers accept a binary of <span class="math inline">\(10^{-6}\)</span> as zero. With <span class="math inline">\(M = 10^9\)</span> such a binary lets a multiplier of 1,000 pass, and complementarity is lost. Try it in the last cell: HiGHS then reports a profit that no offer can earn. Large constants also weaken the linear relaxation (<a href="09-tight-formulations.html#prop-compare-formulations" class="cx-ref">Proposition 9.4</a>).</p>
+</dd>
+<dt>Could the leader earn the same by offering less?</dt>
+<dd>
+<p>Yes. If it offers 49.99 MW at cost and holds the rest back, rival 2 is needed for the last 0.01 MW and sets the price at 60. The profit is <span class="math inline">\(49.99 \cdot 50 = 2{,}499.50\)</span> dollars, as with an offer of 59.99. In the model a high offer and withheld capacity are two forms of the same decision.</p>
+</dd>
+<dt>Does an offer above running cost prove market power?</dt>
+<dd>
+<p>No.&nbsp;A start-up that has to be paid for, or fuel that is worth more tomorrow, can justify it, and this model contains neither. The model computes the best offer of an owner who maximizes profit. What owners do, and what the rules permit, are separate questions. U.S. grid operators test offers and can lower them; see the <em>Energy Primer</em> in the readings.</p>
+</dd>
+<dt>Does the method work in a network?</dt>
+<dd>
+<p>Yes. The lower level is then the DC dispatch, still a linear program, with a price at every bus. The proof of <a href="#prop-revenue-linearization" class="cx-ref">Proposition 25.4</a> goes through, and the payments for full lines are subtracted as well. Ruiz and Conejo treat this case with several hours and uncertain rivals.</p>
+</dd>
+<dt>How is this related to the adversary of session 22?</dt>
+<dd>
+There the leader, an adversary, maximized the follower’s own least cost. All optimal answers then have the same value for the leader, so ties do not matter, and the dual problem alone can replace the follower (<a href="22-adaptive-robust.html#prop-max-min-milp" class="cx-ref">Proposition 22.5</a>). Here the leader needs the answer itself, and therefore all KKT conditions.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>S. A. Gabriel, A. J. Conejo, J. D. Fuller, B. F. Hobbs and C. Ruiz, <a href="https://doi.org/10.1007/978-1-4419-6123-5"><em>Complementarity Modeling in Energy Markets</em></a>, Springer, 2013. Section 6.2 formulates strategic offering as a bilevel problem, and section 6.4 turns complementarity and the leader’s revenue into linear constraints. Chapter 7 treats several leaders.</li>
+<li>C. Ruiz and A. J. Conejo, <a href="https://doi.org/10.1109/tpwrs.2009.2030378">“Pool strategy of a producer with endogenous formation of locational marginal prices,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;24, no. 4, pp.&nbsp;1855–1866, 2009. The method of this session for a market with a network, several hours and uncertain offers of the rivals.</li>
+<li>J. Fortuny-Amat and B. McCarl, <a href="https://doi.org/10.1057/jors.1981.156">“A representation and economic interpretation of a two-level programming problem,”</a> <em>Journal of the Operational Research Society</em>, vol.&nbsp;32, no. 9, pp.&nbsp;783–792, 1981. The source of the reformulation: the follower’s Kuhn-Tucker conditions, with binaries for complementary slackness.</li>
+<li>S. Pineda and J. M. Morales, <a href="https://doi.org/10.1109/tpwrs.2019.2892607">“Solving linear bilevel problems using big-Ms: Not all that glitters is gold,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;34, no. 3, pp.&nbsp;2469–2471, 2019. Three pages with a counterexample to choosing the constants by trial and error, the error marked in this session. Preprint: <a href="https://arxiv.org/abs/1809.10448">arXiv:1809.10448</a>, 2018.</li>
+<li>Federal Energy Regulatory Commission, <a href="https://www.ferc.gov/sites/default/files/2024-01/24_Energy-Markets-Primer_0117_DIGITAL_0.pdf"><em>Energy Primer: A Handbook for Energy Market Basics</em></a>, staff report, 2023. The section on market power mitigation in chapter 2 describes how U.S. grid operators test whether a plant can move the price, and what follows. Free online.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/25.md"><pre tabindex="0">You are my study partner for session 25 of a university course on energy systems optimization: "The offer that moves the price".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="24-conic-relaxation.html"><span>Session 24</span><b>A relaxation that returns the exact answer</b></a><a class="nx" href="26-near-optimal.html"><span>Session 26</span><b>How flat is the optimum?</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2025">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/25-bilevel.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

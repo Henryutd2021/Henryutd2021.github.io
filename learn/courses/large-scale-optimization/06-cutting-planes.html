@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="You may ask a convex function only for its value and its slope at points you choose. Can you ever know how far you are from its minimum?">
+
+<title>Kelley’s cutting-plane method · Session 6 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Kelley’s cutting-plane method · Session 6">
+<meta property="og:description" content="You may ask a convex function only for its value and its slope at points you choose. Can you ever know how far you are from its minimum?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/06-cutting-planes.html">
+<meta name="twitter:title" content="Kelley’s cutting-plane method · Session 6">
+<meta name="twitter:description" content="You may ask a convex function only for its value and its slope at points you choose. Can you ever know how far you are from its minimum?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/06-cutting-planes.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A bound from slopes alone</h1>
+<p class="subtitle lead">Session 6 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 6 of Large-Scale Optimization for Energy Systems: You may ask a convex function only for its value and its slope at points you choose. Can you ever know how far you are from its minimum?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/06-cutting-planes.html#learningresource", "name": "A bound from slopes alone", "description": "You may ask a convex function only for its value and its slope at points you choose. Can you ever know how far you are from its minimum?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["subgradient", "value function", "cutting-plane method", "lower bound", "convex optimization"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/06-cutting-planes.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-06" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 6</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>3</dd></div><div><dt>Module</dt><dd>Decomposition by cuts</dd></div><div><dt>Format</dt><dd>Lecture</dd></div><div><dt>Due</dt><dd>Problem set 1</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/06.py" download="large-scale-optimization-06.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Define a subgradient and compute the subdifferential of a piecewise-linear function at a kink.</li><li>Derive a subgradient of the optimal value of a linear program with respect to its right-hand side from the dual solution.</li><li>Apply Kelley’s method, report a lower and an upper bound at each iteration, and state its conditions.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="03-certificates.html#thm-representation">Theorem 3.4</a> and <a href="03-certificates.html#prop-value-function">Proposition 3.5</a>, 20 minutes</li></ul><p class="kw"><b>Key terms</b> subgradient, value function, cutting-plane method, lower bound, convex optimization</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:10"><a href="#subgradient"><b>Subgradients</b><span>10 min</span></a></li><li class="work" style="--m:16"><a href="#ask"><b>Nine queries</b><span>16 min</span></a></li><li style="--m:9"><a href="#bounds"><b>Two bounds</b><span>9 min</span></a></li><li style="--m:18"><a href="#value"><b>Dual solutions</b><span>18 min</span></a></li><li class="work" style="--m:10"><a href="#code"><b>In code</b><span>10 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 38 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">6.1</span> What two answers are worth</h2>
+<div id="v-two" class="cx-vote" data-answer="D">
+<p>For any cross-section <span class="math inline">\(t\)</span> you enter, a program returns the yearly cost of a cable, in thousands of dollars, and the slope of the cost at <span class="math inline">\(t\)</span>. You cannot see the formula, but you know that the cost is convex in <span class="math inline">\(t\)</span>. At <span class="math inline">\(t = 1\)</span> the program returns 51 with slope <span class="math inline">\(-45\)</span>. At <span class="math inline">\(t = 12\)</span> it returns 40 with slope <span class="math inline">\(\tfrac83\)</span>. What else do you need in order to say how far 40 can be from the least cost between 1 and 12?</p>
+<ol type="1">
+<li>The formula of the cost</li>
+<li>The values on a fine grid</li>
+<li>The second derivative at both points</li>
+<li>Nothing more than these four numbers</li>
+</ol>
+<div class="cx-argue">
+<p>Draw the two points and the two slopes. Where can the curve still run, and where can it not?</p>
+</div>
+<div class="cx-answer">
+<p>Nothing more. A convex function lies on or above each of its tangents, so the cost is at least <span class="math inline">\(96 - 45t\)</span> and at least <span class="math inline">\(8 + \tfrac83 t\)</span> for every <span class="math inline">\(t\)</span>. The larger of the two is lowest where the lines cross, at <span class="math inline">\(t = 1.85\)</span>, and there it is 12.92. The least cost therefore lies between 12.92 and 40. More answers narrow this interval, and the formula is never needed.</p>
+</div>
+</div>
+</section>
+<section id="subgradient" class="level2 cx-seg" data-min="10" data-short="Subgradients">
+<h2 class="anchored" data-anchor-id="subgradient"><span class="cx-no">6.2</span> A slope bounds the whole function</h2>
+<section id="def-subgradient" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-subgradient"><span class="cx-no">Definition 6.1</span> Subgradient and subdifferential</h3>
+<p>Let <span class="math inline">\(X \subseteq \mathbb{R}^n\)</span> be a convex set and <span class="math inline">\(f : X \to \mathbb{R}\)</span> a convex function. A vector <span class="math inline">\(g\)</span> is a <strong>subgradient</strong> of <span class="math inline">\(f\)</span> at <span class="math inline">\(\hat x \in X\)</span> if, for every <span class="math inline">\(x \in X\)</span>,</p>
+<p><span class="math display">\[
+f(x) \ge f(\hat x) + g^\top (x - \hat x).
+\tag{6.1}\label{eq-subgradient}
+\]</span></p>
+<p>The right-hand side, as a function of <span class="math inline">\(x\)</span>, is a <strong>cut</strong> of <span class="math inline">\(f\)</span> at <span class="math inline">\(\hat x\)</span>. The set of all subgradients at <span class="math inline">\(\hat x\)</span> is the <strong>subdifferential</strong> <span class="math inline">\(\partial f(\hat x)\)</span>.</p>
+</section>
+<section id="der-kink" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-kink">Subgradients of a function of one variable</h3>
+<p>Let <span class="math inline">\(f\)</span> be convex on an interval and <span class="math inline">\(\hat x\)</span> an interior point.</p>
+<ol type="1">
+<li>The quotient <span class="math inline">\(\dfrac{f(x) - f(\hat x)}{x - \hat x}\)</span> does not fall as <span class="math inline">\(x\)</span> grows <span class="cx-why">Convexity: seen from <span class="math inline">\(\hat x\)</span>, the chord to a point farther to the right is at least as steep.</span></li>
+<li><span class="math inline">\(g\)</span> is a subgradient exactly when <span class="math inline">\(f'_-(\hat x) \le g \le f'_+(\hat x)\)</span>, the slopes on the left and on the right <span class="cx-why">Divide <span class="math inline">\(\eqref{eq-subgradient}\)</span> by <span class="math inline">\(x - \hat x\)</span>. On the right every quotient must be at least <span class="math inline">\(g\)</span>, and by line 1 the quotients fall toward <span class="math inline">\(f'_+(\hat x)\)</span> as <span class="math inline">\(x\)</span> comes closer. On the left the division reverses the inequality.</span></li>
+<li>Where <span class="math inline">\(f\)</span> is differentiable, the derivative is the only subgradient <span class="cx-why">Both slopes are then equal. In several variables the gradient plays this role.</span></li>
+<li><span class="math inline">\(\hat x\)</span> minimizes <span class="math inline">\(f\)</span> exactly when <span class="math inline">\(0 \in \partial f(\hat x)\)</span> <span class="cx-why">With <span class="math inline">\(g = 0\)</span> the definition says <span class="math inline">\(f(x) \ge f(\hat x)\)</span> for all <span class="math inline">\(x\)</span>. This line holds in any number of variables.</span></li>
+</ol>
+</section>
+<section id="ex-step" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-step"><span class="cx-no">Example 6.1</span> Every price at a step is a subgradient</h3>
+<p>Plant A produces up to 60 MW at $20/MWh, and plant B up to 80 MW at $50/MWh. <span class="math inline">\(C(d)\)</span> is the least cost of serving <span class="math inline">\(d\)</span> megawatts for one hour, <span class="math inline">\(0 \le d \le 140\)</span>.</p>
+<ol type="1">
+<li><strong>Below the step.</strong> For <span class="math inline">\(0 &lt; d &lt; 60\)</span> plant A serves the last megawatt, and <span class="math inline">\(\partial C(d) = \{20\}\)</span>.</li>
+<li><strong>Above the step.</strong> For <span class="math inline">\(60 &lt; d &lt; 140\)</span> it is plant B, and <span class="math inline">\(\partial C(d) = \{50\}\)</span>.</li>
+<li><strong>At the step.</strong> One megawatt less saves $20; one more costs $50. By line 2 above, <span class="math inline">\({\partial C(60) = [20, 50]}\)</span>.</li>
+<li><strong>One of the cuts.</strong> The price 35 gives the cut <span class="math inline">\(1{,}200 + 35(d - 60)\)</span>. At 100 MW it gives $2,600, while the true cost is $3,200.</li>
+<li><strong>At the end.</strong> Nothing can serve more than 140 MW, so no price is too high: <span class="math inline">\(\partial C(140) = [50, \infty)\)</span>.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-step">
+<svg viewbox="0 0 640 300" role="img" aria-label="The least cost of serving a load, from 0 to 140 megawatts. It rises with slope 20 up to 60 megawatts and 1,200 dollars, then with slope 50 up to 5,200 dollars. Three lines pass through the corner at 60 megawatts, with slopes 20, 35 and 50. None of them lies above the cost at any load.">
+<path class="ln thin soft" d="M70 20V250H550"></path>
+<path class="ln thin cx dash" d="M275.7 196.9L550 126.1"></path>
+<path class="ln thin cx dash" d="M158.2 250L550 73"></path>
+<path class="ln thin cx dash" d="M193.4 250L275.7 196.9"></path>
+<path class="ln thick ink" d="M70 250L275.7 196.9L550 19.9"></path>
+<circle class="dt cx" cx="275.7" cy="196.9" r="6"></circle>
+<g class="ink"><text class="tx" x="372" y="112" text-anchor="end">least cost C(d)</text>
+<text class="tx cx" x="268" y="223">three cuts with</text><text class="tx cx" x="268" y="240">slopes 20, 35, 50</text>
+<text class="tx" x="558" y="24.9">slope 50</text><text class="tx" x="558" y="78">slope 35</text><text class="tx" x="558" y="131.1">slope 20</text>
+<text class="tx" x="550" y="288" text-anchor="end">Load d, MW</text><text class="tx" x="78" y="30">$ for one hour</text></g>
+<g class="soft"><text class="tx" x="62" y="255" text-anchor="end">0</text><text class="tx" x="62" y="201.9" text-anchor="end">1,200</text><text class="tx" x="62" y="29" text-anchor="end">5,200</text>
+<text class="tx" x="70" y="268" text-anchor="middle">0</text><text class="tx" x="275.7" y="268" text-anchor="middle">60</text><text class="tx" x="550" y="268" text-anchor="middle">140</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 6.1</b> The least cost and three of its cuts at 60 MW. Every slope from 20 to 50 gives a line that touches the cost at 60 MW and stays on or below it elsewhere.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Prices are slopes.</strong> At a step of the supply curve several prices are right. Each gives a valid cut that is exact at 60 MW, but they differ in what they say about other loads.</p>
+</div>
+</section>
+<section id="ask" class="level2 cx-seg" data-min="16" data-kind="work" data-short="Nine queries">
+<h2 class="anchored" data-anchor-id="ask"><span class="cx-no">6.3</span> Ask where the model is lowest</h2>
+<div class="cx-board">
+<p>An <strong>oracle</strong> for <span class="math inline">\(f\)</span> answers a query at a <strong>trial point</strong> <span class="math inline">\(x^j\)</span> with the value <span class="math inline">\(f(x^j)\)</span> and one subgradient <span class="math inline">\(g^j\)</span>. After <span class="math inline">\(k\)</span> queries the <strong>model</strong> of <span class="math inline">\(f\)</span> is the highest of the cuts:</p>
+<p><span class="math display">\[
+m_k(x) = \max_{j \le k}\ f(x^j) + (g^j)^\top (x - x^j)
+\tag{6.2}\label{eq-model}
+\]</span></p>
+<p>The model is exact at the points already queried and nowhere above <span class="math inline">\(f\)</span>. Kelley’s method next queries the point where the model is lowest.</p>
+</div>
+<section id="predict" class="level3 cx-discuss" data-clock="2 alone, 1 in pairs">
+<h3 class="anchored" data-anchor-id="predict">Predict the third and the fourth query</h3>
+<p>The answers at 1 and 12 are on the board. Compute where the method asks next. The oracle returns 31.54 there, with slope <span class="math inline">\(-11.08\)</span>. Sketch the new cut and predict: is the fourth query to the left or to the right of the third, and will it find a better value?</p>
+</section>
+<section id="ex-nine" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-nine"><span class="cx-no">Example 6.2</span> Nine queries to a hidden cost</h3>
+<p>Take the oracle from the opening vote, with values in thousands of dollars.</p>
+<ol type="1">
+<li><strong>Queries 1 and 2.</strong> The cuts <span class="math inline">\(96 - 45t\)</span> and <span class="math inline">\(8 + 2.67t\)</span> cross at <span class="math inline">\(t = 1.85\)</span>, at a height of 12.92. This is the first useful lower bound. The best value is 40.</li>
+<li><strong>Query 3.</strong> At <span class="math inline">\(t = 1.85\)</span> the oracle returns 31.54, far above the model. The new cut <span class="math inline">\(52 - 11.08t\)</span> crosses <span class="math inline">\(8 + 2.67t\)</span> at <span class="math inline">\(t = 3.20\)</span>. The lower bound is 16.53.</li>
+<li><strong>Query 4.</strong> At <span class="math inline">\(t = 3.20\)</span> it returns 24.60 with slope <span class="math inline">\(-1.69\)</span>. The cut <span class="math inline">\(30 - 1.69t\)</span> moves the lowest point to <span class="math inline">\(t = 5.05\)</span> and the lower bound to 21.47.</li>
+<li><strong>Query 5.</strong> At <span class="math inline">\(t = 5.05\)</span> it returns 24.66, no better than 24.60. The best value stays the same, but the lower bound rises to 23.39.</li>
+<li><strong>Queries 6 to 9.</strong> The method queries 3.92, 4.41, 4.15 and 4.03. After nine queries the least cost lies between 23.998 and 24.001.</li>
+</ol>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-06-cutting-planes" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-oracle"><b class="cx-no">Lab 6</b> The least value of a function you cannot see</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Query</th><th scope="col">Trial point</th><th scope="col">Value</th><th scope="col">Slope</th><th scope="col">Lower bound</th><th scope="col">Best value</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1.00</td><td>51.00</td><td>−45.00</td><td>−444.00</td><td>51.00</td></tr>
+<tr><td>2</td><td>12.00</td><td>40.00</td><td>2.67</td><td>12.92</td><td>40.00</td></tr>
+<tr><td>3</td><td>1.85</td><td>31.54</td><td>−11.08</td><td>16.53</td><td>31.54</td></tr>
+<tr><td>4</td><td>3.20</td><td>24.60</td><td>−1.69</td><td>21.47</td><td>24.60</td></tr>
+<tr><td>5</td><td>5.05</td><td>24.66</td><td>1.12</td><td>23.39</td><td>24.60</td></tr>
+<tr><td>6</td><td>3.92</td><td>24.01</td><td>−0.13</td><td>23.94</td><td>24.01</td></tr>
+<tr><td>7</td><td>4.41</td><td>24.12</td><td>0.54</td><td>23.98</td><td>24.01</td></tr>
+<tr><td>8</td><td>4.15</td><td>24.02</td><td>0.21</td><td>23.99</td><td>24.01</td></tr>
+<tr><td>9</td><td>4.03</td><td>24.00</td><td>0.05</td><td>24.00</td><td>24.00</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can let the method ask, ask at points of your own, and switch to the cost of a solar plant.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Behind the oracle.</strong> A toy cable with a cross-section of <span class="math inline">\(t\)</span> hundred square millimeters costs <span class="math inline">\(3t\)</span> a year for the metal and <span class="math inline">\(48/t\)</span> for its losses, in thousands of dollars. The sum is least at <span class="math inline">\(t = 4\)</span>, where it is 24.</p>
+</div>
+</section>
+<section id="bounds" class="level2 cx-seg" data-min="9" data-short="Two bounds">
+<h2 class="anchored" data-anchor-id="bounds"><span class="cx-no">6.4</span> Two bounds and a rule to stop</h2>
+<section id="alg-kelley" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-kelley"><span class="cx-no">Algorithm 6.2</span> Kelley’s cutting-plane method</h3>
+<p>Let a convex function <span class="math inline">\(f\)</span> on a compact convex set <span class="math inline">\(X\)</span>, an oracle for it, and a tolerance <span class="math inline">\(\varepsilon \ge 0\)</span> be given.</p>
+<ol type="1">
+<li><strong>Start</strong> with any trial point <span class="math inline">\(x^1 \in X\)</span> and with the upper bound <span class="math inline">\(\infty\)</span>.</li>
+<li><strong>Query.</strong> Ask the oracle at <span class="math inline">\(x^k\)</span>. If <span class="math inline">\(f(x^k)\)</span> is below the upper bound, it becomes the new upper bound, and <span class="math inline">\(x^k\)</span> becomes the best point.</li>
+<li><strong>Model.</strong> Add the cut of this answer. The minimum of the model <span class="math inline">\(m_k\)</span> over <span class="math inline">\(X\)</span> is the lower bound.</li>
+<li><strong>Stop</strong> if the bounds differ by at most <span class="math inline">\(\varepsilon\)</span>. The best point is then within <span class="math inline">\(\varepsilon\)</span> of the least value.</li>
+<li><strong>Next trial point.</strong> Let <span class="math inline">\(x^{k+1}\)</span> be a minimizer of <span class="math inline">\(m_k\)</span> over <span class="math inline">\(X\)</span>. Return to step 2.</li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>Step 3 is a linear program</strong> if <span class="math inline">\(X\)</span> is a polyhedron. The variable <span class="math inline">\(\theta\)</span> stands for the height of the model:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x \in X,\ \theta}\ &amp; \theta \\
+\text{s.t.}\ \ &amp; \theta \ge f(x^j) + (g^j)^\top (x - x^j)
+\end{aligned}
+\tag{6.3}\label{eq-model-lp}
+\]</span></p>
+<p>There is one row for every query <span class="math inline">\(j \le k\)</span>. The next query adds a row, and the dual simplex method continues from the last solution (<a href="04-warm-starts.html#prop-warm-start" class="cx-ref">Proposition 4.4</a>).</p>
+</div>
+<div class="cx-say">
+<p><strong>Why there?</strong> The lower bound can rise only if the lowest point of the model is cut off. A query at that point does this, unless the model is already exact there, in which case the bounds are equal.</p>
+</div>
+<section id="prop-kelley-bounds" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-kelley-bounds"><span class="cx-no">Proposition 6.3</span> Bounds of the cutting-plane method</h3>
+<p>Let <span class="math inline">\(f\)</span> be convex on the compact convex set <span class="math inline">\(X\)</span>, and let <span class="math inline">\(m_k\)</span> be the model <span class="math inline">\(\eqref{eq-model}\)</span> after <span class="math inline">\(k\)</span> queries.</p>
+<ol type="a">
+<li><p><span class="math inline">\(m_k(x) \le f(x)\)</span> for every <span class="math inline">\(x \in X\)</span>, with equality at <span class="math inline">\(x^1, \dots, x^k\)</span>.</p></li>
+<li><p><span class="math inline">\(\min_{X} m_k \le \inf_{X} f \le \min_{j \le k} f(x^j)\)</span>: the infimum of <span class="math inline">\(f\)</span> on <span class="math inline">\(X\)</span> lies between the two bounds.</p></li>
+<li><p>From one query to the next the lower bound does not fall and the upper bound does not rise.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-6.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-6.3">Proof of <a href="#prop-kelley-bounds" class="cx-ref">Proposition 6.3</a></h3>
+<p>Let <span class="math inline">\(x\)</span> be any point of <span class="math inline">\(X\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(f(x^j) + (g^j)^\top (x - x^j) \le f(x)\)</span> for every <span class="math inline">\(j \le k\)</span> <span class="cx-why">This is the definition of a subgradient at <span class="math inline">\(x^j\)</span>. The highest cut satisfies it too, so <span class="math inline">\(m_k(x) \le f(x)\)</span>.</span></li>
+<li><span class="math inline">\(m_k(x^j) = f(x^j)\)</span> for <span class="math inline">\(j \le k\)</span> <span class="cx-why">The cut of <span class="math inline">\(x^j\)</span> has the value <span class="math inline">\(f(x^j)\)</span> there, and by line 1 no other cut is higher.</span></li>
+<li><span class="math inline">\(\min_X m_k \le \inf_X f\)</span> <span class="cx-why">The minimum of the model is at most <span class="math inline">\(m_k(x)\)</span>, hence at most <span class="math inline">\(f(x)\)</span> by line 1, for every <span class="math inline">\(x\)</span>. The infimum of <span class="math inline">\(f\)</span> in turn is at most any value that was returned.</span></li>
+<li><span class="math inline">\(m_{k+1}(x) \ge m_k(x)\)</span> <span class="cx-why">The next model is the maximum of this one and one more cut, so its minimum is not lower. The best of <span class="math inline">\(k + 1\)</span> values is not worse than the best of <span class="math inline">\(k\)</span>.</span></li>
+</ol>
+</section>
+<section id="thm-kelley-stops" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-kelley-stops"><span class="cx-no">Theorem 6.4</span> Convergence of the cutting-plane method</h3>
+<p>Let <span class="math inline">\(X\)</span> be compact, and let every subgradient that the oracle returns have a norm of at most <span class="math inline">\(G\)</span>. Then <a href="#alg-kelley" class="cx-ref">Algorithm 6.2</a> with <span class="math inline">\(\varepsilon &gt; 0\)</span> stops after finitely many queries. <a href="#p-stops" class="cx-ref">Exercise 6.5</a> proves this.</p>
+</section>
+<div class="cx-say">
+<p><strong>The swing.</strong> The lower picture in the lab shows the trial points in order. They swing from one side of the minimum to the other, and three of the nine bring no better value. Session 8 keeps the steps short.</p>
+</div>
+</section>
+<section id="value" class="level2 cx-seg" data-min="18" data-short="Dual solutions">
+<h2 class="anchored" data-anchor-id="value"><span class="cx-no">6.5</span> Where an operator finds the slope</h2>
+<div id="v-more" class="cx-vote" data-answer="C">
+<p>A solar plant has 80 MW. The last megawatt of load is served at $20/MWh at noon and at $50/MWh in the evening. One more megawatt of solar gives 0.8 MWh at noon and 0.2 MWh in the evening, free of charge. By how much does the least operating cost of these two hours fall?</p>
+<ol type="1">
+<li>By $70, the sum of both prices</li>
+<li>By $35, the average of both prices</li>
+<li>By $26, the prices weighted by the output</li>
+<li>Only a second solution can tell</li>
+</ol>
+<div class="cx-argue">
+<p>Follow the extra energy. Which plant runs less because of it, in each of the two hours?</p>
+</div>
+<div class="cx-answer">
+<p>By $26. At noon 0.8 MWh replace energy at $20, and in the evening 0.2 MWh replace energy at $50, which gives <span class="math inline">\(16 + 10 = 26\)</span>. The solution for 80 MW already contains this number, because the prices are dual values. A second solution would give the cost of one more plan, whereas the slope gives a bound on the cost of every plan, as the next lines prove.</p>
+</div>
+</div>
+<div class="cx-board">
+<p>An operator runs a system under a plan <span class="math inline">\(x\)</span> at minimum cost:</p>
+<p><span class="math display">\[
+\begin{aligned}
+Q(x) = \min_{y \ge 0}\ &amp; q^\top y \\
+\text{s.t.}\ \ &amp; W y \ge h - T x
+\end{aligned}
+\tag{6.4}\label{eq-operate}
+\]</span></p>
+<p><span class="math inline">\(Q\)</span> is the <strong>value function</strong> of the operation. The plan appears only on the right-hand side, and linearly. Running costs are nonnegative, <span class="math inline">\(q \ge 0\)</span>, and <span class="math inline">\(Q(x) = \infty\)</span> where no operation is feasible. The dual is</p>
+<p><span class="math display">\[
+\max_{\pi \in \Pi}\ (h - T x)^\top \pi, \qquad \Pi = \{\, \pi \ge 0 : W^\top \pi \le q \,\}.
+\tag{6.5}\label{eq-operate-dual}
+\]</span></p>
+<p>The dual feasible set <span class="math inline">\(\Pi\)</span> is the same for every plan.</p>
+</div>
+<div class="cx-board">
+<p><strong>Three facts from session 3.</strong></p>
+<ol type="1">
+<li><strong>The set.</strong> <span class="math inline">\(\Pi\)</span> contains <span class="math inline">\(\pi = 0\)</span> and lies in the orthant <span class="math inline">\(\pi \ge 0\)</span>, so it contains no line. Every point of <span class="math inline">\(\Pi\)</span> is a convex combination of extreme points plus a nonnegative combination of extreme rays. There are finitely many of both (<a href="03-certificates.html#thm-representation" class="cx-ref">Theorem 3.4</a>).</li>
+<li><strong>A plan that can be operated.</strong> No ray raises the dual objective, so its maximum is attained at an extreme point: <span class="math inline">\(Q(x) = \max_{v \in V}\, (h - T x)^\top v\)</span>, where <span class="math inline">\(V\)</span> is the set of extreme points (<a href="03-certificates.html#prop-value-function" class="cx-ref">Proposition 3.5</a>).</li>
+<li><strong>A plan that cannot.</strong> Some extreme ray <span class="math inline">\(r\)</span> of <span class="math inline">\(\Pi\)</span> then has <span class="math inline">\((h - T x)^\top r &gt; 0\)</span>. Along <span class="math inline">\(r\)</span> the dual objective grows without bound, and <span class="math inline">\(Q(x) = \infty\)</span>. With <span class="math inline">\(r \ge 0\)</span> and <span class="math inline">\(W^\top r \le 0\)</span> it is a certificate of infeasibility (<a href="03-certificates.html#lem-farkas" class="cx-ref">Lemma 3.1</a>).</li>
+</ol>
+</div>
+<section id="prop-dual-subgradient" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-dual-subgradient"><span class="cx-no">Proposition 6.5</span> Subgradient of a value function from a dual solution</h3>
+<p>Let <span class="math inline">\(q \ge 0\)</span> in problem <span class="math inline">\(\eqref{eq-operate}\)</span>.</p>
+<ol type="a">
+<li><p>The plans that can be operated form a convex set. On this set <span class="math inline">\(Q\)</span> is the maximum of finitely many affine functions, hence convex and piecewise linear.</p></li>
+<li><p>Let <span class="math inline">\(\hat\pi\)</span> be an optimal dual solution at a plan <span class="math inline">\(\hat x\)</span> that can be operated. Then <span class="math inline">\(-T^\top \hat\pi\)</span> is a subgradient of <span class="math inline">\(Q\)</span> at <span class="math inline">\(\hat x\)</span>. Its cut is <span class="math inline">\({Q(x) \ge (h - T x)^\top \hat\pi}\)</span>, valid for every plan <span class="math inline">\(x\)</span>.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-6.5" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-6.5">Proof of <a href="#prop-dual-subgradient" class="cx-ref">Proposition 6.5</a></h3>
+<p>The plan <span class="math inline">\(x\)</span> is arbitrary, and <span class="math inline">\(\hat x\)</span> is the plan for which the operator solved.</p>
+<ol type="1">
+<li>The plans that can be operated form a convex set <span class="cx-why">If <span class="math inline">\(y\)</span> operates <span class="math inline">\(x\)</span> and <span class="math inline">\(y'\)</span> operates <span class="math inline">\(x'\)</span>, any mixture of <span class="math inline">\(y\)</span> and <span class="math inline">\(y'\)</span> operates the same mixture of <span class="math inline">\(x\)</span> and <span class="math inline">\(x'\)</span>: the constraints are linear in <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> together.</span></li>
+<li>On it <span class="math inline">\(Q\)</span> is the maximum of the affine functions <span class="math inline">\((h - T x)^\top v\)</span>, <span class="math inline">\(v \in V\)</span> <span class="cx-why">Fact 2, with finitely many extreme points. A maximum of affine functions is convex.</span></li>
+<li><span class="math inline">\(\hat\pi\)</span> is feasible in the dual at every plan <span class="cx-why">The plan appears in the objective of <span class="math inline">\(\eqref{eq-operate-dual}\)</span> but not in <span class="math inline">\(\Pi\)</span>.</span></li>
+<li><span class="math inline">\(Q(x) \ge (h - T x)^\top \hat\pi\)</span> <span class="cx-why">Weak duality at the plan <span class="math inline">\(x\)</span>. If <span class="math inline">\(x\)</span> cannot be operated, the left side is <span class="math inline">\(\infty\)</span>.</span></li>
+<li><span class="math inline">\(Q(\hat x) = (h - T \hat x)^\top \hat\pi\)</span> <span class="cx-why">Strong duality at the plan <span class="math inline">\(\hat x\)</span>, where both problems have optimal solutions.</span></li>
+<li><span class="math inline">\(Q(x) \ge Q(\hat x) + (-T^\top \hat\pi)^\top (x - \hat x)\)</span> <span class="cx-why">Line 4 minus line 5. This is <span class="math inline">\(\eqref{eq-subgradient}\)</span> with <span class="math inline">\(g = -T^\top \hat\pi\)</span>.</span></li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>The sign.</strong> The plan enters as <span class="math inline">\(h - Tx\)</span>, so the slope is minus <span class="math inline">\(T^\top \hat\pi\)</span>: capacity that helps has a negative slope. With the sign reversed the cuts are invalid, yet the bounds can still agree (<a href="#p-sign" class="cx-ref">Exercise 6.3</a>).</p>
+</div>
+<section id="ex-solar" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-solar"><span class="cx-no">Example 6.3</span> Four plans for a solar plant</h3>
+<p>A solar plant of <span class="math inline">\(x\)</span> megawatts, at most 200, costs $30 per megawatt for two hours: a noon hour with 100 MW of load and an evening hour with 120 MW. It produces up to <span class="math inline">\(0.8x\)</span> at noon and <span class="math inline">\(0.2x\)</span> in the evening. Plants A and B of <a href="#ex-step" class="cx-ref">Example 6.1</a> serve the rest. Minimize <span class="math inline">\(30x + Q(x)\)</span>.</p>
+<ol type="1">
+<li><strong>Slope.</strong> Solar energy is free, so the prices <span class="math inline">\(\lambda_1\)</span> and <span class="math inline">\(\lambda_2\)</span> of energy are optimal multipliers of the two solar rows as well. The slope of <span class="math inline">\(Q\)</span> is <span class="math inline">\(-(0.8\lambda_1 + 0.2\lambda_2)\)</span>.</li>
+<li><strong>Plan 0.</strong> The prices are 50 and 50. The total cost is 7,400 with slope <span class="math inline">\(30 - 50 = -20\)</span>. The cut <span class="math inline">\(7{,}400 - 20x\)</span> is lowest at 200.</li>
+<li><strong>Plan 200.</strong> The prices are 0 and 50. The total cost is 8,200 with slope 20. The cuts cross at 80, and the lower bound is 5,800.</li>
+<li><strong>Plan 80.</strong> The prices are 20 and 50. The total cost is 6,520 with slope 4. The cut <span class="math inline">\(6{,}200 + 4x\)</span> crosses <span class="math inline">\(7{,}400 - 20x\)</span> at 50, and the lower bound is 6,400.</li>
+<li><strong>Plan 50.</strong> The total cost is 6,400. The bounds are equal after four queries, and 50 MW is optimal.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Zero at a kink.</strong> At 50 MW, solar leaves 60 MW of the noon load, which is exactly plant A’s limit. The noon price can be any number from 20 to 50, and the slope of the total cost any number from <span class="math inline">\(-20\)</span> to 4. Zero is among them.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="10" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">6.6</span> A year of operation as an oracle</h2>
+<div id="cell-kelley" class="cx-py" data-title="Kelley's method for any oracle">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kelley(ask, lo, hi, tol):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Least value of a convex function from values and slopes."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    t, best, rows, right, log <span class="op">=</span> lo, np.inf, [], [], []</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        value, slope <span class="op">=</span> ask(t)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        best <span class="op">=</span> <span class="bu">min</span>(best, value)              <span class="co"># upper bound</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        rows.append([<span class="op">-</span>slope, <span class="dv">1</span>])             <span class="co"># theta - slope*t &gt;= ...</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        right.append(value <span class="op">-</span> slope<span class="op">*</span>t)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> lp([<span class="dv">0</span>, <span class="dv">1</span>], rows, right, lb<span class="op">=</span>[lo, <span class="op">-</span>np.inf], ub<span class="op">=</span>[hi, np.inf])</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        log.append((t, value, slope, model.cost, best))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> best <span class="op">-</span> model.cost <span class="op">&lt;=</span> tol:</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> np.array(log)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> model.x[<span class="dv">0</span>]                       <span class="co"># where the model is lowest</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>cable <span class="op">=</span> <span class="kw">lambda</span> t: (<span class="dv">3</span><span class="op">*</span>t <span class="op">+</span> <span class="dv">48</span><span class="op">/</span>t, <span class="dv">3</span> <span class="op">-</span> <span class="dv">48</span><span class="op">/</span>t<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t, value, slope, low, best <span class="kw">in</span> kelley(cable, <span class="dv">1</span>, <span class="dv">12</span>, tol<span class="op">=</span><span class="fl">0.01</span>):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>t<span class="sc">:5.2f}{</span>value<span class="sc">:7.2f}{</span>low<span class="sc">:9.3f}{</span>best<span class="sc">:8.3f}</span><span class="ss">"</span>)   <span class="co"># value, bounds</span></span></code></pre></div>
+<pre class="cx-out"><code> 1.00  51.00 -444.000  51.000
+12.00  40.00   12.923  40.000
+ 1.85  31.54   16.533  31.538
+ 3.20  24.60   21.474  24.600
+ 5.05  24.66   23.388  24.600
+ 3.92  24.01   23.943  24.005
+ 4.41  24.12   23.976  24.005
+ 4.15  24.02   23.991  24.005
+ 4.03  24.00   23.998  24.001</code></pre>
+</div>
+<p>Meridia is fictional, but the hourly shapes of its load, wind and sunshine are real, from Form EIA-930 for 2025. In the next cell all capacities are given except the wind capacity of the Plains.</p>
+<div id="cell-year" class="cx-py" data-title="Twelve weeks of Meridia answer a query">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> mini</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>plan <span class="op">=</span> np.array([<span class="dv">12</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">8</span>, <span class="dv">1</span>, <span class="dv">18</span>, <span class="dv">1</span>, <span class="fl">0.</span>])  <span class="co"># GW, see m.x_names</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>j <span class="op">=</span> m.x_names.index(<span class="st">"wind Plains"</span>)                     <span class="co"># the one we vary</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> year(wind):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Yearly cost in M$ with this much wind, and its slope."""</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    plan[j] <span class="op">=</span> wind</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    cost, slope <span class="op">=</span> m.cx <span class="op">@</span> plan, m.cx[j]            <span class="co"># building</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> m.blocks:                            <span class="co"># one week each</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> lp(b.q, b.W, b.h <span class="op">-</span> b.T <span class="op">@</span> plan)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        cost <span class="op">+=</span> r.cost</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        slope <span class="op">-=</span> (b.T.T <span class="op">@</span> r.dual)[j]              <span class="co"># minus T'pi</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cost, slope</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> kelley(year, <span class="dv">0</span>, m.ux[j], tol<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>t, cost, slope, low, best <span class="op">=</span> log.T</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(log)<span class="sc">}</span><span class="ss"> queries, 0 to </span><span class="sc">{</span>m<span class="sc">.</span>ux[j]<span class="sc">:.0f}</span><span class="ss"> GW"</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>t[cost.argmin()]<span class="sc">:.1f}</span><span class="ss"> GW: </span><span class="sc">{</span>best[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:,.1f}</span><span class="ss"> M$ a year"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"no plan below </span><span class="sc">{</span>low[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:,.1f}</span><span class="ss"> M$"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>9 queries, 0 to 60 GW
+10.6 GW: 9,832.5 M$ a year
+no plan below 9,832.2 M$</code></pre>
+</div>
+<div id="cell-model" class="cx-py" data-title="What five answers say about every plan">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>q, value, slope <span class="op">=</span> log[log[:<span class="dv">5</span>, <span class="dv">0</span>].argsort()].T[:<span class="dv">3</span>]    <span class="co"># five queries</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>kinks <span class="op">=</span> np.diff(slope<span class="op">*</span>q <span class="op">-</span> value) <span class="op">/</span> np.diff(slope)    <span class="co"># of the model</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.sort(np.r_[np.linspace(<span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">41</span>), kinks[kinks <span class="op">&lt;</span> <span class="dv">30</span>]])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>true <span class="op">=</span> np.array([year(w)[<span class="dv">0</span>] <span class="cf">for</span> w <span class="kw">in</span> grid])</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> np.array([<span class="bu">max</span>(value <span class="op">+</span> slope<span class="op">*</span>(w <span class="op">-</span> q)) <span class="cf">for</span> w <span class="kw">in</span> grid])</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> true <span class="op">-</span> model</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Largest gap </span><span class="sc">{</span>gap<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.0f}</span><span class="ss"> M$ at </span><span class="sc">{</span>grid[gap.argmax()]<span class="sc">:.1f}</span><span class="ss"> GW"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>chart(grid, {<span class="st">"Yearly cost"</span>: true, <span class="st">"Model"</span>: model},</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Wind in the Plains, GW"</span>, ylabel<span class="op">=</span><span class="st">"Million $ a year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>Largest gap 477 M$ at 1.1 GW</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0,0.75,1.07818,1.5,2.25,3,3.75,4.11152,4.5,5.25,6,6.75,7.5,8.25,9,9.75,10.5,11.25,12,12.75,13.0415,13.5,14.25,15,15.75,16.5,17.25,18,18.75,19.5,20.25,21,21.75,22.5,23.25,24,24.75,25.4347,25.5,26.25,27,27.75,28.5,29.25,30],"series":{"Yearly cost":[13197.4,11951.2,11538.4,11126.6,10627.7,10301.1,10097.4,10041.3,9999.24,9929.18,9893.15,9857.12,9844.08,9840.96,9837.84,9834.72,9832.47,9837.67,9857.97,9887.97,9901.4,9924.77,9967.79,10017,10071.5,10131,10195.3,10264.2,10336.5,10411.7,10489.2,10569.2,10651.8,10735.7,10821.6,10909,10997.6,11079.3,11087.2,11177.9,11269.5,11361.9,11455.2,11549.2,11644],"Model":[13197.4,11711.5,11061.3,10894,10596.5,10299,10001.6,9858.18,9856.56,9853.44,9850.32,9847.2,9844.08,9840.96,9837.84,9834.72,9831.6,9828.47,9825.35,9822.23,9821.02,9861.8,9928.5,9995.2,10061.9,10128.6,10195.3,10262,10328.7,10395.4,10462.1,10528.8,10595.5,10662.2,10728.9,10795.6,10862.3,10923.2,10932.2,11035.1,11138,11241,11343.9,11446.8,11549.8]},"xlabel":"Wind in the Plains, GW","ylabel":"Million $ a year"}</script>
+</div>
+<div class="cx-say">
+<p><strong>Sixty solved weeks.</strong> Five queries, each with twelve weeks, bound the cost of every plan from 0 to 30 GW. The model is at most 4.2% below the cost. It is farthest away where two cuts cross, and the next query goes to the lowest of these crossings.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">6.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A classmate minimizes <span class="math inline">\(f(t) = 3t + 48/t\)</span> on <span class="math inline">\([1, 12]\)</span> from values and slopes only, with first queries at 1 and 12. The solution contains one wrong line.</p>
+<ol type="1">
+<li>At <span class="math inline">\(t = 1\)</span> the value is 51 and the slope <span class="math inline">\(-45\)</span>. At <span class="math inline">\(t = 12\)</span> the value is 40 and the slope <span class="math inline">\(\tfrac83\)</span>.</li>
+<li>The two cuts cross at <span class="math inline">\(t = 1.85\)</span>, where the model has the value 12.92.</li>
+<li>So the minimum of <span class="math inline">\(f\)</span> is at least 12.92 and at most 40.</li>
+<li>The model is lowest at <span class="math inline">\(t = 1.85\)</span>, so the minimum of <span class="math inline">\(f\)</span> is near <span class="math inline">\(t = 1.85\)</span>.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. The lowest point of the model is not an estimate of the minimizer. The model is a lower bound, and it is lowest where the two answers say least about <span class="math inline">\(f\)</span>. At <span class="math inline">\(t = 1.85\)</span> the function has the value 31.54, and its minimum is 24 at <span class="math inline">\(t = 4\)</span>. One more query exposes the error: the value is far above the model.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Kelley’s cutting-plane method
+</dd>
+<dt>What is sent out</dt>
+<dd>
+A trial point <span class="math inline">\(t\)</span>
+</dd>
+<dt>What comes back</dt>
+<dd>
+The value <span class="math inline">\(f(t)\)</span> and one slope, a subgradient
+</dd>
+<dt>Bound</dt>
+<dd>
+The minimum of the model is a lower bound: 12.92, 16.53, 21.47, 23.39. The best value returned is an upper bound: 24.001 after nine queries.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>One subgradient of a convex function gives an affine lower bound that holds everywhere. The highest of these cuts is a model that is exact at the points queried.</li>
+<li>The minimum of the model over a compact set is a lower bound on the least value, and the best value returned is an upper bound. Only the lower bound needs convexity, and neither needs the formula.</li>
+<li>The least operating cost is a convex, piecewise linear function of the plan. The dual solution <span class="math inline">\(\hat\pi\)</span> for one plan gives the subgradient <span class="math inline">\(-T^\top \hat\pi\)</span>, and with it a bound for every plan.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 7.</strong> The function is now the least operating cost of a year for a capacity plan. Who returns its value and its slope, and what can they return for a plan that cannot serve the load?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-kinks" class="level3 cx-prob" data-kind="hand" data-min="10">
+<h3 class="anchored" data-anchor-id="p-kinks"><span class="cx-no">Exercise 6.1</span> Three pieces and two kinks</h3>
+<p>On <span class="math inline">\(0 \le t \le 10\)</span> let <span class="math inline">\(F(t) = \max\{{18 - 3t},\ {10 + t},\ {3t - 2}\}\)</span>.</p>
+<ol type="a">
+<li>Find the subdifferential of <span class="math inline">\(F\)</span> at <span class="math inline">\(t = 2\)</span>, <span class="math inline">\(t = 4\)</span> and <span class="math inline">\(t = 6\)</span>.</li>
+<li>Which point minimizes <span class="math inline">\(F\)</span>? Prove it with one subgradient.</li>
+<li>An oracle is queried only at <span class="math inline">\(t = 2\)</span> and returns the slope 1. Which lower bound follows from this answer?</li>
+</ol>
+<div class="cx-check" data-answer="-3" data-tol="0.01">
+<p>Smallest subgradient at <span class="math inline">\(t = 2\)</span></p>
+</div>
+<div class="cx-check" data-answer="3" data-tol="0.01">
+<p>Largest subgradient at <span class="math inline">\(t = 6\)</span></p>
+</div>
+<div class="cx-check" data-answer="10" data-tol="0.01">
+<p>Lower bound in part (c)</p>
+</div>
+<div class="cx-hint">
+<p>Find out which of the three pieces are highest at each point.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>At <span class="math inline">\(t = 2\)</span> the first two pieces are both 12, so <span class="math inline">\(\partial F(2) = [-3, 1]\)</span>. At <span class="math inline">\(t = 4\)</span> only <span class="math inline">\(10 + t\)</span> is highest, so <span class="math inline">\(\partial F(4) = \{1\}\)</span>. At <span class="math inline">\(t = 6\)</span> the last two are both 16, so <span class="math inline">\(\partial F(6) = [1, 3]\)</span>.</li>
+<li>The point <span class="math inline">\(t = 2\)</span>. Zero lies in <span class="math inline">\([-3, 1]\)</span>, so <span class="math inline">\(F(t) \ge F(2) = 12\)</span> for every <span class="math inline">\(t\)</span>.</li>
+<li>The cut is <span class="math inline">\(12 + (t - 2) = 10 + t\)</span>. On the interval it is lowest at <span class="math inline">\(t = 0\)</span>, and the bound is 10. The oracle was queried at the minimizer and returned its value, yet this answer does not prove that 12 is the least value. The slope 0 would have proved it. An oracle returns one subgradient, and it need not be the most useful one.</li>
+</ol>
+</div>
+</section>
+<section id="p-rounds" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-rounds"><span class="cx-no">Exercise 6.2</span> Until the bounds meet</h3>
+<p>Carry out Kelley’s method by hand for <span class="math inline">\(f(t) = \tfrac12 t^2 - 6t + 40\)</span> on <span class="math inline">\(0 \le t \le 16\)</span>, starting at <span class="math inline">\(t = 0\)</span>. Write a log with the trial point, the value, the slope and both bounds. In which queries does the best value not improve, and why does the method end?</p>
+<div class="cx-check" data-answer="4" data-tol="0.01">
+<p>Fourth trial point</p>
+</div>
+<div class="cx-check" data-answer="20" data-tol="0.01">
+<p>Lower bound after the fourth query</p>
+</div>
+<div class="cx-check" data-answer="22" data-tol="0.01">
+<p>Least value</p>
+</div>
+<div class="cx-hint">
+<p>After the first query the model is a single line. On an interval it is lowest at an end.</p>
+</div>
+<div class="cx-sol">
+<ol type="1">
+<li>At <span class="math inline">\(t = 0\)</span>: value 40, slope <span class="math inline">\(-6\)</span>. The cut <span class="math inline">\(40 - 6t\)</span> is lowest at <span class="math inline">\(t = 16\)</span>, with <span class="math inline">\(-56\)</span>.</li>
+<li>At <span class="math inline">\(t = 16\)</span>: value 72, slope 10. The cut <span class="math inline">\(-88 + 10t\)</span> crosses the first at <span class="math inline">\(t = 8\)</span>, at <span class="math inline">\(-8\)</span>. The best value stays at 40.</li>
+<li>At <span class="math inline">\(t = 8\)</span>: value 24, slope 2. The cut <span class="math inline">\(8 + 2t\)</span> crosses <span class="math inline">\(40 - 6t\)</span> at <span class="math inline">\(t = 4\)</span>, at 16.</li>
+<li>At <span class="math inline">\(t = 4\)</span>: value 24, slope <span class="math inline">\(-2\)</span>. The cut <span class="math inline">\(32 - 2t\)</span> crosses <span class="math inline">\(8 + 2t\)</span> at <span class="math inline">\(t = 6\)</span>, at 20. The best value stays at 24.</li>
+<li>At <span class="math inline">\(t = 6\)</span>: value 22, slope 0. The cut is the constant 22, so no value is lower, and both bounds are 22.</li>
+</ol>
+<p>The best value does not improve in queries 2 and 4, but each of them raises the lower bound. The method ends because it meets a point where zero is a subgradient. For a smooth function this is luck: with the cable the bounds approach each other but never meet exactly.</p>
+</div>
+</section>
+<section id="p-sign" class="level3 cx-prob" data-kind="error" data-min="15">
+<h3 class="anchored" data-anchor-id="p-sign"><span class="cx-no">Exercise 6.3</span> A proof after one query</h3>
+<p>A student writes the oracle for the solar plant of <a href="#ex-solar" class="cx-ref">Example 6.3</a>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ask(x):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(q, W, h <span class="op">-</span> T <span class="op">@</span> np.array([x]))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">30</span><span class="op">*</span>x <span class="op">+</span> r.cost, <span class="dv">30</span> <span class="op">+</span> (T.T <span class="op">@</span> r.dual)[<span class="dv">0</span>]</span></code></pre></div>
+<p>The method starts at <span class="math inline">\(x = 0\)</span> and stops after one query. Both bounds are $7,400, and the student reports that no solar plant should be built. Find the error. What did the equal bounds prove? Describe a test that finds such an error without knowing the best plan.</p>
+<div class="cx-check" data-answer="15400" data-tol="10" data-unit="$">
+<p>What the wrong cut claims for 100 MW</p>
+</div>
+<div class="cx-check" data-answer="6600" data-tol="10" data-unit="$">
+<p>True total cost of 100 MW</p>
+</div>
+<div class="cx-hint">
+<p>Compute the slope that the function returns at <span class="math inline">\(x = 0\)</span> and say in words what it claims.</p>
+</div>
+<div class="cx-sol">
+<p>The slope must be <span class="math inline">\(30 - T^\top \hat\pi\)</span>. The function returns <span class="math inline">\(30 + 50 = 80\)</span> at <span class="math inline">\(x = 0\)</span> instead of <span class="math inline">\(30 - 50 = -20\)</span>, as if solar energy made the operation more expensive. The cut <span class="math inline">\(7{,}400 + 80x\)</span> is lowest at <span class="math inline">\(x = 0\)</span>, so the lower bound equals the value there, and the method stops. The equal bounds prove nothing, because the cut is not valid. A test: a cut must not lie above any value of the function. For 100 MW the cut claims at least <span class="math inline">\(7{,}400 + 8{,}000 = 15{,}400\)</span> dollars. The plan costs <span class="math inline">\(3{,}000 + 3{,}600 = 6{,}600\)</span>, so the cut is wrong. In a program this test costs nothing: compare each new cut with all values returned so far, and each new value with all old cuts.</p>
+</div>
+</section>
+<section id="p-slopes" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-slopes"><span class="cx-no">Exercise 6.4</span> What one more gigawatt is worth</h3>
+<p>Set the wind capacity in the Plains to 5 GW and keep the other capacities on the page.</p>
+<ol type="a">
+<li>From one evaluation of the twelve weeks, compute the slope of the yearly cost in each of the eleven capacities. Which one promises the largest saving per gigawatt?</li>
+<li>Add one full gigawatt of gas in the Capital and evaluate the plan again. By how much does the yearly cost change? Does the result contradict the slope?</li>
+</ol>
+<div class="cx-check" data-answer="108.4" data-tol="0.5" data-unit="M$/GW">
+<p>Largest saving in part (a)</p>
+</div>
+<div class="cx-check" data-answer="68.4" data-tol="0.5" data-unit="M$">
+<p>Change in part (b)</p>
+</div>
+<div class="cx-hint">
+<p><code>b.T.T @ r.dual</code> holds one number for every capacity. The cell for the year keeps only one of them.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate(x):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    cost, slopes <span class="op">=</span> m.cx <span class="op">@</span> x, m.cx.copy()</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> m.blocks:</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> lp(b.q, b.W, b.h <span class="op">-</span> b.T <span class="op">@</span> x)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        cost <span class="op">+=</span> r.cost</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        slopes <span class="op">-=</span> b.T.T <span class="op">@</span> r.dual</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cost, slopes</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> plan.copy()</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>x[j] <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>cost, slopes <span class="op">=</span> evaluate(x)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, s <span class="kw">in</span> <span class="bu">zip</span>(m.x_names, slopes):</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">:7.1f}</span><span class="ss">  </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">0</span>] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>evaluate(x)[<span class="dv">0</span>] <span class="op">-</span> cost<span class="sc">:.1f}</span><span class="ss"> M$ for 1 GW of gas in the Capital"</span>)</span></code></pre></div>
+<ol type="a">
+<li>Wind in the Plains, with a slope of <span class="math inline">\(-108.4\)</span> million dollars per gigawatt. Gas in each of the three regions follows with <span class="math inline">\(-100.0\)</span>. This plan is short of capacity: in some hours load is not served.</li>
+<li>The cost rises by 68.4 million dollars, although the slope is <span class="math inline">\(-100.0\)</span>. There is no contradiction. A subgradient promises that the cost falls by at most 100.0 per gigawatt. The first part of the gigawatt ends the shortage, and the rest only costs money. The slope of a cost is exact at the plan and a bound away from it.</li>
+</ol>
+</div>
+</section>
+<section id="p-stops" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-stops"><span class="cx-no">Exercise 6.5</span> Why the method stops</h3>
+<p>Let <span class="math inline">\(X\)</span> be compact, let every subgradient returned have a norm of at most <span class="math inline">\(G\)</span>, and let <span class="math inline">\(\varepsilon &gt; 0\)</span>.</p>
+<ol type="a">
+<li>Suppose that the method does not stop after query <span class="math inline">\(k + 1\)</span>. Show that <span class="math inline">\(f(x^{k+1}) - m_k(x^{k+1}) &gt; \varepsilon\)</span>.</li>
+<li>Show that then <span class="math inline">\(\lVert x^{k+1} - x^j \rVert &gt; \varepsilon / (2G)\)</span> for every <span class="math inline">\(j \le k\)</span>.</li>
+<li>Conclude that the method stops. How many queries does the argument allow for the cable, with <span class="math inline">\(\varepsilon = 0.1\)</span> and <span class="math inline">\(G = 45\)</span> on <span class="math inline">\([1, 12]\)</span>?</li>
+</ol>
+<div class="cx-check" data-answer="9901" data-tol="2">
+<p>Largest number of queries in part (c)</p>
+</div>
+<div class="cx-hint">
+<p>For part (b), write down the cut of <span class="math inline">\(x^j\)</span> at the point <span class="math inline">\(x^{k+1}\)</span>. Then use the subgradient at <span class="math inline">\(x^{k+1}\)</span> to bound <span class="math inline">\(f(x^{k+1}) - f(x^j)\)</span> from above.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>After query <span class="math inline">\(k + 1\)</span> the upper bound is at most <span class="math inline">\(f(x^{k+1})\)</span>. The lower bound is at least <span class="math inline">\(m_k(x^{k+1})\)</span>, its value before the query, by <a href="#prop-kelley-bounds" class="cx-ref">Proposition 6.3</a>. If the difference of these two were at most <span class="math inline">\(\varepsilon\)</span>, the method would stop.</li>
+<li>Let <span class="math inline">\(d = \lVert x^{k+1} - x^j \rVert\)</span>. The model is at least the cut of <span class="math inline">\(x^j\)</span>, so <span class="math inline">\(m_k(x^{k+1}) \ge f(x^j) - G d\)</span>. The subgradient at <span class="math inline">\(x^{k+1}\)</span> gives <span class="math inline">\(f(x^j) \ge f(x^{k+1}) - G d\)</span>. Together <span class="math inline">\(f(x^{k+1}) - m_k(x^{k+1}) \le 2 G d\)</span>. By part (a) the left side exceeds <span class="math inline">\(\varepsilon\)</span>, so <span class="math inline">\(d &gt; \varepsilon / (2G)\)</span>.</li>
+<li>As long as the method goes on, any two trial points are more than <span class="math inline">\(\varepsilon/(2G)\)</span> apart, and a compact set holds only finitely many such points. For the cable the distance is <span class="math inline">\(0.1/90\)</span>, and <span class="math inline">\(11 \cdot 90 / 0.1 = 9{,}900\)</span>. An interval of length 11 holds at most 9,900 points that are more than this distance apart. Counting the query after which the method stops, 9,901 are allowed. The method needs six. The argument proves that the method ends but says little about how soon. It also shows what the two conditions are for: without a compact set the points could run away, and without a bound on the subgradients they could move closer and closer together.</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>When does the lower bound fail?</dt>
+<dd>
+<p>When the function is not convex. A tangent can then pass above lower parts of the function, and the lowest point of the model is not a bound. The method runs on without a warning. If the operator decides which units are on, the operating cost is not convex in the plan. <a href="07-benders.html">Session 7</a> says what is then left of the cuts.</p>
+</dd>
+<dt>Why ask at a point where a poor value is likely?</dt>
+<dd>
+<p>The value is not the purpose of the query. As long as the model claims 12.92 at 1.85, nobody can exclude a cost of 12.92. The answer 31.54 removes this claim. A query near the best point so far may improve the best value but leave the lower bound where it is.</p>
+</dd>
+<dt>Does a small gap also tell me where the minimum is?</dt>
+<dd>
+<p>Only roughly. After six queries the gap is 0.06, a quarter of a percent of the cost. The minimizer can still be anywhere between 3.92 and 4.47, the points where the model is not above the best value. A cost that is flat near its minimum hides the best plan better than it hides the least cost.</p>
+</dd>
+<dt>In one variable, would halving the interval by the sign of the slope be simpler?</dt>
+<dd>
+<p>Yes, and it also gives bounds if you keep the cuts. In several variables a subgradient still excludes a half-space. What is left is a polytope, and finding a good central point of it is a problem of its own. Kelley’s method needs only the linear program <span class="math inline">\(\eqref{eq-model-lp}\)</span>.</p>
+</dd>
+<dt>Which subgradient does the solver return at a kink?</dt>
+<dd>
+The simplex method returns the slope of an extreme point of <span class="math inline">\(\Pi\)</span>. At 50 MW in <a href="#ex-solar" class="cx-ref">Example 6.3</a> that is one of the two ends, <span class="math inline">\(-20\)</span> or 4. An interior-point method usually returns a slope inside the interval. Both cuts are valid and exact at the trial point. They differ elsewhere, and session 8 asks which one is better.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>J. E. Kelley, Jr., <a href="https://doi.org/10.1137/0108053">“The cutting-plane method for solving convex programs,”</a> <em>Journal of the Society for Industrial and Applied Mathematics</em>, vol.&nbsp;8, no. 4, pp.&nbsp;703–712, 1960. One of the two original papers.</li>
+<li>E. W. Cheney and A. A. Goldstein, <a href="https://doi.org/10.1007/bf01386389">“Newton’s method for convex programming and Tchebycheff approximation,”</a> <em>Numerische Mathematik</em>, vol.&nbsp;1, pp.&nbsp;253–268, 1959. The other original paper, written independently.</li>
+<li>D. Bertsimas and J. N. Tsitsiklis, <em>Introduction to Linear Optimization</em>, Athena Scientific, 1997. Section 5.2, “Global dependence on the right-hand side vector,” and Section 5.3, “The set of all dual optimal solutions,” treat the value function of a linear program and its subgradients.</li>
+<li>S. Boyd, J. Duchi, M. Pilanci and L. Vandenberghe, <a href="https://web.stanford.edu/class/ee364b/lectures/subgradients_notes.pdf">“Subgradients,”</a> lecture notes of course EE364b, Stanford University, 2022. Sections 1 and 2 cover the definition and the condition for a minimum. Section 3.7 obtains a subgradient of an optimal value from the dual solution of any convex problem with strong duality. Free online.</li>
+<li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/class/ee364b/lectures/localization_methods_notes.pdf">“Localization and cutting-plane methods,”</a> lecture notes of course EE364b, Stanford University, 2018. Section 7 derives the lower bound of this session. Sections 3.3 and 4 describe other choices of the next trial point. Free online.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/06.md"><pre tabindex="0">You are my study partner for session 6 of a university course on energy systems optimization: "A bound from slopes alone".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="05-interior-point.html"><span>Session 5</span><b>Through the middle</b></a><a class="nx" href="07-benders.html"><span>Session 7</span><b>Cuts from an operator who cannot build</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%206">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/06-cutting-planes.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

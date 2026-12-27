@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A toy system has 375 MW of solar. One more megawatt costs 31 dollars per megawatt-hour over its life, and the Mid plant, which costs 40 to run, still runs in most hours of the year. Is that megawatt worth building?">
+
+<title>Variable renewables · Session 22 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Variable renewables · Session 22">
+<meta property="og:description" content="A toy system has 375 MW of solar. One more megawatt costs 31 dollars per megawatt-hour over its life, and the Mid plant, which costs 40 to run, still runs in most hours of the year. Is that megawatt worth building?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/22-wind-solar-storage.html">
+<meta name="twitter:title" content="Variable renewables · Session 22">
+<meta name="twitter:description" content="A toy system has 375 MW of solar. One more megawatt costs 31 dollars per megawatt-hour over its life, and the Mid plant, which costs 40 to run, still runs in most hours of the year. Is that megawatt worth building?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/22-wind-solar-storage.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The next megawatt of solar is worth less</h1>
+<p class="subtitle lead">Session 22 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 22 of Optimization and Economics of Energy Systems: A toy system has 375 MW of solar. One more megawatt costs 31 dollars per megawatt-hour over its life, and the Mid plant, which costs 40 to run, still runs in most hours of the year. Is that megawatt worth building?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/22-wind-solar-storage.html#learningresource", "name": "The next megawatt of solar is worth less", "description": "A toy system has 375 MW of solar. One more megawatt costs 31 dollars per megawatt-hour over its life, and the Mid plant, which costs 40 to run, still runs in most hours of the year. Is that megawatt worth building?", "learningResourceType": "Lecture", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["variable renewable energy", "marginal value", "curtailment", "value factor", "residual load", "representative periods"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/22-wind-solar-storage.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-22" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 22</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>11</dd></div><div><dt>Module</dt><dd>Planning</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/22.py" download="energy-optimization-22.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Compute the marginal value of a megawatt of wind or solar from prices and availability, including curtailment.</li><li>Explain why this value falls as the installed capacity grows, and what a store in the plan changes.</li><li>Evaluate a plan built on representative periods against all hours of the year.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../06-three-jobs.html">Cheap energy, firm capacity, flexibility: which plant does which job?</a>, 15 minutes</li><li><a href="../../a08-storage-duration.html">How long should storage last? From batteries to seasonal stores</a>, 30 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../m03-capacity-expansion.html">What should be built? Capacity expansion with representative periods, validated</a>, 45 minutes; <a href="../../a03-market-design.html">Energy-only or capacity market? How wholesale markets are designed for high renewable shares</a>, 30 minutes</p><p class="kw"><b>Key terms</b> variable renewable energy, marginal value, curtailment, value factor, residual load, representative periods</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:13"><a href="#value"><b>Value of a megawatt</b><span>13 min</span></a></li><li style="--m:12"><a href="#staircase"><b>The staircase</b><span>12 min</span></a></li><li class="work" style="--m:9"><a href="#lab"><b>Lab</b><span>9 min</span></a></li><li class="work" style="--m:6"><a href="#island"><b>The island’s year</b><span>6 min</span></a></li><li style="--m:14"><a href="#weeks"><b>Storage and weeks</b><span>14 min</span></a></li><li class="work" style="--m:10"><a href="#test"><b>Test on all hours</b><span>10 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Exit check</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 36 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">22.1</span> A cheap megawatt in a system that runs on Mid</h2>
+<div class="cx-board">
+<p>A toy system has a load of 1,000 MW in every hour of the year. It has two plants and 375 MW of solar.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Capacity</th>
+<th style="text-align: left;">Running cost</th>
+<th style="text-align: left;">When it can produce</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Base</td>
+<td style="text-align: left;">700 MW</td>
+<td style="text-align: left;">$10/MWh</td>
+<td style="text-align: left;">in every hour</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mid</td>
+<td style="text-align: left;">400 MW</td>
+<td style="text-align: left;">$40/MWh</td>
+<td style="text-align: left;">in every hour</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Solar</td>
+<td style="text-align: left;">375 MW</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">in 2,000 sunny hours, 0.8 MW from each megawatt</td>
+</tr>
+</tbody>
+</table>
+<p>One more megawatt of solar costs $50,000 per year, or $31.25 for each megawatt-hour that it can produce. Mid still runs in 6,760 of the 8,760 hours.</p>
+</div>
+<div id="v-next" class="cx-vote" data-answer="C">
+<p>Should the system build one more megawatt of solar?</p>
+<ol type="1">
+<li>Yes, because its energy costs $31 and Mid’s energy costs $40</li>
+<li>Yes, because the average price of the year is still $33, above its cost</li>
+<li>No, because in the sunny hours it replaces Base, no longer Mid</li>
+<li>No, because 375 MW already produces more power than the load can take</li>
+</ol>
+<div class="cx-argue">
+<p>Write down what each plant produces in a sunny hour, before and after the extra megawatt.</p>
+</div>
+<div class="cx-answer">
+<p>No.&nbsp;In a sunny hour the 375 MW of solar produces 300 MW, Base produces 700 MW, and Mid is off. The extra megawatt lowers the output of Base, which costs $10/MWh to run. It saves <span class="math inline">\(1{,}600 \cdot 10 = 16{,}000\)</span> dollars a year and costs 50,000. Mid runs in most hours of the year, but all of them are dark.</p>
+</div>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> The second answer uses a correct number: with the extra megawatt the average price of the year is $33.15/MWh. Why is an average over all hours the wrong price for solar, and which average would be right?</p>
+<div class="cx-answer">
+<p>Solar sells only while it produces, and its own output lowers the price in those hours. The right average weights every hour by the output of solar. It is $10/MWh.</p>
+</div>
+</div>
+</section>
+<section id="value" class="level2 cx-seg" data-min="13" data-short="Value of a megawatt">
+<h2 class="anchored" data-anchor-id="value"><span class="cx-no">22.2</span> What one more megawatt saves</h2>
+<div class="cx-board">
+<p>The weather limits some sources. The <strong>availability</strong> <span class="math inline">\(a_{i,t}\)</span>, between 0 and 1, is the output that one megawatt of source <span class="math inline">\(i\)</span> can produce in hour <span class="math inline">\(t\)</span>. The capacity limit of the planning problem, <a href="21-capacity-expansion.html#def-capacity-expansion" class="cx-ref">Definition 21.1</a>, becomes</p>
+<p><span class="math display">\[
+P_{i,t} \le a_{i,t} K_i \quad [\mu_{i,t}] .
+\tag{22.1}\label{eq-availability}
+\]</span></p>
+<p>Wind and solar are <strong>variable renewable energy</strong>: the weather sets their availability, and their running cost is zero. Base, Mid and Peaker have <span class="math inline">\(a_{i,t} = 1\)</span> in every hour. The part <span class="math inline">\(a_{i,t} K_i - P_{i,t}\)</span> of wind or solar that is available but not used is <strong>curtailment</strong>.</p>
+</div>
+<section id="prop-marginal-value" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-marginal-value"><span class="cx-no">Proposition 22.1</span> Marginal value of a megawatt</h3>
+<p>Let <span class="math inline">\(\lambda_t\)</span> be the price in hour <span class="math inline">\(t\)</span>, the multiplier of its balance. The <strong>marginal value</strong> of source <span class="math inline">\(i\)</span>, in $ per MW per year, is</p>
+<p><span class="math display">\[
+v_i = \sum_{t=1}^{T} a_{i,t} \max\{\lambda_t - c_i,\ 0\} .
+\]</span></p>
+<ol type="a">
+<li><p>If the capacities are given and the prices of the least-cost dispatch are unique, one more megawatt of source <span class="math inline">\(i\)</span> lowers the least cost of the year at the rate <span class="math inline">\(v_i\)</span>.</p></li>
+<li><p>If the capacities are chosen as well, every optimal plan and all optimal prices satisfy <span class="math inline">\(v_i \le F_i\)</span>, with equality for every source that is built.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-22.1" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-22.1">Proof of <a href="#prop-marginal-value" class="cx-ref">Proposition 22.1</a></h3>
+<p>The problem is the linear program of session 21 with the limits <span class="math inline">\(\eqref{eq-availability}\)</span>. Its multipliers give both parts.</p>
+<ol type="1">
+<li><span class="math inline">\(\mu_{i,t} \ge \max\{\lambda_t - c_i,\ 0\}\)</span> <span class="cx-why">The dual row of <span class="math inline">\(P_{i,t}\)</span> is <span class="math inline">\(\lambda_t - \mu_{i,t} \le c_i\)</span>, as for <a href="21-capacity-expansion.html#thm-zero-profit" class="cx-ref">Theorem 21.2</a>, and the multiplier of a limit is nonnegative.</span></li>
+<li>If <span class="math inline">\(a_{i,t} K_i &gt; 0\)</span>, line 1 holds with equality. <span class="cx-why">If the source runs, its dual row has no slack. If it is off, its limit has slack. Then <span class="math inline">\(\mu_{i,t} = 0\)</span>, and line 1 gives <span class="math inline">\(\lambda_t \le c_i\)</span>.</span></li>
+<li><em>Capacities given.</em> The least cost falls at the rate <span class="math inline">\(\sum_t a_{i,t}\, \mu_{i,t} = v_i\)</span>. <span class="cx-why">With the capacities given, every hour is a separate linear program. One more megawatt raises the right-hand side of the limit in hour <span class="math inline">\(t\)</span> by <span class="math inline">\(a_{i,t}\)</span>, and the multiplier is the slope of the least cost of this hour (<a href="08-shadow-prices.html#thm-shadow-price" class="cx-ref">Theorem 8.2</a>). The slopes of the hours add up. For a source with <span class="math inline">\(K_i = 0\)</span> the smallest multiplier is the one that counts, and line 1 gives it. This is (a).</span></li>
+<li><em>Capacities chosen.</em> <span class="math inline">\(v_i \le \sum_t a_{i,t}\, \mu_{i,t} \le F_i\)</span> <span class="cx-why">The first inequality is line 1. The second is the dual row of <span class="math inline">\(K_i\)</span>, a variable that appears in the limit of every hour with the factor <span class="math inline">\(a_{i,t}\)</span>.</span></li>
+<li>If <span class="math inline">\(K_i &gt; 0\)</span>, both inequalities hold with equality. <span class="cx-why">The first does by line 2, the second because the dual row of a positive variable has no slack. This is (b).</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>At a step.</strong> Where the value jumps, several prices are optimal. The smallest <span class="math inline">\(v_i\)</span> that they give is the value of the next megawatt, and the largest is the value of the last one.</p>
+</div>
+<div class="cx-board">
+<p>For wind and solar <span class="math inline">\(c_i = 0\)</span>, so the marginal value is the income of one megawatt: <span class="math inline">\(v_i = \sum_t a_{i,t} \lambda_t\)</span>. An hour in which the source is curtailed adds nothing: its limit has slack, so <span class="math inline">\(\mu_{i,t} = 0\)</span> and the price is zero.</p>
+<p>Divided by the energy that the megawatt can produce, the marginal value becomes an average price over the hours of this source. The <strong>value factor</strong> compares it with the average price of the year, the mean over all hours:</p>
+<p><span class="math display">\[
+\mathrm{VF}_i = \frac{\sum_t a_{i,t} \lambda_t \,\big/ \sum_t a_{i,t}}{\sum_t \lambda_t \,\big/\, T} .
+\]</span></p>
+<p>Session 21 weighted each hour by its load, which gives a higher number. In the opening vote the next megawatt of solar earns $10/MWh, the average price with it is $33.15/MWh, and the value factor is 0.30.</p>
+</div>
+</section>
+<section id="staircase" class="level2 cx-seg" data-min="12" data-short="The staircase">
+<h2 class="anchored" data-anchor-id="staircase"><span class="cx-no">22.3</span> The value falls in steps</h2>
+<section id="task-steps" class="level3 cx-discuss" data-clock="3 in pairs, 1 together">
+<h3 class="anchored" data-anchor-id="task-steps">Three sizes of solar</h3>
+<p>Take the toy system with 200, 800 and 1,500 MW of solar. For each size, find what solar, Base and Mid produce in a sunny hour and what the price is. How much does one more megawatt of solar save in a year?</p>
+</section>
+<section id="ex-staircase" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-staircase"><span class="cx-no">Example 22.1</span> The staircase of solar</h3>
+<p>The load is 1,000 MW. Base has 700 MW at $10/MWh and Mid 400 MW at $40/MWh. One megawatt of solar produces 0.8 MW in 2,000 sunny hours, or 1,600 MWh a year, and costs $50,000 a year.</p>
+<ol type="1">
+<li><strong>Solar replaces Mid.</strong> In a sunny hour <span class="math inline">\(K\)</span> megawatts of solar produce <span class="math inline">\(0.8K\)</span>. As long as <span class="math inline">\(0.8K &lt; 300\)</span>, Mid covers the rest and the price is 40. The next megawatt is worth <span class="math inline">\(1{,}600 \cdot 40 = 64{,}000\)</span> dollars a year, up to 375 MW.</li>
+<li><strong>Solar replaces Base.</strong> From 375 MW on, Mid is off in the sunny hours and the price is 10. The next megawatt is worth <span class="math inline">\(1{,}600 \cdot 10 = 16{,}000\)</span> dollars, up to <span class="math inline">\(1{,}000 / 0.8 = 1{,}250\)</span> MW.</li>
+<li><strong>Solar replaces solar.</strong> Beyond 1,250 MW the surplus is curtailed and the price is 0. The next megawatt is worth nothing.</li>
+<li><strong>The plan.</strong> The value is above the cost of 50,000 up to 375 MW and below it beyond that. The least-cost plan has 375 MW.</li>
+<li><strong>Its price.</strong> At 375 MW every sunny price from 10 to 40 is optimal for the dispatch. The plan fixes the price: <span class="math inline">\(1{,}600\,\lambda = 50{,}000\)</span> gives 31.25, and solar earns exactly its cost.</li>
+<li><strong>All of it.</strong> The 375 MW saves <span class="math inline">\(375 \cdot 64{,}000 = 24\)</span> million dollars a year and costs 18.75 million. The system gains $5.25 million a year, although the next megawatt would lose money.</li>
+</ol>
+</section>
+<section id="cor-declining-value" class="level3 cx-thm" data-kind="corollary">
+<h3 class="anchored" data-anchor-id="cor-declining-value"><span class="cx-no">Corollary 22.2</span> Falling value of a variable source</h3>
+<p>Let <span class="math inline">\(Z(K)\)</span> be the least cost of the year when <span class="math inline">\(K\)</span> megawatts of one source are installed, not counting the yearly cost of this source. The other capacities are either given or chosen anew for each <span class="math inline">\(K\)</span>. Then <span class="math inline">\(Z\)</span> is convex, and the marginal value <span class="math inline">\(-Z'(K)\)</span> never rises as more of the source is installed. A least-cost plan builds the source until its marginal value falls to its yearly cost <span class="math inline">\(F\)</span>.</p>
+</section>
+<section id="proof-of-corollary-22.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-corollary-22.2">Proof of <a href="#cor-declining-value" class="cx-ref">Corollary 22.2</a></h3>
+<p>Compare the least costs for two capacities <span class="math inline">\(K'\)</span> and <span class="math inline">\(K''\)</span> with the least cost for a capacity between them.</p>
+<ol type="1">
+<li>Mix optimal plans for <span class="math inline">\(K'\)</span> and <span class="math inline">\(K''\)</span> with weights <span class="math inline">\(\theta\)</span> and <span class="math inline">\(1 - \theta\)</span> between 0 and 1. The mixture is a feasible plan for <span class="math inline">\(\theta K' + (1 - \theta) K''\)</span>. <span class="cx-why">All constraints are linear, and <span class="math inline">\(K\)</span> enters their right-hand sides linearly.</span></li>
+<li><span class="math inline">\(Z(\theta K' + (1 - \theta) K'') \le \theta Z(K') + (1 - \theta) Z(K'')\)</span> <span class="cx-why">The right side is the cost of the mixture, because the cost is linear. The least cost is no higher. This is convexity.</span></li>
+<li><span class="math inline">\(-Z'(K)\)</span> never rises. <span class="cx-why">The slope of a convex function never falls. <span class="math inline">\(Z\)</span> is piecewise linear, and the negative of its slope is the marginal value of <a href="#prop-marginal-value" class="cx-ref">Proposition 22.1</a>.</span></li>
+<li>The total cost <span class="math inline">\(Z(K) + F K\)</span> falls while <span class="math inline">\(-Z'(K) &gt; F\)</span> and rises once <span class="math inline">\(-Z'(K) &lt; F\)</span>. <span class="cx-why">Its slope is <span class="math inline">\(F\)</span> minus the marginal value.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Why it falls.</strong> The other plants serve the <strong>residual load</strong>: the load minus the output of wind and solar, or zero if they produce more. A megawatt of solar lowers it only in the hours in which solar produces, and these are the hours whose prices solar is paid.</p>
+</div>
+</section>
+<section id="lab" class="level2 cx-seg" data-min="9" data-kind="work" data-short="Lab">
+<h2 class="anchored" data-anchor-id="lab"><span class="cx-no">22.4</span> Two lines decide how much is built</h2>
+<div class="cx-board">
+<p>The cost of a megawatt depends on factories and interest rates, and it is the same for the first megawatt as for the last. Its value depends on the rest of the system, and it never rises as megawatts are added. The plan is the capacity at which the value crosses the cost.</p>
+<p>Predict before you move anything: the cost of solar falls from $50,000 to $20,000 per megawatt per year. How much more solar does the plan have?</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c1-22-wind-solar-storage" data-src="../../../assets/learn/courses/data/island_2025.json">
+<h3 class="cx-lab-h anchored" id="lab-value"><b class="cx-no">Lab 22</b> Value and cost of the next megawatt</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">System and source</th><th scope="col">Installed</th><th scope="col">Value of the next megawatt, a year</th><th scope="col">It earns per MWh</th><th scope="col">Average price of the year</th></tr></thead>
+<tbody>
+<tr><td>Toy system, solar</td><td>up to 375 MW</td><td>$64,000</td><td>$40</td><td>$40.00</td></tr>
+<tr><td>Toy system, solar</td><td>375 to 1,250 MW</td><td>$16,000</td><td>$10</td><td>$33.15</td></tr>
+<tr><td>Toy system, solar</td><td>above 1,250 MW</td><td>$0</td><td>$0</td><td>$30.87</td></tr>
+<tr><td>The island, solar</td><td>100 MW</td><td>$122,000</td><td>$58</td><td>$48.70</td></tr>
+<tr><td>The island, solar</td><td>1,000 MW</td><td>$27,000</td><td>$13</td><td>$47.61</td></tr>
+<tr><td>The island, wind</td><td>1,000 MW</td><td>$91,000</td><td>$31</td><td>$48.32</td></tr>
+<tr><td>The island, a source with even output</td><td>1,000 MW</td><td>$102,000</td><td>$49</td><td>$48.70</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move the capacity and the cost yourself, add a store, and compare solar, wind and an even source on the island.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>A store adds a step.</strong> It buys in the sunny hours, loses 15% and replaces Mid in the dark. While it sets the price, a megawatt-hour of solar energy is worth <span class="math inline">\(0.85 \cdot 40 = 34\)</span> dollars, the threshold of <a href="16-storage.html#prop-storage-thresholds" class="cx-ref">Proposition 16.2</a>.</p>
+</div>
+</section>
+<section id="island" class="level2 cx-seg" data-min="6" data-kind="work" data-short="The island's year">
+<h2 class="anchored" data-anchor-id="island"><span class="cx-no">22.5</span> The same curve in a real year</h2>
+<div id="cell-toy" class="cx-py" data-title="The staircase from the prices of the dispatch">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> np.array([<span class="dv">2000</span>, <span class="dv">6760</span>])      <span class="co"># sunny and dark hours of the year</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>sun <span class="op">=</span> np.array([<span class="fl">0.8</span>, <span class="fl">0.0</span>])          <span class="co"># output of one megawatt of solar, MW</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prices(solar, yearly_cost<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Prices of a sunny and a dark hour. `solar` is a number of megawatts</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">    or a cvxpy variable, which is then chosen at its yearly cost."""</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    base <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)           <span class="co"># MW, sunny and dark</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    mid <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    used <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)           <span class="co"># solar output, MW</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    balance <span class="op">=</span> base <span class="op">+</span> mid <span class="op">+</span> used <span class="op">&gt;=</span> <span class="dv">1000</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    limits <span class="op">=</span> [base <span class="op">&lt;=</span> <span class="dv">700</span>, mid <span class="op">&lt;=</span> <span class="dv">400</span>, used <span class="op">&lt;=</span> sun <span class="op">*</span> solar]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> hours <span class="op">@</span> (<span class="dv">10</span> <span class="op">*</span> base <span class="op">+</span> <span class="dv">40</span> <span class="op">*</span> mid) <span class="op">+</span> yearly_cost <span class="op">*</span> solar</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    cp.Problem(cp.Minimize(cost), [balance] <span class="op">+</span> limits).solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> balance.dual_value <span class="op">/</span> hours    <span class="co"># one row stands for many hours</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> solar <span class="kw">in</span> (<span class="dv">374</span>, <span class="dv">376</span>, <span class="dv">1249</span>, <span class="dv">1251</span>):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> np.<span class="bu">sum</span>(hours <span class="op">*</span> sun <span class="op">*</span> prices(solar))      <span class="co"># no running cost</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>value<span class="sc">:7,.0f}</span><span class="ss"> $ for the next megawatt after </span><span class="sc">{</span>solar<span class="sc">:5,}</span><span class="ss"> MW"</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> cp.Variable(nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>sunny <span class="op">=</span> prices(size, yearly_cost<span class="op">=</span><span class="dv">50_000</span>)[<span class="dv">0</span>]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>size<span class="sc">.</span>value<span class="sc">:7.0f}</span><span class="ss"> MW in the plan, sunny price </span><span class="sc">{</span>sunny<span class="sc">:.2f}</span><span class="ss"> $/MWh"</span>)</span></code></pre></div>
+<pre class="cx-out"><code> 64,000 $ for the next megawatt after   374 MW
+ 16,000 $ for the next megawatt after   376 MW
+ 16,000 $ for the next megawatt after 1,249 MW
+      0 $ for the next megawatt after 1,251 MW
+    375 MW in the plan, sunny price 31.25 $/MWh</code></pre>
+</div>
+<p>The file <code>island_2025</code> holds the hourly load of the island and the output of one megawatt of wind and of solar. The shapes are real: they are those of one U.S. grid region in 2025, published in Form EIA-930 of the Energy Information Administration, with wind and solar scaled to their average U.S. capacity factors, 0.34 and 0.24. For every amount of solar, the island chooses Base, Mid and Peaker anew. No solver is needed: by <a href="21-capacity-expansion.html#prop-screening-lp" class="cx-ref">Proposition 21.3</a>, the costs fix the number of hours at each price, and the rank of the residual load determines which hours they are.</p>
+<div id="cell-island" class="cx-py" data-title="What the next megawatt of solar earns on the island">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>island <span class="op">=</span> load(<span class="st">"island_2025"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>demand, solar <span class="op">=</span> island[<span class="st">"load"</span>], island[<span class="st">"solar"</span>]      <span class="co"># MW, MW per MW built</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>ranked <span class="op">=</span> np.repeat([<span class="dv">10_000</span>, <span class="dv">100</span>, <span class="dv">40</span>, <span class="dv">10</span>], [<span class="dv">10</span>, <span class="dv">990</span>, <span class="dv">5000</span>, <span class="dv">2760</span>])    <span class="co"># $ per MWh</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hourly_prices(installed):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Prices if Base, Mid and Peaker are chosen anew for this much solar."""</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    residual <span class="op">=</span> demand <span class="op">-</span> installed <span class="op">*</span> solar</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    price <span class="op">=</span> np.empty(<span class="dv">8760</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    price[np.argsort(<span class="op">-</span>residual, kind<span class="op">=</span><span class="st">"stable"</span>)] <span class="op">=</span> ranked    <span class="co"># highest first</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    price[residual <span class="op">&lt;</span> <span class="dv">0</span>] <span class="op">=</span> <span class="dv">0</span>                                 <span class="co"># curtailed</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> price</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"next MW  earns  average  value  after"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"k$/year  $/MWh    price  factor    MW"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> installed <span class="kw">in</span> (<span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">400</span>, <span class="dv">800</span>):</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    price <span class="op">=</span> hourly_prices(installed)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    value, average <span class="op">=</span> solar <span class="op">@</span> price, price.mean()     <span class="co"># $ per MW per year</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    earned <span class="op">=</span> value <span class="op">/</span> solar.<span class="bu">sum</span>()                     <span class="co"># $ per MWh</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>value <span class="op">/</span> <span class="dv">1000</span><span class="sc">:7.0f}</span><span class="ss"> </span><span class="sc">{</span>earned<span class="sc">:6.0f}</span><span class="ss"> </span><span class="sc">{</span>average<span class="sc">:8.2f}</span><span class="ss"> "</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>earned <span class="op">/</span> average<span class="sc">:7.2f}</span><span class="ss"> </span><span class="sc">{</span>installed<span class="sc">:5}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>next MW  earns  average  value  after
+k$/year  $/MWh    price  factor    MW
+    157     75    48.70    1.54    50
+    122     58    48.70    1.19   100
+     84     40    48.70    0.82   200
+     49     23    48.70    0.48   400
+     33     16    48.31    0.32   800</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Up to 400 MW no solar is curtailed, and the average price does not change: the costs of Base, Mid and Peaker fix the hours at each price. Solar pushes the expensive hours into the evening. At 800 MW it earns a third of the average price, with the same panels.</p>
+</div>
+<p>The next cell, for after class, splits the value of the next megawatt by the hours that pay for it. The first part to go is the income from the ten hours of shortage. Without solar, these hours fall between 14:00 and 17:00 (standard time); with 200 MW, they fall after 17:00.</p>
+<div id="cell-income" class="cx-py cx-home" data-title="Which hours pay for solar">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> {<span class="dv">10_000</span>: <span class="st">"Unserved"</span>, <span class="dv">100</span>: <span class="st">"Peaker"</span>, <span class="dv">40</span>: <span class="st">"Mid"</span>, <span class="dv">10</span>: <span class="st">"Base"</span>}</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>sizes, parts <span class="op">=</span> <span class="bu">range</span>(<span class="dv">50</span>, <span class="dv">1001</span>, <span class="dv">50</span>), {name: [] <span class="cf">for</span> name <span class="kw">in</span> names.values()}</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> installed <span class="kw">in</span> sizes:</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    price <span class="op">=</span> hourly_prices(installed)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> level, name <span class="kw">in</span> names.items():        <span class="co"># who sets the price of the hour</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        paid <span class="op">=</span> (solar <span class="op">*</span> price)[price <span class="op">==</span> level].<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">1000</span>      <span class="co"># k$ per year</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        parts[name].append(<span class="bu">round</span>(paid, <span class="dv">1</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>chart(sizes, parts, kind<span class="op">=</span><span class="st">"stack"</span>, xlabel<span class="op">=</span><span class="st">"MW"</span>, refs<span class="op">=</span>[(<span class="dv">71</span>, <span class="st">"cost of solar"</span>)],</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      ylabel<span class="op">=</span><span class="st">"Next megawatt, k$ per year"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">7</span>):</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> <span class="bu">sum</span>(parts[name][k] <span class="cf">for</span> name <span class="kw">in</span> parts)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>parts[<span class="st">'Unserved'</span>][k] <span class="op">/</span> total<span class="sc">:4.0%}</span><span class="ss"> of the value is paid in the "</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"hours of shortage, with </span><span class="sc">{</span>sizes[k]<span class="sc">}</span><span class="ss"> MW"</span>)</span></code></pre></div>
+<pre class="cx-out"><code> 41% of the value is paid in the hours of shortage, with 50 MW
+ 15% of the value is paid in the hours of shortage, with 200 MW
+  5% of the value is paid in the hours of shortage, with 400 MW</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"stack","x":[50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000],"series":{"Unserved":[64.5,36.5,20.8,12.6,10.3,4.9,4.2,2.6,2.6,1.8,1.8,1.8,1.5,1.3,1.3,1.3,1,1,0.8,0.8],"Peaker":[42.9,37.6,32,26.5,20.7,15.4,10.4,7.2,4.8,3.5,2.8,2.3,1.9,1.6,1.3,1.2,1.1,1,0.9,0.8],"Mid":[44.5,40.8,38,35.4,33.3,30.5,28.3,25.4,22.5,20.1,18.7,18.1,17.5,17.1,16.7,16.4,16,15.7,15.6,15.3],"Base":[5.5,7,8.3,9.5,10.6,11.8,12.9,14,14.9,15.6,15.9,15.5,15.2,15,14.4,13.9,13.2,12.3,11.2,10]},"xlabel":"MW","ylabel":"Next megawatt, k$ per year","refs":[[71,"cost of solar"]]}</script>
+</div>
+</section>
+<section id="weeks" class="level2 cx-seg" data-min="14" data-short="Storage and weeks">
+<h2 class="anchored" data-anchor-id="weeks"><span class="cx-no">22.6</span> A battery in the plan, and four weeks for a year</h2>
+<div class="cx-board">
+<p>A battery buys in sunny hours and sells in the evening. In the plan it is a sixth technology with a capacity <span class="math inline">\(K_{\mathrm b}\)</span> in MW, four hours of storage, a charging efficiency of 0.85 and a yearly cost of $124,000. Every hour adds the rows of the storage model, <a href="16-storage.html#def-storage" class="cx-ref">Definition 16.1</a>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; E_t = E_{t-1} + 0.85\, P^{\mathrm{ch}}_t - P^{\mathrm{dis}}_t \\
+&amp; 0 \le P^{\mathrm{ch}}_t,\ P^{\mathrm{dis}}_t \le K_{\mathrm b} \\
+&amp; 0 \le E_t \le 4 K_{\mathrm b}
+\end{aligned}
+\]</span></p>
+<p>The first row ties each hour to the hour before, so the problem no longer separates into hours. For 8,760 hours it has 78,846 variables and takes about 20 seconds on a laptop. With many regions and many years, it has to be made smaller.</p>
+</div>
+<section id="def-representative-periods" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-representative-periods"><span class="cx-no">Definition 22.3</span> Representative periods and their weights</h3>
+<p>Cut the year into periods of equal length, days or weeks, and choose <span class="math inline">\(R\)</span> of them. A chosen period <span class="math inline">\(r\)</span> is a <strong>representative period</strong>. Its <strong>weight</strong> <span class="math inline">\(w_r &gt; 0\)</span> is the number of periods of the year that it represents, and the weights add up to the number of periods in the year. The reduced planning problem contains only the hours of the chosen periods and minimizes</p>
+<p><span class="math display">\[
+\sum_{i} F_i K_i + \sum_{r=1}^{R} w_r \sum_{t \in r} \Bigl( \sum_{i} c_i P_{i,t} + V S_t \Bigr) .
+\]</span></p>
+<p>Every store ends a period at the level at which it began, unless further rows link the periods.</p>
+</section>
+<div class="cx-say">
+<p><strong>Units.</strong> The weight enters the multipliers. The balance of an hour in period <span class="math inline">\(r\)</span> has the multiplier <span class="math inline">\(w_r \lambda_t\)</span>, so divide by <span class="math inline">\(w_r\)</span> before you read it as a price in $/MWh.</p>
+</div>
+<section id="task-weeks" class="level3 cx-discuss" data-clock="3 in groups of three, 2 together">
+<h3 class="anchored" data-anchor-id="task-weeks">Four weeks for a year</h3>
+<p>You may keep four of the 52 weeks of the island’s year. Which ones do you take, and what weights do you give them? Name one property of the year that your four weeks keep and one that they lose.</p>
+</section>
+<div class="cx-board">
+<p>What a few real weeks keep of the year, and what they lose:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Property of the year</th>
+<th style="text-align: left;">In the reduced problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Order of the hours in a week</td>
+<td style="text-align: left;">Kept, so a battery sees real days and nights.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Load, wind and sun in the same hour</td>
+<td style="text-align: left;">Kept together.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Averages over the year</td>
+<td style="text-align: left;">Kept approximately, through the weights.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The hours with the highest residual load</td>
+<td style="text-align: left;">Lost, unless their weeks are chosen. These hours determine how much capacity is needed.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Order of the weeks</td>
+<td style="text-align: left;">Lost. No energy moves from one week to another.</td>
+</tr>
+</tbody>
+</table>
+<p>The plan can be tested: fix its capacities and dispatch all 8,760 hours. The result is a feasible plan for the full problem, so its cost is never below the least cost of the year.</p>
+</div>
+</section>
+<section id="test" class="level2 cx-seg" data-min="10" data-kind="work" data-short="Test on all hours">
+<h2 class="anchored" data-anchor-id="test"><span class="cx-no">22.7</span> What a plan promises and what it costs</h2>
+<div id="cell-plan" class="cx-py" data-title="The plan with wind, solar and a battery, for any set of hours">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fixed <span class="op">=</span> np.array([<span class="dv">339</span>, <span class="dv">159</span>, <span class="dv">99</span>, <span class="dv">138</span>, <span class="dv">71</span>])    <span class="co"># k$ per MW-yr: Base ... Solar</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">40</span>, <span class="dv">100</span>, <span class="dv">0</span>, <span class="dv">0</span>])      <span class="co"># $ per MWh</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plan(hours, weight, period, built<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Least-cost plan for these hours. The battery ends every period at the</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">    level at which it began. With `built`, only the dispatch is optimized."""</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(hours)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    K, B <span class="op">=</span> cp.Variable(<span class="dv">5</span>, nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable(nonneg<span class="op">=</span><span class="va">True</span>)     <span class="co"># MW</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> cp.Variable((<span class="dv">5</span>, n), nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    lost, charge, out, stored <span class="op">=</span> [cp.Variable(n, nonneg<span class="op">=</span><span class="va">True</span>) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)]</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    before <span class="op">=</span> np.arange(n) <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    before[::period] <span class="op">+=</span> period               <span class="co"># last hour of the same period</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, island[<span class="st">"wind"</span>][hours], island[<span class="st">"solar"</span>][hours]]</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">=</span> [P[i] <span class="op">&lt;=</span> share[i] <span class="op">*</span> K[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)]</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    supply <span class="op">=</span> <span class="bu">sum</span>(P[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>)) <span class="op">+</span> out <span class="op">+</span> lost</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">+=</span> [supply <span class="op">&gt;=</span> demand[hours] <span class="op">+</span> charge,</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>              stored <span class="op">==</span> stored[before] <span class="op">+</span> <span class="fl">0.85</span> <span class="op">*</span> charge <span class="op">-</span> out,</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>              charge <span class="op">&lt;=</span> B, out <span class="op">&lt;=</span> B, stored <span class="op">&lt;=</span> <span class="dv">4</span> <span class="op">*</span> B]</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> built <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        rules <span class="op">+=</span> [K <span class="op">==</span> built[<span class="dv">0</span>], B <span class="op">==</span> built[<span class="dv">1</span>]]</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> fixed <span class="op">@</span> K <span class="op">+</span> <span class="dv">124</span> <span class="op">*</span> B <span class="op">+</span> (running <span class="op">@</span> P <span class="op">+</span> <span class="dv">10_000</span> <span class="op">*</span> lost) <span class="op">@</span> weight <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    cp.Problem(cp.Minimize(cost), rules).solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cost.value <span class="op">/</span> <span class="dv">1000</span>, (K.value, B.value), lost.value <span class="op">@</span> weight</span></code></pre></div>
+</div>
+<div id="cell-test" class="cx-py" data-title="Plan on a few weeks, test on all hours">
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>year <span class="op">=</span> np.arange(<span class="dv">52</span> <span class="op">*</span> <span class="dv">168</span>).reshape(<span class="dv">52</span>, <span class="dv">168</span>)          <span class="co"># the hours of each week</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> typical_weeks(count):</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cut the year into blocks, take the week closest to each block's mean."""</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> np.stack([demand <span class="op">/</span> <span class="dv">1000</span>, island[<span class="st">"wind"</span>], island[<span class="st">"solar"</span>]])[:, year]</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    weeks, weight <span class="op">=</span> [], []</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> block <span class="kw">in</span> np.array_split(np.arange(<span class="dv">52</span>), count):</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        gap <span class="op">=</span> data[:, block] <span class="op">-</span> data[:, block].mean(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        weeks.append(block[(gap <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">2</span>)).argmin()])</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        weight.append(<span class="bu">len</span>(block))</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> weeks, weight</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> study(name, weeks, weight):</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    each_hour <span class="op">=</span> np.repeat(weight, <span class="dv">168</span>) <span class="op">*</span> <span class="dv">8760</span> <span class="op">/</span> <span class="dv">8736</span>     <span class="co"># 52 weeks: 8,736 h</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    promise, built, _ <span class="op">=</span> plan(year[weeks].ravel(), each_hour, <span class="dv">168</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    cost, _, lost <span class="op">=</span> plan(np.arange(<span class="dv">8760</span>), np.ones(<span class="dv">8760</span>), <span class="dv">8760</span>, built)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>promise<span class="sc">:7.1f}</span><span class="ss"> </span><span class="sc">{</span>cost<span class="sc">:9.1f}</span><span class="ss"> </span><span class="sc">{</span>lost<span class="sc">:9,.0f}</span><span class="ss">   </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"million $ a year     MWh not"</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"promise  all hours   served"</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>weeks, weight <span class="op">=</span> typical_weeks(<span class="dv">4</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>study(<span class="st">"four typical weeks"</span>, weeks, weight)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>study(<span class="st">"with the peak week"</span>, weeks <span class="op">+</span> [<span class="dv">29</span>], [<span class="dv">13</span>, <span class="dv">13</span>, <span class="dv">12</span>, <span class="dv">13</span>, <span class="dv">1</span>])</span></code></pre></div>
+<pre class="cx-out"><code>million $ a year     MWh not
+promise  all hours   served
+  307.0     380.7     7,262   four typical weeks
+  312.2     317.0       793   with the peak week</code></pre>
+</div>
+<section id="task-gap" class="level3 cx-discuss" data-clock="2 in pairs, 1 together">
+<h3 class="anchored" data-anchor-id="task-gap">Where do 74 million dollars come from?</h3>
+<p>The plan made on four typical weeks promises 307.0 million dollars a year and costs 380.7 million. How much of the difference is due to unserved load? Which hours of the year did the four weeks leave out?</p>
+</section>
+<figure class="cx-fig figure" id="fig-weeks">
+<svg viewbox="0 0 640 232" role="img" aria-label="Bars for the 52 weeks of 2025: the highest residual load of each week. The four chosen weeks stay at or below 848 MW, the most that the plants and the battery can deliver. Eight other weeks, two in winter and six in summer, reach above this line.">
+<path class="fl ink" d="M53.1 200V58h9V200zM64.3 200V56.8h9V200zM75.5 200V47.4h9V200zM86.7 200V55.7h9V200zM97.9 200V78.2h9V200zM120.3 200V50.2h9V200zM131.5 200V47.4h9V200zM142.7 200V88h9V200zM153.9 200V80.1h9V200zM165.1 200V91h9V200zM176.3 200V87.2h9V200zM187.5 200V91.5h9V200zM198.7 200V90.6h9V200zM209.9 200V89.2h9V200zM221.1 200V84.9h9V200zM232.3 200V84.8h9V200zM243.5 200V93.8h9V200zM254.7 200V74.7h9V200zM265.9 200V67.3h9V200zM277.1 200V88.5h9V200zM288.3 200V67.7h9V200zM299.5 200V73.4h9V200zM321.9 200V49.3h9V200zM333.1 200V57h9V200zM344.3 200V59.2h9V200zM355.5 200V47.4h9V200zM366.7 200V47.4h9V200zM377.9 200V47.4h9V200zM400.3 200V47.4h9V200zM411.5 200V47.4h9V200zM422.7 200V47.4h9V200zM433.9 200V74.2h9V200zM445.1 200V71.7h9V200zM456.3 200V58.3h9V200zM467.5 200V62.8h9V200zM478.7 200V73.6h9V200zM489.9 200V66.6h9V200zM501.1 200V78.4h9V200zM512.3 200V77.6h9V200zM523.5 200V92.7h9V200zM534.7 200V89.2h9V200zM545.9 200V81.4h9V200zM557.1 200V87.9h9V200zM568.3 200V87.5h9V200zM579.5 200V67.2h9V200zM590.7 200V67.8h9V200zM601.9 200V61.3h9V200zM624.3 200V66.4h9V200z"></path>
+<path class="fl cx solid" d="M109.1 200V68.2h9V200zM310.7 200V56.6h9V200zM389.1 200V47.4h9V200zM613.1 200V74.2h9V200z"></path>
+<path class="fl bad solid" d="M75.5 47.4V44.7h9V47.4zM131.5 47.4V43.9h9V47.4zM355.5 47.4V46.5h9V47.4zM366.7 47.4V40.8h9V47.4zM377.9 47.4V33.8h9V47.4zM400.3 47.4V39.2h9V47.4zM411.5 47.4V37.1h9V47.4zM422.7 47.4V44.6h9V47.4z"></path>
+<line class="ln ink" x1="52" y1="47.4" x2="634.4" y2="47.4"></line>
+<line class="ln ink thin" x1="52" y1="200" x2="634.4" y2="200"></line>
+<text class="tx ink" x="47" y="206" text-anchor="end">0</text>
+<text class="tx ink" x="47" y="116" text-anchor="end">500</text>
+<text class="tx ink" x="47" y="26" text-anchor="end">1,000</text>
+<text class="tx ink" x="52" y="222">January</text>
+<text class="tx ink" x="197.6" y="222">April</text>
+<text class="tx ink" x="343.2" y="222">July</text>
+<text class="tx ink" x="488.8" y="222">October</text>
+<text class="tx ink" x="236" y="38" text-anchor="middle">plants and battery: 848 MW</text>
+</svg>
+<figcaption><b class="cx-no">Figure 22.1</b> Highest residual load of each week of 2025 in MW, under the plan made on the four weeks in teal. All plants and the battery together can deliver 848 MW, the highest value among the four. Eight other weeks need more.</figcaption>
+</figure>
+<div class="cx-board">
+<p>The plans in MW, and their costs in million dollars a year:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Planned on</th>
+<th style="text-align: right;">Base</th>
+<th style="text-align: right;">Mid</th>
+<th style="text-align: right;">Peaker</th>
+<th style="text-align: right;">Wind</th>
+<th style="text-align: right;">Solar</th>
+<th style="text-align: right;">Battery</th>
+<th style="text-align: right;">Promise</th>
+<th style="text-align: right;">All hours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Four typical weeks</td>
+<td style="text-align: right;">546</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">318</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">307.0</td>
+<td style="text-align: right;">380.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">With the peak week</td>
+<td style="text-align: right;">511</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">312.2</td>
+<td style="text-align: right;">317.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">All 8,760 hours</td>
+<td style="text-align: right;">469</td>
+<td style="text-align: right;">165</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">327</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">311.1</td>
+<td style="text-align: right;">311.1</td>
+</tr>
+</tbody>
+</table>
+<p>The first plan leaves 7,262 MWh unserved, which accounts for 72.6 of the 73.7 million dollars that it did not promise. One more week, with weight 1, removes nine tenths of the unserved energy and brings wind into the plan.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Exit check">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">22.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student asks an AI assistant: “Base has 700 MW at $10 per megawatt-hour and Mid 400 MW at $40. The load is 1,000 MW in every hour. In 2,000 sunny hours a megawatt of solar produces 0.8 MW. What is a megawatt of solar worth per year?” The answer contains one wrong line.</p>
+<ol type="1">
+<li>Each megawatt of solar produces <span class="math inline">\(2{,}000 \cdot 0.8 = 1{,}600\)</span> MWh a year, all of it in the sunny hours.</li>
+<li>The first megawatt replaces Mid at $40/MWh and is worth $64,000 a year.</li>
+<li>With 375 MW installed, solar produces 300 MW in the sunny hours, and Mid is off in those hours.</li>
+<li>Every further megawatt is also worth $64,000 a year, because Mid still sets the price in most hours of the year.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. It uses the price that holds in most hours of the year, but solar is paid the price of the hours in which it produces. Beyond 375 MW this is Base’s $10/MWh, so the next megawatt is worth $16,000, and beyond 1,250 MW it is worth nothing. Multiplying availability and price hour by hour would have revealed the error.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+Availability limit of solar in every hour, <span class="math inline">\(P_{i,t} \le a_{i,t} K_i\)</span>
+</dd>
+<dt>Its price</dt>
+<dd>
+<span class="math inline">\(\sum_t a_{i,t}\, \mu_{i,t}\)</span>, which equals <span class="math inline">\(\sum_t a_{i,t} \lambda_t\)</span>; in the toy system 64,000 up to 375 MW, then 16,000, then 0
+</dd>
+<dt>Unit</dt>
+<dd>
+$ per MW per year
+</dd>
+<dt>What it tells you</dt>
+<dd>
+The value of the next megawatt of solar. Build as long as it is above the yearly cost.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>One more megawatt of wind or solar is worth the sum of availability times price over the hours of the year. The average price and the price that holds in most hours play no role.</li>
+<li>The value of a source never rises with its capacity, because the source lowers the residual load in its own hours. A least-cost plan builds it until the value has fallen to its yearly cost.</li>
+<li>Representative periods make a plan possible but can miss the hours that decide it. Fix the capacities, dispatch all hours, and compare the cost with the promise.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 23.</strong> The plan so far has no map. If the sun shines at one end of the island and the town is at the other, what else has to be built, and can you buy half of it?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-wind" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-wind"><span class="cx-no">Exercise 22.1</span> Wind in two regimes</h3>
+<p>One megawatt of wind produces 0.6 MW in 3,000 windy hours of the year and 0.25 MW in the other 5,760 hours. The system is that of <a href="#ex-staircase" class="cx-ref">Example 22.1</a> without solar: a load of 1,000 MW, 700 MW of Base and 400 MW of Mid.</p>
+<ol type="a">
+<li><p>Find the marginal value of wind as its capacity grows from zero.</p></li>
+<li><p>How much wind does the least-cost plan have at a yearly cost of $100,000, $60,000 and $20,000 per megawatt?</p></li>
+<li><p>With 2,000 MW installed, what share of the available energy is curtailed? What is the next megawatt worth, and in which hours does it earn this?</p></li>
+</ol>
+<div class="cx-check" data-answer="129600" data-tol="50" data-unit="$ per year">
+<p>Value of the first megawatt</p>
+</div>
+<div class="cx-check" data-answer="1200" data-tol="1" data-unit="MW">
+<p>Wind in the plan at a cost of $60,000</p>
+</div>
+<div class="cx-check" data-answer="1666.7" data-tol="2" data-unit="MW">
+<p>Wind in the plan at a cost of $20,000</p>
+</div>
+<div class="cx-check" data-answer="9.26" data-tol="0.1" data-unit="%">
+<p>Share curtailed with 2,000 MW</p>
+</div>
+<div class="cx-hint">
+<p>Treat the windy and the calm hours separately. Each regime has its own price.</p>
+</div>
+<div class="cx-hint">
+<p>A step occurs where Mid or Base reaches zero output in one of the two regimes.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>One megawatt produces 1,800 MWh in the windy and 1,440 MWh in the calm hours. In windy hours wind replaces Mid up to <span class="math inline">\(300/0.6 = 500\)</span> MW and Base up to <span class="math inline">\(1{,}000/0.6 = 1{,}667\)</span> MW. In calm hours it replaces Mid up to <span class="math inline">\(300/0.25 = 1{,}200\)</span> MW and Base up to 4,000 MW.</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Installed, MW</th>
+<th style="text-align: right;">Price, windy</th>
+<th style="text-align: right;">Price, calm</th>
+<th style="text-align: right;">Next megawatt, $ per year</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0 to 500</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">129,600</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">500 to 1,200</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">75,600</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1,200 to 1,667</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">32,400</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1,667 to 4,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">14,400</td>
+</tr>
+</tbody>
+</table>
+<ol start="2" type="a">
+<li><p>The value falls below the cost at 500, 1,200 and 1,667 MW.</p></li>
+<li><p>In windy hours 1,200 MW is available and 1,000 MW is used. The curtailed energy is <span class="math inline">\(200 \cdot 3{,}000 = 600{,}000\)</span> MWh of <span class="math inline">\(2{,}000 \cdot 3{,}240 = 6{,}480{,}000\)</span> MWh, or 9.3%. The next megawatt is worth $14,400 a year, all of it earned in calm hours. If wind cost less than this, the plan would have 4,000 MW and accept the surplus in the windy hours.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-store" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-store"><span class="cx-no">Exercise 22.2</span> When does a store bring more solar?</h3>
+<p>A store joins the toy system of <a href="#ex-staircase" class="cx-ref">Example 22.1</a>. It can charge at 160 MW in every sunny hour and keeps the energy until the dark hours. Its charging efficiency is 0.7, and its discharging efficiency is 1.</p>
+<ol type="a">
+<li><p>While the store sets the price in the sunny hours, what is a megawatt-hour of solar energy worth?</p></li>
+<li><p>Draw the new staircase of solar. At what yearly costs of solar does the store bring more solar into the plan, and how much more?</p></li>
+<li><p>What does one megawatt of the store earn in a year with 450 MW of solar, and with 800 MW?</p></li>
+</ol>
+<div class="cx-check" data-answer="28" data-tol="0.1" data-unit="$/MWh">
+<p>Sunny price while the store sets it</p>
+</div>
+<div class="cx-check" data-answer="44800" data-tol="50" data-unit="$ per year">
+<p>Cost of solar below which the store changes the plan</p>
+</div>
+<div class="cx-check" data-answer="36000" data-tol="50" data-unit="$ per MW">
+<p>Income of the store with 800 MW of solar</p>
+</div>
+<div class="cx-hint">
+<p>A megawatt-hour that enters the store replaces 0.7 MWh of Mid in the dark.</p>
+</div>
+<div class="cx-hint">
+<p>In (c), find out first who sets the sunny price.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(0.7 \cdot 40 = 28\)</span> dollars.</p></li>
+<li><p>The store takes the output of <span class="math inline">\(160/0.8 = 200\)</span> MW of solar. The next megawatt is worth $64,000 up to 375 MW, <span class="math inline">\(1{,}600 \cdot 28 = 44{,}800\)</span> dollars up to 575 MW, $16,000 up to 1,450 MW, and nothing beyond. At every cost below $44,800 the plan has 200 MW more solar than without the store. At a higher cost the store changes nothing: after losses, the stored solar energy is worth less than the panel costs.</p></li>
+<li><p>With 450 MW, solar and Base produce 1,060 MW, and only 60 of the store’s 160 MW can be filled. One more megawatt of the store would find no surplus, and its income is zero: it buys at 28 and sells 0.7 MWh at 40. With 800 MW, Base sets the sunny price at 10. One megawatt of the store earns <span class="math inline">\(2{,}000 \cdot (0.7 \cdot 40 - 10) = 36{,}000\)</span> dollars a year. More solar lowers the value of solar and raises the value of the store.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-weeks" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-weeks"><span class="cx-no">Exercise 22.3</span> More weeks and a worse plan</h3>
+<p>Use the functions of <a href="#cell-test">the last cell</a> with 2, 4, 8 and 13 typical weeks, for example <code>study("8 weeks", *typical_weeks(8))</code>. Compare the promise with the cost in all hours. Which choice gives the best plan, and why is it not the one with the most weeks? Print the highest load of each choice before you answer. The least cost of the full problem is 311.1 million dollars a year.</p>
+<div class="cx-check" data-answer="312.5" data-tol="0.2" data-unit="million $">
+<p>Cost in all hours of the plan from 8 weeks</p>
+</div>
+<div class="cx-check" data-answer="337.2" data-tol="0.2" data-unit="million $">
+<p>Cost in all hours of the plan from 13 weeks</p>
+</div>
+<div class="cx-hint">
+<p>The hours with the highest load determine how much capacity the plan needs, and they occur in only a few weeks.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> count <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">13</span>):</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    weeks, weight <span class="op">=</span> typical_weeks(count)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    peak <span class="op">=</span> demand[year[weeks]].<span class="bu">max</span>()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    study(<span class="ss">f"</span><span class="sc">{</span>count<span class="sc">}</span><span class="ss"> weeks, highest load </span><span class="sc">{</span>peak<span class="sc">:.0f}</span><span class="ss"> MW"</span>, weeks, weight)</span></code></pre></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Weeks</th>
+<th style="text-align: right;">Highest load, MW</th>
+<th style="text-align: right;">Promise</th>
+<th style="text-align: right;">All hours</th>
+<th style="text-align: right;">MWh not served</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">812</td>
+<td style="text-align: right;">271.8</td>
+<td style="text-align: right;">1,230.7</td>
+<td style="text-align: right;">92,515</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">941</td>
+<td style="text-align: right;">307.0</td>
+<td style="text-align: right;">380.7</td>
+<td style="text-align: right;">7,262</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">8</td>
+<td style="text-align: right;">990</td>
+<td style="text-align: right;">307.7</td>
+<td style="text-align: right;">312.5</td>
+<td style="text-align: right;">65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">13</td>
+<td style="text-align: right;">969</td>
+<td style="text-align: right;">306.7</td>
+<td style="text-align: right;">337.2</td>
+<td style="text-align: right;">3,116</td>
+</tr>
+</tbody>
+</table>
+<p>The plan from 8 weeks is within 0.5% of the least cost. Its weeks happen to contain a load of 990 MW, close to the peak of 1,000 MW, but the 13 weeks do not. Which hours are in the reduced problem matters more than their number. Every promise is below the least cost of 311.1 million, so a promise alone gives no warning.</p>
+</div>
+</section>
+<section id="p-seasonal" class="level3 cx-prob" data-kind="error" data-min="12">
+<h3 class="anchored" data-anchor-id="p-seasonal"><span class="cx-no">Exercise 22.4</span> A store for the winter</h3>
+<p>An engineer uses two representative days to plan a store that carries surplus solar energy from summer into winter. The summer day has weight 183: in each of its hours 100 MW of solar is curtailed. The winter day has weight 182: in each of its hours Peaker produces 60 MW at $100/MWh. The store has a charging efficiency of 0.5, no limit on its power, and costs $2 a year for each megawatt-hour of capacity. The reduced problem builds no store. The engineer tests this plan on all 8,760 hours, finds exactly the promised cost, and reports that the store is not worth its cost.</p>
+<p>What is wrong with the reduced problem? Why does the test not reveal the error, and what number would? How large should the store be?</p>
+<div class="cx-check" data-answer="219600" data-tol="50" data-unit="MWh">
+<p>Capacity of the store in the correct plan</p>
+</div>
+<div class="cx-hint">
+<p>At which level does the store end each of the two days?</p>
+</div>
+<div class="cx-hint">
+<p>What does one megawatt-hour of capacity earn if it is filled once in summer and emptied once in winter?</p>
+</div>
+<div class="cx-sol">
+<p>In the reduced problem the store ends each day at the level at which it began (<a href="#def-representative-periods" class="cx-ref">Definition 22.3</a>). All hours of the summer day have a surplus, but all hours of the winter day have none, so within a day there is nothing to move. The link between the days is missing.</p>
+<p>The test compares a plan with its promise. Over all hours the plan without a store costs what was promised, and nothing in the test looks for a better plan. The marginal value does, at the prices of all hours: a megawatt-hour of capacity is filled at a price of 0 in summer and replaces Peaker at 100 in winter. It earns $100 a year and costs $2.</p>
+<p>With the days in calendar order and one storage level carried through the whole year, the surplus of <span class="math inline">\(100 \cdot 24 \cdot 183 = 439{,}200\)</span> MWh puts 219,600 MWh into the store. Winter needs <span class="math inline">\(60 \cdot 24 \cdot 182 = 262{,}080\)</span> MWh, so all of it is used. The store should hold 219,600 MWh. It saves $21.96 million a year and costs $0.44 million.</p>
+</div>
+</section>
+<section id="p-average" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-average"><span class="cx-no">Exercise 22.5</span> Averages flatter a plan</h3>
+<p>Replace every block of <span class="math inline">\(k\)</span> consecutive hours by its mean: the load <span class="math inline">\(\overline D_b\)</span> and the availabilities <span class="math inline">\(\overline a_{i,b}\)</span> of block <span class="math inline">\(b\)</span>, with weight <span class="math inline">\(k\)</span>.</p>
+<ol type="a">
+<li><p>Show that the least cost of this averaged problem is no higher than the least cost <span class="math inline">\(Z\)</span> of the full problem without storage.</p></li>
+<li><p>The averaged plan is tested on all hours. Between which two numbers does <span class="math inline">\(Z\)</span> lie?</p></li>
+<li><p>The island may build Base, Mid, Peaker and solar. With <span class="math inline">\(k = 24\)</span> the averaged problem promises 280.97 million dollars a year, and its plan costs 1,599 million. With <span class="math inline">\(k = 3\)</span> the numbers are 312.08 and 313.20. The full problem builds 260 MW of solar and the one with <span class="math inline">\(k = 24\)</span> builds 1,480 MW. Why does a daily average make solar look so good?</p></li>
+<li><p>Which step of your proof fails if the plants have on-off decisions?</p></li>
+</ol>
+<div class="cx-check" data-answer="0.36" data-tol="0.02" data-unit="%">
+<p>Distance between the two bounds with k = 3, relative to the lower one</p>
+</div>
+<div class="cx-hint">
+<p>Take an optimal plan of the full problem and average its dispatch over each block.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Let <span class="math inline">\((K, P, S)\)</span> be an optimal plan of the full problem. Keep <span class="math inline">\(K\)</span> and replace <span class="math inline">\(P_{i,t}\)</span> and <span class="math inline">\(S_t\)</span> by their means <span class="math inline">\(\overline P_{i,b}\)</span> and <span class="math inline">\(\overline S_b\)</span> over each block. The constraints are linear, with the same coefficients in all hours, so their means over a block are <span class="math inline">\(\overline P_{i,b} \le \overline a_{i,b} K_i\)</span> and <span class="math inline">\(\sum_i \overline P_{i,b} + \overline S_b \ge \overline D_b\)</span>, the constraints of the averaged problem. The cost is linear as well, and <span class="math inline">\(k\)</span> times the mean is the sum over the block. The averaged problem has a feasible plan with cost <span class="math inline">\(Z\)</span>, so its least cost is at most <span class="math inline">\(Z\)</span>.</p></li>
+<li><p>The tested plan is feasible for the full problem and costs at least <span class="math inline">\(Z\)</span>. So <span class="math inline">\(Z\)</span> lies between the promise and the cost of the test. With <span class="math inline">\(k = 3\)</span> the two are 0.36% apart.</p></li>
+<li><p>Averaged over a day, solar produces as much at midnight as at noon. It has become a source with even output, which is paid the average price of the day. The evening, in which the other plants serve the whole load, has disappeared from the problem, and the plan has too little capacity for it.</p></li>
+<li><p>The mean of an on-off decision over a block is a number between 0 and 1, which the averaged problem does not allow. Its least cost can then be above <span class="math inline">\(Z\)</span>.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Can more than 375 MW of solar be right for the toy system?</dt>
+<dd>
+<p>Not at $50,000 per megawatt with these plants. Three things can change this. A lower cost changes the plan only once it is below $16,000. A store adds a step at which the surplus is used. More load in the sunny hours makes the first step longer.</p>
+</dd>
+<dt>Is curtailment a sign of bad planning?</dt>
+<dd>
+<p>Not by itself. If wind in <a href="#p-wind" class="cx-ref">Exercise 22.1</a> costs $14,000 a year, the least-cost plan has 4,000 MW, and in windy hours more than half of the available wind is curtailed. The plan builds wind for the calm hours. A plan is wrong if its last megawatt is worth less than it costs, or if one more would be worth more than it costs, whatever the curtailment.</p>
+</dd>
+<dt>Do all sources lose value, or only wind and solar?</dt>
+<dd>
+<p><a href="#cor-declining-value" class="cx-ref">Corollary 22.2</a> holds for every source. The speed differs. A source with even output lowers the residual load in all hours alike. If the other plants are chosen anew, it leaves the average price unchanged as long as it covers no more than the lowest load. Wind spreads its output over day and night and loses value more slowly than solar, which produces in the same few hours every day.</p>
+</dd>
+<dt>How many representative weeks are enough?</dt>
+<dd>
+<p>No number is safe. The method fails when the hours that determine the capacities are not in the reduced problem, and 13 weeks can miss them while 8 weeks contain them (<a href="#p-weeks" class="cx-ref">Exercise 22.3</a>). Test the plan on all hours, add the week in which it fails, and solve again.</p>
+</dd>
+<dt>What is a levelized cost good for?</dt>
+<dd>
+The levelized cost, <a href="03-screening-curves.html#def-lcoe" class="cx-ref">Definition 3.1</a>, is the average price at which a plant pays for itself. It ranks plants that produce in the same hours. But two sources with the same levelized cost can earn very different prices, because they produce at different times. Compare the cost of a source with its own value.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>P. L. Joskow, <a href="https://doi.org/10.1257/aer.101.3.238">“Comparing the costs of intermittent and dispatchable electricity generating technologies,”</a> <em>American Economic Review</em>, vol.&nbsp;101, no. 3, pp.&nbsp;238–241, 2011. Four pages on why a levelized cost cannot rank sources that produce at different times, with a numerical example.</li>
+<li>L. Hirth, <a href="https://doi.org/10.1016/j.eneco.2013.02.004">“The market value of variable renewables: The effect of solar wind power variability on their relative price,”</a> <em>Energy Economics</em>, vol.&nbsp;38, pp.&nbsp;218–236, 2013. Defines the value factor and estimates how it falls with the market share of wind and solar in Europe.</li>
+<li>A. D. Lamont, <a href="https://doi.org/10.1016/j.eneco.2007.02.007">“Assessing the long-term system value of intermittent electric generation technologies,”</a> <em>Energy Economics</em>, vol.&nbsp;30, no. 3, pp.&nbsp;1208–1231, 2008. Derives the marginal value from the optimality conditions of a planning model and writes it as the average price times the capacity factor plus a covariance.</li>
+<li>H. Teichgraeber and A. R. Brandt, <a href="https://doi.org/10.1016/j.apenergy.2019.02.012">“Clustering methods to find representative periods for the optimization of energy systems: An initial framework and comparison,”</a> <em>Applied Energy</em>, vol.&nbsp;239, pp.&nbsp;1283–1293, 2019. Section 6.2 states that averaged periods give a lower bound (proof in the supplement) and compares averages with real periods. <a href="#p-average" class="cx-ref">Exercise 22.5</a> also averages the availabilities.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/22.md"><pre tabindex="0">You are my study partner for session 22 of a university course on energy systems optimization: "The next megawatt of solar is worth less".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="21-capacity-expansion.html"><span>Session 21</span><b>Build until nobody earns extra</b></a><a class="nx" href="23-networks.html"><span>Session 23</span><b>A new line that raises the cost</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2022">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/22-wind-solar-storage.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

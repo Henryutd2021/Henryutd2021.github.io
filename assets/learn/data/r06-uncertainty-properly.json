@@ -4,7 +4,7 @@
     "version": "r6-v2",
     "as_of": "2026-11-05",
     "note": "Meridian Town, its utility and the study are fictional. Every range, car count, charging profile and the 60 MW customer is illustrative, and each input is drawn independently with equal odds across its range: an assumption of this illustration, not a finding. The 2025 hourly shape of demand is real: SPP's 2025 demand from EIA-930 (town_year.json), scaled so the town's 2025 peak hour is 450 MW, as in lesson 0. Text in braces, such as {c90}, is filled from the model on the page, so the words and the numbers cannot drift apart.",
-    "license": "CC BY 4.0"
+    "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html)."
   },
   "model": {
     "p0": 450,

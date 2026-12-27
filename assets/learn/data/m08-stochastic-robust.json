@@ -5,7 +5,7 @@
   "date": "2026-11-05",
   "status": "Illustrative: a fictional windy zone with round numbers in 2025 dollars; the wind blocks are rounded from SPP's 2025 hourly wind shape (EIA-930).",
   "source": "Illustrative values set for lesson M8; the reference results are solved with HiGHS.",
-  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
  },
  "zone": {
   "name": "the windy zone",

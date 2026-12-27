@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A thicker cable costs more and loses less. Is the cheapest cable the one where the two cost curves cross?">
+
+<title>Convexity and Newton’s method · Session 11 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Convexity and Newton’s method · Session 11">
+<meta property="og:description" content="A thicker cable costs more and loses less. Is the cheapest cable the one where the two cost curves cross?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/11-convexity.html">
+<meta name="twitter:title" content="Convexity and Newton’s method · Session 11">
+<meta name="twitter:description" content="A thicker cable costs more and loses less. Is the cheapest cable the one where the two cost curves cross?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/11-convexity.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">When is a valley the lowest valley?</h1>
+<p class="subtitle lead">Session 11 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 11 of Optimization and Economics of Energy Systems: A thicker cable costs more and loses less. Is the cheapest cable the one where the two cost curves cross?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/11-convexity.html#learningresource", "name": "When is a valley the lowest valley?", "description": "A thicker cable costs more and loses less. Is the cheapest cable the one where the two cost curves cross?", "learningResourceType": "Lecture", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["convex function", "Hessian matrix", "stationary point", "global minimum", "Newton's method"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/11-convexity.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-11" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 11</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>6</dd></div><div><dt>Module</dt><dd>Networks, curved costs and markets</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/11.py" download="energy-optimization-11.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Define convex sets and convex functions and test a twice differentiable function with its Hessian.</li><li>Prove that a stationary point of a differentiable convex function on an open convex domain is a global minimum.</li><li>Apply Newton’s method in one variable and explain when it fails.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/eigenvalues-and-eigenvectors/">Eigenvalues and eigenvectors</a>, pages 1 and 2 of the lecture summary, from MIT OpenCourseWare, 20 minutes</li></ul><p class="kw"><b>Key terms</b> convex function, Hessian matrix, stationary point, global minimum, Newton’s method</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:8"><a href="#slope"><b>Equal slopes</b><span>8 min</span></a></li><li style="--m:17"><a href="#convex"><b>Convex functions</b><span>17 min</span></a></li><li class="work" style="--m:14"><a href="#test"><b>The Hessian test</b><span>14 min</span></a></li><li style="--m:11"><a href="#newton"><b>Newton’s method</b><span>11 min</span></a></li><li class="work" style="--m:11"><a href="#lab"><b>Lab and code</b><span>11 min</span></a></li><li class="work" style="--m:8"><a href="#close"><b>Close</b><span>8 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 39 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">11.1</span> Two curves cross</h2>
+<div id="v-cross" class="cx-vote" data-answer="B">
+<p>The conductor of a buried cable, one kilometer long, has the cross-sectional area <span class="math inline">\(A\)</span>, in units of 100&nbsp;mm². In thousands of dollars (k$) per year, the trench costs 5, the metal <span class="math inline">\({2A}\)</span>, and the energy lost in the cable <span class="math inline">\({18/A}\)</span>. At <span class="math inline">\({A = 2}\)</span> the trench and the metal together cost 9, and so do the losses. Which area has the lowest total cost?</p>
+<ol type="1">
+<li>Exactly 2, where the two costs are equal</li>
+<li>More than 2, with more metal and lower losses</li>
+<li>Less than 2, with less metal and higher losses</li>
+<li>It depends on the cost of the trench</li>
+</ol>
+<div class="cx-argue">
+<p>Increase the area from 2 to 3. How much more does the metal cost, and how much less do the losses cost?</p>
+</div>
+<div class="cx-answer">
+<p>More than 2. From 2 to 3 the metal costs 2 more and the losses cost 3 less, so the total falls from 18 to 17. The trench costs the same for every area, so it cannot decide which area is the cheapest. It only moves the point where the curves cross: with a trench of 16 they would cross at <span class="math inline">\({A = 1}\)</span>, and the cheapest area would not change.</p>
+</div>
+</div>
+</section>
+<section id="slope" class="level2 cx-seg" data-min="8" data-short="Equal slopes">
+<h2 class="anchored" data-anchor-id="slope"><span class="cx-no">11.2</span> Where the slopes cancel</h2>
+<div class="cx-board">
+<p>The cable carries the same current all year. The amount of metal is proportional to the area. The resistance, and with it the loss, is proportional to <span class="math inline">\({1/A}\)</span>. The cost in k$ per year and its slope are</p>
+<p><span class="math display">\[
+\begin{aligned}
+C(A) &amp;= 5 + 2A + \frac{18}{A} , \quad A &gt; 0 , \\
+C'(A) &amp;= 2 - \frac{18}{A^2} .
+\end{aligned}
+\tag{11.1}\label{eq-cable}
+\]</span></p>
+<ul>
+<li>Below <span class="math inline">\({A = 3}\)</span> the slope is negative. A little more area saves more in losses than it costs in metal.</li>
+<li>Above <span class="math inline">\({A = 3}\)</span> the slope is positive. A little more area costs more than it saves.</li>
+<li>At <span class="math inline">\({A = 3}\)</span> the slopes 2 and <span class="math inline">\({-2}\)</span> cancel. The cost is <span class="math inline">\({5 + 6 + 6 = 17}\)</span>, less than at every other area.</li>
+</ul>
+</div>
+<div class="cx-say">
+<p><strong>History.</strong> In 1881 William Thomson, later Lord Kelvin, minimized the yearly cost of a conductor’s copper plus that of the energy lost in it. He found that the two are equal at the best area. Without the trench this holds here: <span class="math inline">\({2A = 18/A}\)</span> at <span class="math inline">\({A = 3}\)</span>.</p>
+</div>
+<figure class="cx-fig figure" id="fig-cost">
+<svg viewbox="0 0 412 304" style="width:100%;max-width:500px" role="img" aria-label="Cost of a cable against its area. The cost of trench and metal rises along a straight line, the cost of the losses falls along a curve. They cross at an area of 2, where the total is 18. The total is lowest at an area of 3, with 17. There the line has the slope 2 and the curve the slope minus 2.">
+<g class="soft">
+<path class="ln thin" d="M40 28V262H406"></path>
+<text class="tx" x="32" y="267" text-anchor="end">0</text>
+<text class="tx" x="32" y="189" text-anchor="end">10</text>
+<text class="tx" x="32" y="111" text-anchor="end">20</text>
+<text class="tx" x="32" y="33" text-anchor="end">30</text>
+<text class="tx" x="99" y="281" text-anchor="middle">1</text>
+<text class="tx" x="158" y="281" text-anchor="middle">2</text>
+<text class="tx" x="217" y="281" text-anchor="middle">3</text>
+<text class="tx" x="276" y="281" text-anchor="middle">4</text>
+<text class="tx" x="335" y="281" text-anchor="middle">5</text>
+<text class="tx" x="394" y="281" text-anchor="middle">6</text>
+<text class="tx" x="14" y="17">k$ per year</text><text class="tx" x="406" y="299" text-anchor="end">area, 100 mm²</text>
+</g>
+<path class="ln soft thin dash" d="M158 192V262M217 129V262"></path>
+<path class="ln s1" d="M40.0 223.0L394.0 129.4"></path>
+<path class="ln s4" d="M75.4 28.0L76.8 37.0L78.3 45.6L79.8 53.9L81.4 61.8L83.0 69.5L84.7 76.9L86.5 83.9L88.4 90.8L90.3 97.3L92.3 103.6L94.4 109.7L96.5 115.5L98.8 121.1L101.1 126.5L103.6 131.7L106.1 136.7L108.7 141.5L111.5 146.1L114.3 150.5L117.3 154.8L120.3 158.9L123.5 162.8L126.9 166.6L130.3 170.3L133.9 173.8L137.7 177.2L141.5 180.4L145.6 183.5L149.8 186.5L154.2 189.4L158.7 192.2L163.4 194.9L168.3 197.5L173.4 199.9L178.7 202.3L184.3 204.6L190.0 206.8L196.0 208.9L202.2 210.9L208.6 212.9L215.4 214.8L222.3 216.6L229.6 218.3L237.1 220.0L245.0 221.6L253.1 223.1L261.6 224.6L270.4 226.1L279.6 227.4L289.1 228.8L299.1 230.0L309.4 231.2L320.1 232.4L331.2 233.6L342.8 234.6L354.9 235.7L367.4 236.7L380.5 237.7L394.0 238.6"></path>
+<path class="ln ink thick" d="M85.3 28.0L86.9 33.8L88.5 39.5L90.2 44.9L92.0 50.0L93.9 55.0L95.8 59.8L97.8 64.3L99.8 68.7L101.9 72.9L104.1 76.9L106.4 80.7L108.8 84.4L111.2 87.8L113.7 91.2L116.3 94.3L119.1 97.3L121.9 100.2L124.8 102.9L127.8 105.4L130.9 107.8L134.1 110.1L137.5 112.2L140.9 114.2L144.5 116.1L148.2 117.8L152.0 119.4L156.0 120.9L160.1 122.3L164.4 123.5L168.8 124.6L173.4 125.6L178.1 126.5L183.0 127.3L188.1 127.9L193.3 128.4L198.8 128.8L204.4 129.1L210.2 129.3L216.3 129.4L222.5 129.4L229.0 129.2L235.7 128.9L242.7 128.5L249.8 128.0L257.3 127.4L265.0 126.7L273.0 125.8L281.2 124.9L289.8 123.8L298.7 122.6L307.8 121.3L317.3 119.8L327.2 118.2L337.4 116.5L347.9 114.7L358.8 112.7L370.2 110.6L381.9 108.4L394.0 106.0"></path>
+<path class="ln cx thick" d="M172.8 187.9L261.2 164.5M172.8 203.5L261.2 226.9"></path>
+<circle class="dt ink" cx="217" cy="129" r="6"></circle>
+<circle class="dt soft" cx="158" cy="192" r="5"></circle>
+<text class="tx ink" x="217" y="111" text-anchor="middle">lowest total</text>
+<text class="tx ink" x="151" y="250" text-anchor="end">the parts cross</text>
+<text class="tx ink" x="224" y="156">slope 2</text><text class="tx ink" x="224" y="244">slope −2</text>
+<text class="tx ink" x="341" y="96" text-anchor="middle">total cost</text>
+<text class="tx ink" x="294" y="179">trench and metal</text>
+<text class="tx ink" x="323" y="220">losses</text>
+</svg>
+<figcaption><b class="cx-no">Figure 11.1</b> The cost of the cable and its two parts. The parts cross at an area of 2. The total is lowest at an area of 3, where the slopes of the two parts cancel.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Two kinds of crossing.</strong> In session 3 the crossing of two cost lines gave the breakeven hours (<a href="03-screening-curves.html#prop-breakeven" class="cx-ref">Proposition 3.2</a>). There each line was the whole cost of one plant. Here the two curves are parts of the same cost.</p>
+</div>
+</section>
+<section id="convex" class="level2 cx-seg" data-min="17" data-short="Convex functions">
+<h2 class="anchored" data-anchor-id="convex"><span class="cx-no">11.3</span> One valley or two</h2>
+<div class="cx-board">
+<p>Suppose that the supplier also offers an aluminum cable for <span class="math inline">\({12 + 0.3A + 30/A}\)</span>: cheaper metal, more resistance, a wider trench. For each area, take the cheaper of the two cables. The slope of the resulting cost is zero at <span class="math inline">\({A = 3}\)</span>, where copper costs 17, and at <span class="math inline">\({A = 10}\)</span>, where aluminum costs 18. A search that starts at 12 and always moves downhill ends at 10.</p>
+<p>A zero slope describes only the neighborhood of a point. In several variables the slope becomes the <strong>gradient</strong> <span class="math inline">\(\nabla f(x)\)</span>, the vector of the partial derivatives of <span class="math inline">\(f\)</span> at <span class="math inline">\(x\)</span>. A point where it is zero is a <strong>stationary point</strong>. A set is <strong>open</strong> if, for every point in it, it also contains all points close enough to that point.</p>
+<p>A point <span class="math inline">\(x^\star\)</span> of a set <span class="math inline">\(X\)</span> is a <strong>local minimum</strong> of <span class="math inline">\(f\)</span> on <span class="math inline">\(X\)</span> if <span class="math inline">\({f(x) \ge f(x^\star)}\)</span> for all <span class="math inline">\({x \in X}\)</span> close enough to <span class="math inline">\(x^\star\)</span>. It is a <strong>global minimum</strong> if this holds for every <span class="math inline">\({x \in X}\)</span>. Which property of <span class="math inline">\(f\)</span> makes every local minimum global?</p>
+</div>
+<figure class="cx-fig figure" id="fig-chords">
+<div class="cx-panels">
+<svg viewbox="0 0 312 236" role="img" aria-label="Cost of the copper cable against its area, with a chord from the area 1 to the area 9. Both ends have the cost 25, and the curve stays below the chord. Its only valley is at 3.">
+<text class="tx ink" x="168" y="16" text-anchor="middle">copper</text>
+<g class="soft">
+<path class="ln thin" d="M34 29V196H307"></path>
+<text class="tx" x="27" y="189" text-anchor="end">15</text>
+<text class="tx" x="27" y="131" text-anchor="end">20</text>
+<text class="tx" x="27" y="73" text-anchor="end">25</text>
+<text class="tx" x="34" y="214" text-anchor="middle">0</text>
+<text class="tx" x="130" y="214" text-anchor="middle">5</text>
+<text class="tx" x="226" y="214" text-anchor="middle">10</text>
+<text class="tx" x="307" y="214" text-anchor="end">area</text>
+<text class="tx" x="34" y="22" text-anchor="middle">k$</text></g>
+<path class="ln ink thick" d="M50.2 33.6L50.9 43.1L51.7 52.2L52.4 60.8L53.3 69.0L54.1 76.7L55.0 84.0L55.9 90.9L56.9 97.5L57.9 103.6L58.9 109.4L60.0 114.9L61.2 120.0L62.3 124.7L63.6 129.2L64.9 133.3L66.2 137.1L67.7 140.6L69.1 143.9L70.7 146.8L72.3 149.4L74.0 151.8L75.7 153.9L77.6 155.7L79.5 157.3L81.5 158.6L83.6 159.6L85.7 160.4L88.0 160.9L90.4 161.2L92.9 161.2L95.4 160.9L98.1 160.4L100.9 159.6L103.9 158.6L107.0 157.3L110.2 155.7L113.5 153.9L117.0 151.8L120.6 149.4L124.4 146.8L128.4 143.9L132.6 140.6L136.9 137.1L141.4 133.3L146.1 129.2L151.0 124.7L156.2 120.0L161.5 114.9L167.1 109.4L173.0 103.6L179.1 97.5L185.4 90.9L192.1 84.0L199.0 76.7L206.3 69.0L213.8 60.8L221.7 52.2L230.0 43.1L238.6 33.6"></path>
+<path class="ln cx dash" d="M53.2 68.4H206.8"></path>
+<circle class="dt cx" cx="53.2" cy="68.4" r="5"></circle><circle class="dt cx" cx="206.8" cy="68.4" r="5"></circle><circle class="dt ink" cx="91.6" cy="161.2" r="5"></circle>
+<text class="tx ink" x="130" y="60" text-anchor="middle">chord</text><text class="tx ink" x="92" y="180" text-anchor="middle">17</text>
+</svg>
+<svg viewbox="0 0 312 236" role="img" aria-label="Cost of the cheaper of two designs, copper or aluminum, against the area. The curve has two valleys, 17 at the area 3 and 18 at the area 10, and rises to 19.2 between them, above the chord that joins the valleys.">
+<text class="tx ink" x="168" y="16" text-anchor="middle">copper or aluminum</text>
+<g class="soft">
+<path class="ln thin" d="M34 29V196H307"></path>
+<text class="tx" x="27" y="189" text-anchor="end">15</text>
+<text class="tx" x="27" y="131" text-anchor="end">20</text>
+<text class="tx" x="27" y="73" text-anchor="end">25</text>
+<text class="tx" x="34" y="214" text-anchor="middle">0</text>
+<text class="tx" x="130" y="214" text-anchor="middle">5</text>
+<text class="tx" x="226" y="214" text-anchor="middle">10</text>
+<text class="tx" x="307" y="214" text-anchor="end">area</text>
+<text class="tx" x="34" y="22" text-anchor="middle">k$</text></g>
+<path class="ln soft thin dash" d="M138.1 136.1L139.3 135.1L140.5 134.1L141.7 133.0L142.9 132.0L144.2 130.9L145.5 129.7L146.8 128.6L148.1 127.4L149.4 126.2L150.7 125.0L152.0 123.8L153.4 122.5L154.8 121.3L156.2 120.0L157.6 118.6L159.0 117.3L160.4 115.9L161.9 114.5L163.4 113.1L164.9 111.6L166.4 110.2L167.9 108.7L169.4 107.1L171.0 105.6L172.6 104.0L174.2 102.4L175.8 100.8L177.4 99.1L179.1 97.5L180.7 95.8L182.4 94.0L184.1 92.3L185.9 90.5L187.6 88.7L189.4 86.8L191.2 85.0L193.0 83.1L194.8 81.1L196.7 79.2L198.6 77.2L200.5 75.2L202.4 73.1L204.3 71.1L206.3 69.0L208.3 66.8L210.3 64.7L212.3 62.5L214.4 60.2L216.4 58.0L218.5 55.7L220.7 53.4L222.8 51.0L225.0 48.6L227.2 46.2L229.4 43.8L231.7 41.3L233.9 38.7L236.3 36.2L238.6 33.6"></path><path class="ln soft thin dash" d="M71.4 33.6L72.0 36.6L72.7 39.5L73.4 42.3L74.1 45.1L74.8 47.9L75.5 50.5L76.2 53.2L76.9 55.8L77.7 58.3L78.4 60.8L79.2 63.3L80.0 65.7L80.8 68.0L81.6 70.3L82.5 72.6L83.3 74.8L84.2 77.0L85.1 79.1L86.0 81.2L86.9 83.2L87.8 85.3L88.7 87.2L89.7 89.1L90.7 91.0L91.7 92.9L92.7 94.7L93.7 96.5L94.8 98.2L95.8 99.9L96.9 101.6L98.0 103.2L99.1 104.8L100.3 106.4L101.4 107.9L102.6 109.4L103.8 110.8L105.0 112.3L106.3 113.6L107.5 115.0L108.8 116.3L110.1 117.6L111.5 118.9L112.8 120.1L114.2 121.4L115.6 122.5L117.0 123.7L118.5 124.8L120.0 125.9L121.5 127.0L123.0 128.0L124.6 129.0L126.2 130.0L127.8 130.9L129.4 131.9L131.1 132.8L132.8 133.7L134.5 134.5L136.3 135.3L138.1 136.1"></path>
+<path class="ln ink thick" d="M50.2 33.6L50.7 40.6L51.3 47.4L51.8 54.0L52.4 60.2L53.0 66.3L53.6 72.1L54.2 77.7L54.9 83.1L55.5 88.2L56.2 93.2L56.9 97.9L57.7 102.4L58.4 106.8L59.2 110.9L60.0 114.9L60.8 118.6L61.7 122.2L62.6 125.6L63.5 128.9L64.5 132.0L65.4 134.9L66.4 137.6L67.5 140.2L68.5 142.6L69.7 144.9L70.8 147.0L72.0 148.9L73.2 150.7L74.4 152.4L75.7 153.9L77.1 155.3L78.4 156.5L79.9 157.6L81.3 158.5L82.9 159.3L84.4 160.0L86.0 160.5L87.7 160.9L89.4 161.1L91.2 161.2L93.0 161.2L94.9 161.0L96.9 160.7L98.9 160.2L100.9 159.6L103.1 158.9L105.3 158.0L107.6 157.0L109.9 155.8L112.4 154.5L114.9 153.1L117.5 151.5L120.1 149.8L122.9 147.9L125.7 145.8L128.7 143.7L131.7 141.3L134.8 138.8L138.1 136.1L138.1 136.1L139.8 136.9L141.5 137.5L143.2 138.2L145.0 138.9L146.8 139.5L148.6 140.1L150.5 140.7L152.4 141.3L154.3 141.8L156.2 142.4L158.2 142.9L160.2 143.4L162.3 143.9L164.3 144.3L166.5 144.7L168.6 145.2L170.8 145.6L173.0 145.9L175.3 146.3L177.6 146.6L179.9 147.0L182.2 147.3L184.6 147.5L187.1 147.8L189.6 148.1L192.1 148.3L194.7 148.5L197.3 148.7L199.9 148.9L202.6 149.0L205.3 149.1L208.1 149.3L210.9 149.4L213.8 149.5L216.7 149.5L219.7 149.6L222.7 149.6L225.8 149.6L228.9 149.6L232.0 149.6L235.2 149.5L238.5 149.5L241.8 149.4L245.2 149.3L248.6 149.2L252.1 149.0L255.6 148.9L259.2 148.7L262.9 148.5L266.6 148.3L270.3 148.1L274.2 147.8L278.1 147.6L282.0 147.3L286.1 147.0L290.1 146.7L294.3 146.4L298.5 146.0L302.8 145.6"></path>
+<path class="ln cx dash" d="M91.6 161.2L226.0 149.6"></path>
+<circle class="dt ink" cx="91.6" cy="161.2" r="5"></circle><circle class="dt ink" cx="226.0" cy="149.6" r="5"></circle>
+<text class="tx ink" x="92" y="180" text-anchor="middle">17</text><text class="tx ink" x="226" y="170" text-anchor="middle">18</text><text class="tx ink" x="159" y="173" text-anchor="middle">chord</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 11.2</b> Two cost curves, each with a chord, the segment between two points of the curve. In the first drawing the curve stays below its chord. The second shows the cost of the cheaper of two cables at every area, and between the two valleys this curve rises above the chord. Thin dashes show the cost of the other cable.</figcaption>
+</figure>
+<p>Session 5 called a set convex if it contains the segment between any two of its points. Sessions 4 and 8 called a piecewise linear cost convex because its slope never falls. The next definition covers both: for a function of one variable, its condition says that the slope never falls.</p>
+<section id="def-convex" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-convex"><span class="cx-no">Definition 11.1</span> Convex set and convex function</h3>
+<p>A set <span class="math inline">\({X \subseteq \mathbb{R}^n}\)</span> is <strong>convex</strong> if it contains the whole segment between any two of its points: <span class="math inline">\({(1-t)\,x + t\,y \in X}\)</span> for all <span class="math inline">\({x, y \in X}\)</span> and <span class="math inline">\({0 \le t \le 1}\)</span>.</p>
+<p>A function <span class="math inline">\(f\)</span> on a convex set <span class="math inline">\(X\)</span> is <strong>convex</strong> if its graph nowhere rises above a chord, the segment between two points of the graph: for all <span class="math inline">\({x, y \in X}\)</span> and <span class="math inline">\({0 \le t \le 1}\)</span>,</p>
+<p><span class="math display">\[
+f\bigl((1-t)\,x + t\,y\bigr) \le (1-t)\,f(x) + t\,f(y) .
+\tag{11.2}\label{eq-chord}
+\]</span></p>
+<p>It is <strong>strictly convex</strong> if the inequality is strict whenever <span class="math inline">\({x \ne y}\)</span> and <span class="math inline">\({0 &lt; t &lt; 1}\)</span>.</p>
+</section>
+<div class="cx-say">
+<p><strong>Sums and choices.</strong> A sum of convex functions is convex: add their inequalities. The cheaper of two convex costs need not be convex, as the second drawing shows. Choices of this kind are the subject of session 17.</p>
+</div>
+<section id="thm-global-minimum" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-global-minimum"><span class="cx-no">Theorem 11.2</span> Global minimum of a convex function</h3>
+<p>Let <span class="math inline">\(f\)</span> be convex and differentiable on an open convex set <span class="math inline">\(X\)</span>. If <span class="math inline">\({\nabla f(x^\star) = 0}\)</span> at a point <span class="math inline">\({x^\star \in X}\)</span>, then <span class="math inline">\(x^\star\)</span> is a global minimum: <span class="math inline">\({f(x) \ge f(x^\star)}\)</span> for every <span class="math inline">\({x \in X}\)</span>.</p>
+</section>
+<div class="cx-say">
+<p><strong>Without derivatives.</strong> If some <span class="math inline">\(x\)</span> is cheaper than <span class="math inline">\(x^\star\)</span>, then by <span class="math inline">\(\eqref{eq-chord}\)</span> so is every point between them, including those close to <span class="math inline">\(x^\star\)</span>. On any convex set, a local minimum of a convex function is therefore global. Linear programs are a special case.</p>
+</div>
+<section id="proof-of-theorem-11.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-11.2">Proof of <a href="#thm-global-minimum" class="cx-ref">Theorem 11.2</a></h3>
+<p>Take any <span class="math inline">\({x \in X}\)</span> and go from <span class="math inline">\(x^\star\)</span> to <span class="math inline">\(x\)</span> along the points <span class="math inline">\({x_t = (1-t)\,x^\star + t\,x}\)</span> with <span class="math inline">\({0 &lt; t \le 1}\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(x_t \in X\)</span> <span class="cx-why">The set <span class="math inline">\(X\)</span> is convex.</span></li>
+<li><span class="math inline">\(f(x_t) \le (1-t)\,f(x^\star) + t\,f(x)\)</span> <span class="cx-why">The function <span class="math inline">\(f\)</span> is convex.</span></li>
+<li><span class="math inline">\(\dfrac{f(x_t) - f(x^\star)}{t} \le f(x) - f(x^\star)\)</span> <span class="cx-why">Subtract <span class="math inline">\(f(x^\star)\)</span> on both sides and divide by <span class="math inline">\({t &gt; 0}\)</span>.</span></li>
+<li><span class="math inline">\(\nabla f(x^\star)^\top (x - x^\star) \le f(x) - f(x^\star)\)</span> <span class="cx-why">Let <span class="math inline">\(t\)</span> go to zero. The right side of line 3 does not depend on <span class="math inline">\(t\)</span>. The left side tends to the derivative of <span class="math inline">\(f\)</span> at <span class="math inline">\(x^\star\)</span> along <span class="math inline">\({x - x^\star}\)</span>, which is the left side of line 4, because <span class="math inline">\(f\)</span> is differentiable.</span></li>
+<li><span class="math inline">\(0 \le f(x) - f(x^\star)\)</span> <span class="cx-why">The gradient is zero.</span></li>
+</ol>
+</section>
+</section>
+<section id="test" class="level2 cx-seg" data-min="14" data-kind="work" data-short="The Hessian test">
+<h2 class="anchored" data-anchor-id="test"><span class="cx-no">11.4</span> A test with second derivatives</h2>
+<div id="v-saddle" class="cx-vote" data-answer="D">
+<p>Along the <span class="math inline">\(x\)</span> axis the function <span class="math inline">\({g(x, y) = x^2 + 3xy + y^2}\)</span> is a parabola that opens upward, and the same is true along the <span class="math inline">\(y\)</span> axis. Is <span class="math inline">\(g\)</span> convex?</p>
+<ol type="1">
+<li>Yes, because both parabolas open upward</li>
+<li>Yes, because its gradient is zero only at the origin</li>
+<li>Only on the set where <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> are positive</li>
+<li>No, because some chord lies below its graph</li>
+</ol>
+<div class="cx-argue">
+<p>Compute <span class="math inline">\(g\)</span> at <span class="math inline">\((3, 1)\)</span>, at <span class="math inline">\((1, 3)\)</span> and halfway between them.</p>
+</div>
+<div class="cx-answer">
+<p>No.&nbsp;The function is 19 at both points and 20 at <span class="math inline">\((2, 2)\)</span> between them, above the chord. All three points have positive coordinates, so answer C fails as well. The two axes do not show the direction in which <span class="math inline">\(g\)</span> bends downward. On the line <span class="math inline">\({y = -x}\)</span> the function is <span class="math inline">\({x^2 - 3x^2 + x^2 = -x^2}\)</span>.</p>
+</div>
+</div>
+<div class="cx-board">
+<p>The vote shows that the two axes are not enough. In the direction <span class="math inline">\(d\)</span> from <span class="math inline">\(x\)</span>, the second derivative of <span class="math inline">\({f(x + t\,d)}\)</span> at <span class="math inline">\({t = 0}\)</span> is</p>
+<p><span class="math display">\[
+d^\top\, \nabla^2 f(x)\; d .
+\]</span></p>
+<p>The <strong>Hessian</strong> <span class="math inline">\(\nabla^2 f(x)\)</span> is the matrix of the second partial derivatives <span class="math inline">\({\partial^2 f / \partial x_i\, \partial x_j}\)</span> at <span class="math inline">\(x\)</span>. It is symmetric if they are continuous.</p>
+<p>A symmetric matrix <span class="math inline">\(H\)</span> is <strong>positive semidefinite</strong>, written <span class="math inline">\({H \succeq 0}\)</span>, if <span class="math inline">\({d^\top H d \ge 0}\)</span> for every <span class="math inline">\(d\)</span>. This holds if and only if <span class="math inline">\(H\)</span> has no negative eigenvalue.</p>
+</div>
+<section id="prop-hessian-test" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-hessian-test"><span class="cx-no">Proposition 11.3</span> Second-order test for convexity</h3>
+<p>Let <span class="math inline">\(f\)</span> be twice continuously differentiable on an open convex set <span class="math inline">\(X\)</span>. Then <span class="math inline">\(f\)</span> is convex if and only if its Hessian has no negative eigenvalue at any point: <span class="math inline">\({\nabla^2 f(x) \succeq 0}\)</span> for every <span class="math inline">\({x \in X}\)</span>. For a function of one variable the condition is <span class="math inline">\({f''(x) \ge 0}\)</span> for every <span class="math inline">\({x \in X}\)</span>.</p>
+</section>
+<details class="cx-more">
+<summary>
+Proof of the test, one segment at a time
+</summary>
+<div class="cx-more-body">
+<p>Take two points <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> of <span class="math inline">\(X\)</span>, let <span class="math inline">\({d = y - x}\)</span>, and follow <span class="math inline">\(f\)</span> along the segment: <span class="math inline">\({\varphi(t) = f(x + t\,d)}\)</span> for <span class="math inline">\({0 \le t \le 1}\)</span>. The definition of convexity compares <span class="math inline">\(f\)</span> with one chord at a time, so <span class="math inline">\(f\)</span> is convex if and only if every such <span class="math inline">\(\varphi\)</span> is convex. By the chain rule, used twice,</p>
+<p><span class="math display">\[
+\varphi''(t) = d^\top\, \nabla^2 f(x + t\,d)\; d .
+\]</span></p>
+<p><em>A symmetric matrix <span class="math inline">\(H\)</span> has no negative eigenvalue if and only if <span class="math inline">\({d^\top H d \ge 0}\)</span> for every <span class="math inline">\(d\)</span>.</em> Write <span class="math inline">\(d\)</span> in an orthonormal basis of eigenvectors, with the coordinates <span class="math inline">\(a_i\)</span>. Then <span class="math inline">\({d^\top H d = \sum_i \lambda_i a_i^2}\)</span>, where <span class="math inline">\(\lambda_i\)</span> are the eigenvalues.</p>
+<p><em>The test is sufficient.</em> If no Hessian has a negative eigenvalue, then <span class="math inline">\({\varphi'' \ge 0}\)</span> on every segment, and the slope of <span class="math inline">\(\varphi\)</span> never falls. The average slope of <span class="math inline">\(\varphi\)</span> from 0 to <span class="math inline">\(t\)</span> is then at most its average slope from <span class="math inline">\(t\)</span> to 1:</p>
+<p><span class="math display">\[
+\frac{\varphi(t) - \varphi(0)}{t} \le \frac{\varphi(1) - \varphi(t)}{1 - t} , \quad 0 &lt; t &lt; 1 .
+\]</span></p>
+<p>Solving for <span class="math inline">\(\varphi(t)\)</span> gives <span class="math inline">\({\varphi(t) \le (1-t)\,\varphi(0) + t\,\varphi(1)}\)</span>, which is the inequality <span class="math inline">\(\eqref{eq-chord}\)</span>.</p>
+<p><em>The test is necessary.</em> Suppose that the Hessian at <span class="math inline">\(x\)</span> has a negative eigenvalue with the eigenvector <span class="math inline">\(d\)</span>. The second derivatives are continuous and <span class="math inline">\(X\)</span> is open, so on a short segment from <span class="math inline">\(x\)</span> in the direction <span class="math inline">\(d\)</span> the second derivative of <span class="math inline">\(\varphi\)</span> is negative. There the slope falls, the inequality above is reversed, and <span class="math inline">\(f\)</span> is not convex.</p>
+</div>
+</details>
+<section id="ex-hessians" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-hessians"><span class="cx-no">Example 11.1</span> Three functions tested</h3>
+<p>Consider the cost <span class="math inline">\(C\)</span> of the cable for <span class="math inline">\({A &gt; 0}\)</span> and two functions on the whole plane: <span class="math inline">\({p(x, y) = x^2 + xy + y^2}\)</span> and <span class="math inline">\({g(x, y) = x^2 + 3xy + y^2}\)</span>.</p>
+<ol type="1">
+<li><p><strong>Cable.</strong> <span class="math inline">\({C''(A) = 36/A^3}\)</span> is positive for every <span class="math inline">\({A &gt; 0}\)</span>. So <span class="math inline">\(C\)</span> is convex, and by <a href="#thm-global-minimum" class="cx-ref">Theorem 11.2</a> its stationary point <span class="math inline">\({A = 3}\)</span> is a global minimum.</p></li>
+<li><p><strong>Hessians.</strong> The second derivatives of <span class="math inline">\(p\)</span> and <span class="math inline">\(g\)</span> are the same at every point:</p>
+<p><span class="math display">\[
+\nabla^2 p = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix} , \quad
+\nabla^2 g = \begin{bmatrix} 2 &amp; 3 \\ 3 &amp; 2 \end{bmatrix} .
+\]</span></p></li>
+<li><p><strong>Eigenvalues.</strong> Both matrices have the eigenvectors <span class="math inline">\((1, 1)\)</span> and <span class="math inline">\((1, -1)\)</span>. The eigenvalues are <span class="math inline">\({2 + 1 = 3}\)</span> and <span class="math inline">\({2 - 1 = 1}\)</span> for <span class="math inline">\(p\)</span>, and <span class="math inline">\({2 + 3 = 5}\)</span> and <span class="math inline">\({2 - 3 = -1}\)</span> for <span class="math inline">\(g\)</span>.</p></li>
+<li><p><strong>Answers.</strong> The function <span class="math inline">\(p\)</span> is convex and <span class="math inline">\(g\)</span> is not. Both gradients are zero at the origin. For <span class="math inline">\(p\)</span> the origin is the global minimum. For <span class="math inline">\(g\)</span> it is a <strong>saddle point</strong>: <span class="math inline">\(g\)</span> rises along <span class="math inline">\((1, 1)\)</span> and falls along <span class="math inline">\((1, -1)\)</span>.</p></li>
+<li><p><strong>Check.</strong> <span class="math inline">\({p = \tfrac12 (x + y)^2 + \tfrac12 x^2 + \tfrac12 y^2}\)</span> is a sum of convex functions. For example, it is the loss when two buildings draw the currents <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> through a shared cable, and each of them also through a cable of its own.</p></li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Testing the Hessian only at the stationary point. If all eigenvalues there are positive, that proves only a local minimum: <span class="math inline">\({x^2 - x^4}\)</span> has the second derivative 2 at zero and is unbounded below. With an eigenvalue of zero it does not even prove that, as <span class="math inline">\({x^3}\)</span> shows.</p>
+</div>
+<p>The next cell tests <span class="math inline">\({x^2 + cxy + y^2}\)</span> for three numbers <span class="math inline">\(c\)</span>. Predict before you run it: is the function convex for <span class="math inline">\({c = 2}\)</span>, and how many minima does it have?</p>
+<div id="cell-hessian" class="cx-py" data-title="Eigenvalues decide">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>):                             <span class="co"># f = x^2 + c x y + y^2</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> np.array([[<span class="dv">2</span>, c], [c, <span class="dv">2</span>]])              <span class="co"># its Hessian, at every point</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    values, vectors <span class="op">=</span> np.linalg.eigh(H)         <span class="co"># eigh: for symmetric matrices</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    kind <span class="op">=</span> <span class="st">"convex"</span> <span class="cf">if</span> values[<span class="dv">0</span>] <span class="op">&gt;</span> <span class="op">-</span><span class="fl">1e-9</span> <span class="cf">else</span> <span class="st">"not convex"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    x, y <span class="op">=</span> vectors[:, <span class="dv">0</span>] <span class="op">/</span> vectors[<span class="dv">0</span>, <span class="dv">0</span>]        <span class="co"># of the smaller eigenvalue</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> <span class="bu">round</span>(x<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> c <span class="op">*</span> x <span class="op">*</span> y <span class="op">+</span> y<span class="op">**</span><span class="dv">2</span>, <span class="dv">9</span>) <span class="op">+</span> <span class="fl">0.0</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"eigenvalues </span><span class="sc">{</span>values<span class="sc">.</span><span class="bu">round</span>(<span class="dv">2</span>) <span class="op">+</span> <span class="fl">0.0</span><span class="sc">}</span><span class="ss"> for c = </span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  </span><span class="sc">{</span>kind<span class="sc">}</span><span class="ss">: f = </span><span class="sc">{</span>f<span class="sc">:.0f}</span><span class="ss"> at (</span><span class="sc">{</span>x<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>y<span class="sc">:.0f}</span><span class="ss">)"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>eigenvalues [1. 3.] for c = 1
+  convex: f = 1 at (1, -1)
+eigenvalues [0. 4.] for c = 2
+  convex: f = 0 at (1, -1)
+eigenvalues [-1.  5.] for c = 3
+  not convex: f = -1 at (1, -1)</code></pre>
+</div>
+<div class="cx-board">
+<p><strong>A whole line of minima.</strong> For <span class="math inline">\({c = 2}\)</span> the function is <span class="math inline">\({(x + y)^2}\)</span>: convex, but not strictly. Every point of the line <span class="math inline">\({y = -x}\)</span> is a global minimum. A strictly convex function has at most one, because halfway between two minima it would be even lower.</p>
+</div>
+</section>
+<section id="newton" class="level2 cx-seg" data-min="11" data-short="Newton's method">
+<h2 class="anchored" data-anchor-id="newton"><span class="cx-no">11.5</span> A parabola in place of the cost</h2>
+<p>The equation <span class="math inline">\({C'(A) = 0}\)</span> of the cable has a solution in closed form. Most cost functions have none, so a program approaches the minimum step by step.</p>
+<section id="der-newton" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-newton">Newton’s step</h3>
+<p>At the current area <span class="math inline">\(A_k\)</span> the cost is replaced by a parabola.</p>
+<ol type="1">
+<li><span class="math inline">\(\begin{aligned} m(A) ={} &amp; C(A_k) + C'(A_k)\,(A - A_k) \\ &amp; + \tfrac12\, C''(A_k)\,(A - A_k)^2 \end{aligned}\)</span> <span class="cx-why">The parabola <span class="math inline">\(m\)</span> has the same value, the same slope and the same second derivative as <span class="math inline">\(C\)</span> at <span class="math inline">\(A_k\)</span>. It is the <strong>quadratic model</strong> of <span class="math inline">\(C\)</span>.</span></li>
+<li><span class="math inline">\(m'(A) = C'(A_k) + C''(A_k)\,(A - A_k) = 0\)</span> <span class="cx-why">The lowest point of the parabola replaces the lowest point of the cost. This equation is linear in <span class="math inline">\(A\)</span>, whereas the equation <span class="math inline">\({C'(A) = 0}\)</span> is not.</span></li>
+<li><span class="math inline">\(A_{k+1} = A_k - \dfrac{C'(A_k)}{C''(A_k)}\)</span> <span class="cx-why">Solve for <span class="math inline">\(A\)</span>. If <span class="math inline">\({C''(A_k) &gt; 0}\)</span>, the parabola opens upward, and the solution is its lowest point.</span></li>
+<li><span class="math inline">\(A_{k+1} = \tfrac32\, A_k - \tfrac1{18}\, A_k^3\)</span> <span class="cx-why">For the cable <span class="math inline">\({C'(A) = 2 - 18/A^2}\)</span> and <span class="math inline">\({C''(A) = 36/A^3}\)</span>.</span></li>
+<li>For <span class="math inline">\({A_k &gt; 0}\)</span>, <span class="math inline">\(A_{k+1} &gt; 0\)</span> if and only if <span class="math inline">\({A_k &lt; \sqrt{27} \approx 5.20}\)</span> <span class="cx-why">Line 4 reads <span class="math inline">\({A_{k+1} = A_k\,(27 - A_k^2)/18}\)</span>. Nothing in the quadratic model keeps the area positive.</span></li>
+</ol>
+</section>
+<section id="alg-newton" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-newton"><span class="cx-no">Algorithm 11.4</span> Newton’s method in one variable</h3>
+<p>Let <span class="math inline">\(f\)</span> be twice differentiable on an open interval <span class="math inline">\(X\)</span>. Choose a start <span class="math inline">\({x_0 \in X}\)</span> and a tolerance <span class="math inline">\({\varepsilon &gt; 0}\)</span>.</p>
+<ol type="1">
+<li><strong>Stop</strong> if <span class="math inline">\({|f'(x_k)| \le \varepsilon}\)</span>.</li>
+<li><strong>Test the curvature.</strong> If <span class="math inline">\({f''(x_k) \le 0}\)</span>, end with a message: the quadratic model has no lowest point.</li>
+<li><strong>Compute the step</strong> <span class="math inline">\({s = -f'(x_k)/f''(x_k)}\)</span>.</li>
+<li><strong>Test the domain.</strong> Halve <span class="math inline">\(s\)</span> until <span class="math inline">\({x_k + s \in X}\)</span>.</li>
+<li><strong>Move</strong> to <span class="math inline">\({x_{k+1} = x_k + s}\)</span>, and return to step 1.</li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>Quadratic convergence.</strong> Let <span class="math inline">\(x^\star\)</span> be a minimizer with <span class="math inline">\({f''(x^\star) &gt; 0}\)</span>, and suppose that near it <span class="math inline">\({|f''(x) - f''(y)| \le L\,|x - y|}\)</span> for some number <span class="math inline">\(L\)</span>. From every start close enough to <span class="math inline">\(x^\star\)</span> the iterates <span class="math inline">\(x_k\)</span> then approach it, and for some number <span class="math inline">\(M\)</span> every step satisfies <span class="math inline">\({|x_{k+1} - x^\star| \le M\,|x_k - x^\star|^2}\)</span>. This convergence is called quadratic. It is stated here without proof; <a href="#p-basin" class="cx-ref">Exercise 11.5</a> proves it for the cable.</p>
+</div>
+<section id="ex-newton" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-newton"><span class="cx-no">Example 11.2</span> Six steps from an area of 1</h3>
+<p>Take the cable, with <span class="math inline">\({C'(A) = 2 - 18/A^2}\)</span> and <span class="math inline">\({C''(A) = 36/A^3}\)</span>, and start from <span class="math inline">\({A_0 = 1}\)</span>.</p>
+<ol type="1">
+<li><p><strong>First step.</strong> The slope is <span class="math inline">\({2 - 18 = -16}\)</span> and the second derivative 36. The step is <span class="math inline">\({16/36 = 0.444}\)</span>, so <span class="math inline">\({A_1 = 1.444}\)</span>.</p></li>
+<li><p><strong>All steps.</strong> Each area follows from the previous one by line 4 of the derivation.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(k\)</span></th>
+<th style="text-align: right;">Area <span class="math inline">\(A_k\)</span></th>
+<th style="text-align: right;">Slope <span class="math inline">\(C'(A_k)\)</span></th>
+<th style="text-align: right;">Cost <span class="math inline">\(C(A_k)\)</span></th>
+<th style="text-align: right;">Distance to 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">−16.000</td>
+<td style="text-align: right;">25.000</td>
+<td style="text-align: right;">2.00000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.444</td>
+<td style="text-align: right;">−6.627</td>
+<td style="text-align: right;">20.350</td>
+<td style="text-align: right;">1.55556</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.999</td>
+<td style="text-align: right;">−2.503</td>
+<td style="text-align: right;">18.002</td>
+<td style="text-align: right;">1.00076</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2.555</td>
+<td style="text-align: right;">−0.758</td>
+<td style="text-align: right;">17.155</td>
+<td style="text-align: right;">0.44508</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.906</td>
+<td style="text-align: right;">−0.132</td>
+<td style="text-align: right;">17.006</td>
+<td style="text-align: right;">0.09415</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.996</td>
+<td style="text-align: right;">−0.006</td>
+<td style="text-align: right;">17.000</td>
+<td style="text-align: right;">0.00439</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">17.000</td>
+<td style="text-align: right;">0.00001</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Speed.</strong> From <span class="math inline">\({k = 4}\)</span> on, each distance is about half the square of the one before: <span class="math inline">\({0.0941^2/2 = 0.0044}\)</span> and <span class="math inline">\({0.0044^2/2 = 0.00001}\)</span>. The number of correct digits roughly doubles with every step.</p></li>
+</ol>
+</section>
+</section>
+<section id="lab" class="level2 cx-seg" data-min="11" data-kind="work" data-short="Lab and code">
+<h2 class="anchored" data-anchor-id="lab"><span class="cx-no">11.6</span> A good start and a bad one</h2>
+<section id="task-starts" class="level3 cx-discuss" data-label="Prediction" data-clock="2 alone, 4 in the lab, 1 together">
+<h3 class="anchored" data-anchor-id="task-starts">Where may the method start?</h3>
+<p>Use line 4 of the derivation to compute by hand the area after one step from 4 and after one step from 6. Then drag the start in the lab and follow the parabolas. What does a program without the domain test report from 6, and why does the convex cost not prevent it?</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c1-11-convexity" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-newton"><b class="cx-no">Lab 11</b> Newton’s parabolas</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Start</th><th scope="col">Areas after each step</th><th scope="col">What happens</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1.444, 1.999, 2.555, 2.906, 2.996, 3.000</td><td>reaches the cheapest area</td></tr>
+<tr><td>4</td><td>2.444, 2.855, 2.990, 3.000</td><td>passes 3 once, then approaches it from below</td></tr>
+<tr><td>6</td><td>−3.000</td><td>stops at a negative area, where the slope is zero</td></tr>
+<tr><td>6.5</td><td>−5.507, 1.018, 1.468, 2.026, 2.577, 2.915, 2.996, 3.000</td><td>leaves the domain and returns by chance</td></tr>
+<tr><td>6, with the domain test</td><td>1.500, 2.063, 2.606, 2.926, 2.997, 3.000</td><td>reaches the cheapest area</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">The first four rows apply the steps without the two tests of the algorithm. With JavaScript on, you drag the start, follow the parabolas step by step, and switch the domain test on.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>One step from 4 and from 6.</strong> From 4 the method moves to <span class="math inline">\({6 - 3.556 = 2.444}\)</span>, and from 6 to <span class="math inline">\({9 - 12 = -3}\)</span>. At <span class="math inline">\(-3\)</span> the slope is exactly zero, so a program without the domain test reports <span class="math inline">\(-3\)</span> as the best area. The cost is convex only for <span class="math inline">\({A &gt; 0}\)</span>. There a zero slope marks the minimum, but convexity does not keep a step inside the domain.</p>
+</div>
+<p>The next cell writes the algorithm out and compares it with a SciPy routine that needs no derivatives. Run it, then remove the two lines that halve a step and run it again. What does the program report from 6, and what does it report from 100?</p>
+<div id="cell-newton" class="cx-py" data-title="Newton's method with a domain test">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> minimize_scalar</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> newton(slope, curvature, x, inside, within<span class="op">=</span><span class="fl">1e-4</span>):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Newton's method for a minimum; returns all iterates."""</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> [x]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="bu">abs</span>(slope(x)) <span class="op">&gt;</span> within:</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> curvature(x) <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"the parabola at </span><span class="sc">{</span>x<span class="sc">}</span><span class="ss"> has no lowest point"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        step <span class="op">=</span> <span class="op">-</span>slope(x) <span class="op">/</span> curvature(x)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="kw">not</span> inside(x <span class="op">+</span> step):</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            step <span class="op">/=</span> <span class="dv">2</span>                           <span class="co"># stay in the domain</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        x <span class="op">+=</span> step</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        path.append(x)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> path</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> start <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">100</span>):</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> newton(<span class="kw">lambda</span> A: <span class="dv">2</span> <span class="op">-</span> <span class="dv">18</span> <span class="op">/</span> A<span class="op">**</span><span class="dv">2</span>, <span class="kw">lambda</span> A: <span class="dv">36</span> <span class="op">/</span> A<span class="op">**</span><span class="dv">3</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                  start, inside<span class="op">=</span><span class="kw">lambda</span> A: A <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>path[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss"> from </span><span class="sc">{</span>start<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(path) <span class="op">-</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> steps"</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> minimize_scalar(<span class="kw">lambda</span> A: <span class="dv">5</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> A <span class="op">+</span> <span class="dv">18</span> <span class="op">/</span> A,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>                       bounds<span class="op">=</span>(<span class="fl">0.1</span>, <span class="dv">100</span>), method<span class="op">=</span><span class="st">"bounded"</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>best<span class="sc">.</span>x<span class="sc">:.4f}</span><span class="ss"> from SciPy, cost </span><span class="sc">{</span>best<span class="sc">.</span>fun<span class="sc">:.2f}</span><span class="ss"> k$ per year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>3.0000 from 1: 6 steps
+3.0000 from 6: 6 steps
+3.0000 from 100: 7 steps
+3.0000 from SciPy, cost 17.00 k$ per year</code></pre>
+</div>
+<p>The last cell is for after class. The cable now belongs to a solar park whose output changes from hour to hour. The losses are proportional to the square of the output, and at full output all year they would cost <span class="math inline">\({125/A}\)</span>. The hourly shape is real, from Form EIA-930 of the U.S. Energy Information Administration for 2025. It is the shape of a whole region; a single park varies more. Is the average output of 24% good enough to choose the cable?</p>
+<div id="cell-sun" class="cx-py cx-home" data-title="The cable of a solar park">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>sun <span class="op">=</span> load(<span class="st">"island_2025"</span>)[<span class="st">"solar"</span>]              <span class="co"># output per MW built, hourly</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>full <span class="op">=</span> <span class="dv">125</span>                                      <span class="co"># losses at full output</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cost(A, K):</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> A <span class="op">+</span> K <span class="op">/</span> A                    <span class="co"># k$ per year</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> best_area(K):</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(K <span class="op">/</span> <span class="dv">2</span>)                       <span class="co"># 2 = K / A^2, convex cost</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>real <span class="op">=</span> full <span class="op">*</span> np.mean(sun<span class="op">**</span><span class="dv">2</span>)                   <span class="co"># every hour by itself</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>flat <span class="op">=</span> full <span class="op">*</span> np.mean(sun) <span class="op">**</span> <span class="dv">2</span>                 <span class="co"># the average hour all year</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>marks <span class="op">=</span> []</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, K <span class="kw">in</span> ((<span class="st">"every hour"</span>, real), (<span class="st">"the average hour"</span>, flat)):</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> best_area(K)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"area </span><span class="sc">{</span>A<span class="sc">:.2f}</span><span class="ss"> from </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  losses </span><span class="sc">{</span>K<span class="sc">:.2f}</span><span class="ss"> / A"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  real cost </span><span class="sc">{</span>cost(A, real)<span class="sc">:.2f}</span><span class="ss"> k$ per year"</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    marks.append((A, cost(A, K), <span class="ss">f"</span><span class="sc">{</span>A<span class="sc">:.2f}</span><span class="ss">"</span>))</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.linspace(<span class="dv">1</span>, <span class="dv">6</span>, <span class="dv">51</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>chart(A, {<span class="st">"Losses of every hour"</span>: cost(A, real),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>          <span class="st">"Losses of the average hour"</span>: cost(A, flat)}, marks<span class="op">=</span>marks,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Area, 100 mm²"</span>, ylabel<span class="op">=</span><span class="st">"Cost, k$ per year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>area 3.01 from every hour
+  losses 18.08 / A
+  real cost 17.03 k$ per year
+area 1.90 from the average hour
+  losses 7.20 / A
+  real cost 18.32 k$ per year</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[1,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5,5.1,5.2,5.3,5.4,5.5,5.6,5.7,5.8,5.9,6],"series":{"Losses of every hour":[25.08,23.6364,22.4667,21.5077,20.7143,20.0534,19.5,19.0353,18.6445,18.3158,18.04,17.8095,17.6182,17.4609,17.3333,17.232,17.1539,17.0963,17.0572,17.0345,17.0267,17.0323,17.05,17.0788,17.1177,17.1657,17.2222,17.2865,17.3579,17.4359,17.52,17.6098,17.7048,17.8047,17.9091,18.0178,18.1304,18.2468,18.3667,18.4898,18.616,18.7451,18.8769,19.0113,19.1482,19.2873,19.4286,19.5719,19.7172,19.8644,20.0133],"Losses of the average hour":[14.1998,13.7453,13.3999,13.1383,12.9427,12.7999,12.6999,12.6352,12.5999,12.5894,12.5999,12.6285,12.6726,12.7304,12.7999,12.8799,12.9692,13.0666,13.1714,13.2827,13.3999,13.5225,13.6499,13.7818,13.9176,14.0571,14.2,14.3459,14.4947,14.6461,14.8,14.9561,15.1142,15.2744,15.4363,15.6,15.7652,15.9319,16.1,16.2694,16.44,16.6117,16.7846,16.9585,17.1333,17.3091,17.4857,17.6631,17.8413,18.0203,18.2]},"xlabel":"Area, 100 mm²","ylabel":"Cost, k$ per year","marks":[[3.00666,17.0266,"3.01"],[1.89734,12.5894,"1.90"]]}</script>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The square is a convex function. So the average of the squares is at least the square of the average (Jensen’s inequality), here 2.5 times as large. A planner who uses the average hour buys a cable that is 37% too thin.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="8" data-kind="work" data-short="Close">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">11.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A classmate hands in this solution for the cheapest area of the cable with the cost <span class="math inline">\({C(A) = 5 + 2A + 18/A}\)</span>, and adds how Newton’s method behaves. The solution contains one wrong line.</p>
+<ol type="1">
+<li>The slope is <span class="math inline">\({C'(A) = 2 - 18/A^2}\)</span>. It is zero at <span class="math inline">\({A = 3}\)</span>.</li>
+<li>The second derivative <span class="math inline">\({36/A^3}\)</span> is positive for <span class="math inline">\({A &gt; 0}\)</span>. So <span class="math inline">\(C\)</span> is convex there, and <span class="math inline">\({A = 3}\)</span> is the global minimum, with <span class="math inline">\({C = 17}\)</span>.</li>
+<li>Newton’s method from <span class="math inline">\({A = 1}\)</span> gives 1.444, 1.999, 2.555, 2.906, 2.996.</li>
+<li>Because <span class="math inline">\(C\)</span> is convex, Newton’s method with full steps reaches <span class="math inline">\({A = 3}\)</span> from every positive start.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. It mistakes a property of the problem for a property of the algorithm. Convexity makes a stationary point a global minimum. It does not keep the steps inside the domain: from every start of <span class="math inline">\(\sqrt{27}\)</span> or more, the first full step leaves it. Without the two lines that halve a step, the program reports <span class="math inline">\({-3.0000}\)</span> from 6 after one step. From 100 it stops with the message that the parabola has no lowest point. To catch the error, test every iterate for <span class="math inline">\({A &gt; 0}\)</span> before it is used.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+None. The cheapest area is not at a limit.
+</dd>
+<dt>Its price</dt>
+<dd>
+None. The test is a zero slope, <span class="math inline">\({2 - 18/A^2 = 0}\)</span> at <span class="math inline">\({A = 3}\)</span>, and a convex cost.
+</dd>
+<dt>Unit</dt>
+<dd>
+thousand $ per year for each unit of area
+</dd>
+<dt>What it tells you</dt>
+<dd>
+Where nothing binds, nothing has a price. The optimum balances slopes, not costs: the two costs cross at <span class="math inline">\({A = 2}\)</span>, but their slopes cancel at <span class="math inline">\({A = 3}\)</span>.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The sum of two costs is lowest where their slopes cancel. In general, this is not the point where the two curves cross.</li>
+<li>Every local minimum of a convex function is global, and on an open convex set a zero gradient is enough to recognize one. A twice continuously differentiable function is convex if and only if its Hessian has no negative eigenvalue at any point.</li>
+<li>Newton’s method moves to the lowest point of a parabola, and it is fast close to a minimum with a positive second derivative. Convexity does not keep its steps in the domain, so the program has to test them.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 12.</strong> The cheapest cable has <span class="math inline">\({A = 3}\)</span>. Now a rule limits <span class="math inline">\(A\)</span> to at most 2.5. The slope at 2.5 is not zero. In what sense is 2.5 still optimal?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-classify" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-classify"><span class="cx-no">Exercise 11.1</span> Classify a stationary point</h3>
+<p>Let <span class="math inline">\({q(x, y) = 2x^2 - 4xy + 5y^2 - 4x - 8y}\)</span>.</p>
+<ol type="a">
+<li>Find the point where the gradient of <span class="math inline">\(q\)</span> is zero, and the value of <span class="math inline">\(q\)</span> there.</li>
+<li>Find the eigenvalues of the Hessian. Is the point a local minimum, a global minimum, or neither?</li>
+<li>Replace <span class="math inline">\({-4xy}\)</span> by <span class="math inline">\({c\,xy}\)</span>. For which numbers <span class="math inline">\(c\)</span> is the function convex? What kind of stationary point does it have for <span class="math inline">\({c = -8}\)</span>?</li>
+</ol>
+<div class="cx-check" data-answer="-14" data-tol="0.01">
+<p>Value of <span class="math inline">\(q\)</span> at the point</p>
+</div>
+<div class="cx-check" data-answer="2" data-tol="0.01">
+<p>Smaller eigenvalue</p>
+</div>
+<div class="cx-check" data-answer="6.32" data-tol="0.01">
+<p>Largest <span class="math inline">\(c\)</span> for which the function is convex</p>
+</div>
+<div class="cx-hint">
+<p>The sum of the two eigenvalues is the trace of the matrix, and their product is its determinant.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The gradient is zero if <span class="math inline">\({4x - 4y = 4}\)</span> and <span class="math inline">\({-4x + 10y = 8}\)</span>. The sum of the two equations is <span class="math inline">\({6y = 12}\)</span>, so <span class="math inline">\({y = 2}\)</span> and <span class="math inline">\({x = 3}\)</span>. There <span class="math inline">\({q = 18 - 24 + 20 - 12 - 16 = -14}\)</span>.</p></li>
+<li><p>The Hessian is</p></li>
+</ol>
+<p><span class="math display">\[
+\begin{bmatrix} 4 &amp; -4 \\ -4 &amp; 10 \end{bmatrix}
+\]</span></p>
+<p>with trace 14 and determinant 24. Its eigenvalues are 2 and 12, at every point. So <span class="math inline">\(q\)</span> is convex by <a href="#prop-hessian-test" class="cx-ref">Proposition 11.3</a>, and <span class="math inline">\((3, 2)\)</span> is a global minimum by <a href="#thm-global-minimum" class="cx-ref">Theorem 11.2</a>.</p>
+<ol start="3" type="a">
+<li>The trace stays 14, and the determinant is <span class="math inline">\({40 - c^2}\)</span>. No eigenvalue is negative if and only if <span class="math inline">\({c^2 \le 40}\)</span>, that is <span class="math inline">\({|c| \le 6.32}\)</span>. For <span class="math inline">\({c = -8}\)</span> the determinant is <span class="math inline">\({-24}\)</span>. The eigenvalues then have opposite signs, and the stationary point is a saddle point.</li>
+</ol>
+</div>
+</section>
+<section id="p-pipe" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-pipe"><span class="cx-no">Exercise 11.2</span> A pipe in place of the cable</h3>
+<p>A thick oil flows slowly through a pipe with cross-section <span class="math inline">\(A\)</span>. For a given laminar flow the pumping power is proportional to <span class="math inline">\({1/A^2}\)</span>. The trench costs 5, the steel <span class="math inline">\({2A}\)</span> and the pumping <span class="math inline">\({18/A^2}\)</span> k$ per year.</p>
+<ol type="a">
+<li>Where does the cost of trench and steel equal the cost of pumping?</li>
+<li>Find the cheapest cross-section and its cost. Compare the costs of steel and pumping there.</li>
+<li>Now let the pumping cost <span class="math inline">\({K/A^n}\)</span> with <span class="math inline">\({K &gt; 0}\)</span> and <span class="math inline">\({n &gt; 0}\)</span>. Show that the cost is convex for <span class="math inline">\({A &gt; 0}\)</span>, and that at the optimum the steel costs <span class="math inline">\(n\)</span> times as much as the pumping.</li>
+</ol>
+<div class="cx-check" data-answer="1.5" data-tol="0.005">
+<p>Area of the crossing</p>
+</div>
+<div class="cx-check" data-answer="2.62" data-tol="0.01">
+<p>Cheapest cross-section</p>
+</div>
+<div class="cx-check" data-answer="12.86" data-tol="0.01" data-unit="k$ per year">
+<p>Its cost</p>
+</div>
+<div class="cx-hint">
+<p>In (c), write down the condition for a zero slope and multiply it by <span class="math inline">\(A\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>At <span class="math inline">\({A = 1.5}\)</span>: <span class="math inline">\({5 + 3 = 8}\)</span> and <span class="math inline">\({18/2.25 = 8}\)</span>.</p></li>
+<li><p>The slope <span class="math inline">\({2 - 36/A^3}\)</span> is zero at <span class="math inline">\({A = \sqrt[3]{18} = 2.62}\)</span>. The steel costs 5.24 and the pumping 2.62, so the total is 12.86. The steel costs twice as much as the pumping, and the curves cross far below the optimum.</p></li>
+<li><p>The second derivative <span class="math inline">\({n(n+1)K/A^{n+2}}\)</span> is positive for <span class="math inline">\({A &gt; 0}\)</span>, so the cost is convex. Its slope is zero if <span class="math inline">\({2 = nK/A^{n+1}}\)</span>, that is <span class="math inline">\({2A = n \cdot K/A^n}\)</span>. The left side is the cost of the steel, and the right side is <span class="math inline">\(n\)</span> times that of the pumping. Equal costs are the special case <span class="math inline">\({n = 1}\)</span>, the cable without its trench.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-converged" class="level3 cx-prob" data-kind="error" data-min="12">
+<h3 class="anchored" data-anchor-id="p-converged"><span class="cx-no">Exercise 11.3</span> Converged at a negative area</h3>
+<p>A program applies Newton’s method to the cable and starts at 5.5. Its log ends with “converged, slope zero, cost <span class="math inline">\({-7}\)</span> k$ per year”.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Step</th>
+<th style="text-align: right;">Area</th>
+<th style="text-align: right;">Slope</th>
+<th style="text-align: right;">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5.500</td>
+<td style="text-align: right;">1.405</td>
+<td style="text-align: right;">19.273</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">−0.993</td>
+<td style="text-align: right;">−16.253</td>
+<td style="text-align: right;">−15.112</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">−1.435</td>
+<td style="text-align: right;">−6.739</td>
+<td style="text-align: right;">−10.412</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">−1.989</td>
+<td style="text-align: right;">−2.552</td>
+<td style="text-align: right;">−8.029</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">−2.546</td>
+<td style="text-align: right;">−0.777</td>
+<td style="text-align: right;">−7.162</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">−2.902</td>
+<td style="text-align: right;">−0.137</td>
+<td style="text-align: right;">−7.007</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">−2.995</td>
+<td style="text-align: right;">−0.006</td>
+<td style="text-align: right;">−7.000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">−3.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">−7.000</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li>Which two tests of <a href="#alg-newton" class="cx-ref">Algorithm 11.4</a> are missing? At which step would each of them have intervened?</li>
+<li>What kind of point has the program found?</li>
+<li>Repair the run by hand. Which areas does the algorithm reach after one and after two steps?</li>
+</ol>
+<div class="cx-check" data-answer="2.25" data-tol="0.01">
+<p>Area after one step</p>
+</div>
+<div class="cx-check" data-answer="2.74" data-tol="0.01">
+<p>Area after two steps</p>
+</div>
+<div class="cx-hint">
+<p>What is the sign of <span class="math inline">\({36/A^3}\)</span> for a negative area?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The domain test would have halved the first step. The curvature test would have ended the run at step 1, where <span class="math inline">\({36/A^3}\)</span> is negative. The negative cost is a third warning, because the cost is a sum of three positive parts.</p></li>
+<li><p>At <span class="math inline">\({-3}\)</span> the slope of the formula is zero and its second derivative is <span class="math inline">\({36/(-27) = -4/3}\)</span>. The point is a local maximum. Newton’s step solves the equation <span class="math inline">\({m'(A) = 0}\)</span>, and this equation also holds at the highest point of a parabola that opens downward.</p></li>
+<li><p>The full step is <span class="math inline">\({-0.993 - 5.5 = -6.493}\)</span>. Half of it leads to <span class="math inline">\({5.5 - 3.247 = 2.253}\)</span>. The next full step stays in the domain and leads to <span class="math inline">\({1.5 \cdot 2.253 - 2.253^3/18 = 2.744}\)</span>.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-wind" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-wind"><span class="cx-no">Exercise 11.4</span> The cable of a wind farm</h3>
+<p>A wind farm gets a cable with the same costs as that of the solar park in the last cell: <span class="math inline">\({125/A}\)</span> for the losses at full output all year. Its hourly output is <code>load("island_2025")["wind"]</code>.</p>
+<ol type="a">
+<li>Find the best area for the real year and the area that the average hour suggests. By what percentage is the second one too small? Why is this mistake smaller than for the solar park?</li>
+<li>The supplier has cables of 150, 240, 400 and 630&nbsp;mm². Which one should the wind farm take? Why is it enough to compare two of the four?</li>
+</ol>
+<div class="cx-check" data-answer="2.92" data-tol="0.01">
+<p>Best area for the real year</p>
+</div>
+<div class="cx-check" data-answer="2.67" data-tol="0.01">
+<p>Area from the average hour</p>
+</div>
+<div class="cx-check" data-answer="16.91" data-tol="0.01" data-unit="k$ per year">
+<p>Cost of the best cable in stock</p>
+</div>
+<div class="cx-hint">
+<p>The function <code>best_area</code> needs only the coefficient of the losses. For (b), use what a convex cost does on both sides of its minimum.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>wind <span class="op">=</span> load(<span class="st">"island_2025"</span>)[<span class="st">"wind"</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>real <span class="op">=</span> full <span class="op">*</span> np.mean(wind<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>flat <span class="op">=</span> full <span class="op">*</span> np.mean(wind) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>best_area(real)<span class="sc">:.2f}</span><span class="ss"> and </span><span class="sc">{</span>best_area(flat)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> A <span class="kw">in</span> (<span class="fl">1.5</span>, <span class="fl">2.4</span>, <span class="fl">4.0</span>, <span class="fl">6.3</span>):</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>A <span class="op">*</span> <span class="dv">100</span><span class="sc">:.0f}</span><span class="ss"> mm²: </span><span class="sc">{</span>cost(A, real)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div>
+<ol type="a">
+<li><p>The areas are 2.92 and 2.67, so the average hour makes the cable 8.5% too thin. The wind also blows at night, and its output stays closer to its average. The average of the squares is only 1.19 times the square of the average, against 2.51 for solar.</p></li>
+<li><p>The cost is convex. It falls up to 292&nbsp;mm² and rises beyond, so only the neighbors 240 and 400&nbsp;mm² can be the best. They cost 16.91 and 17.26 k$ per year. The wind farm takes 240&nbsp;mm².</p></li>
+</ol>
+</div>
+</section>
+<section id="p-basin" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-basin"><span class="cx-no">Exercise 11.5</span> From which starts does the method converge?</h3>
+<p>For the cable, Newton’s method without its two tests maps <span class="math inline">\(A_k\)</span> to <span class="math inline">\({A_{k+1} = \tfrac32 A_k - \tfrac1{18} A_k^3}\)</span>.</p>
+<ol type="a">
+<li>Show that <span class="math inline">\({3 - A_{k+1} = \tfrac1{18}\,(A_k + 6)\,(A_k - 3)^2}\)</span>.</li>
+<li>Show that the areas converge to 3 from every start with <span class="math inline">\({0 &lt; A_0 &lt; \sqrt{27}}\)</span>.</li>
+<li>Show that the convergence is quadratic. If the start is not 3 itself, what does the ratio of <span class="math inline">\({3 - A_{k+1}}\)</span> to <span class="math inline">\({(3 - A_k)^2}\)</span> approach?</li>
+<li>Show that with the domain test of <a href="#alg-newton" class="cx-ref">Algorithm 11.4</a> the method converges to 3 from every positive start. What does it do from <span class="math inline">\(\sqrt{45}\)</span> without either test?</li>
+</ol>
+<div class="cx-check" data-answer="0.5" data-tol="0.001">
+<p>Limit of the ratio in (c)</p>
+</div>
+<div class="cx-check" data-answer="-6.71" data-tol="0.01">
+<p>First area after <span class="math inline">\(\sqrt{45}\)</span>, without either test</p>
+</div>
+<div class="cx-hint">
+<p>For (b), show first that <span class="math inline">\({0 &lt; A_1 \le 3}\)</span>, and then that the areas rise.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Expand: <span class="math inline">\({(A + 6)(A - 3)^2 = A^3 - 27A + 54}\)</span>. Dividing by 18 gives <span class="math inline">\({3 - \tfrac32 A + \tfrac1{18} A^3}\)</span>.</p></li>
+<li><p>The right side of (a) is nonnegative, so <span class="math inline">\({A_1 \le 3}\)</span>. And <span class="math inline">\(A_1\)</span> is positive, because <span class="math inline">\({A_0 &lt; \sqrt{27}}\)</span>. The same holds for all later areas: <span class="math inline">\({0 &lt; A_k \le 3}\)</span>. Hence</p></li>
+</ol>
+<p><span class="math display">\[
+A_{k+1} - A_k = \tfrac1{18}\, A_k\,(9 - A_k^2) \ge 0 .
+\]</span></p>
+<p>The areas rise and are bounded by 3, so they converge to a limit <span class="math inline">\(a\)</span> with <span class="math inline">\({0 &lt; a \le 3}\)</span>. The map is continuous, so <span class="math inline">\({a = \tfrac32 a - \tfrac1{18} a^3}\)</span>. This gives <span class="math inline">\({a^2 = 9}\)</span> and <span class="math inline">\({a = 3}\)</span>.</p>
+<ol start="3" type="a">
+<li><p>By (a) the ratio is <span class="math inline">\({(A_k + 6)/18}\)</span>. It is below 1 at every step, because <span class="math inline">\({A_k &lt; \sqrt{27}}\)</span>, so the convergence is quadratic with <span class="math inline">\({M = 1}\)</span>. From <span class="math inline">\(A_1\)</span> on it is at most <span class="math inline">\(\tfrac12\)</span>, and it approaches <span class="math inline">\({9/18 = \tfrac12}\)</span>.</p></li>
+<li><p>Suppose that the first step has to be halved. The last rejected step would have removed the whole area or more. The accepted step is half as long, so it removes at least half of the area, and <span class="math inline">\({0 &lt; A_{k+1} \le \tfrac12 A_k}\)</span>. After finitely many such steps the area is below <span class="math inline">\(\sqrt{27}\)</span>, and (b) applies. Without either test, the method goes from <span class="math inline">\({\sqrt{45} = 6.71}\)</span> to <span class="math inline">\({\sqrt{45}\,(\tfrac32 - \tfrac{45}{18}) = -\sqrt{45}}\)</span> and back again, forever.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>When is the crossing of the two curves the optimum?</dt>
+<dd>
+<p>Only when, at the crossing, one curve rises by the same percentage as the other falls. The costs are equal there, so equal percentages mean equal slopes. The metal alone rises by 1% and the losses fall by 1% when the area grows by 1%, so these two curves cross at the optimum. The trench breaks the rule: at <span class="math inline">\({A = 2}\)</span> trench and metal together rise by only 0.44%.</p>
+</dd>
+<dt>If a function has only one valley, is it convex?</dt>
+<dd>
+<p>No.&nbsp;The function <span class="math inline">\({x^2/(1 + x^2)}\)</span> falls up to zero and rises beyond it, but far from zero it is almost flat and its second derivative is negative. Its stationary point is still a global minimum. Convexity is sufficient for the theorem, and it is easier to test than the shape of the whole graph.</p>
+</dd>
+<dt>When does Newton’s method fail?</dt>
+<dd>
+<p>In three ways. A step leaves the domain, as from 6. The second derivative is not positive, so the parabola has no lowest point. Or the steps grow: for the convex function <span class="math inline">\({\sqrt{1 + x^2}}\)</span> the method maps <span class="math inline">\(x\)</span> to <span class="math inline">\(-x^3\)</span> and diverges from every start with <span class="math inline">\({|x| &gt; 1}\)</span>. Programs therefore shorten a step until the cost falls enough.</p>
+</dd>
+<dt>Do solvers use this method?</dt>
+<dd>
+<p>Yes, with many variables at once. The second derivative becomes the Hessian, and the division becomes a system of linear equations, as in session 13. Interior-point solvers apply Newton steps to the conditions of session 12 and shorten them so that no limit is crossed.</p>
+</dd>
+<dt>Is the loss the only reason for a thick cable?</dt>
+<dd>
+<p>No.&nbsp;The loss heats the cable, and at the highest current a thin one becomes too hot. This sets a smallest permitted area. If the cheapest area is larger, the limit is not active, and the calculation of this session holds. Otherwise the optimum is at the limit, and the conditions of session 12 apply.</p>
+</dd>
+<dt>Does the cost stay convex if the current can be chosen as well?</dt>
+<dd>
+Yes, as long as the area is positive. The loss is proportional to <span class="math inline">\({I^2/A}\)</span> for the current <span class="math inline">\(I\)</span>. Its Hessian has determinant zero and a positive trace, so one eigenvalue is zero and the other is positive. For comparison, the Hessian of the product <span class="math inline">\({I A}\)</span> has the eigenvalues 1 and <span class="math inline">\({-1}\)</span>, so the product is not convex.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, Cambridge University Press, 2004. Section 3.1.3 shows that a convex function never lies below its tangents, and Section 3.1.4 states the test of <a href="#prop-hessian-test" class="cx-ref">Proposition 11.3</a>. Section 9.5 treats Newton’s method for many variables and proves its quadratic convergence. Free online from the authors.</li>
+<li>R. Sioshansi and A. J. Conejo, <a href="https://doi.org/10.1007/978-3-319-56769-3"><em>Optimization in Engineering: Models and Algorithms</em></a>, Springer, 2017. Chapter 4 formulates nonlinear problems and derives their optimality conditions, with examples from engineering. Chapter 5 presents iterative algorithms.</li>
+<li>W. Thomson, “On the economy of metal in conductors of electricity,” in <em>Report of the Fifty-First Meeting of the British Association for the Advancement of Science</em>, John Murray, London, 1882, pp.&nbsp;526–528. Finds the best area of a conductor and remarks that it does not depend on the length.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/11.md"><pre tabindex="0">You are my study partner for session 11 of a university course on energy systems optimization: "When is a valley the lowest valley?".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="10-locational-prices.html"><span>Session 10</span><b>Three prices from one full line</b></a><a class="nx" href="12-kkt.html"><span>Session 12</span><b>How do you know you are done? The KKT conditions</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2011">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/11-convexity.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

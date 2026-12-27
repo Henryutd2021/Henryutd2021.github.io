@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="You solve a plan on six sampled scenarios, many times over. Is the average of the optimal costs above, below or equal to the true optimal cost?">
+
+<title>Sample average approximation · Session 17 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Sample average approximation · Session 17">
+<meta property="og:description" content="You solve a plan on six sampled scenarios, many times over. Is the average of the optimal costs above, below or equal to the true optimal cost?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/17-sampling.html">
+<meta name="twitter:title" content="Sample average approximation · Session 17">
+<meta name="twitter:description" content="You solve a plan on six sampled scenarios, many times over. Is the average of the optimal costs above, below or equal to the true optimal cost?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/17-sampling.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Why the sampled optimum looks too good</h1>
+<p class="subtitle lead">Session 17 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 17 of Large-Scale Optimization for Energy Systems: You solve a plan on six sampled scenarios, many times over. Is the average of the optimal costs above, below or equal to the true optimal cost?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/17-sampling.html#learningresource", "name": "Why the sampled optimum looks too good", "description": "You solve a plan on six sampled scenarios, many times over. Is the average of the optimal costs above, below or equal to the true optimal cost?", "learningResourceType": "Workshop", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["sample average approximation", "optimality gap estimator", "confidence interval", "loss-of-load expectation", "rare-event simulation"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/17-sampling.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-17" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 17</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>9</dd></div><div><dt>Module</dt><dd>Decisions under uncertainty</dd></div><div><dt>Format</dt><dd>Workshop</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/17.py" download="large-scale-optimization-17.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Prove that the expected optimal value of the sampled problem is a lower bound on the true optimal cost, for minimization with independent samples.</li><li>Compute a statistical lower bound, an out-of-sample upper bound and a confidence interval on the gap.</li><li>Estimate the sample size needed for a rare event such as lost load.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../m08-stochastic-robust.html">Deciding before the uncertainty resolves: stochastic and robust optimization</a>, 45 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../m07-monte-carlo.html">What could happen? Scenarios, Monte Carlo and global sensitivity</a>, 35 minutes; <a href="../../a05-adequacy.html">Will there be enough power when it matters? Resource adequacy and capacity accreditation</a>, 30 minutes</p><p class="kw"><b>Key terms</b> sample average approximation, optimality gap estimator, confidence interval, loss-of-load expectation, rare-event simulation</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:5"><a href="#open"><b>Opening vote</b><span>5 min</span></a></li><li style="--m:11"><a href="#model"><b>The sampled problem</b><span>11 min</span></a></li><li class="work" style="--m:13"><a href="#round-1"><b>Round 1</b><span>13 min</span></a></li><li style="--m:12"><a href="#bias"><b>The bias</b><span>12 min</span></a></li><li style="--m:9"><a href="#bounds"><b>Two bounds</b><span>9 min</span></a></li><li class="work" style="--m:14"><a href="#round-2"><b>Round 2</b><span>14 min</span></a></li><li style="--m:6"><a href="#rare"><b>Rare events</b><span>6 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 37 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">17.1</span> Six scenarios in place of all of them</h2>
+<div id="v-bias" class="cx-vote" data-answer="B">
+<p>You look for the plan with the least expected cost. You draw six scenarios at random from their distribution, solve for the best plan on these six, and note its cost on them. You repeat this many times with new scenarios. Is the average of these costs above, below or equal to the true optimal cost?</p>
+<ol type="1">
+<li>Equal, because the scenarios are drawn without bias.</li>
+<li>Below, because every plan is fitted to its own sample.</li>
+<li>Above, because no plan costs less than the optimum.</li>
+<li>Above or below, depending on the distribution.</li>
+</ol>
+<div class="cx-argue">
+<p>Suppose that a sample contains a single scenario. Which plan is the best one for it? What is its cost compared with that of a plan that has to serve every scenario?</p>
+</div>
+<div class="cx-answer">
+<p>Below, whatever the distribution. A plan is the best one for its own sample, so its cost there is at most the cost of the truly optimal plan on the same sample. The latter is right on average, so the former is too low on average. The two averages are equal only if one plan is best for almost every sample. The first option holds for the cost of a plan that was fixed before the draw. It fails for the least cost over all plans. The third option confuses two costs. In truth these plans cost more than the optimum, but on their own samples they cost less on average.</p>
+</div>
+</div>
+<p>Vote now and again after the first round. The answer stays closed until then.</p>
+</section>
+<section id="model" class="level2 cx-seg" data-min="11" data-short="The sampled problem">
+<h2 class="anchored" data-anchor-id="model"><span class="cx-no">17.2</span> The recourse problem and its sample</h2>
+<section id="def-saa" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-saa"><span class="cx-no">Definition 17.1</span> Two-stage recourse problem and its sample average approximation</h3>
+<p>A plan <span class="math inline">\(x \in X\)</span> is chosen before the scenario <span class="math inline">\(\omega\)</span> is known. Then the second stage operates at the least cost</p>
+<p><span class="math display">\[
+\begin{aligned}
+Q_\omega(x) = \min_{y_\omega}\quad &amp; q_\omega^\top y_\omega \\
+\text{s.t.}\quad &amp; T_\omega x + W_\omega y_\omega \ge h_\omega \\
+&amp; y_\omega \ge 0
+\end{aligned}
+\]</span></p>
+<p>The expected cost <span class="math inline">\(f(x) = c^\top x + \mathrm{E}[Q_\omega(x)]\)</span> is finite for every <span class="math inline">\(x \in X\)</span>. The <strong>recourse problem</strong> is</p>
+<p><span class="math display">\[
+v^\star = \min_{x \in X}\ f(x)
+\]</span></p>
+<p>Its <strong>sample average approximation</strong> replaces the expectation by the mean over <span class="math inline">\(N\)</span> scenarios <span class="math inline">\(\omega_1, \dots, \omega_N\)</span>, drawn independently from the distribution of <span class="math inline">\(\omega\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+v_N &amp;= \min_{x \in X}\ f_N(x) \\
+f_N(x) &amp;= c^\top x + \frac1N \sum_{i=1}^N Q_{\omega_i}(x)
+\end{aligned}
+\tag{17.1}\label{eq-saa}
+\]</span></p>
+<p>Both minima are attained. The sampled plan <span class="math inline">\(x_N\)</span> and its value <span class="math inline">\(v_N\)</span> depend on the sample, so they are random.</p>
+</section>
+<div class="cx-say">
+<p><strong>Structure.</strong> If <span class="math inline">\(X\)</span> is described by linear constraints, <span class="math inline">\(\eqref{eq-saa}\)</span> is one linear program: <span class="math inline">\(N\)</span> operating blocks with the costs <span class="math inline">\(q_{\omega_i}/N\)</span>, tied together by the plan. This is the structure of session 7, with scenarios in place of weeks.</p>
+</div>
+<section id="ex-sample" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-sample"><span class="cx-no">Example 17.1</span> The best plan for six demands</h3>
+<p>A megawatt of capacity costs $20, and a megawatt of shortfall costs $50. The demand <span class="math inline">\(D\)</span> is uniform between 80 and 120 MW, so <span class="math inline">\(f(x) = 20x + 50\,\mathrm{E}[\max(D - x, 0)]\)</span>. A sample gives 84, 92, 100, 106, 112 and 118 MW.</p>
+<ol type="1">
+<li><strong>Rule.</strong> One more megawatt costs $20 and saves $50 whenever the demand exceeds the plan. It pays as long as the chance of this is above <span class="math inline">\(20/50 = 0.4\)</span>.</li>
+<li><strong>Plan for the sample.</strong> Three of the six demands exceed 100 MW, a share of 0.5. Two exceed 106 MW, a share of 0.33. So <span class="math inline">\(x_6 = 106\)</span> MW.</li>
+<li><strong>Value on the sample.</strong> <span class="math inline">\(v_6 = 20 \cdot 106 + 50 \cdot (6 + 12)/6 = 2{,}270\)</span> dollars.</li>
+<li><strong>True optimum.</strong> The chance that the demand exceeds <span class="math inline">\(x\)</span> is <span class="math inline">\((120 - x)/40\)</span>. It is 0.4 at <span class="math inline">\(x^\star = 104\)</span> MW. The expected shortfall there is <span class="math inline">\(16^2/80 = 3.2\)</span> MW, so <span class="math inline">\(v^\star = 2{,}080 + 160 = 2{,}240\)</span> dollars.</li>
+<li><strong>True cost of the sampled plan.</strong> The expected shortfall at 106 MW is <span class="math inline">\(14^2/80 = 2.45\)</span> MW, so <span class="math inline">\(f(106) = 2{,}120 + 122.5 = 2{,}242.5\)</span> dollars. In general <span class="math inline">\(f(x) = 2{,}240 + 0.625\,(x - 104)^2\)</span> between 80 and 120 MW.</li>
+</ol>
+</section>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> On this sample, the plan costs $2,270, more than the true optimum of $2,240. Does that settle the opening question?</p>
+</div>
+</section>
+<section id="round-1" class="level2 cx-seg" data-min="13" data-kind="work" data-short="Round 1">
+<h2 class="anchored" data-anchor-id="round-1"><span class="cx-no">17.3</span> Round 1: six demands of your own</h2>
+<section id="rules-1" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="rules-1">Rules of round 1</h3>
+<dl>
+<dt>Every student</dt>
+<dd>
+Draws six demands with their number on the class list, then finds the best plan for them and its cost on the sample by hand, as in <a href="#ex-sample" class="cx-ref">Example 17.1</a>.
+</dd>
+<dt>The neighbor</dt>
+<dd>
+Checks the calculation: two demands lie above the plan, and the shortfall is divided by six.
+</dd>
+<dt>The board</dt>
+<dd>
+Shows an axis from $1,900 to $2,400 with a line at the true optimum of $2,240. Every student marks their value <span class="math inline">\(v_6\)</span> on it.
+</dd>
+</dl>
+</section>
+<div id="cell-draw" class="cx-py" data-title="Six demands with your number">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cost(plan, demand):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cost of a plan for each demand, in dollars."""</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">20</span> <span class="op">*</span> plan <span class="op">+</span> <span class="dv">50</span> <span class="op">*</span> np.maximum(demand <span class="op">-</span> plan, <span class="dv">0</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> best_on(sample):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The best plan on a sample, and its value there."""</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> [cost(x, sample).mean() <span class="cf">for</span> x <span class="kw">in</span> sample]    <span class="co"># kinks at demands</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sample[np.argmin(value)], <span class="bu">min</span>(value)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw(number, size<span class="op">=</span><span class="dv">6</span>):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Demands in MW, uniform between 80 and 120, in order of size."""</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(number)     <span class="co"># same number, same demands</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sort(rng.uniform(<span class="dv">80</span>, <span class="dv">120</span>, size).<span class="bu">round</span>(<span class="dv">1</span>))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>example <span class="op">=</span> best_on(np.array([<span class="dv">84</span>, <span class="dv">92</span>, <span class="dv">100</span>, <span class="dv">106</span>, <span class="dv">112</span>, <span class="dv">118</span>]))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="sc">{}</span><span class="st"> MW, $</span><span class="sc">{:,.0f}</span><span class="st"> in the example"</span>.<span class="bu">format</span>(<span class="op">*</span>example))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>number <span class="op">=</span> <span class="dv">1</span>                                  <span class="co"># your place on the class list</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="op">*</span>draw(number)[:<span class="dv">3</span>])</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="op">*</span>draw(number)[<span class="dv">3</span>:], <span class="st">"MW for you"</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>show <span class="op">=</span> <span class="va">False</span>                                <span class="co"># True: check your result</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> show:</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="sc">{}</span><span class="st"> MW, $</span><span class="sc">{:,.0f}</span><span class="st"> for you"</span>.<span class="bu">format</span>(<span class="op">*</span>best_on(draw(number))))</span></code></pre></div>
+<pre class="cx-out"><code>106 MW, $2,270 in the example
+85.8 92.5 96.9
+100.5 117.9 118.0 MW for you</code></pre>
+</div>
+<section id="task-value" class="level3 cx-discuss" data-clock="6 alone, 2 in pairs, 3 together">
+<h3 class="anchored" data-anchor-id="task-value">Your value on the board</h3>
+<p>Find the plan and the value <span class="math inline">\(v_6\)</span> for your six demands, and mark the value on the axis. When all the marks are there, find their mean. Then vote once more on the opening question.</p>
+</section>
+<figure class="cx-fig figure" id="fig-class">
+<svg viewbox="0 0 400 252" style="width:100%;max-width:492px" role="img" aria-label="Two rows of marks over one cost axis, for the samples of the numbers 1 to 24. In the upper row the cost of each plan on its own sample, from 1,982 to 2,324 dollars, with the mean 2,203. In the lower row the true costs of the same plans, all at or above the true optimum of 2,240 dollars, with the mean 2,263.">
+<path class="ln ink dash" d="M262.7 6V230"></path>
+<circle class="dt cx" cx="34.4" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="97.0" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="97.0" cy="58.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="106.0" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="150.8" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="150.8" cy="58.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="204.5" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="204.5" cy="58.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="222.4" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="231.3" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="231.3" cy="58.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="231.3" cy="49.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="231.3" cy="40.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="240.3" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="258.2" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="276.1" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="285.0" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="303.0" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="311.9" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="311.9" cy="58.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="320.9" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="329.8" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="338.8" cy="67.0" r="4.1" style="stroke-width:1"></circle><circle class="dt cx" cx="338.8" cy="58.0" r="4.1" style="stroke-width:1"></circle>
+<path class="ln ink" d="M12 74H388"></path>
+<path class="fl solid ink" d="M229.6 77.0l-6 11h12z"></path>
+<text class="tx ink" x="219.6" y="91" text-anchor="end">mean $2,203</text>
+<circle class="dt s2" cx="267.1" cy="199.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="190.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="181.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="172.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="163.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="154.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="145.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="136.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="127.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="267.1" cy="118.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="276.1" cy="199.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="276.1" cy="190.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="276.1" cy="181.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="276.1" cy="172.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="285.0" cy="199.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="285.0" cy="190.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="294.0" cy="199.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="294.0" cy="190.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="294.0" cy="181.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="294.0" cy="172.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="294.0" cy="163.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="303.0" cy="199.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="320.9" cy="199.0" r="4.1" style="stroke-width:1"></circle><circle class="dt s2" cx="374.6" cy="199.0" r="4.1" style="stroke-width:1"></circle>
+<path class="ln ink" d="M12 206H388"></path>
+<path class="fl solid ink" d="M282.9 209.0l-6 11h12z"></path>
+<text class="tx ink" x="292.9" y="223" text-anchor="start">mean $2,263</text>
+<text class="tx ink" x="12" y="20">cost on its</text><text class="tx ink" x="12" y="37">own sample</text>
+<text class="tx ink" x="12" y="152">true cost of</text><text class="tx ink" x="12" y="169">the same plan</text>
+<text class="tx ink" x="270.7" y="20">true optimum</text><text class="tx ink" x="270.7" y="37">$2,240</text>
+<g class="soft"><text class="tx" x="47.8" y="246" text-anchor="middle">2,000</text><text class="tx" x="137.3" y="246" text-anchor="middle">2,100</text><text class="tx" x="226.9" y="246" text-anchor="middle">2,200</text><text class="tx" x="316.4" y="246" text-anchor="middle">2,300</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 17.1</b> The samples for the numbers 1 to 24. The upper row shows the cost of each plan on its own sample: nine of the 24 values exceed the true optimum, and their mean is $2,203. The lower row shows the true cost of the same plans: none of them costs less than $2,240, and the mean is $2,263. A triangle marks each mean. The costs are sorted into intervals of $10, and dots in one interval are stacked.</figcaption>
+</figure>
+<p>A single value may lie on either side of the optimum. The marks spread over more than $300, while their mean misses the optimum by $37. One sample cannot show the bias; the mean of many samples can.</p>
+</section>
+<section id="bias" class="level2 cx-seg" data-min="12" data-short="The bias">
+<h2 class="anchored" data-anchor-id="bias"><span class="cx-no">17.4</span> The least cost on a sample is too low on average</h2>
+<section id="thm-saa-bias" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-saa-bias"><span class="cx-no">Theorem 17.2</span> Bias of the sampled optimal value</h3>
+<p>Let the recourse problem of <a href="#def-saa" class="cx-ref">Definition 17.1</a> minimize the expected cost over a set <span class="math inline">\(X\)</span> that does not depend on the sample. Let <span class="math inline">\(v_N\)</span> be the optimal value of its sample average approximation with <span class="math inline">\(N\)</span> independent scenarios, each with the distribution of <span class="math inline">\(\omega\)</span>, and let its expectation be finite for every <span class="math inline">\(N \ge 1\)</span>. Then</p>
+<ol type="a">
+<li><p><span class="math inline">\(\mathrm{E}[v_N] \le v^\star\)</span>: the expected value on the sample is a lower bound on the true optimal cost;</p></li>
+<li><p><span class="math inline">\(\mathrm{E}[v_N] \le \mathrm{E}[v_{N+1}]\)</span>: the bias does not grow with the sample.</p></li>
+</ol>
+</section>
+<section id="proof-of-theorem-17.2-a" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-17.2-a">Proof of <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a> (a)</h3>
+<p>Take any plan <span class="math inline">\(x \in X\)</span> and keep it fixed while the sample varies.</p>
+<ol type="1">
+<li><span class="math inline">\(v_N \le f_N(x)\)</span> for every sample. <span class="cx-why">The plan <span class="math inline">\(x\)</span> is allowed whatever the sample is, because <span class="math inline">\(X\)</span> does not depend on it. The least cost over all plans is at most the cost of this one.</span></li>
+<li><span class="math inline">\(\mathrm{E}[v_N] \le \mathrm{E}[f_N(x)]\)</span> <span class="cx-why">Take the expectation over all samples on both sides.</span></li>
+<li><span class="math inline">\(\displaystyle \mathrm{E}[f_N(x)] = c^\top x + \frac1N \sum_{i=1}^N \mathrm{E}[Q_{\omega_i}(x)] = f(x)\)</span> <span class="cx-why">The expectation of a sum is the sum of the expectations, and every <span class="math inline">\(\omega_i\)</span> has the distribution of <span class="math inline">\(\omega\)</span>.</span></li>
+<li><span class="math inline">\(\mathrm{E}[v_N] \le \min_{x \in X} f(x) = v^\star\)</span> <span class="cx-why">Lines 1 to 3 hold for every plan in <span class="math inline">\(X\)</span>, so also for the one with the least expected cost.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>What the proof uses.</strong> The scenarios have the right distribution, the set <span class="math inline">\(X\)</span> is the same for all samples, and <span class="math inline">\(v_N\)</span> is the global minimum. Convexity plays no part, so integer capacities are allowed. If a solver stops with a gap, its lower bound replaces <span class="math inline">\(v_N\)</span>. Part (b) is <a href="#p-monotone" class="cx-ref">Exercise 17.5</a>.</p>
+</div>
+<figure class="cx-fig figure" id="fig-minima">
+<svg viewbox="0 0 400 258" style="width:100%;max-width:492px" role="img" aria-label="Cost against the plan from 80 to 120 megawatts for three demands. The curve for a demand of 84 megawatts has its lowest point at 1,680 dollars, that for 100 megawatts at 2,000 dollars, that for 116 megawatts at 2,320 dollars; the mean of the three lowest points is 2,000 dollars. The mean of the three curves has its lowest point at 100 megawatts and 2,267 dollars.">
+<rect class="bg" x="46" y="12" width="346" height="202"></rect>
+<path class="ln soft thin" opacity=".3" d="M46 197.2H392M46 163.5H392M46 129.8H392M46 96.2H392M46 62.5H392M46 28.8H392"></path>
+<path class="ln cx dash" d="M46.0 129.8L392.0 129.8"></path>
+<path class="ln ink dash" d="M46.0 84.9L392.0 84.9"></path>
+<path class="ln cx" d="M46.0 163.5L80.6 183.7L392.0 62.5"></path>
+<path class="ln cx" d="M46.0 28.8L219.0 129.8L392.0 62.5"></path>
+<path class="ln cx" d="M247.8 12.0L357.4 76.0L392.0 62.5"></path>
+<path class="ln ink thick" d="M46.0 28.8L80.6 49.0L219.0 84.9L357.4 76.0L392.0 62.5"></path>
+<circle class="dt cx" cx="80.6" cy="183.7" r="5"></circle>
+<circle class="dt cx" cx="219.0" cy="129.8" r="5"></circle>
+<circle class="dt cx" cx="357.4" cy="76.0" r="5"></circle>
+<circle class="dt ink ring" cx="219.0" cy="84.9" r="5"></circle>
+<g class="soft"><text class="tx" x="40" y="202.2" text-anchor="end">1,600</text><text class="tx" x="40" y="134.8" text-anchor="end">2,000</text><text class="tx" x="40" y="67.5" text-anchor="end">2,400</text><text class="tx" x="46.0" y="232" text-anchor="middle">80</text><text class="tx" x="132.5" y="232" text-anchor="middle">90</text><text class="tx" x="219.0" y="232" text-anchor="middle">100</text><text class="tx" x="305.5" y="232" text-anchor="middle">110</text><text class="tx" x="392.0" y="232" text-anchor="end">120</text></g>
+<text class="tx ink" x="89.6" y="197.7">$1,680</text>
+<text class="tx ink" x="219.0" y="150.8" text-anchor="middle">$2,000</text>
+<text class="tx ink" x="389" y="105" text-anchor="end">$2,320</text>
+<text class="tx ink" x="221.0" y="72.9" text-anchor="middle">$2,267</text>
+<text class="tx ink" x="392" y="253" text-anchor="end">Plan, MW; vertical: cost, $</text>
+</svg>
+<figcaption><b class="cx-no">Figure 17.2</b> The demand is 84, 100 or 116 MW, each with chance ⅓. The plan fitted to one of them alone costs $1,680, $2,000 or $2,320, on average $2,000. The thick curve is the mean cost of one plan for all three demands. Its lowest point is $2,267. At every plan each thin curve lies on or above its own lowest point, so the mean curve lies on or above $2,000.</figcaption>
+</figure>
+<section id="ex-bias" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-bias"><span class="cx-no">Example 17.2</span> The bias for six demands, exactly</h3>
+<p>The demand is uniform between 80 and 120 MW, as before. The <span class="math inline">\(j\)</span>-th smallest of <span class="math inline">\(N\)</span> independent demands has mean <span class="math inline">\(80 + 40j/(N + 1)\)</span>.</p>
+<ol type="1">
+<li><strong>Mean plan.</strong> The sampled plan is the fourth of six demands. Its mean is <span class="math inline">\(80 + 160/7 = 102.86\)</span> MW.</li>
+<li><strong>Mean value on the sample.</strong> The fifth and sixth demands exceed the fourth by <span class="math inline">\(40/7\)</span> and <span class="math inline">\(80/7\)</span> MW on average. So <span class="math inline">\(\mathrm{E}[v_6] = 20 \cdot 102.86 + \tfrac{50}{6} \bigl(\tfrac{40}{7} + \tfrac{80}{7}\bigr) = 2{,}057.14 + 142.86 = 2{,}200\)</span> dollars.</li>
+<li><strong>Bias.</strong> The value on the sample is <span class="math inline">\(2{,}240 - 2{,}200 = 40\)</span> dollars too low on average.</li>
+<li><strong>Mean true cost.</strong> The fourth of six demands has a variance of 48.98. With the last formula of <a href="#ex-sample" class="cx-ref">Example 17.1</a>, <span class="math inline">\(\mathrm{E}[f(x_6)] = 2{,}240 + 0.625\,(48.98 + 1.14^2) = 2{,}271.43\)</span> dollars.</li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>Means over all samples of size <span class="math inline">\(N\)</span>.</strong> The true optimum is $2,240.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Scenarios in the sample</th>
+<th style="text-align: right;">Mean value on the sample</th>
+<th style="text-align: right;">Mean true cost of the plan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">$2,200.00</td>
+<td style="text-align: right;">$2,271.43</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">$2,220.51</td>
+<td style="text-align: right;">$2,257.14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">$2,230.00</td>
+<td style="text-align: right;">$2,249.23</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">$2,235.03</td>
+<td style="text-align: right;">$2,244.90</td>
+</tr>
+</tbody>
+</table>
+<p>In this example the bias is about <span class="math inline">\(240/N\)</span> dollars. Under mild conditions <span class="math inline">\(v_N\)</span> tends to <span class="math inline">\(v^\star\)</span>. The bias typically falls like <span class="math inline">\(1/N\)</span> if the best plan is unique, and otherwise like <span class="math inline">\(1/\sqrt N\)</span> (Shapiro, Dentcheva and Ruszczyński, Section 5.6.1).</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-17-sampling" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-sampling"><b class="cx-no">Lab 17</b> What a sample promises and what its plan costs</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Cost of a missing megawatt</th><th scope="col">Scenarios in a sample</th><th scope="col">True optimum</th><th scope="col">Mean value on the sample</th><th scope="col">Mean true cost of the plan</th></tr></thead>
+<tbody>
+<tr><td>$50</td><td>6</td><td>$2,240</td><td>$2,200</td><td>$2,271</td></tr>
+<tr><td>$50</td><td>48</td><td>$2,240</td><td>$2,235</td><td>$2,245</td></tr>
+<tr><td>$500</td><td>6</td><td>$2,384</td><td>$2,286</td><td>$2,643</td></tr>
+<tr><td>$500</td><td>48</td><td>$2,384</td><td>$2,376</td><td>$2,392</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can draw samples one by one or by the hundred, watch two histograms grow on either side of the true optimum, and find out what causes the bias.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Maximization.</strong> For the largest expected profit, the inequality is reversed: the sampled value is too high on average. In both cases the sample looks better than the truth.</p>
+</div>
+</section>
+<section id="bounds" class="level2 cx-seg" data-min="9" data-short="Two bounds">
+<h2 class="anchored" data-anchor-id="bounds"><span class="cx-no">17.5</span> A bound from below and a bound from above</h2>
+<section id="prop-statistical-bounds" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-statistical-bounds"><span class="cx-no">Proposition 17.3</span> Statistical lower and upper bounds</h3>
+<p>Let <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a> apply, and let <span class="math inline">\(v_N\)</span> and the cost of the plan <span class="math inline">\(\hat x\)</span> have a finite variance.</p>
+<p><strong>Lower bound.</strong> Draw <span class="math inline">\(M\)</span> independent samples of <span class="math inline">\(N\)</span> scenarios each. Their optimal values have the mean <span class="math inline">\(\bar v\)</span> and the standard deviation <span class="math inline">\(s_v\)</span>. With the 97.5% quantile <span class="math inline">\(t\)</span> of Student’s t distribution with <span class="math inline">\(M - 1\)</span> degrees of freedom, let</p>
+<p><span class="math display">\[
+L = \bar v - t\,\frac{s_v}{\sqrt M}
+\]</span></p>
+<p><strong>Upper bound.</strong> Fix a plan <span class="math inline">\(\hat x \in X\)</span>, then draw <span class="math inline">\(N'\)</span> new scenarios, independent of everything that led to <span class="math inline">\(\hat x\)</span>. The costs of <span class="math inline">\(\hat x\)</span> in them have the mean <span class="math inline">\(\bar C\)</span> and the standard deviation <span class="math inline">\(s_C\)</span>. Let</p>
+<p><span class="math display">\[
+U = \bar C + 1.96\,\frac{s_C}{\sqrt{N'}}
+\]</span></p>
+<p>As <span class="math inline">\(M\)</span> and <span class="math inline">\(N'\)</span> grow, <span class="math inline">\(L \le v^\star\)</span> and <span class="math inline">\(f(\hat x) \le U\)</span> hold together with a probability that is at least 95% in the limit. Then the plan <span class="math inline">\(\hat x\)</span> costs at most <span class="math inline">\(U - L\)</span> more than the optimum:</p>
+<p><span class="math display">\[
+0 \le f(\hat x) - v^\star \le U - L
+\]</span></p>
+</section>
+<div class="cx-say">
+<p><strong>What is random.</strong> The gap of the plan is one unknown number. The samples are random, and so are <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span>. If the experiment is repeated many times, at least about 95% of the intervals from 0 to <span class="math inline">\(U - L\)</span> contain the gap.</p>
+</div>
+<section id="proof-of-proposition-17.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-17.3">Proof of <a href="#prop-statistical-bounds" class="cx-ref">Proposition 17.3</a></h3>
+<ol type="1">
+<li><span class="math inline">\(\mathrm{E}[\bar v] = \mathrm{E}[v_N] \le v^\star\)</span> <span class="cx-why">Each of the <span class="math inline">\(M\)</span> values has this expectation, so their mean has it too. The inequality is the theorem.</span></li>
+<li><span class="math inline">\(L \le \mathrm{E}[v_N]\)</span> holds with a probability of at least 97.5% in the limit. <span class="cx-why">The <span class="math inline">\(M\)</span> values are independent, with the same distribution and a finite variance. If the variance is positive, this is the central limit theorem; if it is zero, <span class="math inline">\(L\)</span> is exact. The quantile <span class="math inline">\(t\)</span> tends to 1.96 and is larger, hence safer, for small <span class="math inline">\(M\)</span>.</span></li>
+<li><span class="math inline">\(L \le v^\star\)</span> holds with at least that probability. <span class="cx-why">It follows from <span class="math inline">\(L \le \mathrm{E}[v_N]\)</span> by line 1.</span></li>
+<li><span class="math inline">\(f(\hat x) \le U\)</span> holds with a probability of at least 97.5% in the limit. <span class="cx-why">The plan is fixed before the new scenarios are drawn, so their costs are independent with expectation <span class="math inline">\(f(\hat x)\)</span>. The central limit theorem applies again, or all costs are equal and <span class="math inline">\(U\)</span> is exact.</span></li>
+<li>Both hold with a probability of at least <span class="math inline">\(100\% - 2.5\% - 2.5\% = 95\%\)</span> in the limit. <span class="cx-why">The probability that one of two statements fails is at most the sum of the two probabilities. The statements need not be independent, so <span class="math inline">\(\hat x\)</span> may come from one of the <span class="math inline">\(M\)</span> samples.</span></li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> A solver reports a gap of 0.01% for the sampled problem. That is the distance to <span class="math inline">\(v_N\)</span>, the best value on this sample. It does not measure the distance to <span class="math inline">\(v^\star\)</span>.</p>
+</div>
+</section>
+<section id="round-2" class="level2 cx-seg" data-min="14" data-kind="work" data-short="Round 2">
+<h2 class="anchored" data-anchor-id="round-2"><span class="cx-no">17.6</span> Round 2: the plans meet new scenarios</h2>
+<section id="task-price" class="level3 cx-discuss" data-clock="1 alone, 3 in pairs, 2 together">
+<h3 class="anchored" data-anchor-id="task-price">A bound on the gap of your plan</h3>
+<p>The 24 values of round 1 give the lower bound. The cost of your plan for 1,000 new demands gives the upper bound. Run the next cell with your number. How much of the width <span class="math inline">\(U - L\)</span> is the gap of your plan, and where does the rest come from?</p>
+</section>
+<div id="cell-price" class="cx-py" data-title="Lower bound of the class, upper bound of your plan">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> t</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lower(values):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""L: at most the true optimum, with a confidence of 97.5%."""</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    M <span class="op">=</span> <span class="bu">len</span>(values)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    error <span class="op">=</span> np.std(values, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> M<span class="op">**</span><span class="fl">0.5</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(values) <span class="op">-</span> t.ppf(<span class="fl">0.975</span>, M <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> error</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> upper(costs):</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""U: at least the true cost of a plan, with 97.5%."""</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    error <span class="op">=</span> np.std(costs, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> <span class="bu">len</span>(costs)<span class="op">**</span><span class="fl">0.5</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(costs) <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> error</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> [best_on(draw(k))[<span class="dv">1</span>] <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">25</span>)]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>fresh <span class="op">=</span> draw(<span class="dv">0</span>, <span class="dv">1000</span>)                       <span class="co"># new demands for everyone</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>yours <span class="op">=</span> best_on(draw(number))[<span class="dv">0</span>]            <span class="co"># your plan of round 1</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>L, U <span class="op">=</span> lower(values), upper(cost(yours, fresh))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>np<span class="sc">.</span>mean(values)<span class="sc">:,.0f}</span><span class="ss"> is the mean of the 24 values"</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>L<span class="sc">:,.0f}</span><span class="ss"> is the lower bound L"</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>U<span class="sc">:,.0f}</span><span class="ss"> is the upper bound U for </span><span class="sc">{</span>yours<span class="sc">}</span><span class="ss"> MW"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>U <span class="op">-</span> L<span class="sc">:,.0f}</span><span class="ss"> at most is the gap of this plan"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>$2,203 is the mean of the 24 values
+$2,163 is the lower bound L
+$2,280 is the upper bound U for 100.5 MW
+$117 at most is the gap of this plan</code></pre>
+</div>
+<div class="cx-board">
+<p><strong>Where the $117 comes from</strong>, for the plan of number 1. Here the truth is known: the plan of 100.5 MW costs $2,247.66, and <span class="math inline">\(\mathrm{E}[v_6] = 2{,}200\)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part of the width</th>
+<th style="text-align: left;">What makes it smaller</th>
+<th style="text-align: right;">Dollars</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">gap of the plan</td>
+<td style="text-align: left;">a better plan</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">bias of the lower bound</td>
+<td style="text-align: left;">larger samples, <span class="math inline">\(N\)</span></td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">uncertainty of the mean value</td>
+<td style="text-align: left;">more samples, <span class="math inline">\(M\)</span></td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">uncertainty of the mean cost</td>
+<td style="text-align: left;">more new demands, <span class="math inline">\(N'\)</span></td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">luck in these samples, of either sign</td>
+<td style="text-align: left;">more samples and more new demands, <span class="math inline">\(M\)</span> and <span class="math inline">\(N'\)</span></td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Meridia is fictional. The hourly shapes of its load, wind and sunshine are real, from Form EIA-930 for 2025. A random year has its own load level, gas price and wind. To keep the cells small, one summer week in steps of six hours stands for the whole year.</p>
+<div id="cell-years" class="cx-py" data-title="A plan for Meridia from twelve sampled years">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> types <span class="im">import</span> SimpleNamespace</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp, mini, whole</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> <span class="bu">dict</span>(regions<span class="op">=</span><span class="dv">2</span>, weeks<span class="op">=</span><span class="dv">1</span>, step<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(scenarios<span class="op">=</span><span class="dv">240</span>, seed<span class="op">=</span>number, <span class="op">**</span>size)           <span class="co"># random years</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>later <span class="op">=</span> mini(scenarios<span class="op">=</span><span class="dv">200</span>, seed<span class="op">=</span><span class="dv">100</span> <span class="op">+</span> number, <span class="op">**</span>size)      <span class="co"># new years</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(m.cx)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>unserved <span class="op">=</span> np.tile([<span class="st">"unserved"</span> <span class="kw">in</span> s <span class="cf">for</span> s <span class="kw">in</span> m.col_names], m.periods)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sampled(years):              <span class="co"># the best plan for some years of m</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> SimpleNamespace(cx<span class="op">=</span>m.cx, ux<span class="op">=</span>m.ux, blocks<span class="op">=</span>m.blocks[years])</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    c, A, h, top <span class="op">=</span> whole(part)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    c[n:] <span class="op">*=</span> <span class="bu">len</span>(m.blocks) <span class="op">/</span> <span class="bu">len</span>(part.blocks)          <span class="co"># weights 1/N</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp(c, A, h, top)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.x[:n], s.cost       <span class="co"># the plan, its value on these years</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> operate(x):                  <span class="co"># cost and lost load in each new year</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> [lp(b.q <span class="op">/</span> b.prob, b.W, b.h <span class="op">-</span> b.T <span class="op">@</span> x) <span class="cf">for</span> b <span class="kw">in</span> later.blocks]</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([(m.cx <span class="op">@</span> x <span class="op">+</span> r.cost, r.x <span class="op">@</span> unserved) <span class="cf">for</span> r <span class="kw">in</span> runs]).T</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>plans, values <span class="op">=</span> <span class="bu">zip</span>(<span class="op">*</span>[sampled(<span class="bu">slice</span>(k, k <span class="op">+</span> <span class="dv">12</span>)) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">240</span>, <span class="dv">12</span>)])</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>yearly, missing <span class="op">=</span> operate(plans[<span class="dv">0</span>])</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>L, U <span class="op">=</span> lower(values), upper(yearly)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>(U <span class="op">-</span> L) <span class="op">/</span> U<span class="sc">:.1%}</span><span class="ss"> gap at most, L </span><span class="sc">{</span>L<span class="sc">:,.0f}</span><span class="ss">, U </span><span class="sc">{</span>U<span class="sc">:,.0f}</span><span class="ss"> M$"</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>mean(values)<span class="sc">:,.0f}</span><span class="ss"> and </span><span class="sc">{</span>yearly<span class="sc">.</span>mean()<span class="sc">:,.0f}</span><span class="ss"> M$, the two means"</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>(missing <span class="op">&gt;</span> <span class="fl">1e-6</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> of 200 new years with lost load"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>2.9% gap at most, L 7,261, U 7,479 M$
+7,363 and 7,371 M$, the two means
+8 of 200 new years with lost load</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Scope.</strong> The bounds hold for this model only. With steps of one hour, the plan of number 1 costs 6% more in the first 60 new years, and it loses load in 22 of them instead of 2.</p>
+</div>
+<section id="task-remedy" class="level3 cx-discuss" data-clock="4 in pairs, 4 together">
+<h3 class="anchored" data-anchor-id="task-remedy">Your bound for Meridia, and the next step</h3>
+<p>Run the cell with your number and post the bound on the gap. Then make a choice: you may triple one of <span class="math inline">\(N\)</span>, <span class="math inline">\(M\)</span> and <span class="math inline">\(N'\)</span>. Which one shrinks your bound the most for the least computing time? Defend the choice with your own <span class="math inline">\(L\)</span>, <span class="math inline">\(U\)</span> and the two means.</p>
+</section>
+<div class="cx-board">
+<p><strong>Results of all numbers.</strong> For the numbers 1 to 24 the bound lies between 2.9% and 11.6%, with a median of 4.6%. In trials with the first twelve numbers, tripling <span class="math inline">\(N\)</span> gave the lowest bound in almost every case. Larger samples improve the plan, the bias and the spread of the values at once. Tripling <span class="math inline">\(N'\)</span> takes the least time: 400 more small linear programs.</p>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> In 200,000 new years the plan of number 8 costs 5.9% more than a plan fitted to all 240 years, so it lies at least that far above the best plan. The plan of number 1 costs at most 0.1% more. This does not prove that its gap is small, because the best plan may be cheaper still.</p>
+</div>
+</section>
+<section id="rare" class="level2 cx-seg" data-min="6" data-short="Rare events">
+<h2 class="anchored" data-anchor-id="rare"><span class="cx-no">17.7</span> A mean is easy, a rare event is not</h2>
+<section id="prop-rare-event" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-rare-event"><span class="cx-no">Proposition 17.4</span> Sample size for a rare event</h3>
+<p>An event has probability <span class="math inline">\(p\)</span>, with <span class="math inline">\(0 &lt; p &lt; 1\)</span>. Let <span class="math inline">\(\hat p\)</span> be the share of <span class="math inline">\(n\)</span> independent samples in which it occurs. Its expectation is <span class="math inline">\(p\)</span>, and its standard error relative to <span class="math inline">\(p\)</span> is</p>
+<p><span class="math display">\[
+\frac{\sqrt{\mathrm{Var}[\hat p]}}{p} = \sqrt{\frac{1 - p}{n\,p}}
+\]</span></p>
+<p>A relative standard error of at most <span class="math inline">\(r\)</span> requires <span class="math inline">\(n \ge \dfrac{1 - p}{p\,r^2}\)</span> samples.</p>
+</section>
+<section id="proof-of-proposition-17.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-17.4">Proof of <a href="#prop-rare-event" class="cx-ref">Proposition 17.4</a></h3>
+<ol type="1">
+<li>A quantity with expectation <span class="math inline">\(\mu \ne 0\)</span> and standard deviation <span class="math inline">\(\sigma\)</span> is averaged over <span class="math inline">\(n\)</span> independent samples. The relative standard error of the mean is <span class="math inline">\(\kappa/\sqrt n\)</span> with <span class="math inline">\(\kappa = \sigma/|\mu|\)</span>, the <strong>coefficient of variation</strong>. <span class="cx-why">Variances of independent quantities add, so the mean has variance <span class="math inline">\(\sigma^2/n\)</span>.</span></li>
+<li>For the event, take the quantity that is 1 if it occurs and 0 otherwise: <span class="math inline">\(\mu = p\)</span>, <span class="math inline">\(\sigma^2 = p - p^2\)</span>, hence <span class="math inline">\(\kappa^2 = (1 - p)/p\)</span>. <span class="cx-why">The square of a quantity that takes only the values 0 and 1 is the quantity itself, so its expectation is <span class="math inline">\(p\)</span>.</span></li>
+<li><span class="math inline">\(\kappa/\sqrt n \le r\)</span> holds for <span class="math inline">\(n \ge \kappa^2/r^2\)</span>. <span class="cx-why">Solve for <span class="math inline">\(n\)</span>. As <span class="math inline">\(p\)</span> goes to 0, <span class="math inline">\(\kappa^2\)</span> grows like <span class="math inline">\(1/p\)</span>.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>Samples for a relative standard error of 10% and of 1%.</strong> The smallest whole <span class="math inline">\(n \ge \kappa^2/r^2\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;"><span class="math inline">\(\kappa\)</span></th>
+<th style="text-align: right;">For 10%</th>
+<th style="text-align: right;">For 1%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">cost of the plan of 104 MW</td>
+<td style="text-align: right;">0.109</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a year with lost load in Meridia, 8 in 200 with the plan of number 1</td>
+<td style="text-align: right;">4.90</td>
+<td style="text-align: right;">2,400</td>
+<td style="text-align: right;">240,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">an hour with lost load, 2.4 hours a year</td>
+<td style="text-align: right;">60.4</td>
+<td style="text-align: right;">364,900</td>
+<td style="text-align: right;">36,490,000</td>
+</tr>
+</tbody>
+</table>
+<p>The 200 years of round 2 give the mean cost with a relative standard error of 0.75%, and the probability of a year with lost load with one of 35%. In the last row, 364,900 independent hours are 41.7 years. Consecutive hours are not independent, so a simulation needs more.</p>
+</div>
+<div class="cx-say">
+<p><strong>Units.</strong> The planning rule of 0.1 days a year counts days with lost load, however short the loss. It is a loss-of-load expectation. The 2.4 hours a year in the table are loss-of-load hours. Neither follows from the other.</p>
+</div>
+<div id="cell-sizes" class="cx-py cx-home" data-title="The same 240 years in larger samples">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>sizes, rows <span class="op">=</span> (<span class="dv">6</span>, <span class="dv">12</span>, <span class="dv">24</span>, <span class="dv">48</span>), []</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> N <span class="kw">in</span> sizes:</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    found <span class="op">=</span> [sampled(<span class="bu">slice</span>(k, k <span class="op">+</span> N)) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">240</span>, N)]</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> [value <span class="cf">for</span> _, value <span class="kw">in</span> found]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    yearly, missing <span class="op">=</span> operate(found[<span class="dv">0</span>][<span class="dv">0</span>])</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    L, U, p <span class="op">=</span> lower(values), upper(yearly), np.mean(missing <span class="op">&gt;</span> <span class="fl">1e-6</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    error <span class="op">=</span> ((<span class="dv">1</span> <span class="op">-</span> p) <span class="op">/</span> (<span class="dv">200</span> <span class="op">*</span> p))<span class="op">**</span><span class="fl">0.5</span> <span class="cf">if</span> p <span class="cf">else</span> np.inf</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    rows.append((U, np.mean(values), L))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>(U <span class="op">-</span> L) <span class="op">/</span> U<span class="sc">:.1%}</span><span class="ss"> gap at most, </span><span class="sc">{</span><span class="bu">len</span>(found)<span class="sc">}</span><span class="ss"> samples of </span><span class="sc">{</span>N<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>p<span class="sc">:.1%}</span><span class="ss"> of new years with lost load, relative error </span><span class="sc">{</span>error<span class="sc">:.0%}</span><span class="ss">"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>chart(sizes, <span class="bu">dict</span>(<span class="bu">zip</span>((<span class="st">"U"</span>, <span class="st">"mean value"</span>, <span class="st">"L"</span>), <span class="bu">zip</span>(<span class="op">*</span>rows))),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>      kind<span class="op">=</span><span class="st">"line"</span>, xlabel<span class="op">=</span><span class="st">"Years in a sample"</span>, ylabel<span class="op">=</span><span class="st">"M$ a year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>4.6% gap at most, 40 samples of 6
+2.9% gap at most, 20 samples of 12
+2.6% gap at most, 10 samples of 24
+2.9% gap at most, 5 samples of 48
+3.5% of new years with lost load, relative error 37%</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[6,12,24,48],"series":{"U":[7478.91,7479.12,7481.17,7481.53],"mean value":[7267.71,7362.72,7400.83,7412.31],"L":[7136.75,7260.65,7287.55,7264.48]},"xlabel":"Years in a sample","ylabel":"M$ a year"}</script>
+</div>
+<p>The mean value rises with the size of the samples. For merged samples of one run, this is certain (<a href="#p-monotone" class="cx-ref">Exercise 17.5</a> (c)); part (b) of <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a> proves it for the expectations. For number 1 the lower bound falls again at 48 years: only five samples are left, and the quantile <span class="math inline">\(t\)</span> is 2.78.</p>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">17.8</span> Closing</h2>
+<div class="cx-audit" data-bad="3">
+<p>A student asks an AI assistant: “Capacity costs $20 per MW and a shortfall $50 per MW. The demand is uniform between 80 and 120 MW. A sample gives 84, 92, 100, 106, 112 and 118 MW. Plan on the sample.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>A megawatt is worth building while the chance of using it is above 20/50, so the plan is the fourth of the six demands, 106 MW.</li>
+<li>On the sample the plan costs <span class="math inline">\(2{,}120 + 50 \cdot (6 + 12)/6 = 2{,}270\)</span> dollars.</li>
+<li>So the plan of 106 MW has an expected cost of $2,270.</li>
+<li>Over many samples of six, the optimal values average $2,200, which is below the true optimal cost of $2,240.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. The number is the cost on six demands, and the plan was chosen to fit these six. Its expected cost under the true distribution is $2,242.50. This sample shows too high a cost, whereas on average a sample shows too low a cost (<a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a>), and the number alone does not say which case applies. The expected cost has to be estimated on demands that were not used to choose the plan. Pricing the plan on a fresh sample would have caught the mistake.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Sample average approximation
+</dd>
+<dt>What is sent out</dt>
+<dd>
+<span class="math inline">\(N\)</span> sampled scenarios, <span class="math inline">\(M\)</span> times
+</dd>
+<dt>What comes back</dt>
+<dd>
+A plan and its value on the sample
+</dd>
+<dt>Bound</dt>
+<dd>
+Both bounds are statistical. The mean of the sampled optimal values lies below the true optimum in expectation (2,200 against 2,240 for six scenarios), and the cost of any plan in new scenarios lies above it. Each comes with a confidence level.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The optimal value of a sampled minimization is too low on average, because each plan is fitted to its own sample. More samples of the same size do not remove this bias; larger samples reduce it.</li>
+<li>The mean value of many samples and the cost of a fixed plan in new scenarios bound the gap of the plan, with a stated confidence. A solver’s gap for one sample says nothing about it.</li>
+<li>The number of samples for a given relative error grows with the square of the coefficient of variation. A mean cost needs few samples. For an event with probability <span class="math inline">\(p\)</span>, the number grows like <span class="math inline">\(1/p\)</span>.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 18.</strong> With 1,000 scenarios, the sampled problem consists of 1,000 operating problems tied together by one plan. Which methods of sessions 7 to 13 fit that structure?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-four" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-four"><span class="cx-no">Exercise 17.1</span> Four demands</h3>
+<p>A megawatt of capacity costs $15, and a megawatt of shortfall costs $50. The demand is uniform between 80 and 120 MW. A sample gives 83, 95, 109 and 117 MW.</p>
+<ol type="a">
+<li><p>Find the best plan on the sample and its value <span class="math inline">\(v_4\)</span>.</p></li>
+<li><p>Find the true optimum and the true cost of the sampled plan.</p></li>
+<li><p>Compute <span class="math inline">\(\mathrm{E}[v_4]\)</span> and the bias. The <span class="math inline">\(j\)</span>-th smallest of <span class="math inline">\(N\)</span> demands has mean <span class="math inline">\(80 + 40j/(N + 1)\)</span>.</p></li>
+<li><p>The value in (a) lies above the true optimal cost. Does this contradict <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a>?</p></li>
+</ol>
+<div class="cx-check" data-answer="1735" data-tol="0.5" data-unit="$">
+<p>Value on the sample</p>
+</div>
+<div class="cx-check" data-answer="1710.6" data-tol="0.1" data-unit="$">
+<p>True cost of the sampled plan</p>
+</div>
+<div class="cx-check" data-answer="1660" data-tol="0.5" data-unit="$">
+<p>Mean value over all samples of four</p>
+</div>
+<div class="cx-hint">
+<p>A megawatt is worth its cost while the chance that the demand exceeds the plan is above <span class="math inline">\(15/50 = 0.3\)</span>. In (c) the plan is the third of four demands.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Two of four demands exceed 95 MW, a share of 0.5. One exceeds 109 MW, a share of 0.25. So <span class="math inline">\(x_4 = 109\)</span> MW and <span class="math inline">\(v_4 = 15 \cdot 109 + 50 \cdot 8/4 = 1{,}735\)</span> dollars.</p></li>
+<li><p>The chance <span class="math inline">\((120 - x)/40\)</span> is 0.3 at <span class="math inline">\(x^\star = 108\)</span> MW. The optimal cost is <span class="math inline">\(15 \cdot 108 + 50 \cdot 12^2/80 = 1{,}710\)</span> dollars. The sampled plan costs <span class="math inline">\(f(109) = 1{,}635 + 50 \cdot 11^2/80 = 1{,}710.6\)</span> dollars.</p></li>
+<li><p>The third of four demands has a mean of 104 MW, and the fourth exceeds it by 8 MW on average. So <span class="math inline">\(\mathrm{E}[v_4] = 15 \cdot 104 + \tfrac{50}{4} \cdot 8 = 1{,}660\)</span> dollars. The bias is 50 dollars.</p></li>
+<li><p>No.&nbsp;The theorem is about the mean over all samples. A single sample can give a value on either side. This one gives a value above, because its largest demands are high.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-report" class="level3 cx-prob" data-kind="error" data-min="15">
+<h3 class="anchored" data-anchor-id="p-report"><span class="cx-no">Exercise 17.2</span> A report on a plan</h3>
+<p>A consultant solves the sampled problem of the last class cell for twelve random years. The report says:</p>
+<ol type="1">
+<li>The expected cost of the plan is 7,343 M$ a year, the optimal value of the model.</li>
+<li>The solver proved optimality within 0.01%, so this cost is accurate to 1 M$.</li>
+<li>No load is lost in any of the twelve years, so the loss-of-load probability is zero.</li>
+</ol>
+<ol type="a">
+<li><p>Every line contains an error. Name it.</p></li>
+<li><p>In 200 new years the plan costs 7,371 M$ on average, with a standard deviation of 779 M$, and load is lost in eight of them. Write correct statements in place of lines 1 and 3, each with its relative standard error.</p></li>
+<li><p>How many new years bring the relative standard error of the probability to 10%?</p></li>
+</ol>
+<div class="cx-check" data-answer="0.75" data-tol="0.01" data-unit="%">
+<p>Relative standard error of the mean cost</p>
+</div>
+<div class="cx-check" data-answer="34.6" data-tol="0.1" data-unit="%">
+<p>Relative standard error of the probability</p>
+</div>
+<div class="cx-check" data-answer="2400" data-tol="1" data-unit="years">
+<p>New years for 10%</p>
+</div>
+<div class="cx-hint">
+<p>On which scenarios was the plan chosen, and on which was it judged?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Line 1 mistakes the value on the sample for the expected cost, but the plan was fitted to these twelve years. Line 2 mistakes the solver’s gap, a distance to the optimal value of this sample, for the error against the true expected cost. Line 3 repeats the mistake of line 1, because the plan was chosen so that it serves these twelve years. It also makes a second one. Even twelve new years without a loss would prove little: with a loss-of-load probability of 22%, the chance of seeing none in twelve years is still <span class="math inline">\(0.78^{12} = 5\%\)</span>.</p></li>
+<li><p>“In 200 new years the plan costs 7,371 M$ on average, with a relative standard error of <span class="math inline">\(779/(7{,}371 \sqrt{200}) = 0.75\%\)</span>. The loss-of-load probability is estimated at <span class="math inline">\(8/200 = 4\%\)</span>, with a relative standard error of <span class="math inline">\(\sqrt{0.96/(200 \cdot 0.04)} = 34.6\%\)</span>.”</p></li>
+<li><p><span class="math inline">\(n = 0.96/(0.04 \cdot 0.1^2) = 2{,}400\)</span> years. For the mean cost, two years would be enough.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-common" class="level3 cx-prob" data-kind="code" data-min="25">
+<h3 class="anchored" data-anchor-id="p-common"><span class="cx-no">Exercise 17.3</span> The same samples for both bounds</h3>
+<p><a href="#prop-statistical-bounds" class="cx-ref">Proposition 17.3</a> bounds the optimum and the cost of the plan with different samples. Take one plan instead, <span class="math inline">\(\hat x = 106\)</span> MW from <a href="#ex-sample" class="cx-ref">Example 17.1</a>, and the 24 samples of round 1. On sample <span class="math inline">\(m\)</span> let <span class="math inline">\(G_m = f_N^m(\hat x) - v_N^m\)</span> be the cost of <span class="math inline">\(\hat x\)</span> minus the least cost.</p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(G_m \ge 0\)</span> and <span class="math inline">\(\mathrm{E}[G_m] \ge f(\hat x) - v^\star\)</span>.</p></li>
+<li><p>Compute an upper bound for the gap with a confidence of 95% from the mean and the standard deviation of <span class="math inline">\(G_1, \dots, G_{24}\)</span>. The one-sided quantile is 1.714. Compare it with <span class="math inline">\(U - L\)</span> from the 24 values and the 1,000 new demands.</p></li>
+<li><p>Repeat (b) with samples of 48. Why is the new bound so much smaller?</p></li>
+</ol>
+<div class="cx-check" data-answer="53.9" data-tol="0.2" data-unit="$">
+<p>Bound with samples of six</p>
+</div>
+<div class="cx-check" data-answer="8.3" data-tol="0.1" data-unit="$">
+<p>Bound with samples of 48</p>
+</div>
+<div class="cx-hint">
+<p><code>cost(106, sample).mean() - best_on(sample)[1]</code> is <span class="math inline">\(G_m\)</span> for one sample.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><span class="math inline">\(v_N^m\)</span> is the least cost on the sample, so <span class="math inline">\(f_N^m(\hat x)\)</span> is not below it. The plan was fixed before the 24 samples were drawn. Hence <span class="math inline">\(\mathrm{E}[f_N^m(\hat x)] = f(\hat x)\)</span>, and <span class="math inline">\(\mathrm{E}[v_N^m] \le v^\star\)</span> by <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a>.</li>
+</ol>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> common(plan, size):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Bound on the gap of a plan, from the same samples for both costs."""</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    samples <span class="op">=</span> [draw(k, size) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">25</span>)]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    gap <span class="op">=</span> [cost(plan, s).mean() <span class="op">-</span> best_on(s)[<span class="dv">1</span>] <span class="cf">for</span> s <span class="kw">in</span> samples]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(gap) <span class="op">+</span> t.ppf(<span class="fl">0.95</span>, <span class="dv">23</span>) <span class="op">*</span> np.std(gap, ddof<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> <span class="dv">24</span><span class="op">**</span><span class="fl">0.5</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> size <span class="kw">in</span> (<span class="dv">6</span>, <span class="dv">48</span>):</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    values <span class="op">=</span> [best_on(draw(k, size))[<span class="dv">1</span>] <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">25</span>)]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    separate <span class="op">=</span> upper(cost(<span class="dv">106</span>, fresh)) <span class="op">-</span> lower(values)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>common(<span class="dv">106</span>, size)<span class="sc">:.1f}</span><span class="ss"> against $</span><span class="sc">{</span>separate<span class="sc">:.1f}</span><span class="ss">, size </span><span class="sc">{</span>size<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<ol start="2" type="a">
+<li><p>The bound is $53.9 against $98.2 from separate samples. A high demand in the sample raises both costs, so their difference varies less than either of them. Moreover, only one statement can fail here, not two. The true gap is $2.50.</p></li>
+<li><p>The bound is $8.3 against $37.7. The mean of <span class="math inline">\(G_m\)</span> is the gap plus the bias, and the bias falls from 40 to 5 dollars. On larger samples, the two costs also move together more closely.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-budget" class="level3 cx-prob" data-kind="design" data-min="15">
+<h3 class="anchored" data-anchor-id="p-budget"><span class="cx-no">Exercise 17.4</span> How to divide 2,304 scenarios</h3>
+<p>You can afford 2,304 scenarios for the lower bound of <a href="#ex-sample" class="cx-ref">Example 17.1</a>: <span class="math inline">\(M\)</span> samples of <span class="math inline">\(N = 2{,}304/M\)</span>. In trial runs the bias of <span class="math inline">\(v_N\)</span> was about <span class="math inline">\(240/N\)</span> dollars and its standard deviation about <span class="math inline">\(250/\sqrt N\)</span> dollars.</p>
+<ol type="a">
+<li><p>Approximate the lower bound <span class="math inline">\(L\)</span> as a function of <span class="math inline">\(M\)</span> and <span class="math inline">\(N\)</span>: put the expectation of <span class="math inline">\(v_N\)</span> in place of <span class="math inline">\(\bar v\)</span> and its standard deviation in place of <span class="math inline">\(s_v\)</span>. Evaluate it for <span class="math inline">\(M = 384\)</span>, 96, 24, 12 and 2. The quantiles <span class="math inline">\(t\)</span> are 1.97, 1.99, 2.07, 2.20 and 12.71.</p></li>
+<li><p>What goes wrong at either end?</p></li>
+<li><p>The time to solve a sampled problem grows like <span class="math inline">\(N^{1.5}\)</span>. Compare <span class="math inline">\(M = 24\)</span> with <span class="math inline">\(M = 12\)</span> and choose.</p></li>
+</ol>
+<div class="cx-check" data-answer="2226.7" data-tol="0.3" data-unit="$">
+<p>Approximate bound for M = 24</p>
+</div>
+<div class="cx-check" data-answer="2173.6" data-tol="0.4" data-unit="$">
+<p>Approximate bound for M = 2</p>
+</div>
+<div class="cx-hint">
+<p><span class="math inline">\(\sqrt{M} \cdot \sqrt{N}\)</span> is the same for every split.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><span class="math inline">\(L \approx 2{,}240 - \dfrac{240}{N} - t\,\dfrac{250}{\sqrt N \sqrt M} = 2{,}240 - \dfrac{240}{N} - 5.21\,t\)</span>.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Samples <span class="math inline">\(M\)</span></th>
+<th style="text-align: right;">Size <span class="math inline">\(N\)</span></th>
+<th style="text-align: right;">Bias</th>
+<th style="text-align: right;"><span class="math inline">\(5.21\,t\)</span></th>
+<th style="text-align: right;">Approximate <span class="math inline">\(L\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">40.0</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;">2,189.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">10.4</td>
+<td style="text-align: right;">2,219.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">10.8</td>
+<td style="text-align: right;">2,226.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">2,227.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,152</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">66.2</td>
+<td style="text-align: right;">2,173.6</td>
+</tr>
+</tbody>
+</table>
+<ol start="2" type="a">
+<li><p>Many small samples have a large bias. Two large samples have almost none, but two values say very little about their own spread, and the quantile <span class="math inline">\(t\)</span> punishes that. In between, the bound is flat.</p></li>
+<li><p>The total time grows like <span class="math inline">\(M N^{1.5} = 2{,}304 \sqrt N\)</span>, so <span class="math inline">\(M = 12\)</span> takes <span class="math inline">\(\sqrt 2 = 1.41\)</span> times as long as <span class="math inline">\(M = 24\)</span> for a bound that is 0.6 dollars better. Take <span class="math inline">\(M = 24\)</span>.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-monotone" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-monotone"><span class="cx-no">Exercise 17.5</span> Larger samples have a smaller bias</h3>
+<p>Prove part (b) of <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a>. Let <span class="math inline">\(\omega_1, \dots, \omega_{N+1}\)</span> be a sample of <span class="math inline">\(N + 1\)</span> scenarios. For every <span class="math inline">\(i\)</span> let <span class="math inline">\(f^{(i)}\)</span> be the cost function of the <span class="math inline">\(N\)</span> scenarios without <span class="math inline">\(\omega_i\)</span>, and <span class="math inline">\(v^{(i)}\)</span> its least value on <span class="math inline">\(X\)</span>.</p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(f_{N+1}(x) = \tfrac{1}{N+1} \sum_{i=1}^{N+1} f^{(i)}(x)\)</span>.</p></li>
+<li><p>Deduce <span class="math inline">\(v_{N+1} \ge \tfrac{1}{N+1} \sum_{i=1}^{N+1} v^{(i)}\)</span> for every sample, and then the claim.</p></li>
+<li><p>The 240 years of Meridia are divided into samples of twelve. Then neighboring samples are merged into samples of 24. Show that the mean of the optimal values cannot fall, whatever the years are.</p></li>
+</ol>
+<div class="cx-hint">
+<p>In how many of the functions <span class="math inline">\(f^{(i)}\)</span> does the scenario <span class="math inline">\(\omega_1\)</span> occur?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>By definition <span class="math inline">\(f^{(i)}(x) = c^\top x + \frac1N \sum_{j \ne i} Q_{\omega_j}(x)\)</span>. Add over <span class="math inline">\(i = 1, \dots, N + 1\)</span>. The first term appears <span class="math inline">\(N + 1\)</span> times. Each <span class="math inline">\(Q_{\omega_j}(x)\)</span> appears in the <span class="math inline">\(N\)</span> functions with <span class="math inline">\(i \ne j\)</span>, each time with the factor <span class="math inline">\(1/N\)</span>. The sum is <span class="math inline">\((N + 1)\,c^\top x + \sum_j Q_{\omega_j}(x) = (N + 1)\,f_{N+1}(x)\)</span>.</p></li>
+<li><p>For every <span class="math inline">\(x \in X\)</span> and every <span class="math inline">\(i\)</span>, <span class="math inline">\(f^{(i)}(x) \ge v^{(i)}\)</span>. So <span class="math inline">\(f_{N+1}(x)\)</span> is at least the mean of the <span class="math inline">\(v^{(i)}\)</span>, and this holds for its minimum <span class="math inline">\(v_{N+1}\)</span> too. Now take expectations. The scenarios are independent with one distribution, so each sample without <span class="math inline">\(\omega_i\)</span> is a sample of <span class="math inline">\(N\)</span> such scenarios, and <span class="math inline">\(\mathrm{E}[v^{(i)}] = \mathrm{E}[v_N]\)</span>. The claim follows.</p></li>
+<li><p>For two samples of twelve with the cost functions <span class="math inline">\(f^a\)</span> and <span class="math inline">\(f^b\)</span>, the merged sample has <span class="math inline">\(f^{ab} = \tfrac12 (f^a + f^b)\)</span>. As in (b), its least value is at least <span class="math inline">\(\tfrac12 (v^a + v^b)\)</span>. The mean over all pairs keeps the inequality. No probability is involved.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>When does the method fail?</dt>
+<dd>
+<p>When the model itself is wrong: no sample size shows it. When the scenarios come from a wrong distribution: every statement here is about the distribution that was sampled. When the scenarios of a test sample depend on each other, as consecutive hours do: the true standard error is larger. When rare scenarios decide: a sample without them gives a wrong plan and a small standard error.</p>
+</dd>
+<dt>How many scenarios are enough?</dt>
+<dd>
+<p>No number fits all problems. Formulas for the sample size exist, but Kleywegt, Shapiro and Homem-de-Mello call their own far too conservative for practice. Solve with a moderate <span class="math inline">\(N\)</span> and compute the bound on the gap. Then raise <span class="math inline">\(N\)</span>, <span class="math inline">\(M\)</span> or <span class="math inline">\(N'\)</span>, whichever contributes most to the width, until the bound is small enough for the decision.</p>
+</dd>
+<dt>Is a plan from six scenarios a bad plan?</dt>
+<dd>
+<p>In the example it costs 1.4% more than the optimum on average, because the cost curve is flat around 104 MW. If a missing megawatt costs $500, the same samples give plans that cost 11% too much. Then the demands near 120 MW decide, and most samples of six contain none.</p>
+</dd>
+<dt>Can I take the best of the 24 plans?</dt>
+<dd>
+<p>Yes, but choose it on one set of new scenarios and price it on another. The best of many plans on one test set looks better there than it is. The reason is the same as in <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a>: a minimum is taken over estimates.</p>
+</dd>
+<dt>Are representative years a sample?</dt>
+<dd>
+<p>Only if they were drawn at random. Years chosen by a clustering method or by an expert follow no known distribution, so neither the theorem nor the interval applies to them. The upper bound still works: price the plan in years drawn at random.</p>
+</dd>
+<dt>Can the same number of scenarios prove more?</dt>
+<dd>
+Yes, if they cover the distribution evenly. In a Latin hypercube sample every random quantity falls once into each of <span class="math inline">\(N\)</span> equally likely intervals. Every scenario still has the right distribution, so part (a) of <a href="#thm-saa-bias" class="cx-ref">Theorem 17.2</a> holds. The scenarios of one sample depend on each other, so the standard error must come from <span class="math inline">\(M\)</span> independent samples. Importance sampling draws rare events more often and corrects the weights.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>A. Shapiro, D. Dentcheva and A. Ruszczyński, <a href="https://doi.org/10.1137/1.9780898718751"><em>Lectures on Stochastic Programming: Modeling and Theory</em></a>, SIAM, 2009. Section 2.1 treats linear two-stage problems. Section 5.1.2 proves that the bias does not grow with the sample. Section 5.6.1 derives the bounds on the optimality gap and gives the rates of the bias. Sections 5.5.1 and 5.5.3 treat Latin hypercube and importance sampling.</li>
+<li>W.-K. Mak, D. P. Morton and R. K. Wood, <a href="https://doi.org/10.1016/s0167-6377(98)00054-6">“Monte Carlo bounding techniques for determining solution quality in stochastic programs,”</a> <em>Operations Research Letters</em>, vol.&nbsp;24, pp.&nbsp;47–56, 1999. The source of the two statistical bounds, with separate samples and with common ones. One of the test problems plans the capacity of a power system.</li>
+<li>A. J. Kleywegt, A. Shapiro and T. Homem-de-Mello, <a href="https://doi.org/10.1137/s1052623499363220">“The sample average approximation method for stochastic discrete optimization,”</a> <em>SIAM Journal on Optimization</em>, vol.&nbsp;12, pp.&nbsp;479–502, 2002. Section 3.3 divides the width of the bound into the same parts as round 2, and Section 4 shows how large the bias can be in experiments.</li>
+<li>North American Electric Reliability Corporation, <a href="https://www.nerc.com/comm/RSTC/PAWG/proba_technical_guideline_document_08082014.pdf"><em>Probabilistic Assessment: Technical Guideline Document</em></a>, 2016. Page 2 defines the measures of resource adequacy and explains why 0.1 days a year is not the same as 2.4 hours a year.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/17.md"><pre tabindex="0">You are my study partner for session 17 of a university course on energy systems optimization: "Why the sampled optimum looks too good".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="16-shoot-out.html"><span>Session 16</span><b>Four methods, one instance</b></a><a class="nx" href="18-scenario-decomposition.html"><span>Session 18</span><b>The average of good plans is not a good plan</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2017">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/17-sampling.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

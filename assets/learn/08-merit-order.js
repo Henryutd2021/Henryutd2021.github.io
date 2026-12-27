@@ -225,7 +225,7 @@
           draw(false);
         } },
       // 6 below zero
-      { text: "Can the price fall below zero? Only if the last plant needed offers below $0, paying to keep running: flip each switch, alone and together, and watch who sets the price.",
+      { text: "Can the price fall below zero? In an hour that stands alone, only if the last plant needed offers below $0, paying to keep running: flip each switch, alone and together, and watch who sets the price.",
         build: function (act, api) {
           S_.st.windMW = Math.max(S_.st.windMW, D.wind.big);
           setting(act, "a " + S_.st.windMW + " MW wind farm and gas at the " + usd(D.gas.ref) + "/MMBtu reference: at " + D.hourLabel + ", wind alone could cover demand.");

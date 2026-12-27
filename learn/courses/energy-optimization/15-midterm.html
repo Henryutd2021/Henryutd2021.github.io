@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A closed-book exam on sessions 1 to 12, with one problem that asks for a formulation only.">
+
+<title>Midterm exam · Optimization and Economics of Energy Systems – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Midterm exam · Optimization and Economics of Energy Systems">
+<meta property="og:description" content="A closed-book exam on sessions 1 to 12, with one problem that asks for a formulation only.">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/15-midterm.html">
+<meta name="twitter:title" content="Midterm exam · Optimization and Economics of Energy Systems">
+<meta name="twitter:description" content="A closed-book exam on sessions 1 to 12, with one problem that asks for a formulation only.">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/15-midterm.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Midterm</h1>
+<p class="subtitle lead">Session 15 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 15 of Optimization and Economics of Energy Systems: A closed-book exam on sessions 1 to 12, with one problem that asks for a formulation only.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/15-midterm.html#learningresource", "name": "Midterm", "description": "A closed-book exam on sessions 1 to 12, with one problem that asks for a formulation only.", "learningResourceType": "Practice exam", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["midterm exam"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/15-midterm.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-15" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 15</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>8</dd></div><div><dt>Time</dt><dd>75 minutes</dd></div><div><dt>Share of the grade</dt><dd>20%</dd></div><div><dt>AI assistant</dt><dd>closed</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn" data-cx="print" hidden="">Print the exam</button></div></div>
+<nav class="cx-plan" aria-label="Plan of the exam, 75 minutes"><ol><li class="work" style="--m:12"><a href="#part-short"><b>Short questions</b><span>12 min</span></a></li><li class="work" style="--m:15"><a href="#part-model"><b>Formulation</b><span>15 min</span></a></li><li class="work" style="--m:19"><a href="#part-lp"><b>Linear program</b><span>19 min</span></a></li><li class="work" style="--m:14"><a href="#part-network"><b>Three buses</b><span>14 min</span></a></li><li class="work" style="--m:10"><a href="#part-convex"><b>Convex program</b><span>10 min</span></a></li><li class="work" style="--m:5"><a href="#part-check"><b>Reading, checking</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="after">Also on this page: <a href="#covers">What it covers</a>, <a href="#rules">Rules</a>, <a href="#prepare">How to prepare</a>, <a href="#exam">Practice exam</a>, <a href="#part-graduate">Graduate section</a>, <a href="#solutions">Solutions</a></span></p></nav>
+</div>
+
+<div class="cx-lede">
+<p>The midterm covers sessions 1 to 12 with pen and paper: you predict, formulate, solve a small model by hand, and say what its multipliers mean. A complete practice exam in the same form follows below, with solutions and points at the end.</p>
+</div>
+<section id="covers" class="level2 cx-seg cx-after" data-short="What it covers">
+<h2 class="anchored" data-anchor-id="covers">What the exam covers</h2>
+<div class="cx-tab">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sessions</th>
+<th style="text-align: left;">You can</th>
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1, 2, 3</td>
+<td style="text-align: left;">say what the next megawatt-hour costs, which payments are discounted at the real rate and which at the nominal rate, and at how many hours a year two plants cost the same</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">turn a paragraph into sets, parameters, variables, an objective and constraints with units, even when it contains a maximum or a cost with two slopes</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5, 6</td>
+<td style="text-align: left;">draw a feasible set, compare its corners, and carry out one simplex pivot in dictionary form</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">7, 8</td>
+<td style="text-align: left;">write a dual, prove by equal values that a plan is optimal, and state the unit and the range of a shadow price</td>
+<td style="text-align: left;">1, 3</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9, 10</td>
+<td style="text-align: left;">compute flows from given distribution factors, redispatch around a full line, and find the price at every bus and the congestion rent</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4, 5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">11, 12</td>
+<td style="text-align: left;">show convexity, solve the KKT conditions with an assumed active set, and use the multiplier</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">3, 4</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The last column numbers the course outcomes in the order of the <a href="syllabus.html#outcomes">syllabus</a>.</p>
+<p>The exam does not ask for Python, for the output of a solver, or for the data of Meridian. Everyone proves by equal values that one given plan is optimal. Only the graduate section has to prove a general statement (outcome 8).</p>
+</section>
+<section id="rules" class="level2 cx-seg cx-after" data-short="Rules">
+<h2 class="anchored" data-anchor-id="rules">Rules</h2>
+<div class="cx-terms">
+<dl>
+<dt>Time</dt>
+<dd>
+75 minutes in the classroom. The minutes printed with the problems leave five for reading and checking.
+</dd>
+<dt>You bring</dt>
+<dd>
+Pens, a ruler, and one sheet of paper with your own formulas on both sides.
+</dd>
+<dt>You receive</dt>
+<dd>
+Paper, and every formula and constant that the course does not teach.
+</dd>
+<dt>Not allowed</dt>
+<dd>
+Books, notes, calculators, phones, computers and AI assistants. The numbers work out by hand.
+</dd>
+<dt>Answers</dt>
+<dd>
+Every number has a unit and shows the line it comes from. Every prediction has a reason. A part with the right method and one arithmetic error keeps at least three quarters of its points. Missing units cost one point per problem. A correct number without its line gets at most half of its points.
+</dd>
+<dt>Parts that build on each other</dt>
+<dd>
+An error counts once. Where a later part uses a number from an earlier one, it is graded with your own number.
+</dd>
+<dt>Graduate section</dt>
+<dd>
+Problem&nbsp;6 replaces questions (a) and (d) of Problem&nbsp;1. It has the same 10 points and the same 6 minutes, so the exam has 100 points for everyone.
+</dd>
+<dt>If you cannot come</dt>
+<dd>
+The <a href="syllabus.html#policies">syllabus</a> says when a missed exam is rescheduled.
+</dd>
+</dl>
+</div>
+</section>
+<section id="prepare" class="level2 cx-seg cx-after" data-short="How to prepare">
+<h2 class="anchored" data-anchor-id="prepare">Prepare in five steps</h2>
+<ol type="1">
+<li><strong>Write your sheet of formulas.</strong> Go through sessions 1 to 12 in the <a href="ledger.html">price ledger and reference sheet</a>. Copy what you could not derive again in a minute, such as the capital recovery factor, the sign rules of the dual and the four KKT conditions.</li>
+<li><strong>Repeat the worked examples with the page closed.</strong> The examples of sessions <a href="01-one-hour.html">1</a>, <a href="02-money-over-time.html">2</a>, <a href="03-screening-curves.html">3</a>, <a href="05-corners.html">5</a>, <a href="06-simplex.html">6</a>, <a href="07-duality.html">7</a>, <a href="08-shadow-prices.html">8</a>, <a href="09-power-flow.html">9</a>, <a href="10-locational-prices.html">10</a>, <a href="11-convexity.html">11</a> and <a href="12-kkt.html">12</a> contain the calculations that the exam asks for. When you are stuck, read one line, close the page and continue.</li>
+<li><strong>Formulate without solving.</strong> Take an exercise of <a href="04-words-to-algebra.html#practice">session 4</a> or a paragraph of <a href="ps1.html#p-models">Problem&nbsp;5 in problem set&nbsp;1</a>. Write the model in 15 minutes. Then check the unit of every term and the direction of every limit.</li>
+<li><strong>Take the practice exam against the clock.</strong> Print this page; in print the solutions stay closed. Allow yourself 75 minutes and your sheet of formulas, nothing else.</li>
+<li><strong>Grade it, and repair the weakest problem.</strong> Give yourself the points that the solutions state. Do the exercises of the sessions listed for your weakest problem, change one number of that problem, and solve it again. An AI assistant may explain a step that you missed and check your second result.</li>
+</ol>
+</section>
+<section id="exam" class="level2 cx-seg cx-after" data-short="Practice exam">
+<h2 class="anchored" data-anchor-id="exam">The practice exam</h2>
+<p>Problems 1 to 5 are worth 100 points in total. The real exam has the same form, with different stories and different numbers. Problem 6 of the real exam asks for another short proof, from sessions 7 and 8.</p>
+
+<div class="cx-scroll"><table class="cx-grade cx-problems cx-stack"><caption class="lx-sr">The problems with their points and minutes</caption><thead><tr><th scope="col">Problem</th><th scope="col" class="n">Sessions</th><th scope="col" class="n">Points</th><th scope="col" class="n">Minutes</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#p-short">Problem 1</a> Four changed assumptions</th><td class="n" data-label="Sessions"><a href="01-one-hour.html">1</a>, <a href="02-money-over-time.html">2</a>, <a href="03-screening-curves.html">3</a>, <a href="08-shadow-prices.html">8</a></td><td class="n" data-label="Points">20</td><td class="n" data-label="Minutes">12</td></tr>
+<tr><th scope="row"><a href="#p-ice">Problem 2</a> Ice for the fishing boats</th><td class="n" data-label="Sessions"><a href="04-words-to-algebra.html">4</a></td><td class="n" data-label="Points">20</td><td class="n" data-label="Minutes">15</td></tr>
+<tr><th scope="row"><a href="#p-heaters">Problem 3</a> Two kinds of water heaters</th><td class="n" data-label="Sessions"><a href="05-corners.html">5</a>, <a href="06-simplex.html">6</a>, <a href="07-duality.html">7</a>, <a href="08-shadow-prices.html">8</a></td><td class="n" data-label="Points">25</td><td class="n" data-label="Minutes">19</td></tr>
+<tr><th scope="row"><a href="#p-network">Problem 4</a> A direct line with a low limit</th><td class="n" data-label="Sessions"><a href="09-power-flow.html">9</a>, <a href="10-locational-prices.html">10</a></td><td class="n" data-label="Points">20</td><td class="n" data-label="Minutes">14</td></tr>
+<tr><th scope="row"><a href="#p-ferries">Problem 5</a> Two ferries on one cable</th><td class="n" data-label="Sessions"><a href="11-convexity.html">11</a>, <a href="12-kkt.html">12</a></td><td class="n" data-label="Points">15</td><td class="n" data-label="Minutes">10</td></tr>
+<tr><th scope="row"><a href="#p-weak">Problem 6</a> Weak duality with an equation (graduate section)</th><td class="n" data-label="Sessions"><a href="07-duality.html">7</a></td><td class="n" data-label="Points">10</td><td class="n" data-label="Minutes">6</td></tr>
+</tbody><tfoot><tr><th scope="row" colspan="2">Total, without the graduate problem</th><td class="n">100</td><td class="n">70</td></tr></tfoot></table></div>
+
+</section>
+<section id="part-short" class="level2 cx-seg" data-min="12" data-kind="work" data-short="Short questions">
+<h2 class="anchored" data-anchor-id="part-short">Short questions</h2>
+<section id="p-short" class="level3 cx-prob" data-kind="explain" data-min="12" data-points="20" data-after="1, 2, 3, 8">
+<h3 class="anchored" data-anchor-id="p-short"><span class="cx-no">Problem 1</span> Four changed assumptions</h3>
+<p>Each question changes one assumption. Say what happens, and give the reason in one or two sentences. One line of arithmetic is enough. Each question is worth 5 points.</p>
+<ol type="a">
+<li><p>A town needs 100&nbsp;MW for one hour. Its first plant can deliver 80&nbsp;MW at $25/MWh, its second plant 60&nbsp;MW at $70/MWh, and a megawatt-hour costs $34 on average. Now the first plant’s fuel becomes more expensive, and its cost rises to $30/MWh. What happens to the average cost, and what happens to the cost of one more megawatt?</p></li>
+<li><p>The owner of a market hall rents out the roof for solar panels. The tenant pays the same number of dollars at the end of each of the next 15 years. The owner discounts this income at a nominal rate of 7%, which includes 2% inflation. Now 4% inflation is expected, and the real rate stays the same. Is the income worth more, less or the same today? What if the contract raised the rent with inflation, from today on?</p></li>
+<li><p>Plant A costs $80,000 per megawatt per year and $60 per megawatt-hour. Plant B costs $200,000 per megawatt per year and $20 per megawatt-hour. At 3,000&nbsp;hours a year they cost the same. Now the running cost of A rises to $80. Where is the new breakeven, and does the least-cost mix contain more or less of A?</p></li>
+<li><p>A steel mill gives a heating company up to 500&nbsp;GJ of waste heat a day. The company’s cost model reports a shadow price of $4 per gigajoule for this limit, valid while the limit lies between 420 and 560&nbsp;GJ. The mill offers 100&nbsp;GJ more a day, all or nothing, for $380 a day. Should the company accept?</p></li>
+</ol>
+</section>
+</section>
+<section id="part-model" class="level2 cx-seg" data-min="15" data-kind="work" data-short="Formulation">
+<h2 class="anchored" data-anchor-id="part-model">A formulation</h2>
+<section id="p-ice" class="level3 cx-prob" data-kind="formulate" data-min="15" data-points="20" data-after="4">
+<h3 class="anchored" data-anchor-id="p-ice"><span class="cx-no">Problem 2</span> Ice for the fishing boats</h3>
+<p>An ice factory supplies the boats of a fishing village. Its day has six periods of four hours. In period <span class="math inline">\(t\)</span> the boats take <span class="math inline">\(D_t\)</span> tonnes of ice; these amounts are known.</p>
+<p>A tonne of ice takes 0.06&nbsp;MWh of electricity, and the machines draw at most 0.6&nbsp;MW. The store holds at most 90&nbsp;t. Of the ice in the store at the start of a period, 2% melts during the period. The store holds 30&nbsp;t at the start of the day and must hold at least 30&nbsp;t at its end.</p>
+<p>In every period the first 1.5&nbsp;MWh cost <span class="math inline">\(p_t\)</span>&nbsp;dollars per megawatt-hour. Every further megawatt-hour in the same period costs $20 more.</p>
+<ol type="a">
+<li><p>Write a linear program that finds the cheapest plan for the day. Define the sets, the parameters and the variables with their units. State the objective, and every constraint with a few words on what it means. Do not solve it. (16 points)</p></li>
+<li><p>No constraint says that the cheaper megawatt-hours are used first. Why does an optimal plan use them first anyway? What would go wrong if the further megawatt-hours cost $20 less? (4 points)</p></li>
+</ol>
+</section>
+</section>
+<section id="part-lp" class="level2 cx-seg" data-min="19" data-kind="work" data-short="Linear program">
+<h2 class="anchored" data-anchor-id="part-lp">A linear program in two variables</h2>
+<section id="p-heaters" class="level3 cx-prob" data-kind="hand" data-min="19" data-points="25" data-after="5, 6, 7, 8">
+<h3 class="anchored" data-anchor-id="p-heaters"><span class="cx-no">Problem 3</span> Two kinds of water heaters</h3>
+<p>A workshop builds solar water heaters, <span class="math inline">\(x_1\)</span> a week with a steel tank and <span class="math inline">\(x_2\)</span> a week with a plastic tank. A heater that is not finished on Friday is finished the next week, so fractions are allowed. The most profitable week solves the linear program</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\ \ &amp; 60x_1 + 50x_2 &amp;&amp; \text{profit (\$)} \\
+\text{s.t.}\ \ &amp; 2x_1 + x_2 \le 90 &amp;&amp; \text{welding (h)} \\
+&amp; x_2 \le 30 &amp;&amp; \text{plastic tanks} \\
+&amp; 2x_1 + 3x_2 \le 130 &amp;&amp; \text{assembly (h)} \\
+&amp; x_1, x_2 \ge 0
+\end{aligned}
+\]</span></p>
+<ol type="a">
+<li><p>Sketch the feasible set, list its corners with their profits, and confirm that <span class="math inline">\((35, 20)\)</span> with $3,100 a week is the best one. (7 points)</p></li>
+<li><p>Write the first dictionary with the slacks <span class="math inline">\(s_1, s_2, s_3\)</span>. Let the variable with the largest reduced cost enter, and carry out one pivot. Which corner do you reach, and how does the new dictionary show that it is not optimal? (6 points)</p></li>
+<li><p>Write the dual program. Use complementary slackness to find dual values that belong to the plan <span class="math inline">\((35, 20)\)</span>, and prove that no plan earns more than $3,100. (7 points)</p></li>
+<li><p>Everything else stays the same. Over what range of welding hours does their shadow price keep its value? What happens to the plan at each end of this range? (5 points)</p></li>
+</ol>
+</section>
+</section>
+<section id="part-network" class="level2 cx-seg" data-min="14" data-kind="work" data-short="Three buses">
+<h2 class="anchored" data-anchor-id="part-network">Three buses</h2>
+<section id="p-network" class="level3 cx-prob" data-kind="hand" data-min="14" data-points="20" data-after="9, 10">
+<h3 class="anchored" data-anchor-id="p-network"><span class="cx-no">Problem 4</span> A direct line with a low limit</h3>
+<p>The plant at bus&nbsp;1 produces energy at $15/MWh, the plant at bus&nbsp;2 at $35/MWh, and each can produce 300&nbsp;MW. The load of 250&nbsp;MW is at bus&nbsp;3. Line&nbsp;1‑3 can carry 110&nbsp;MW. The other two lines never reach their limits.</p>
+<figure class="cx-fig figure" id="fig-exam-network">
+<svg viewbox="0 0 380 232" style="width:100%;max-width:480px;margin:0 auto" role="img" aria-label="Three buses joined in a triangle. Bus 1 at the left has the plant at $15/MWh, bus 2 at the top the plant at $35/MWh, bus 3 at the right the load of 250 MW. The arrows of the lines point from bus 1 to bus 2, from bus 1 to bus 3 and from bus 2 to bus 3. Line 1‑3 can carry 110 MW.">
+<line class="ln ink" x1="82" y1="170" x2="190" y2="72"></line><path class="hd ink" d="M140.3 117.1 L133.9 130.8 L126 122.1 Z"></path>
+<line class="ln warn thick" x1="82" y1="170" x2="298" y2="170"></line><path class="hd warn" d="M198.6 170 L184.6 175.9 L184.6 164.1 Z"></path>
+<line class="ln ink" x1="190" y1="72" x2="298" y2="170"></line><path class="hd ink" d="M248.3 124.9 L234 119.9 L241.9 111.2 Z"></path>
+<circle class="dt ink" cx="82" cy="170" r="8"></circle>
+<circle class="dt ink" cx="190" cy="72" r="8"></circle>
+<circle class="dt ink" cx="298" cy="170" r="8"></circle>
+<text class="tx ink b" x="190" y="24" text-anchor="middle">Bus 2</text><text class="tx ink" x="190" y="45" text-anchor="middle">plant, $35/MWh</text>
+<text class="tx ink b" x="82" y="200" text-anchor="middle">Bus 1</text><text class="tx ink" x="82" y="221" text-anchor="middle">plant, $15/MWh</text>
+<text class="tx ink b" x="298" y="200" text-anchor="middle">Bus 3</text><text class="tx ink" x="298" y="221" text-anchor="middle">load, 250 MW</text>
+<text class="tx ink" x="190" y="156" text-anchor="middle">at most 110 MW</text>
+</svg>
+<figcaption><b class="cx-no">Figure 1</b> The network of Problem 4. The arrows are the reference directions of the flows.</figcaption>
+</figure>
+<p>The table gives the flow on each line, in megawatts, for one megawatt that is injected at a bus and taken out at bus&nbsp;3.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Line</th>
+<th style="text-align: right;">Injected at bus&nbsp;1</th>
+<th style="text-align: right;">Injected at bus&nbsp;2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1‑2</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">−0.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1‑3</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2‑3</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.8</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li><p>The plant at bus&nbsp;1 serves the whole load. Compute the three flows. Which limit is violated? (4 points)</p></li>
+<li><p>Find the least-cost dispatch that respects the limit, and its cost per hour. (6 points)</p></li>
+<li><p>Explain the prices at buses 1 and 2, and show that the price at bus&nbsp;3 is $45/MWh. (6 points)</p></li>
+<li><p>Compute the congestion rent from what the load pays and the plants receive, and then again from the multiplier of the limit. (4 points)</p></li>
+</ol>
+</section>
+</section>
+<section id="part-convex" class="level2 cx-seg" data-min="10" data-kind="work" data-short="Convex program">
+<h2 class="anchored" data-anchor-id="part-convex">A convex program</h2>
+<section id="p-ferries" class="level3 cx-prob" data-kind="hand" data-min="10" data-points="15" data-after="11, 12">
+<h3 class="anchored" data-anchor-id="p-ferries"><span class="cx-no">Problem 5</span> Two ferries on one cable</h3>
+<p>Two electric ferries charge overnight at the same pier, with <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> hundred kilowatts. The net cost of a night, in dollars, includes the wear on both batteries, the losses in the shared cable and, with a minus sign, the value of the charge. The pier’s connection allows 600&nbsp;kW:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; 3x^2 + 4xy + 3y^2 - 42x - 38y \\
+\text{s.t.}\ \ &amp; x + y \le 6 .
+\end{aligned}
+\]</span></p>
+<p>Both powers turn out positive, so <span class="math inline">\(x, y \ge 0\)</span> is left out.</p>
+<ol type="a">
+<li><p>Show that the objective is convex. (3 points)</p></li>
+<li><p>Write the KKT conditions with a multiplier <span class="math inline">\(\mu\)</span> for the limit. Assume first that the limit is not active, and test this assumption. Then assume that it is active, and find both powers and the multiplier. (8 points)</p></li>
+<li><p>The port offers 50&nbsp;kW more for $5.20 a night. Decide without solving again, and say why the multiplier is enough for the decision. (4 points)</p></li>
+</ol>
+</section>
+</section>
+<section id="part-check" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Reading, checking">
+<h2 class="anchored" data-anchor-id="part-check">Reading and checking</h2>
+<p>Two minutes at the start: read the first sentence of each problem, and begin with the problem you know best. Three minutes at the end: check that every number has its unit, that every multiplier of a limit is at least zero, and that every limit holds at your solutions.</p>
+</section>
+<section id="part-graduate" class="level2 cx-seg cx-after" data-short="Graduate section">
+<h2 class="anchored" data-anchor-id="part-graduate">For the graduate section</h2>
+<section id="p-weak" class="level3 cx-prob" data-kind="proof" data-min="6" data-points="10" data-level="grad" data-after="7">
+<h3 class="anchored" data-anchor-id="p-weak"><span class="cx-no">Problem 6</span> Weak duality with an equation</h3>
+<p>This problem replaces questions (a) and (d) of Problem&nbsp;1. Consider the linear program</p>
+<p><span class="math display">\[
+\min\ c^\top x \quad \text{s.t.}\ \ Ax \ge b, \ \ Gx = h, \ \ x \ge 0 .
+\]</span></p>
+<ol type="a">
+<li><p>Write its dual, with multipliers <span class="math inline">\(y\)</span> for the inequalities and <span class="math inline">\(w\)</span> for the equations. (3 points)</p></li>
+<li><p>Let <span class="math inline">\(x\)</span> be feasible for this program and <span class="math inline">\((y, w)\)</span> feasible for the dual. Prove that <span class="math inline">\(c^\top x \ge b^\top y + h^\top w\)</span>, and name the condition that each step uses. (5 points)</p></li>
+<li><p>A feasible plan costs $540 a day, and a feasible point of the dual has a value of $525. What do the two numbers say about the least cost? (2 points)</p></li>
+</ol>
+</section>
+</section>
+<section id="solutions" class="level2 cx-seg cx-after" data-short="Solutions">
+<h2 class="anchored" data-anchor-id="solutions">Solutions with points</h2>
+<p>Open a solution after you have written your own. The first line names the idea of the problem, and the last line gives a check that takes half a minute.</p>
+<details class="cx-more">
+<summary>
+Problem 1: four changed assumptions <small>20 points</small>
+</summary>
+<div class="cx-more-body">
+<p>Each question has one quantity that decides the answer. Find it first, and then ask whether the change has affected it.</p>
+<ol type="a">
+<li>The average rises to (80&nbsp;·&nbsp;30 + 20&nbsp;·&nbsp;70)&nbsp;/&nbsp;100 = $38/MWh. One more megawatt still costs $70, because the second plant serves it, and the cost of that plant has not changed.</li>
+</ol>
+<p><em>5 points: the new average (2), the unchanged $70 (2), the reason (1).</em></p>
+<ol start="2" type="a">
+<li>The income is worth less. The payments are fixed in dollars, so they are discounted at the nominal rate. The real rate is 1.07&nbsp;/&nbsp;1.02 − 1 = 4.9%, and with 4% inflation the nominal rate becomes 1.049&nbsp;·&nbsp;1.04 − 1 = 9.1%. A rent that rises with inflation is constant in today’s money and is discounted at the real rate. That rate is unchanged, and so is the value. This is <a href="02-money-over-time.html#prop-real-nominal" class="cx-ref">Proposition 2.4</a>.</li>
+</ol>
+<p><em>5 points: worth less, because the nominal rate rises (3), no change for the rent that follows inflation (2). The number 9.1% is not needed.</em></p>
+<ol start="3" type="a">
+<li>A megawatt of B costs $120,000 a year more than one of A and now saves 80 − 20 = $60 in every hour of use. The breakeven falls to 120,000&nbsp;/&nbsp;60 = 2,000&nbsp;hours. A serves only the megawatts that are needed for fewer hours than that, so the mix contains less of A, provided that some megawatts are needed for 2,000 to 3,000&nbsp;hours a year.</li>
+</ol>
+<p><em>5 points: the breakeven (3), less of A with the reason (2).</em></p>
+<ol start="4" type="a">
+<li>The report cannot settle this. The first 60&nbsp;GJ lie in the range and save 60&nbsp;·&nbsp;4 = $240 a day. Beyond 560&nbsp;GJ the shadow price is lower, because the least cost is a convex function of the limit. So the other 40&nbsp;GJ save between $0 and $160, and all 100&nbsp;GJ between $240 and $400. The price of $380 lies in between. The company has to solve the model again with a limit of 600&nbsp;GJ.</li>
+</ol>
+<p><em>5 points: $240 inside the range (2), at most $4 per gigajoule beyond it (2), solve again (1). The answer “100&nbsp;·&nbsp;4 = 400 is more than 380, so accept” gets 1 point.</em></p>
+<p><strong>Check.</strong> In (a), 80% of the energy became $5 more expensive, so the average rises by 0.8&nbsp;·&nbsp;5 = $4.</p>
+</div>
+</details>
+<details class="cx-more">
+<summary>
+Problem 2: ice for the fishing boats <small>20 points</small>
+</summary>
+<div class="cx-more-body">
+<p>The store is measured in tonnes, the machines and the bill in megawatt-hours. One equation connects them, and one balance connects the periods.</p>
+<ol type="a">
+<li>The sets, parameters and variables:</li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(t = 1, \dots, 6\)</span></td>
+<td style="text-align: left;">period of four hours</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(D_t\)</span></td>
+<td style="text-align: left;">ice taken by the boats, given</td>
+<td style="text-align: left;">t</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(p_t\)</span></td>
+<td style="text-align: left;">price of the first 1.5 MWh, given</td>
+<td style="text-align: left;">$/MWh</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(y_t\)</span></td>
+<td style="text-align: left;">ice made in the period</td>
+<td style="text-align: left;">t</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(I_t\)</span></td>
+<td style="text-align: left;">ice in the store at the end of the period</td>
+<td style="text-align: left;">t</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(a_t\)</span>, <span class="math inline">\(b_t\)</span></td>
+<td style="text-align: left;">electricity bought at the lower and at the higher price</td>
+<td style="text-align: left;">MWh</td>
+</tr>
+</tbody>
+</table>
+<p>The store begins with <span class="math inline">\(I_0 = 30\)</span>. The model is</p>
+<p><span class="math display">\[
+\min\ \sum_{t=1}^{6} \bigl( p_t\,(a_t + b_t) + 20\, b_t \bigr)
+\]</span></p>
+<p>subject to the following constraints for every period <span class="math inline">\(t = 1, \dots, 6\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Constraint</th>
+<th style="text-align: left;">In words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a_t + b_t = 0.06\, y_t\)</span></td>
+<td style="text-align: left;">electricity for the ice made in the period</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(a_t + b_t \le 2.4\)</span></td>
+<td style="text-align: left;">the machines draw at most 0.6 MW for 4 hours</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a_t \le 1.5\)</span></td>
+<td style="text-align: left;">the lower price holds for the first 1.5 MWh</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(I_t = 0.98\, I_{t-1} + y_t - D_t\)</span></td>
+<td style="text-align: left;">what is left of the old ice, plus the new ice, minus the ice for the boats</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(I_t \le 90\)</span></td>
+<td style="text-align: left;">size of the store</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(I_6 \ge 30\)</span></td>
+<td style="text-align: left;">only for the last period: the next day begins as this one did</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a_t, b_t, y_t, I_t \ge 0\)</span></td>
+<td style="text-align: left;">no negative amounts</td>
+</tr>
+</tbody>
+</table>
+<p><em>16 points: sets and parameters (2), variables with units (3), objective with both prices (3), balance with the melting and the start (3), energy for the ice and the limit of 2.4&nbsp;MWh (3), the other three limits (2).</em></p>
+<ol start="2" type="a">
+<li>Suppose a plan buys at the higher price while <span class="math inline">\(a_t &lt; 1.5\)</span>. Moving a small amount from <span class="math inline">\(b_t\)</span> to <span class="math inline">\(a_t\)</span> keeps every constraint satisfied and saves $20 per megawatt-hour. So the plan was not optimal. If the further megawatt-hours cost $20 less, the same exchange works in the other direction. The program would buy the later, cheaper megawatt-hours without the first ones, which the tariff does not allow, and its cost would be too low. The slopes have to rise, as in <a href="04-words-to-algebra.html#prop-segments" class="cx-ref">Proposition 4.6</a>. With falling slopes the model needs a yes-or-no variable.</li>
+</ol>
+<p><em>4 points: the exchange (2), the wrong order with falling prices (2).</em></p>
+<p><strong>Check.</strong> Read the unit of every term. In the balance all terms are tonnes. A limit of 0.6 in place of 2.4 would compare megawatts with megawatt-hours.</p>
+</div>
+</details>
+<details class="cx-more">
+<summary>
+Problem 3: two kinds of water heaters <small>25 points</small>
+</summary>
+<div class="cx-more-body">
+<p>Two limits are active at the best corner. The prices of the same two limits prove that it is the best.</p>
+<ol type="a">
+<li>The feasible set has five corners. The profits are $0 at <span class="math inline">\((0, 0)\)</span>, $2,700 at <span class="math inline">\((45, 0)\)</span>, $3,100 at <span class="math inline">\((35, 20)\)</span>, $2,700 at <span class="math inline">\((20, 30)\)</span> and $1,500 at <span class="math inline">\((0, 30)\)</span>. The set is bounded, so the maximum lies at a corner, and <span class="math inline">\((35, 20)\)</span> is the best one.</li>
+</ol>
+<figure class="cx-fig figure" id="fig-exam-region">
+<svg viewbox="0 0 340 228" style="width:100%;max-width:470px;margin:0 auto" role="img" aria-label="The feasible set of the workshop, a polygon with five corners: (0, 0), (45, 0), (35, 20), (20, 30) and (0, 30). A dashed line of equal profit touches it only at the corner (35, 20), where the profit is $3,100.">
+<path class="fl cx" d="M36 198L237.8 198L192.9 105L125.7 58.5L36 58.5Z"></path>
+<path class="ln soft" d="M36 198L314 198M36 198L36 26"></path>
+<path class="ln s2" d="M242.3 207.3L159.3 35.3"></path>
+<path class="ln s4" d="M36 58.5L246.7 58.5"></path>
+<path class="ln s3" d="M92 35.3L300.5 179.4"></path>
+<path class="ln ink thin dash" d="M140.6 39.9L267.7 198"></path>
+<circle class="dt ink" cx="36" cy="198" r="5"></circle>
+<circle class="dt ink" cx="237.8" cy="198" r="5"></circle>
+<circle class="dt cx" cx="192.9" cy="105" r="7"></circle>
+<circle class="dt ink" cx="125.7" cy="58.5" r="5"></circle>
+<circle class="dt ink" cx="36" cy="58.5" r="5"></circle>
+<text class="tx ink" x="36" y="219" text-anchor="middle">(0, 0)</text>
+<text class="tx ink" x="237.8" y="219" text-anchor="middle">(45, 0)</text>
+<text class="tx ink b" x="205.9" y="105">(35, 20), $3,100</text>
+<text class="tx ink" x="119.7" y="78.5" text-anchor="end">(20, 30)</text>
+<text class="tx ink" x="42" y="47.5">(0, 30)</text>
+<text class="tx ink" x="320" y="203">x₁</text>
+<text class="tx ink" x="28" y="34" text-anchor="end">x₂</text>
+<text class="tx ink" x="253.7" y="63.5">tanks</text>
+<text class="tx ink" x="266.2" y="141.5">assembly</text>
+<text class="tx ink" x="165.3" y="37.3">welding</text>
+</svg>
+<figcaption><b class="cx-no">Figure 2</b> The feasible set. The dashed line joins the plans that earn \$3,100. It touches the set only at the best corner.</figcaption>
+</figure>
+<p><em>7 points: the sketch with three limits and the right region (3), the five corners (2), the profits and the comparison (2).</em></p>
+<ol start="2" type="a">
+<li>With <span class="math inline">\(z\)</span> for the profit, the first dictionary is</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+z &amp;= 60x_1 + 50x_2 \\
+s_1 &amp;= 90 - 2x_1 - x_2 \\
+s_2 &amp;= 30 - x_2 \\
+s_3 &amp;= 130 - 2x_1 - 3x_2 .
+\end{aligned}
+\]</span></p>
+<p>The reduced cost of <span class="math inline">\(x_1\)</span> is the largest, so <span class="math inline">\(x_1\)</span> enters. The ratios are 90&nbsp;/&nbsp;2 = 45 for <span class="math inline">\(s_1\)</span> and 130&nbsp;/&nbsp;2 = 65 for <span class="math inline">\(s_3\)</span>, and the row of <span class="math inline">\(s_2\)</span> does not contain <span class="math inline">\(x_1\)</span>. So <span class="math inline">\(s_1\)</span> leaves. Its row gives <span class="math inline">\(x_1 = 45 - \tfrac12 x_2 - \tfrac12 s_1\)</span>, which replaces <span class="math inline">\(x_1\)</span> in the other rows:</p>
+<p><span class="math display">\[
+\begin{aligned}
+z &amp;= 2{,}700 + 20x_2 - 30s_1 \\
+x_1 &amp;= 45 - \tfrac12 x_2 - \tfrac12 s_1 \\
+s_2 &amp;= 30 - x_2 \\
+s_3 &amp;= 40 - 2x_2 + s_1 .
+\end{aligned}
+\]</span></p>
+<p>The corner is <span class="math inline">\((45, 0)\)</span> with $2,700. The reduced cost of <span class="math inline">\(x_2\)</span> is 20, which is positive: one more heater a week with a plastic tank adds $20. So this corner is not optimal.</p>
+<p><em>6 points: the first dictionary (1), the entering variable (1), the ratio test (1), the new dictionary (2), the corner and the reason (1).</em></p>
+<ol start="3" type="a">
+<li>The dual program is</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; 90y_1 + 30y_2 + 130y_3 \\
+\text{s.t.}\ \ &amp; 2y_1 + 2y_3 \ge 60 \\
+&amp; y_1 + y_2 + 3y_3 \ge 50 \\
+&amp; y_1, y_2, y_3 \ge 0 .
+\end{aligned}
+\]</span></p>
+<p>The plan <span class="math inline">\((35, 20)\)</span> uses all welding and assembly hours, but only 20 of 30 tanks, so <span class="math inline">\(y_2 = 0\)</span>. Both <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> are positive, so both dual constraints hold with equality: <span class="math inline">\(2y_1 + 2y_3 = 60\)</span> and <span class="math inline">\(y_1 + 3y_3 = 50\)</span>. They give <span class="math inline">\(y_1 = 20\)</span> and <span class="math inline">\(y_3 = 10\)</span>. This point is feasible for the dual, and its value is 90&nbsp;·&nbsp;20 + 130&nbsp;·&nbsp;10 = 3,100. By weak duality (<a href="07-duality.html#thm-weak-duality" class="cx-ref">Theorem 7.2</a>) no plan earns more than $3,100, and the plan <span class="math inline">\((35, 20)\)</span> earns it.</p>
+<p><em>7 points: the dual (2), <span class="math inline">\(y_2 = 0\)</span> with the reason (1), the two equations and their solution (2), equal values and the conclusion (2).</em></p>
+<ol start="4" type="a">
+<li>Let <span class="math inline">\(b\)</span> be the welding hours. While welding and assembly are the active limits, <span class="math inline">\(2x_1 + x_2 = b\)</span> and <span class="math inline">\(2x_1 + 3x_2 = 130\)</span>, so <span class="math inline">\(x_2 = (130 - b)/2\)</span> and <span class="math inline">\(x_1 = (3b - 130)/4\)</span>. The plan is feasible while <span class="math inline">\(0 \le x_2 \le 30\)</span>, which means <span class="math inline">\(70 \le b \le 130\)</span>; then <span class="math inline">\(x_1\)</span> is positive as well. The shadow price is $20 per hour in this range. At 70&nbsp;hours all 30 plastic tanks are used. With fewer hours the tanks replace the assembly hours as the second active limit, and the shadow price is higher. At 130&nbsp;hours no heater with a plastic tank is built any longer, and further welding hours are worth nothing.</li>
+</ol>
+<p><em>5 points: one variable as a function of <span class="math inline">\(b\)</span> (2), both ends of the range (2), what happens there (1).</em></p>
+<p><strong>Check.</strong> One more welding hour changes the plan to <span class="math inline">\(x_2 = 19.5\)</span> and <span class="math inline">\(x_1 = 35.75\)</span>. The profit changes by 0.75&nbsp;·&nbsp;60 − 0.5&nbsp;·&nbsp;50 = $20, the shadow price.</p>
+</div>
+</details>
+<details class="cx-more">
+<summary>
+Problem 4: a direct line with a low limit <small>20 points</small>
+</summary>
+<div class="cx-more-body">
+<p>A full line is relieved by moving output from one bus to another, and the price at a bus includes the cost of that move.</p>
+<ol type="a">
+<li>With 250&nbsp;MW from bus&nbsp;1, line&nbsp;1‑2 carries 0.4&nbsp;·&nbsp;250 = 100&nbsp;MW, line&nbsp;1‑3 carries 0.6&nbsp;·&nbsp;250 = 150&nbsp;MW and line&nbsp;2‑3 carries 0.4&nbsp;·&nbsp;250 = 100&nbsp;MW. Line&nbsp;1‑3 exceeds its limit of 110&nbsp;MW.</li>
+</ol>
+<p><em>4 points: the three flows (3), the violated limit (1).</em></p>
+<ol start="2" type="a">
+<li>The balance is <span class="math inline">\(P_1 + P_2 = 250\)</span>, and the limit is <span class="math inline">\(0.6P_1 + 0.2P_2 \le 110\)</span>. Putting <span class="math inline">\(P_2 = 250 - P_1\)</span> into the limit gives <span class="math inline">\(0.4P_1 \le 60\)</span>, so <span class="math inline">\(P_1 \le 150\)</span>. Bus&nbsp;1 is cheaper, so <span class="math inline">\(P_1 = 150\)</span> and <span class="math inline">\(P_2 = 100\)</span>&nbsp;MW. The cost is 150&nbsp;·&nbsp;15 + 100&nbsp;·&nbsp;35 = $5,750 per hour.</li>
+</ol>
+<p><em>6 points: the balance and the limit (3), the dispatch (2), the cost (1).</em></p>
+<ol start="3" type="a">
+<li>Both plants run between their limits. One more megawatt at bus&nbsp;1 is served by the plant at bus&nbsp;1 and changes no flow, so the price there is $15/MWh. Likewise, the price at bus&nbsp;2 is $35/MWh. One more megawatt at bus&nbsp;3 needs <span class="math inline">\(\Delta P_1 + \Delta P_2 = 1\)</span> with an unchanged flow on the full line, <span class="math inline">\(0.6\,\Delta P_1 + 0.2\,\Delta P_2 = 0\)</span>. The solution is <span class="math inline">\(\Delta P_1 = -0.5\)</span> and <span class="math inline">\(\Delta P_2 = 1.5\)</span>, and the cost rises by 1.5&nbsp;·&nbsp;35 − 0.5&nbsp;·&nbsp;15 = $45.</li>
+</ol>
+<p><em>6 points: the prices at buses 1 and 2 with the reason (2), the two equations (2), their solution and the $45 (2).</em></p>
+<ol start="4" type="a">
+<li>The load pays 250&nbsp;·&nbsp;45 = $11,250 per hour and the plants receive 150&nbsp;·&nbsp;15 + 100&nbsp;·&nbsp;35 = $5,750. The difference, $5,500 per hour, is the congestion rent. By <a href="10-locational-prices.html#prop-lmp-decomposition" class="cx-ref">Proposition 10.2</a> the price at bus&nbsp;1 is <span class="math inline">\(45 - 0.6\mu = 15\)</span>, so the multiplier of the limit is <span class="math inline">\(\mu\)</span> = $50 per megawatt per hour. Only this line is full. By <a href="10-locational-prices.html#thm-congestion-rent" class="cx-ref">Theorem 10.3</a> the rent is 50&nbsp;·&nbsp;110 = $5,500.</li>
+</ol>
+<p><em>4 points: the rent from the payments (2), the multiplier (1), the rent from the multiplier (1).</em></p>
+<p><strong>Check.</strong> The multiplier must also give the price at bus&nbsp;2: 45 − 0.2&nbsp;·&nbsp;50 = $35.</p>
+</div>
+</details>
+<details class="cx-more">
+<summary>
+Problem 5: two ferries on one cable <small>15 points</small>
+</summary>
+<div class="cx-more-body">
+<p>A limit is either not active, and then its multiplier is zero, or it holds with equality. Assume one case, solve it, and test it.</p>
+<ol type="a">
+<li>The second derivatives are 6 for <span class="math inline">\(x\)</span>, 6 for <span class="math inline">\(y\)</span>, and 4 for the mixed one. The Hessian <span class="math inline">\(\begin{pmatrix} 6 &amp; 4 \\ 4 &amp; 6 \end{pmatrix}\)</span> has the eigenvalues 6 + 4 = 10 for the direction <span class="math inline">\((1, 1)\)</span> and 6 − 4 = 2 for <span class="math inline">\((1, -1)\)</span>. Both are positive at every point, so the objective is convex (<a href="11-convexity.html#prop-hessian-test" class="cx-ref">Proposition 11.3</a>).</li>
+</ol>
+<p><em>3 points: the Hessian (1), its eigenvalues (1), the conclusion for every point (1).</em></p>
+<ol start="2" type="a">
+<li>The KKT conditions are</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+6x + 4y - 42 + \mu &amp;= 0 \\
+4x + 6y - 38 + \mu &amp;= 0 \\
+x + y &amp;\le 6 \\
+\mu &amp;\ge 0 \\
+\mu\,(x + y - 6) &amp;= 0 .
+\end{aligned}
+\]</span></p>
+<p>The difference of the first two lines is <span class="math inline">\(2x - 2y = 4\)</span>, so <span class="math inline">\(x = y + 2\)</span> in both cases.</p>
+<p>If the limit is not active, <span class="math inline">\(\mu = 0\)</span>. The first line becomes <span class="math inline">\(10y = 30\)</span>, and the point is <span class="math inline">\((5, 3)\)</span>. It needs 800&nbsp;kW and violates the limit, so the assumption was wrong.</p>
+<p>If the limit is active, <span class="math inline">\(x + y = 6\)</span>. The powers are <span class="math inline">\(x = 4\)</span> and <span class="math inline">\(y = 2\)</span>, which means 400 and 200&nbsp;kW. The first line gives <span class="math inline">\(\mu\)</span> = 42 − 24 − 8 = 10&nbsp;dollars per hundred kilowatts per night. It is nonnegative, so all conditions hold. The program is convex, and the point is its global minimum (<a href="12-kkt.html#thm-kkt" class="cx-ref">Theorem 12.3</a>).</p>
+<p><em>8 points: the conditions (3), the point <span class="math inline">\((5, 3)\)</span> and its test (2), both powers (2), the multiplier and its sign (1).</em></p>
+<ol start="3" type="a">
+<li>No.&nbsp;For 50&nbsp;kW more the multiplier predicts a saving of 10&nbsp;·&nbsp;0.5 = $5.00 a night. The least cost is a convex function of the limit, so every further kilowatt saves less than the previous one. The true saving is at most $5.00 (<a href="12-kkt.html#prop-kkt-sensitivity" class="cx-ref">Proposition 12.4</a>), and the port asks $5.20.</li>
+</ol>
+<p><em>4 points: the prediction (2), at most this amount because the least cost is convex (1), the decision (1).</em></p>
+<p><strong>Check.</strong> The second line gives the same multiplier: 38 − 16 − 12 = 10.</p>
+</div>
+</details>
+<details class="cx-more">
+<summary>
+Problem 6, graduate section: weak duality with an equation <small>10 points</small>
+</summary>
+<div class="cx-more-body">
+<p>Multiply each constraint by its multiplier, add, and compare with the objective. The signs decide which steps are allowed.</p>
+<ol type="a">
+<li>The dual is</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\max\ \ &amp; b^\top y + h^\top w \\
+\text{s.t.}\ \ &amp; A^\top y + G^\top w \le c, \quad y \ge 0 .
+\end{aligned}
+\]</span></p>
+<p>The multipliers <span class="math inline">\(w\)</span> may have either sign, because they belong to equations.</p>
+<p><em>3 points: the objective (1), the constraint (1), the signs of both multipliers (1).</em></p>
+<ol start="2" type="a">
+<li>The proof has two steps:</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+c^\top x &amp;\ge (A^\top y + G^\top w)^\top x \\
+&amp;= y^\top (Ax) + w^\top (Gx) \\
+&amp;\ge y^\top b + w^\top h .
+\end{aligned}
+\]</span></p>
+<p>The first line uses the dual constraint and <span class="math inline">\(x \ge 0\)</span>. The last line uses <span class="math inline">\(Ax \ge b\)</span> and <span class="math inline">\(y \ge 0\)</span> for the first term. For the second term it uses only <span class="math inline">\(Gx = h\)</span>, so the sign of <span class="math inline">\(w\)</span> does not matter.</p>
+<p><em>5 points: the two inequalities (2), the conditions <span class="math inline">\(x \ge 0\)</span>, <span class="math inline">\(y \ge 0\)</span> and <span class="math inline">\(Gx = h\)</span> at the right place (3).</em></p>
+<ol start="3" type="a">
+<li>The least cost lies between $525 and $540 a day. So the plan costs at most $15 a day more than an optimal one, which is less than 3%.</li>
+</ol>
+<p><em>2 points: both bounds (1), the distance of the plan from the optimum (1).</em></p>
+<p><strong>Check.</strong> Drop the equations and their terms: ordinary weak duality remains (<a href="07-duality.html#thm-weak-duality" class="cx-ref">Theorem 7.2</a>).</p>
+</div>
+</details>
+</section>
+
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="14-markets.html"><span>Session 14</span><b>Offer day</b></a><a class="nx" href="16-storage.html"><span>Session 16</span><b>What is stored energy worth?</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2015">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

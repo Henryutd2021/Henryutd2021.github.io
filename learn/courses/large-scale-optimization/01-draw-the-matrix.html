@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Which is harder to solve: a linear program with a million variables in 10,000 independent blocks, or one with 100,000 variables that are all coupled?">
+
+<title>Block structure · Session 1 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Block structure · Session 1">
+<meta property="og:description" content="Which is harder to solve: a linear program with a million variables in 10,000 independent blocks, or one with 100,000 variables that are all coupled?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/01-draw-the-matrix.html">
+<meta name="twitter:title" content="Block structure · Session 1">
+<meta name="twitter:description" content="Which is harder to solve: a linear program with a million variables in 10,000 independent blocks, or one with 100,000 variables that are all coupled?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/01-draw-the-matrix.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Draw the matrix first</h1>
+<p class="subtitle lead">Session 1 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 1 of Large-Scale Optimization for Energy Systems: Which is harder to solve: a linear program with a million variables in 10,000 independent blocks, or one with 100,000 variables that are all coupled?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/01-draw-the-matrix.html#learningresource", "name": "Draw the matrix first", "description": "Which is harder to solve: a linear program with a million variables in 10,000 independent blocks, or one with 100,000 variables that are all coupled?", "learningResourceType": "Workshop", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["block-angular structure", "complicating variables", "complicating constraints", "sparsity", "decomposition"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/01-draw-the-matrix.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-01" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 1</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>1</dd></div><div><dt>Module</dt><dd>Structure and solvers</dd></div><div><dt>Format</dt><dd>Workshop</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/01.py" download="large-scale-optimization-01.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Identify complicating variables and complicating constraints in the constraint matrix of a model.</li><li>Explain why pricing a coupling constraint at its dual value separates a linear program, and why the answers of the blocks may still not fit together.</li><li>Estimate the number of rows and columns of a model from its dimensions.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../m13-national-pathway.html">Build a nation’s pathway: a multi-region, multi-decade model</a>, 45 minutes</li></ul><p class="kw"><b>Key terms</b> block-angular structure, complicating variables, complicating constraints, sparsity, decomposition</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:5"><a href="#course"><b>Course</b><span>5 min</span></a></li><li class="work" style="--m:17"><a href="#paper"><b>Round 1</b><span>17 min</span></a></li><li class="work" style="--m:14"><a href="#meridia"><b>Round 2</b><span>14 min</span></a></li><li class="work" style="--m:8"><a href="#price-round"><b>Round 3</b><span>8 min</span></a></li><li style="--m:13"><a href="#guarantee"><b>Proof</b><span>13 min</span></a></li><li class="work" style="--m:7"><a href="#code"><b>In code</b><span>7 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Map, exit check</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 57 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">1.1</span> A million variables or a hundred thousand</h2>
+<div id="v-size" class="cx-vote" data-answer="D">
+<p>Program A is a linear program with a million variables in 10,000 independent blocks of 100 variables each. Program B has 100,000 variables, and its constraints tie all of them together. Suppose that a solver’s work grows with the square of the number of variables it is given. How does the least work for A compare with the work for B?</p>
+<ol type="1">
+<li>A takes about 100 times the work of B</li>
+<li>A takes about 10 times the work of B</li>
+<li>A and B take about the same work</li>
+<li>B takes about 100 times the work of A</li>
+</ol>
+<div class="cx-argue">
+<p>Write both amounts of work as powers of ten. What exactly would you give the solver for program A?</p>
+</div>
+<div class="cx-answer">
+<p>B takes about 100 times the work of A. Program A is 10,000 separate programs and can be solved one block at a time: <span class="math inline">\(10{,}000 \cdot 100^2 = 10^8\)</span>. Program B has to go to the solver in one piece: <span class="math inline">\((10^5)^2 = 10^{10}\)</span>. The first option would be right if A also went to the solver in one piece: <span class="math inline">\((10^6)^2 = 10^{12}\)</span>. The blocks save a factor of 10,000, but only for a user who knows they are there.</p>
+<p>If the work grows with the power <span class="math inline">\(p\)</span> instead of the square, program A takes <span class="math inline">\(10^{4 + 2p}\)</span> and program B takes <span class="math inline">\(10^{5p}\)</span>, so B is harder for every <span class="math inline">\(p\)</span> above <span class="math inline">\(4/3\)</span>.</p>
+</div>
+</div>
+</section>
+<section id="course" class="level2 cx-seg" data-min="5" data-short="Course">
+<h2 class="anchored" data-anchor-id="course"><span class="cx-no">1.2</span> How the course works</h2>
+<div class="cx-board">
+<p>An energy model grows with its regions, its hours and its scenarios, and sooner or later no solver can take it in one piece. <strong>Decomposition</strong> solves the parts one at a time and lets them exchange a few numbers. For every such exchange, the course asks how far the result can be from the optimum.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">In this course</th>
+<th style="text-align: left;">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Before class</td>
+<td style="text-align: left;">One or two short lessons or a page from an earlier session, and a first answer to the opening question</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">In class</td>
+<td style="text-align: left;">A vote, a derivation, a step by hand, and your own work on a laptop</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">After class</td>
+<td style="text-align: left;">The lab and the exercises, ungraded, with solutions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The <a href="ledger.html">exchange table</a></td>
+<td style="text-align: left;">One row per session: a method, what is sent out, what comes back, the bound</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Problem sets, 25%</td>
+<td style="text-align: left;">Five, the first due in session 6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Midterm, 20%, and oral exam, 15%</td>
+<td style="text-align: left;">Closed: no AI assistant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="discussions.html">Paper discussion</a>, 10%</td>
+<td style="text-align: left;">One hour in a group of four, in which you present a paper from the readings</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Project, 30%</td>
+<td style="text-align: left;">One result of a published study, rebuilt and then extended with one method from the course</td>
+</tr>
+</tbody>
+</table>
+<p>In problem sets and discussions an AI assistant may explain and criticize, and you say what you used it for. In the project you may use any tool, and you keep a log of what you checked. See the <a href="syllabus.html">syllabus</a> for the calendar, the <a href="readiness.html">readiness check</a> for what to review, and the <a href="../setup.html">setup page</a> to run the code on your own computer.</p>
+</div>
+</section>
+<section id="paper" class="level2 cx-seg" data-min="17" data-kind="work" data-short="Round 1">
+<h2 class="anchored" data-anchor-id="paper"><span class="cx-no">1.3</span> Round 1: the matrix of two regions</h2>
+<div class="cx-board">
+<p>Regions A and B serve their loads by day and by night. Each has a coal plant and a gas plant, and a line carries power from A to B. Region A’s gas plant is still to be built, so its capacity <span class="math inline">\(K\)</span> is a decision; the other plants are large enough. A national cap limits the emissions of both regions over both periods.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Constraint</th>
+<th style="text-align: right;">Rows</th>
+<th style="text-align: left;">Variables in the row</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Balance of A, in each period</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">coal A, gas A, flow</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Balance of B, in each period</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">coal B, gas B, flow</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Limit of the new plant, in each period</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">gas A, <span class="math inline">\(K\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Limit of the line, in each period</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">flow</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cap on emissions</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">coal and gas of both regions, day and night</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="task-draw" class="level3 cx-discuss" data-clock="2 alone, 5 in groups of three, 3 together">
+<h3 class="anchored" data-anchor-id="task-draw">Draw it on paper</h3>
+<p>Draw a grid of 9 rows and 11 columns and mark every nonzero entry. Choose an order that puts two blocks on the diagonal: half of the groups take the two periods as blocks, the other half the two regions. Shade the rows and columns that belong to no block.</p>
+</section>
+<figure class="cx-fig figure" id="fig-two-orders">
+<div class="cx-panels">
+<svg viewbox="0 0 320 253" role="img" aria-label="The constraint matrix with 9 rows and 11 columns, sorted by period. Day and night are the blocks on the diagonal. The column of K and the row of the cap lie outside them.">
+<rect class="bg" x="52" y="58" width="231" height="189"></rect>
+<rect class="fl cx" x="52" y="58" width="21" height="189"></rect>
+<rect class="fl cx" x="73" y="226" width="210" height="21"></rect>
+<rect class="fl s1" x="73" y="58" width="105" height="84"></rect>
+<rect class="fl s3" x="178" y="142" width="105" height="84"></rect>
+<path class="fl solid s1" d="M77 62h13v13h-13zM98 62h13v13h-13zM161 62h13v13h-13zM119 83h13v13h-13zM140 83h13v13h-13zM161 83h13v13h-13zM98 104h13v13h-13zM161 125h13v13h-13z"></path>
+<path class="fl solid cx" d="M56 104h13v13h-13zM56 188h13v13h-13zM77 230h13v13h-13zM98 230h13v13h-13zM119 230h13v13h-13zM140 230h13v13h-13zM182 230h13v13h-13zM203 230h13v13h-13zM224 230h13v13h-13zM245 230h13v13h-13z"></path>
+<path class="fl solid s3" d="M182 146h13v13h-13zM203 146h13v13h-13zM266 146h13v13h-13zM224 167h13v13h-13zM245 167h13v13h-13zM266 167h13v13h-13zM203 188h13v13h-13zM266 209h13v13h-13z"></path>
+<text class="tx ink b" x="52" y="16">Periods as blocks</text>
+<text class="tx ink" x="62.5" y="49" text-anchor="middle">K</text>
+<text class="tx ink" x="125.5" y="49" text-anchor="middle">day</text>
+<text class="tx ink" x="230.5" y="49" text-anchor="middle">night</text>
+<text class="tx ink" x="44" y="105.0" text-anchor="end">day</text>
+<text class="tx ink" x="44" y="189.0" text-anchor="end">night</text>
+<text class="tx ink" x="44" y="241.5" text-anchor="end">cap</text>
+</svg>
+<svg viewbox="320 0 320 253" role="img" aria-label="The same matrix sorted by region. The regions A and B are the blocks on the diagonal. The two columns of the flow, the two rows of the line and the row of the cap lie outside them.">
+<rect class="bg" x="396" y="58" width="231" height="189"></rect>
+<rect class="fl cx" x="396" y="58" width="42" height="189"></rect>
+<rect class="fl cx" x="438" y="184" width="189" height="63"></rect>
+<rect class="fl s1" x="438" y="58" width="105" height="84"></rect>
+<rect class="fl s3" x="543" y="142" width="84" height="42"></rect>
+<path class="fl solid cx" d="M400 62h13v13h-13zM421 83h13v13h-13zM400 146h13v13h-13zM421 167h13v13h-13zM400 188h13v13h-13zM421 209h13v13h-13zM463 230h13v13h-13zM484 230h13v13h-13zM505 230h13v13h-13zM526 230h13v13h-13zM547 230h13v13h-13zM568 230h13v13h-13zM589 230h13v13h-13zM610 230h13v13h-13z"></path>
+<path class="fl solid s1" d="M463 62h13v13h-13zM484 62h13v13h-13zM505 83h13v13h-13zM526 83h13v13h-13zM442 104h13v13h-13zM484 104h13v13h-13zM442 125h13v13h-13zM526 125h13v13h-13z"></path>
+<path class="fl solid s3" d="M547 146h13v13h-13zM568 146h13v13h-13zM589 167h13v13h-13zM610 167h13v13h-13z"></path>
+<text class="tx ink b" x="396" y="16">Regions as blocks</text>
+<text class="tx ink" x="417.0" y="49" text-anchor="middle">flow</text>
+<text class="tx ink" x="490.5" y="49" text-anchor="middle">region A</text>
+<text class="tx ink" x="585.0" y="49" text-anchor="middle">region B</text>
+<text class="tx ink" x="388" y="105.0" text-anchor="end">A</text>
+<text class="tx ink" x="388" y="168.0" text-anchor="end">B</text>
+<text class="tx ink" x="388" y="210.0" text-anchor="end">line</text>
+<text class="tx ink" x="388" y="241.5" text-anchor="end">cap</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 1.1</b> The same 26 entries in two orders. With periods as blocks, the capacity <i>K</i> and the cap belong to no block. With regions as blocks, the two flows, the two limits of the line and the cap belong to none.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Debrief.</strong> Good drawings name the blocks first and then shade whatever belongs to none: the rows and columns with entries in more than one block and, with regions as blocks, the two limits of the line, which contain only the flow. Weak ones shade the balances, because many variables meet there, although each balance belongs to one block.</p>
+</div>
+<section id="def-block-angular" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-block-angular"><span class="cx-no">Definition 1.1</span> Block-angular structure</h3>
+<p>A linear program has <strong>block-angular structure</strong> if its variables can be divided into shared variables <span class="math inline">\(x\)</span> and <span class="math inline">\(B \ge 2\)</span> blocks <span class="math inline">\(y_1, \dots, y_B\)</span> such that</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; c^\top x + \sum_{b=1}^B q_b^\top y_b \\
+\text{s.t.}\quad &amp; T_b x + W_b y_b \ge h_b, \quad b = 1, \dots, B \\
+&amp; A_0 x + \sum_{b=1}^B A_b y_b \le a \\
+&amp; x \ge 0, \quad y_1, \dots, y_B \ge 0
+\end{aligned}
+\tag{1.1}\label{eq-blocks}
+\]</span></p>
+<p>For three blocks the matrix is</p>
+<p><span class="math display">\[
+\begin{pmatrix}
+T_1 &amp; W_1 &amp; &amp; \\
+T_2 &amp; &amp; W_2 &amp; \\
+T_3 &amp; &amp; &amp; W_3 \\
+A_0 &amp; A_1 &amp; A_2 &amp; A_3
+\end{pmatrix}
+\]</span></p>
+<p>The first column and the last row are its <strong>border</strong>. The pattern is also called <strong>bordered block-diagonal</strong> or <strong>arrowhead form</strong>. Every linear program has this form if the border is allowed to be large. The form is useful when the border is small.</p>
+</section>
+<section id="def-complicating" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-complicating"><span class="cx-no">Definition 1.2</span> Complicating variables and complicating constraints</h3>
+<p>In program <span class="math inline">\(\eqref{eq-blocks}\)</span> the components of <span class="math inline">\(x\)</span> are the <strong>complicating variables</strong>. The rows with right-hand side <span class="math inline">\(a\)</span> are the <strong>complicating constraints</strong>, or <strong>coupling constraints</strong>. Once <span class="math inline">\(x\)</span> is fixed and these rows are removed, the program separates into one program for each block:</p>
+<p><span class="math display">\[
+\min_{y_b \ge 0}\; q_b^\top y_b \quad \text{s.t.}\quad W_b y_b \ge h_b - T_b x
+\tag{1.2}\label{eq-block}
+\]</span></p>
+<p>The choice of blocks determines which variables and constraints are complicating. A program without complicating variables is called <strong>primal block-angular</strong>, and one without complicating constraints <strong>dual block-angular</strong>.</p>
+</section>
+<div class="cx-board">
+<p>Two moves separate the blocks, one for each side of the border:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">What complicates</th>
+<th style="text-align: left;">The move</th>
+<th style="text-align: left;">What a block reports</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">variables</td>
+<td style="text-align: left;">fix them at a trial value</td>
+<td style="text-align: left;">what this value costs it</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">constraints</td>
+<td style="text-align: left;">give them a price</td>
+<td style="text-align: left;">what it would do at this price</td>
+</tr>
+</tbody>
+</table>
+<p>Sessions 6 to 8 develop the first move, sessions 11 and 12 the second.</p>
+</div>
+</section>
+<section id="meridia" class="level2 cx-seg" data-min="14" data-kind="work" data-short="Round 2">
+<h2 class="anchored" data-anchor-id="meridia"><span class="cx-no">1.4</span> Round 2: the matrix of a nation</h2>
+<div class="cx-board">
+<p><strong>Meridia</strong> is a fictional nation of five regions. Its planning model decides which gas, wind and solar plants to build and how much to strengthen the links between the regions. It then serves the load of a few representative weeks, all at the lowest cost per year.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dimension</th>
+<th style="text-align: left;">In Meridia</th>
+<th style="text-align: left;">Effect on the matrix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Space</td>
+<td style="text-align: left;">1 to 5 regions, up to 7 links</td>
+<td style="text-align: left;">larger blocks, wider border</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Technology</td>
+<td style="text-align: left;">gas, wind, solar</td>
+<td style="text-align: left;">larger blocks, wider border</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Time</td>
+<td style="text-align: left;">1 to 12 weeks, in periods of 1 to 24 hours</td>
+<td style="text-align: left;">more blocks</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Uncertainty</td>
+<td style="text-align: left;">one scenario or many</td>
+<td style="text-align: left;">more blocks</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cx-say">
+<p><strong>Data and code.</strong> The regions and their costs are invented. The hourly shapes of load, wind and solar are real: Southwest Power Pool, 2025, from Form EIA-930 of the U.S. Energy Information Administration. In <code>meridia.py</code>, <code>mini</code> builds an instance, <code>whole</code> returns its matrix, and <code>lp</code> solves with HiGHS.</p>
+</div>
+<section id="p-size" class="level3 cx-prob" data-kind="hand" data-min="4">
+<h3 class="anchored" data-anchor-id="p-size"><span class="cx-no">Exercise 1.1</span> Count before you compute</h3>
+<p>In every period the model has a balance for each of the 5 regions, a limit for each of the 15 plants, and a limit for each direction of the 7 links. Its variables in a period are the output of every plant, the unserved load of every region, and the flow in each direction of every link. The capacities of the plants and links are decided once, for all periods. How large is the matrix?</p>
+<div class="cx-check" data-answer="34" data-tol="0">
+<p>Rows in one period</p>
+</div>
+<div class="cx-check" data-answer="22" data-tol="0">
+<p>Columns shared by all periods</p>
+</div>
+<div class="cx-check" data-answer="7616" data-tol="0">
+<p>Rows for 4 weeks in periods of 3 hours</p>
+</div>
+<div class="cx-check" data-answer="685440" data-tol="0">
+<p>Rows for 12 weeks of hourly periods in 10 scenarios</p>
+</div>
+<div class="cx-hint">
+<p>A week has 168 hours. Every period of every scenario has its own rows and columns.</p>
+</div>
+<div class="cx-sol">
+<p>One period has <span class="math inline">\(5 + 15 + 14 = 34\)</span> rows and <span class="math inline">\(15 + 5 + 14 = 34\)</span> columns. The shared columns are the <span class="math inline">\(15 + 7 = 22\)</span> capacities. Four weeks in periods of 3 hours contain <span class="math inline">\(4 \cdot 56 = 224\)</span> periods, so the matrix has 7,616 rows and <span class="math inline">\(22 + 7{,}616 = 7{,}638\)</span> columns. Twelve weeks of hourly periods in 10 scenarios contain <span class="math inline">\(12 \cdot 168 \cdot 10 = 20{,}160\)</span> periods, which gives 685,440 rows. There are 90 times as many blocks, but still 22 shared columns.</p>
+<p>With <span class="math inline">\(N\)</span> periods, <span class="math inline">\(R\)</span> regions, <span class="math inline">\(G\)</span> technologies and <span class="math inline">\(L\)</span> links, the matrix has <span class="math inline">\(N(R + RG + 2L)\)</span> rows and <span class="math inline">\(RG + L + N(RG + R + 2L)\)</span> columns.</p>
+</div>
+</section>
+<p>Two rows of a matrix are tied if they have entries in the same column. An <strong>independent part</strong> consists of rows that are tied directly or through other rows, together with their columns.</p>
+<section id="task-border" class="level3 cx-discuss" data-clock="5 in pairs, 2 together">
+<h3 class="anchored" data-anchor-id="task-border">Find the border</h3>
+<p><a href="#lab-matrix" class="cx-ref">Lab 1</a> shows a model of two regions. Take out as few columns and rows as you can until each period is an independent part. Then separate the two regions instead. Write down both lists, and note what happens to each when the number of periods doubles.</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-01-draw-the-matrix" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-matrix"><b class="cx-no">Lab 1</b> The matrix of a small Meridia model</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Taken out of the matrix, 4 periods</th><th scope="col">Columns</th><th scope="col">Rows</th><th scope="col">Independent parts</th></tr></thead>
+<tbody>
+<tr><td>nothing</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>all capacities</td><td>7</td><td>0</td><td>1</td></tr>
+<tr><td>the cap</td><td>0</td><td>1</td><td>1</td></tr>
+<tr><td>all capacities and the cap</td><td>7</td><td>1</td><td>4, one for each period</td></tr>
+<tr><td>the link with its flows, and the cap</td><td>9</td><td>1</td><td>2, one for each region</td></tr>
+<tr><td>the balances and the cap</td><td>0</td><td>9</td><td>7: six plants and the link</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can sort the matrix, take out rows and columns, and watch it separate into its parts.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Debrief.</strong> No single button separates the periods or the two regions. Without the capacities the cap still ties the periods together, and without the cap the capacities do. A good list contains everything that has entries in two blocks. With periods as blocks the border does not grow with time; with regions as blocks it does.</p>
+</div>
+<figure class="cx-fig figure" id="fig-full-size">
+<div class="cx-panels">
+<svg viewbox="0 0 320 324" role="img" aria-label="A matrix with 7,617 rows and 7,638 columns, sorted by type. The entries form scattered diagonal lines.">
+<rect class="bg" x="60" y="58" width="256" height="256"></rect>
+<path class="ln ink thin" d="M60.7 58.0L68.2 65.5M68.2 58.0L75.8 65.5M75.8 58.0L83.3 65.5M173.4 58.0L180.9 65.5M210.9 58.0L218.4 65.5M225.9 58.0L233.4 65.5M240.9 58.0L248.4 65.5M248.4 58.0L255.9 65.5M263.4 58.0L271.0 65.5M278.5 58.0L286.0 65.5M293.5 58.0L301.0 65.5M301.0 58.0L308.5 65.5M83.3 65.5L90.8 73.1M90.8 65.5L98.3 73.1M98.3 65.5L105.8 73.1M180.9 65.5L188.4 73.1M210.9 65.5L218.4 73.1M218.4 65.5L225.9 73.1M263.4 65.5L271.0 73.1M271.0 65.5L278.5 73.1M105.8 73.1L113.3 80.6M113.3 73.1L120.8 80.6M120.8 73.1L128.3 80.6M188.4 73.1L195.9 80.6M248.4 73.1L255.9 80.6M255.9 73.1L263.4 80.6M301.0 73.1L308.5 80.6M308.5 73.1L316.0 80.6M128.3 80.6L135.8 88.1M135.8 80.6L143.3 88.1M143.3 80.6L150.8 88.1M195.9 80.6L203.4 88.1M218.4 80.6L225.9 88.1M233.4 80.6L240.9 88.1M240.9 80.6L248.4 88.1M255.9 80.6L263.4 88.1M271.0 80.6L278.5 88.1M286.0 80.6L293.5 88.1M293.5 80.6L301.0 88.1M308.5 80.6L316.0 88.1M150.8 88.1L158.3 95.6M158.3 88.1L165.8 95.6M165.8 88.1L173.4 95.6M203.4 88.1L210.9 95.6M225.9 88.1L233.4 95.6M233.4 88.1L240.9 95.6M278.5 88.1L286.0 95.6M286.0 88.1L293.5 95.6M60.7 95.6L68.2 103.2M68.2 103.2L75.8 110.7M75.8 110.7L83.3 118.2M83.3 118.2L90.8 125.8M90.8 125.8L98.3 133.3M98.3 133.3L105.8 140.8M105.8 140.8L113.3 148.3M113.3 148.3L120.8 155.9M120.8 155.9L128.3 163.4M128.3 163.4L135.8 170.9M135.8 170.9L143.3 178.5M143.3 178.5L150.8 186.0M150.8 186.0L158.3 193.5M158.3 193.5L165.8 201.0M165.8 201.0L173.4 208.6M210.9 208.6L218.4 216.1M218.4 216.1L225.9 223.6M225.9 223.6L233.4 231.2M233.4 231.2L240.9 238.7M240.9 238.7L248.4 246.2M248.4 246.2L255.9 253.7M255.9 253.7L263.4 261.3M263.4 261.3L271.0 268.8M271.0 268.8L278.5 276.3M278.5 276.3L286.0 283.9M286.0 283.9L293.5 291.4M293.5 291.4L301.0 298.9M301.0 298.9L308.5 306.4M308.5 306.4L316.0 314.0"></path>
+<path class="ln cx thin" d="M60.0 95.6L60.0 103.2M60.1 103.2L60.1 110.7M60.1 110.7L60.1 118.2M60.1 118.2L60.1 125.8M60.2 125.8L60.2 133.3M60.2 133.3L60.2 140.7M60.2 140.8L60.2 148.3M60.3 148.3L60.3 155.9M60.3 155.9L60.3 163.3M60.3 163.4L60.3 170.9M60.4 170.9L60.4 178.5M60.4 178.5L60.4 185.9M60.4 186.0L60.4 193.5M60.5 193.5L60.5 201.0M60.5 201.1L60.5 208.5M60.5 208.6L60.5 216.1M60.6 216.1L60.6 223.6M60.6 223.6L60.6 231.2M60.6 231.2L60.6 238.7M60.7 238.7L60.7 246.2M60.7 246.2L60.7 253.7M60.7 253.7L60.7 261.3M60.5 261.3L60.5 268.8M60.6 268.8L60.6 276.3M60.6 276.3L60.6 283.9M60.6 283.9L60.6 291.4M60.7 291.4L60.7 298.9M60.7 298.9L60.7 306.4M60.7 306.4L60.7 314.0M60.7 314.0L68.2 314.0M83.3 314.0L90.8 314.0M105.8 314.0L113.3 314.0M128.3 314.0L135.8 314.0M150.8 314.0L158.3 314.0"></path>
+<text class="tx ink b" x="60" y="18">Sorted by type</text>
+<text class="tx ink" x="117" y="49" text-anchor="middle">output</text>
+<text class="tx ink" x="192.1" y="49" text-anchor="middle">unserved</text>
+<text class="tx ink" x="263.4" y="49" text-anchor="middle">flow</text>
+<text class="tx ink" x="52" y="81.8" text-anchor="end">balance</text>
+<text class="tx ink" x="52" y="157.1" text-anchor="end">limit</text>
+<text class="tx ink" x="52" y="266.3" text-anchor="end">link</text>
+<text class="tx ink" x="52" y="317" text-anchor="end">cap</text>
+</svg>
+<svg viewbox="320 0 320 324" role="img" aria-label="The same matrix sorted by period. The entries form one diagonal of 224 blocks, with a thin border of 22 columns on one side and one row at the end.">
+<rect class="bg" x="376" y="58" width="256" height="256"></rect>
+<path class="ln ink thin" d="M376.7 58.0L632.0 314.0"></path>
+<path class="ln cx thin" d="M376.4 58.0L376.4 314.0M376.7 314.0L632.0 314.0"></path>
+<text class="tx ink b" x="376" y="18">Sorted by period</text>
+<text class="tx ink" x="504" y="142.5">224 periods</text>
+<text class="tx ink" x="386" y="216.7">22 capacities</text>
+<text class="tx ink" x="468.2" y="305">the cap</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 1.2</b> All five regions, 4 weeks in periods of 3 hours, with a cap: 7,617 rows, 7,638 columns and 24,404 nonzero entries, 0.04% of all entries. When the matrix is sorted by period, everything outside the diagonal blocks lies in 22 columns and one row.</figcaption>
+</figure>
+<p>A matrix with few nonzero entries is <strong>sparse</strong>. Sparsity keeps a model small in memory, but whether the work can be divided depends on where the entries are, not on how few there are.</p>
+</section>
+<section id="price-round" class="level2 cx-seg" data-min="8" data-kind="work" data-short="Round 3">
+<h2 class="anchored" data-anchor-id="price-round"><span class="cx-no">1.5</span> Round 3: a price in place of the cap</h2>
+<div class="cx-board">
+<p>Take regions A and B again, in one period and without the line. Each serves 100 MWh, and the cap allows 164 tonnes.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Coal</th>
+<th style="text-align: right;">Gas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Cost in region A, $/MWh</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cost in region B, $/MWh</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">43</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Emissions, t/MWh</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+</tbody>
+</table>
+<p>The cap is the only constraint that involves both regions. Now remove it, and let each region pay <span class="math inline">\(\lambda\)</span> dollars for every tonne it emits.</p>
+</div>
+<section id="task-price" class="level3 cx-discuss" data-clock="4 in pairs, 2 together">
+<h3 class="anchored" data-anchor-id="task-price">Two planners and a price</h3>
+<p>One of you plans region A, the other region B. At prices of $29, $30 and $31, write down the cheapest plan for your region without showing it, then add up the emissions of both regions. Then try prices of your own. Is there a price at which the two plans are certain to emit 164 tonnes?</p>
+</section>
+<div class="cx-board">
+<p>No price makes 164 tonnes certain.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Price, $/t</th>
+<th style="text-align: left;">Region A burns</th>
+<th style="text-align: left;">Region B burns</th>
+<th style="text-align: right;">Emissions, t</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">below 30</td>
+<td style="text-align: left;">coal</td>
+<td style="text-align: left;">coal</td>
+<td style="text-align: right;">200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">30</td>
+<td style="text-align: left;">coal</td>
+<td style="text-align: left;">any mix</td>
+<td style="text-align: right;">140 to 200</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">between 30 and 50</td>
+<td style="text-align: left;">coal</td>
+<td style="text-align: left;">gas</td>
+<td style="text-align: right;">140</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50</td>
+<td style="text-align: left;">any mix</td>
+<td style="text-align: left;">gas</td>
+<td style="text-align: right;">80 to 140</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">above 50</td>
+<td style="text-align: left;">gas</td>
+<td style="text-align: left;">gas</td>
+<td style="text-align: right;">80</td>
+</tr>
+</tbody>
+</table>
+<p>At $30 per tonne, a megawatt-hour costs region B $55 with either fuel. The two plans emit 164 tonnes only if region B happens to generate 40 MWh from coal and 60 MWh from gas.</p>
+</div>
+<div class="cx-say">
+<p><strong>Debrief.</strong> A good record shows the cost of both fuels at every price, so the tie at $30 is visible. A record with only one plan for each price hides the tie and makes it seem that the price decides everything.</p>
+</div>
+</section>
+<section id="guarantee" class="level2 cx-seg" data-min="13" data-short="Proof">
+<h2 class="anchored" data-anchor-id="guarantee"><span class="cx-no">1.6</span> What the right price guarantees</h2>
+<section id="ex-cap" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-cap"><span class="cx-no">Example 1.1</span> The cap inside the model</h3>
+<p>Coal costs $20 per megawatt-hour in region A and $25 in region B, gas $50 and $43. Coal emits 1.0 and gas 0.4 tonnes per megawatt-hour. Each region serves 100 MWh, and together they may emit 164 tonnes.</p>
+<ol type="1">
+<li><strong>Without the cap</strong> both regions burn coal, which costs <span class="math inline">\(100 \cdot 20 + 100 \cdot 25 = 4{,}500\)</span> dollars and emits 200 tonnes.</li>
+<li><strong>Moving one megawatt-hour</strong> from coal to gas saves 0.6 tonnes. It costs $30 in region A and $18 in region B, that is $50 and $30 per tonne.</li>
+<li><strong>The cap</strong> requires 36 tonnes less, so <span class="math inline">\(36 / 0.6 = 60\)</span> MWh move to gas, all of them in region B, where this is cheaper.</li>
+<li><strong>The optimum</strong> is 100 MWh from coal in A, and 40 MWh from coal and 60 MWh from gas in B. It costs <span class="math inline">\(4{,}500 + 60 \cdot 18 = 5{,}580\)</span> dollars.</li>
+<li><strong>The price of the cap</strong> is <span class="math inline">\(\lambda^\star = 30\)</span> dollars per tonne: a cap that is one tonne lower costs $30 more.</li>
+</ol>
+</section>
+<section id="prop-pricing-coupling" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-pricing-coupling"><span class="cx-no">Proposition 1.3</span> Pricing a coupling constraint</h3>
+<p>Suppose that program <span class="math inline">\(\eqref{eq-blocks}\)</span> has no complicating variables and has an optimal solution, with value <span class="math inline">\(z^\star\)</span>. Let <span class="math inline">\(\lambda^\star \ge 0\)</span> be the part of an optimal dual solution that belongs to the complicating constraints. Charge each block for its use of <span class="math inline">\(a\)</span>:</p>
+<p><span class="math display">\[
+\min_{y_b \ge 0}\; (q_b + A_b^\top \lambda^\star)^\top y_b \quad \text{s.t.}\quad W_b y_b \ge h_b
+\tag{1.3}\label{eq-priced}
+\]</span></p>
+<ol type="a">
+<li><p>If <span class="math inline">\((y_1^\star, \dots, y_B^\star)\)</span> is optimal for the whole program, then every <span class="math inline">\(y_b^\star\)</span> is optimal for its block <span class="math inline">\(\eqref{eq-priced}\)</span>.</p></li>
+<li><p>If every <span class="math inline">\(\hat y_b\)</span> is optimal for its block <span class="math inline">\(\eqref{eq-priced}\)</span>, then together they cost <span class="math display">\[
+\sum_b q_b^\top \hat y_b = z^\star + \lambda^{\star\top} \Bigl(a - \sum_b A_b \hat y_b\Bigr).
+\tag{1.4}\label{eq-answers}
+\]</span> They are optimal for the whole program if and only if they satisfy the complicating constraints and the last term is zero.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-1.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-1.3">Proof of <a href="#prop-pricing-coupling" class="cx-ref">Proposition 1.3</a></h3>
+<p>Let <span class="math inline">\(\pi_b^\star \ge 0\)</span> be the multipliers of block <span class="math inline">\(b\)</span> in the same optimal dual solution.</p>
+<ol type="1">
+<li><span class="math inline">\(W_b^\top \pi_b^\star \le q_b + A_b^\top \lambda^\star\)</span> for all <span class="math inline">\(b\)</span>, and <span class="math inline">\(\sum_b h_b^\top \pi_b^\star = z^\star + a^\top \lambda^\star\)</span> <span class="cx-why">The first is dual feasibility. The second is strong duality of linear programs: the dual value <span class="math inline">\(\sum_b h_b^\top \pi_b^\star - a^\top \lambda^\star\)</span> equals <span class="math inline">\(z^\star\)</span>.</span></li>
+<li><span class="math inline">\((q_b + A_b^\top \lambda^\star)^\top y_b \ge \pi_b^{\star\top} W_b\, y_b \ge h_b^\top \pi_b^\star\)</span> for every feasible <span class="math inline">\(y_b\)</span> of block <span class="math inline">\(b\)</span> <span class="cx-why">The first step uses line 1 and <span class="math inline">\(y_b \ge 0\)</span>, the second <span class="math inline">\(W_b y_b \ge h_b\)</span> and <span class="math inline">\(\pi_b^\star \ge 0\)</span>. No plan of the block costs less than <span class="math inline">\(h_b^\top \pi_b^\star\)</span>, charges included.</span></li>
+<li><span class="math inline">\(\sum_b (q_b + A_b^\top \lambda^\star)^\top y_b^\star = z^\star + \lambda^{\star\top} \sum_b A_b y_b^\star \le z^\star + a^\top \lambda^\star\)</span> <span class="cx-why">The optimal plan satisfies the complicating constraints, and <span class="math inline">\(\lambda^\star \ge 0\)</span>.</span></li>
+<li>Every <span class="math inline">\(y_b^\star\)</span> costs exactly <span class="math inline">\(h_b^\top \pi_b^\star\)</span>, charges included, which proves (a) <span class="cx-why">By lines 1 and 3 the sum of these costs is at most the sum of the lower bounds in line 2. So every block attains its bound.</span></li>
+<li><span class="math inline">\(\sum_b q_b^\top \hat y_b + \lambda^{\star\top} \sum_b A_b \hat y_b = z^\star + a^\top \lambda^\star\)</span>, which is <span class="math inline">\(\eqref{eq-answers}\)</span> <span class="cx-why">By line 4 the least cost of block <span class="math inline">\(b\)</span> is <span class="math inline">\(h_b^\top \pi_b^\star\)</span>, and every best answer attains it. Line 1 gives the sum.</span></li>
+<li>The answers solve the whole program if and only if both conditions of (b) hold <span class="cx-why">They are feasible if and only if they satisfy the complicating constraints. A feasible plan is optimal if and only if it costs <span class="math inline">\(z^\star\)</span>, that is, if the last term of <span class="math inline">\(\eqref{eq-answers}\)</span> is zero.</span></li>
+</ol>
+</section>
+<section id="ex-answers" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-answers"><span class="cx-no">Example 1.2</span> Three best answers at the right price</h3>
+<p>Apply <a href="#prop-pricing-coupling" class="cx-ref">Proposition 1.3</a> at <span class="math inline">\(\lambda^\star = 30\)</span> dollars per tonne. Region A pays $50 per megawatt-hour for coal and $62 for gas. Region B pays $55 for either fuel.</p>
+<ol type="1">
+<li><strong>B answers with coal.</strong> The two plans cost $4,500 and emit 200 tonnes: <span class="math inline">\(4{,}500 = 5{,}580 + 30\,(164 - 200)\)</span>. They violate the cap.</li>
+<li><strong>B answers with gas.</strong> They cost $6,300 and emit 140 tonnes: <span class="math inline">\(6{,}300 = 5{,}580 + 30\,(164 - 140)\)</span>. They satisfy the cap but are not optimal.</li>
+<li><strong>B answers with 40 MWh from coal and 60 MWh from gas.</strong> They cost $5,580 and emit 164 tonnes. This is the optimum.</li>
+<li><strong>The price cannot tell them apart.</strong> All three are best answers at $30.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Who chooses the mix?</strong> The optimal plan lies between two answers that region B gives on its own. Someone who sees both regions has to choose the mixture. Session 12 builds a method on this observation.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="7" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">1.7</span> Prices and parts in code</h2>
+<div id="cell-regions" class="cx-py" data-title="Two regions, first with the cap, then with a price">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># columns: coal A, gas A, coal B, gas B, in MWh</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.array([<span class="fl">20.0</span>, <span class="fl">50.0</span>, <span class="fl">25.0</span>, <span class="fl">43.0</span>])       <span class="co"># $ per MWh</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>rate <span class="op">=</span> np.array([<span class="fl">1.0</span>, <span class="fl">0.4</span>, <span class="fl">1.0</span>, <span class="fl">0.4</span>])           <span class="co"># tonnes per MWh</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>served <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>]])</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> np.array([<span class="fl">100.0</span>, <span class="fl">100.0</span>])</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> cap <span class="kw">in</span> (<span class="dv">300</span>, <span class="dv">164</span>):                          <span class="co"># 300 t never binds</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp(cost, np.vstack([served, <span class="op">-</span>rate]), np.append(demand, <span class="op">-</span>cap))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">.</span>cost<span class="sc">:,.0f}</span><span class="ss"> $, </span><span class="sc">{</span>rate <span class="op">@</span> s<span class="sc">.</span>x<span class="sc">:.0f}</span><span class="ss"> t with a cap of </span><span class="sc">{</span>cap<span class="sc">}</span><span class="ss"> t,"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"   price </span><span class="sc">{</span>s<span class="sc">.</span>dual[<span class="dv">2</span>] <span class="op">+</span> <span class="fl">0.0</span><span class="sc">:.0f}</span><span class="ss"> $/t, plan </span><span class="sc">{</span>s<span class="sc">.</span>x<span class="sc">.</span><span class="bu">round</span>(<span class="dv">1</span>) <span class="op">+</span> <span class="fl">0.0</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> price <span class="kw">in</span> (<span class="dv">29</span>, <span class="dv">30</span>, <span class="dv">31</span>):                      <span class="co"># the cap is gone</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    pays <span class="op">=</span> cost <span class="op">+</span> price <span class="op">*</span> rate</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>price<span class="sc">}</span><span class="ss"> $/t: A pays </span><span class="sc">{</span>pays[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss"> or </span><span class="sc">{</span>pays[<span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">,"</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f" B </span><span class="sc">{</span>pays[<span class="dv">2</span>]<span class="sc">:.2f}</span><span class="ss"> or </span><span class="sc">{</span>pays[<span class="dv">3</span>]<span class="sc">:.2f}</span><span class="ss"> $/MWh"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>4,500 $, 200 t with a cap of 300 t,
+   price 0 $/t, plan [100.   0. 100.   0.]
+5,580 $, 164 t with a cap of 164 t,
+   price 30 $/t, plan [100.   0.  40.  60.]
+29 $/t: A pays 49.00 or 61.60, B 54.00 or 54.60 $/MWh
+30 $/t: A pays 50.00 or 62.00, B 55.00 or 55.00 $/MWh
+31 $/t: A pays 51.00 or 62.40, B 56.00 or 55.40 $/MWh</code></pre>
+</div>
+<div id="cell-parts" class="cx-py" data-title="The parts of the full Meridia matrix">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse <span class="im">as</span> sp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.sparse.csgraph <span class="im">import</span> connected_components</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> mini, whole</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> label(M):</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The independent part to which each row and column belongs."""</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    graph <span class="op">=</span> sp.bmat([[<span class="va">None</span>, M], [M.T, <span class="va">None</span>]])   <span class="co"># one node per row and column</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> connected_components(graph, directed<span class="op">=</span><span class="va">False</span>)[<span class="dv">1</span>]</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> part[:M.shape[<span class="dv">0</span>]], part[M.shape[<span class="dv">0</span>]:]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parts(M):</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    filled <span class="op">=</span> np.diff(M.indptr) <span class="op">&gt;</span> <span class="dv">0</span>              <span class="co"># rows that have an entry</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">len</span>(<span class="bu">set</span>(label(M)[<span class="dv">0</span>][filled]))</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">5</span>, weeks<span class="op">=</span><span class="dv">4</span>, step<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>A, K <span class="op">=</span> whole(m, cap<span class="op">=</span><span class="dv">25</span>)[<span class="dv">1</span>], <span class="bu">len</span>(m.cx)           <span class="co"># K capacities first, cap last</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>A<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">:,}</span><span class="ss"> rows, </span><span class="sc">{</span>A<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">:,}</span><span class="ss"> columns, </span><span class="sc">{</span>A<span class="sc">.</span>nnz<span class="sc">:,}</span><span class="ss"> nonzeros"</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Independent parts of the matrix"</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, M <span class="kw">in</span> [(<span class="st">"as it is"</span>, A), (<span class="ss">f"without its </span><span class="sc">{</span>K<span class="sc">}</span><span class="ss"> capacities"</span>, A[:, K:]),</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>                (<span class="st">"without the cap"</span>, A[:<span class="op">-</span><span class="dv">1</span>]), (<span class="st">"without both"</span>, A[:<span class="op">-</span><span class="dv">1</span>, K:])]:</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>parts(M)<span class="sc">:4}</span><span class="ss">  </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>7,617 rows, 7,638 columns, 24,404 nonzeros
+Independent parts of the matrix
+   1  as it is
+   1  without its 22 capacities
+   1  without the cap
+ 224  without both</code></pre>
+</div>
+<div id="cell-shuffle" class="cx-py cx-home" data-title="Find the blocks when rows and columns are shuffled">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> picture(M, height<span class="op">=</span><span class="dv">18</span>, width<span class="op">=</span><span class="dv">36</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One sign for each tile of the matrix: # if it holds an entry."""</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    i, j <span class="op">=</span> M.nonzero()</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    tile <span class="op">=</span> np.full((height, width), <span class="st">"."</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    tile[i <span class="op">*</span> height <span class="op">//</span> M.shape[<span class="dv">0</span>], j <span class="op">*</span> width <span class="op">//</span> M.shape[<span class="dv">1</span>]] <span class="op">=</span> <span class="st">"#"</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(<span class="st">""</span>.join(line) <span class="cf">for</span> line <span class="kw">in</span> tile))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>S <span class="op">=</span> A[rng.permutation(A.shape[<span class="dv">0</span>])][:, rng.permutation(A.shape[<span class="dv">1</span>])]</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"As it arrives:"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>picture(S)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># inside a block a row has at most 12 entries, a column at most 3</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>many_r <span class="op">=</span> np.diff(S.indptr) <span class="op">&gt;</span> <span class="dv">12</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>many_c <span class="op">=</span> np.diff(S.tocsc().indptr) <span class="op">&gt;</span> <span class="dv">3</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>r, c <span class="op">=</span> np.flatnonzero(<span class="op">~</span>many_r), np.flatnonzero(<span class="op">~</span>many_c)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>inner <span class="op">=</span> S[r][:, c]</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>part_r, part_c <span class="op">=</span> label(inner)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> np.append(r[np.argsort(part_r)], np.flatnonzero(many_r))</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>columns <span class="op">=</span> np.append(np.flatnonzero(many_c), c[np.argsort(part_c)])</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>parts(inner)<span class="sc">}</span><span class="ss"> blocks after sorting,"</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"border: </span><span class="sc">{</span>many_c<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> columns, </span><span class="sc">{</span>many_r<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> row"</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>picture(S[rows][:, columns])</span></code></pre></div>
+<pre class="cx-out"><code>As it arrives:
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+####################################
+
+224 blocks after sorting,
+border: 22 columns, 1 row
+###.................................
+#.###...............................
+#..####.............................
+#.....###...........................
+#......####.........................
+#.........###.......................
+#..........####.....................
+#.............###...................
+#..............####.................
+#.................###...............
+#..................####.............
+#....................####...........
+#......................####.........
+#........................####.......
+#..........................####.....
+#............................####...
+#..............................####.
+####################################</code></pre>
+</div>
+<div id="cell-horizon" class="cx-py cx-home" data-title="Iterations of two methods as the horizon grows">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>sizes, simplex, interior <span class="op">=</span> [], [], []</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> weeks <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">12</span>):</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    program <span class="op">=</span> whole(mini(regions<span class="op">=</span><span class="dv">5</span>, weeks<span class="op">=</span>weeks, step<span class="op">=</span><span class="dv">3</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> lp(<span class="op">*</span>program, solver<span class="op">=</span><span class="st">"simplex"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> lp(<span class="op">*</span>program, solver<span class="op">=</span><span class="st">"ipm"</span>, run_crossover<span class="op">=</span><span class="st">"off"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">abs</span>(a.cost <span class="op">-</span> b.cost) <span class="op">&lt;</span> <span class="fl">1e-4</span> <span class="op">*</span> a.cost</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    sizes.append(program[<span class="dv">1</span>].shape[<span class="dv">0</span>])</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    simplex.append(a.iterations)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    interior.append(b.iterations)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>sizes[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:6,}</span><span class="ss"> rows: </span><span class="sc">{</span>a<span class="sc">.</span>iterations <span class="op">/</span> sizes[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss"> simplex"</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>          <span class="st">" iterations per row"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># the exact counts differ a little from one computer to the next</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>ceiling <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> (<span class="bu">max</span>(interior) <span class="op">//</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Interior point: below </span><span class="sc">{</span>ceiling<span class="sc">}</span><span class="ss"> at every size"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>chart(sizes, {<span class="st">"Simplex"</span>: simplex, <span class="st">"Interior point"</span>: interior},</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>      kind<span class="op">=</span><span class="st">"line"</span>, xlabel<span class="op">=</span><span class="st">"Rows"</span>, ylabel<span class="op">=</span><span class="st">"Iterations"</span>)</span></code></pre></div>
+<pre class="cx-out"><code> 1,904 rows: 0.6 simplex iterations per row
+ 3,808 rows: 0.7 simplex iterations per row
+ 7,616 rows: 0.7 simplex iterations per row
+15,232 rows: 0.7 simplex iterations per row
+22,848 rows: 0.6 simplex iterations per row
+Interior point: below 60 at every size</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[1904,3808,7616,15232,22848],"series":{"Simplex":[1117,2547,5139,10045,14516],"Interior point":[27,29,43,45,51]},"xlabel":"Rows","ylabel":"Iterations"}</script>
+</div>
+<div class="cx-say">
+<p><strong>What grows.</strong> On this model the dual simplex method of HiGHS needs 0.6 to 0.7 iterations per row, so the number of iterations grows with the model. The interior-point method needs between 25 and 55 iterations at every size, but each of them works with the whole matrix.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Map, exit check">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">1.8</span> A map of the course</h2>
+<div class="cx-board">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What the model shows</th>
+<th style="text-align: left;">What the course does</th>
+<th style="text-align: left;">Sessions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A few shared variables</td>
+<td style="text-align: left;">fixes them: cutting planes, Benders decomposition, SDDP</td>
+<td style="text-align: left;">6 to 8, 18, 19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A few coupling constraints</td>
+<td style="text-align: left;">prices them: Lagrangian relaxation, column generation</td>
+<td style="text-align: left;">11, 12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Parts that keep their models to themselves</td>
+<td style="text-align: left;">makes copies agree: ADMM, progressive hedging</td>
+<td style="text-align: left;">13, 18</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Nothing but size</td>
+<td style="text-align: left;">warm starts, interior-point and first-order methods</td>
+<td style="text-align: left;">4, 5, 14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Integers and curves</td>
+<td style="text-align: left;">tight formulations, lazy constraints, conic relaxation, KKT conditions</td>
+<td style="text-align: left;">9, 10, 24, 25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Data not yet known</td>
+<td style="text-align: left;">sampling, risk measures, robust optimization</td>
+<td style="text-align: left;">17, 20 to 23</td>
+</tr>
+</tbody>
+</table>
+<p>Sessions 2 and 3 give the theory of prices and certificates. Sessions 16 and 26 ask what claims an experiment and an optimum can support.</p>
+</div>
+<div class="cx-audit" data-bad="4">
+<p>Regions A and B each serve 100 MWh. Coal costs 20 in A and 25 in B, gas 50 in A and 43 in B ($/MWh). Coal emits 1.0 and gas 0.4 t/MWh. A national cap allows 164 t. An AI assistant solves the model and then lets each region plan alone.</p>
+<ol type="1">
+<li>Without the cap both regions burn coal, for $4,500 and 200 tonnes.</li>
+<li>With the cap the optimum is coal in A, and 40 MWh from coal with 60 MWh from gas in B, for $5,580 and 164 tonnes.</li>
+<li>The price of the cap is $30 per tonne: one megawatt-hour moved from coal to gas in B costs $18 and saves 0.6 tonnes.</li>
+<li>So if each region is charged $30 per tonne and plans alone, the two plans together are this optimum and meet the cap.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. By <a href="#prop-pricing-coupling" class="cx-ref">Proposition 1.3</a> the optimum is among the best answers at $30, but it is not the only one. Region B pays $55 for either fuel and may answer with all coal, which gives 200 tonnes, or with all gas, which gives 140. Solving region B alone at $29, $30 and $31 shows this: the answer jumps from coal to gas, and at $30 both cost the same.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Pricing a coupling constraint, the idea behind half of the course
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The price of the national cap, $30 per tonne
+</dd>
+<dt>What comes back</dt>
+<dd>
+The cheapest plan of each region at that price
+</dd>
+<dt>Bound</dt>
+<dd>
+None yet. The plans may miss the cap on either side. Session 2 turns every price into a bound.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The constraint matrix shows what ties the parts of a model together: shared variables, coupling constraints, or both. The choice of blocks determines which.</li>
+<li>Fixing the shared variables and pricing the coupling constraints separates the blocks. In Meridia, more hours and scenarios mean more blocks, while the border keeps its size.</li>
+<li>At an optimal price, the optimal plan of the whole program contains a best answer of every block. A block with several best answers may still return one that does not fit.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 2.</strong> The price of $30 was read from the solved model. If you did not know it, could you find it by trying prices, and would each trial tell you something certain?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-sketches" class="level3 cx-prob" data-kind="formulate" data-min="15">
+<h3 class="anchored" data-anchor-id="p-sketches"><span class="cx-no">Exercise 1.2</span> What complicates here?</h3>
+<p>Three models are described in words, each with a choice of blocks. Count the complicating variables and constraints, and say which move separates the blocks.</p>
+<ol type="a">
+<li><p>A reservoir is operated hour by hour for 52 weeks. The water left at the end of a week is the water at the start of the next. Blocks: the weeks.</p></li>
+<li><p>Each of 2,000 electric cars needs a given amount of energy by morning, 12 hours from now. In every hour the transformer limits their total charging power. Blocks: the cars.</p></li>
+<li><p>The capacities of a wind farm and of a four-hour battery are decided once. Each of 500 weather years then has its own operation, and the average unserved load over all years is limited. Blocks: the weather years.</p></li>
+</ol>
+<div class="cx-check" data-answer="51" data-tol="0">
+<p>Complicating variables in (a)</p>
+</div>
+<div class="cx-check" data-answer="12" data-tol="0">
+<p>Complicating constraints in (b)</p>
+</div>
+<div class="cx-check" data-answer="2000" data-tol="0">
+<p>Complicating constraints in (b) if the hours are the blocks</p>
+</div>
+<div class="cx-check" data-answer="3" data-tol="0">
+<p>Complicating variables and constraints in (c), together</p>
+</div>
+<div class="cx-hint">
+<p>Go through the variables and constraints one at a time and ask in how many blocks each of them has an entry.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The content of the reservoir at the end of weeks 1 to 51 appears in the balances of two weeks. These 51 variables are complicating. Fix them, and every week can be planned alone between a given start and a given end. If you keep each content inside its own week, you count instead the 51 balances that reach back to the previous week: 51 complicating constraints, separated by a price of water. This answer is also right.</p></li>
+<li><p>Each car has its own energy requirement. The transformer limit involves all cars, once in every hour: 12 complicating constraints. Price the transformer’s capacity in each hour, and every car plans alone. With the hours as blocks, each hour has its own transformer limit, and the 2,000 energy requirements tie the hours together.</p></li>
+<li><p>The two sizes appear in every weather year, and the limit on the average involves all years: 2 variables and 1 constraint. Fix the sizes and price the unserved load.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-tighter" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-tighter"><span class="cx-no">Exercise 1.3</span> A tighter cap</h3>
+<p>Take the two regions of <a href="#ex-cap" class="cx-ref">Example 1.1</a> with a cap of 128 tonnes. Find the optimal plan, its cost and the price of the cap. Then let each region plan alone at that price: which region is indifferent, and what do the two extreme answers emit and cost?</p>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="MWh">
+<p>Energy from gas in region A</p>
+</div>
+<div class="cx-check" data-answer="6900" data-tol="1" data-unit="$">
+<p>Cost of the optimal plan</p>
+</div>
+<div class="cx-check" data-answer="50" data-tol="0.1" data-unit="$/t">
+<p>Price of the cap</p>
+</div>
+<div class="cx-check" data-answer="80" data-tol="0.1" data-unit="t">
+<p>Smallest emissions among the best answers at this price</p>
+</div>
+<div class="cx-hint">
+<p>The cap now requires 72 tonnes less than the plan without a cap emits. How much of that can region B deliver?</p>
+</div>
+<div class="cx-sol">
+<p>Region B can save at most <span class="math inline">\(0.6 \cdot 100 = 60\)</span> tonnes, at $30 each. The other 12 tonnes come from region A, where <span class="math inline">\(12 / 0.6 = 20\)</span> MWh move from coal to gas at $50 per tonne. The plan is 80 MWh from coal and 20 MWh from gas in A, and 100 MWh from gas in B. It costs <span class="math inline">\(4{,}500 + 60 \cdot 30 + 12 \cdot 50 = 6{,}900\)</span> dollars. The last tonne costs $50, the price of the cap.</p>
+<p>At $50 region A pays $70 per megawatt-hour for coal and for gas, and region B pays $63 for gas and $75 for coal. Region A is indifferent. If it burns coal, the two plans emit 140 tonnes and cost <span class="math inline">\(6{,}300 = 6{,}900 + 50\,(128 - 140)\)</span> dollars. If it burns gas, they emit 80 tonnes and cost <span class="math inline">\(9{,}300 = 6{,}900 + 50\,(128 - 80)\)</span> dollars.</p>
+</div>
+</section>
+<section id="p-flow" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-flow"><span class="cx-no">Exercise 1.4</span> A flow that is fixed for a trial</h3>
+<p>The line from Round 1 is back: it carries up to 60 MWh from A to B. The cap is 164 tonnes, and there is one period. With the flow <span class="math inline">\(f\)</span> fixed, find the least cost <span class="math inline">\(Q(f)\)</span> for <span class="math inline">\(f = 0\)</span>, 20, 40 and 60. What is the best flow, and what do the slopes of <span class="math inline">\(Q\)</span> tell you?</p>
+<div class="cx-check" data-answer="5480" data-tol="1" data-unit="$">
+<p>Least cost for a flow of 20 MWh</p>
+</div>
+<div class="cx-check" data-answer="40" data-tol="0.1" data-unit="MWh">
+<p>Best flow</p>
+</div>
+<div class="cx-check" data-answer="5380" data-tol="1" data-unit="$">
+<p>Least cost at the best flow</p>
+</div>
+<div class="cx-hint">
+<p>Region A serves <span class="math inline">\(100 + f\)</span> and region B serves <span class="math inline">\(100 - f\)</span>. The total is 200 MWh for every flow, so the cap always requires 60 MWh from gas. Where is gas cheaper?</p>
+</div>
+<div class="cx-sol">
+<p>The cap leaves room for 140 MWh from coal and requires 60 MWh from gas, which is best generated in region B as long as B has 60 MWh to serve, that is, for <span class="math inline">\(f \le 40\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Flow, MWh</th>
+<th style="text-align: right;">Coal A</th>
+<th style="text-align: right;">Gas A</th>
+<th style="text-align: right;">Coal B</th>
+<th style="text-align: right;">Gas B</th>
+<th style="text-align: right;">Cost, $</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">5,580</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">5,480</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">5,380</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5,520</td>
+</tr>
+</tbody>
+</table>
+<p>Up to 40 MWh, each megawatt-hour of flow replaces coal at $25 with coal at $20, and the cost falls by $5. After that it replaces gas at $43 with gas at $50, and the cost rises by $7. The best flow is 40 MWh. The function <span class="math inline">\(Q\)</span> is convex and piecewise linear, so its slope at a trial flow tells you on which side to continue. Sessions 6 and 7 turn these slopes into a method.</p>
+</div>
+</section>
+<section id="p-regions" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-regions"><span class="cx-no">Exercise 1.5</span> Regions as blocks</h3>
+<p>Use the matrix <code>A</code> and the function <code>parts</code> of <a href="#cell-parts">the second cell</a>. Take out rows and columns until the matrix separates into one part for each of the five regions. How many columns does this border have, and how many would it have for 12 weeks in periods of 3 hours?</p>
+<div class="cx-check" data-answer="3143" data-tol="0">
+<p>Columns in the border, 4 weeks</p>
+</div>
+<div class="cx-check" data-answer="9415" data-tol="0">
+<p>Columns in the border, 12 weeks</p>
+</div>
+<div class="cx-hint">
+<p>The first 22 columns are 15 plant capacities and 7 link capacities. After them, each period has 34 columns, and the last 14 of these are flows.</p>
+</div>
+<div class="cx-sol">
+<p>The flows and the cap have entries in more than one region. The link capacities go with the flows: if they stayed, each link would be a part of its own.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>column <span class="op">=</span> np.arange(A.shape[<span class="dv">1</span>])</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>link <span class="op">=</span> (column <span class="op">&gt;=</span> <span class="dv">15</span>) <span class="op">&amp;</span> (column <span class="op">&lt;</span> <span class="dv">22</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>flow <span class="op">=</span> (column <span class="op">&gt;=</span> <span class="dv">22</span>) <span class="op">&amp;</span> ((column <span class="op">-</span> <span class="dv">22</span>) <span class="op">%</span> <span class="dv">34</span> <span class="op">&gt;=</span> <span class="dv">20</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>border <span class="op">=</span> link <span class="op">|</span> flow</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(border.<span class="bu">sum</span>(), parts(A[:<span class="op">-</span><span class="dv">1</span>, <span class="op">~</span>border]))     <span class="co"># 3143 5</span></span></code></pre></div>
+<p>The border has <span class="math inline">\(7 + 14 \cdot 224 = 3{,}143\)</span> columns for 4 weeks and <span class="math inline">\(7 + 14 \cdot 672 = 9{,}415\)</span> for 12 weeks. With periods as blocks it has 22 in both cases. The regions are the better blocks only when a planner needs them for another reason, for example because each region keeps its own data.</p>
+</div>
+</section>
+<section id="p-mix" class="level3 cx-prob" data-kind="proof" data-level="hard" data-min="25">
+<h3 class="anchored" data-anchor-id="p-mix"><span class="cx-no">Exercise 1.6</span> How many regions have to compromise?</h3>
+<p>Let program <span class="math inline">\(\eqref{eq-blocks}\)</span> have no complicating variables, <span class="math inline">\(m\)</span> complicating constraints and an optimal solution. Block <span class="math inline">\(b\)</span> has <span class="math inline">\(m_b\)</span> constraints. Prove that there is an optimal solution in which all but at most <span class="math inline">\(m\)</span> blocks are at a vertex of their own feasible set <span class="math inline">\(\{y_b \ge 0 : W_b y_b \ge h_b\}\)</span>. What does this say about 50 regions under one national cap?</p>
+<div class="cx-hint">
+<p>Write all constraints as equations with slack variables. How many basic variables does a basic solution of the whole program have?</p>
+</div>
+<div class="cx-hint">
+<p>How many of the basic variables must belong to block <span class="math inline">\(b\)</span>, so that its <span class="math inline">\(m_b\)</span> equations are linearly independent in the basis?</p>
+</div>
+<div class="cx-sol">
+<p>With slack variables, block <span class="math inline">\(b\)</span> reads <span class="math inline">\(W_b y_b - s_b = h_b\)</span> with <span class="math inline">\(y_b, s_b \ge 0\)</span>, and the complicating constraints are <span class="math inline">\(m\)</span> more equations. A linear program with an optimal solution in nonnegative variables has an optimal basic solution. Its basis is a nonsingular matrix with <span class="math inline">\(\sum_b m_b + m\)</span> rows, so there are just as many basic variables.</p>
+<p>The <span class="math inline">\(m_b\)</span> rows of block <span class="math inline">\(b\)</span> have entries only in the columns of <span class="math inline">\(y_b\)</span> and <span class="math inline">\(s_b\)</span>. They are linearly independent in the basis, so at least <span class="math inline">\(m_b\)</span> of the basic variables belong to block <span class="math inline">\(b\)</span>. The blocks together have at least <span class="math inline">\(\sum_b m_b\)</span>, so only <span class="math inline">\(m\)</span> are left over. At most <span class="math inline">\(m\)</span> blocks therefore have more than <span class="math inline">\(m_b\)</span> basic variables.</p>
+<p>A block with exactly <span class="math inline">\(m_b\)</span> basic variables has a nonsingular square matrix in its own rows. So <span class="math inline">\((y_b, s_b)\)</span> is a basic feasible solution of the block, which is a vertex of its feasible set.</p>
+<p>With one cap, at most one of 50 regions has to run a mixture. The other 49 can be told to run one of the vertex plans that are best at that price. In <a href="#ex-cap" class="cx-ref">Example 1.1</a> region B mixes, and region A does not.</p>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Doesn’t a solver find the blocks by itself?</dt>
+<dd>
+A general solver skips the zeros of the matrix, and that goes a long way, but it still solves one problem and keeps all of it in memory. Solvers that use the blocks exist: the one described by Rehfeldt and coauthors in the readings spreads a bordered matrix over many processors. A decomposition method also works when the parts belong to different owners.
+</dd>
+<dt>How do I find the blocks in a model that someone else wrote?</dt>
+<dd>
+Start from the dimensions: time, space, technology, scenario. Each suggests a choice of blocks, and the names of the variables show what is shared. Without names, count entries. In the full Meridia matrix a capacity column has 132 to 448 entries and every other column at most 3. The paper by Borndörfer, Ferreira and Martin treats the general problem.
+</dd>
+<dt>Which blocks should I choose?</dt>
+<dd>
+Those with the smallest border, unless the parts are given by ownership. Meridia has no storage, so every period can be a block. A battery would tie the hours of a week together, and the week would become the block. Later sessions use weeks in any case, because fewer, larger blocks need fewer messages.
+</dd>
+<dt>What if the border has both columns and rows?</dt>
+<dd>
+Both moves can be combined: fix the variables, price the constraints. Another way gives every block its own copy of a shared variable and adds constraints that set the copies equal. Then only the constraints are complicating, and they can be priced. Sessions 13 and 18 work with such copies.
+</dd>
+<dt>Is a carbon tax of $30 the same as a cap of 164 tonnes?</dt>
+<dd>
+Not in this example. The cap fixes the emissions and leaves the price open. The tax fixes the price, and emissions between 140 and 200 tonnes are all consistent with it. If every region had a single best answer at the tax, the two would give the same plan.
+</dd>
+<dt>When does pricing fail?</dt>
+<dd>
+When a block has several best answers, as here. When the price is wrong, because then the answers belong to a different cap. And when decisions must be whole numbers: there may be no price at which the optimal plan is a best answer, because the proof rests on strong duality of linear programs. Session 2 has an example.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>A. J. Conejo, E. Castillo, R. Mínguez and R. García-Bertrand, <a href="https://doi.org/10.1007/3-540-27686-6"><em>Decomposition Techniques in Mathematical Programming: Engineering and Science Applications</em></a>, Springer, 2006. Chapter 1, “Motivating examples: Models with decomposable structure,” describes small models, among them hydro scheduling and the operation of a river basin. Draw the matrix of each and mark its border.</li>
+<li>G. B. Dantzig and P. Wolfe, <a href="https://doi.org/10.1287/opre.8.1.101">“Decomposition principle for linear programs,”</a> <em>Operations Research</em>, vol.&nbsp;8, no. 1, pp.&nbsp;101–111, 1960. Turns the pricing of coupling constraints into an algorithm: the parts return plans, and a coordinator mixes them. Session 12 presents the method.</li>
+<li>D. Rehfeldt, H. Hobbie, D. Schönheit, T. Koch, D. Möst and A. Gleixner, <a href="https://doi.org/10.1016/j.ejor.2021.06.063">“A massively parallel interior-point solver for LPs with generalized arrowhead structure, and applications to energy system models,”</a> <em>European Journal of Operational Research</em>, vol.&nbsp;296, no. 1, pp.&nbsp;60–71, 2022. Sections 1 and 2 show where the border comes from in models of the power system. The largest instance has more than a billion variables in 1,024 blocks.</li>
+<li>R. Borndörfer, C. E. Ferreira and A. Martin, <a href="https://doi.org/10.1137/S1052623497318682">“Decomposing matrices into blocks,”</a> <em>SIAM Journal on Optimization</em>, vol.&nbsp;9, no. 1, pp.&nbsp;236–269, 1998. Finds the blocks of a given matrix by assigning as many rows as possible to blocks that share no column.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/01.md"><pre tabindex="0">You are my study partner for session 1 of a university course on energy systems optimization: "Draw the matrix first".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><span></span><a class="nx" href="02-duality.html"><span>Session 2</span><b>The best bound a price can give</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%201">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/01-draw-the-matrix.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

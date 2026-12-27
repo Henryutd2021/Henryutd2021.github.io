@@ -3,7 +3,7 @@
   "title": "Research studio R4: data you can defend (the studio's own text)",
   "note": "The numbers on this page are computed in the browser from b02-python-data.json (SPP 2025, EIA-930, before cleaning). The cleaning rules are the course's own documented example (the data build behind town_year.json). License facts were checked on the dates given in sources.",
   "as_of": "2026-11-03",
-  "license": "CC BY 4.0"
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html)."
  },
  "numbers": [
   {"id": "demandTWh", "label": "Demand, whole year", "unit": "TWh"},
@@ -61,7 +61,7 @@
    {"id": "check", "label": "Check each item", "sub": "or read the agreement", "color": "var(--lx-ink-3)"}
   ],
   "cards": [
-   {"id": "eia", "text": "EIA-930 hourly grid data, as EIA publishes it", "bin": "pd", "why": "A U.S. government work: acknowledge EIA, with the date. This studio's extract of it is shared under CC BY 4.0: credit the course too."},
+   {"id": "eia", "text": "EIA-930 hourly grid data, as EIA publishes it", "bin": "pd", "why": "A U.S. government work: acknowledge EIA, with the date. The numbers stay public domain in this studio's extract too; its notes and arrangement are © Honglin Li, free to use for your own study."},
    {"id": "uswtdb", "text": "U.S. Wind Turbine Database (turbine locations)", "bin": "pd", "why": "Public domain; the USGS asks for an acknowledgment line."},
    {"id": "ember", "text": "Ember monthly electricity data", "bin": "by", "why": "CC BY 4.0: credit Ember."},
    {"id": "atb", "text": "NLR Annual Technology Baseline, 2024 release", "bin": "by", "why": "The 2024 release is CC BY 4.0; check each year's release."},
@@ -85,7 +85,7 @@
   "names": {"deg": "EPSG:4326 (degrees)", "web": "Web Mercator (EPSG:3857)", "alb": "equal-area Albers (EPSG:5070)", "utm": "the local UTM zone (meters)"},
   "log": "Spatial layer (proposed, not yet processed): U.S. Wind Turbine Database v9.1 (public domain; acknowledgment kept). Coordinate systems chosen: {buffer} for the 1 km buffers; {area} for areas. Input file, outputs and counts to log when you run it."
  },
- "input": {"name": "b02-python-data.json", "sha256": "54fb03b9ad5bc2100c841aff72209e61456328fd847315877f4e0c720eb66b95", "code": "r04-data.ipynb, the R4 starter notebook, edition of 8 November 2026"},
+ "input": {"name": "b02-python-data.json", "sha256": "0409a67dad5647c3811385aa0591e485168ee816fa2bc11746bf4e3a29504c66", "code": "r04-data.ipynb, the R4 starter notebook, edition of 8 November 2026"},
  "note_fields": [
   {"id": "limits", "label": "Known limits", "hint": "For example: filled hours borrow other days' weather; solar still fails the night check; the spike rule cannot catch a plausible wrong value."},
   {"id": "rerun", "label": "How to rerun", "hint": "The notebook or script, its settings and the expected four numbers."}

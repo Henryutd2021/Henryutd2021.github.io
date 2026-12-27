@@ -1,236 +1,400 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://henryutd2021.github.io/journeys.html</loc>
+    <lastmod>2026-11-08T13:55:31.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/readiness.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/ps4.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/ps2.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/project.html</loc>
+    <lastmod>2026-12-27T05:41:37.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/</loc>
+    <lastmod>2026-12-27T05:41:37.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/28-talks-2.html</loc>
+    <lastmod>2026-12-27T05:41:37.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/26-near-optimal.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/24-conic-relaxation.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/22-adaptive-robust.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/20-risk.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/18-scenario-decomposition.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/16-shoot-out.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/14-first-order.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/12-column-generation.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/10-lazy-constraints.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/08-faster-benders.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/06-cutting-planes.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/04-warm-starts.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/02-duality.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/syllabus.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ps6.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ps4.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ps2.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/project.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ledger.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/28-project-fair.html</loc>
+    <lastmod>2026-12-27T05:41:37.928Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/26-two-stage.html</loc>
+    <lastmod>2026-12-27T05:41:37.928Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/24-carbon.html</loc>
+    <lastmod>2026-12-27T05:41:37.928Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/22-wind-solar-storage.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/20-reserves.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/18-branch-and-bound.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/16-storage.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/14-markets.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/12-kkt.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/10-locational-prices.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/08-shadow-prices.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/06-simplex.html</loc>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/04-words-to-algebra.html</loc>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/02-money-over-time.html</loc>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/setup.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
     <loc>https://henryutd2021.github.io/learn/x06-social-methods.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.948Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/x04-rules-law.html</loc>
-    <lastmod>2026-12-17T17:31:08.808Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.948Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/x02-fossil-transition.html</loc>
-    <lastmod>2026-12-17T17:31:08.807Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/sb4-pathway-explorer.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/sb2-grid-room.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/sb0-site-bench.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r10-question-studio.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.946Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r08-communicating.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.946Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r06-uncertainty-properly.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.946Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r04-data.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.945Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r02-literature.html</loc>
-    <lastmod>2026-12-17T17:31:08.813Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.945Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/n01-news-lens.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.941Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m13-national-pathway.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.941Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m11-tea-in-models.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m09-surrogates-uq.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m07-monte-carlo.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m05-microgrid-size-and-run.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m03-capacity-expansion.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m01-dispatch-to-lmp.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k07-spreadsheets.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k05-probability-statistics.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.938Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k03-discounting.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.938Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k01-units.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.938Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f11-air-climate-people.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.937Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f09-city-energy.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f07-microgrids.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f05-nuclear-basics.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f03-energy-services.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f01-five-scales.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/ck-r-defend-revise.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/ck-f-estimate.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf8-power-curves-from-scarce-data.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf6-shifting-load-to-clean-hours.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf4-existing-reactors-hydrogen.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf2-cost-per-kg-vs-system-cost.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/c4-meridia-2050.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/c2-meridian-grid-hard-year.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/c0-behind-one-meter.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.922Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/b02-python-data.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.922Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a22-tradeoff-explorer.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.922Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a20-national-scenarios.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a18-city-plan.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a16-hydrogen-ptx.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a14-microgrid-value.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a12-policy-instruments.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a10-emissions-questions.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a08-storage-duration.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a06-interconnection.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.919Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a04-retail-tariffs.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.919Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a02-contracts-risk.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.918Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/13-capstone.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.918Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/11-solver.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/09-storage.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/07-cost.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/05-capacity-factor.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/03-balancing.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.916Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/01-power-energy.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.916Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.937Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/field-notes/perspectives.html</loc>
@@ -246,7 +410,7 @@
   </url>
   <url>
     <loc>https://henryutd2021.github.io/teaching.html</loc>
-    <lastmod>2026-12-20T17:36:41.541Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.948Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/reference-data/hydrogen.html</loc>
@@ -334,7 +498,7 @@
   </url>
   <url>
     <loc>https://henryutd2021.github.io/</loc>
-    <lastmod>2026-12-25T03:31:48.635Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.915Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/projects.html</loc>
@@ -438,234 +602,398 @@
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/00-grid-operator.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.916Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/02-demand.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.916Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/04-forecasts.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.916Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/06-three-jobs.html</loc>
-    <lastmod>2026-12-17T17:31:08.801Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/08-merit-order.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/10-write-it-down.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.917Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/12-trade-offs.html</loc>
-    <lastmod>2026-12-17T17:31:08.802Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.918Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a01-project-tea.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.918Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a03-market-design.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.919Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a05-adequacy.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.919Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a07-flexible-demand.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a09-hazards.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a11-lca-nexus.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a13-fairness-jobs.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.920Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a15-efficiency-electrification.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a17-physical-feasibility.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a19-gis-siting.html</loc>
-    <lastmod>2026-12-17T17:31:08.806Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/a21-security-minerals.html</loc>
-    <lastmod>2026-12-17T17:31:08.807Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.921Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/b01-algebra-to-lp.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.922Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/b03-read-check-formulation.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.922Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/c1-keep-the-campus-running.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.922Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/c3-meridian-city-2040.html</loc>
-    <lastmod>2026-12-17T17:31:08.808Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf1-supply-chain-microgrids.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf3-hydrogen-under-uncertainty.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.923Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf5-drawing-the-boundary.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cf7-cost-of-waiting.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/ck-a-spreadsheet.html</loc>
-    <lastmod>2026-12-17T17:31:08.808Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/ck-m-unseen-problem.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.924Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/cr-your-own-study.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f02-systems-and-map.html</loc>
-    <lastmod>2026-12-17T17:31:08.803Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f04-power-plants.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f06-grid-and-outages.html</loc>
-    <lastmod>2026-12-17T17:31:08.804Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f08-large-loads.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/f10-nations-differ.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.936Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/glossary.html</loc>
-    <lastmod>2026-12-17T17:31:08.799Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.937Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k02-rates-efficiencies.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.938Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k04-linear-equations.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.938Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k06-vectors-matrices.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/k08-git-notebooks.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m02-unit-commitment.html</loc>
-    <lastmod>2026-12-17T17:31:08.808Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m04-storage-multienergy.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.939Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m06-carbon-in-models.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m08-stochastic-robust.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m10-ml-forecasting.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m12-city-model.html</loc>
-    <lastmod>2026-12-17T17:31:08.809Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.940Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/m14-did-it-work.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.941Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r01-framing.html</loc>
-    <lastmod>2026-12-17T17:31:08.810Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.945Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r03-system-and-method.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.945Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r05-build-validate.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.946Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r07-cost-carbon-properly.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.946Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/r09-integrity-stakeholders.html</loc>
-    <lastmod>2026-12-17T17:31:08.814Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.946Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/regions.html</loc>
-    <lastmod>2026-12-17T17:31:08.816Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/sb1-microgrid-workbench.html</loc>
-    <lastmod>2026-12-17T17:31:08.815Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/sb3-city-planner.html</loc>
-    <lastmod>2026-12-17T17:31:08.808Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/x01-under-the-hood.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.947Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/x03-transitions-history.html</loc>
-    <lastmod>2026-12-17T17:31:08.805Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.948Z</lastmod>
   </url>
   <url>
     <loc>https://henryutd2021.github.io/learn/x05-project-finance.html</loc>
-    <lastmod>2026-12-17T17:31:08.808Z</lastmod>
+    <lastmod>2026-12-27T05:41:37.948Z</lastmod>
   </url>
   <url>
-    <loc>https://henryutd2021.github.io/journeys.html</loc>
-    <lastmod>2026-11-08T13:55:31.000Z</lastmod>
+    <loc>https://henryutd2021.github.io/learn/courses/</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/01-one-hour.html</loc>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/03-screening-curves.html</loc>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/05-corners.html</loc>
+    <lastmod>2026-12-27T05:41:37.925Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/07-duality.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/09-power-flow.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/11-convexity.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/13-quadratic-programs.html</loc>
+    <lastmod>2026-12-27T05:41:37.926Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/15-midterm.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/17-integers.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/19-unit-commitment.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/21-capacity-expansion.html</loc>
+    <lastmod>2026-12-27T05:41:37.927Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/23-networks.html</loc>
+    <lastmod>2026-12-27T05:41:37.928Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/25-benders.html</loc>
+    <lastmod>2026-12-27T05:41:37.928Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/27-audit-day.html</loc>
+    <lastmod>2026-12-27T05:41:37.928Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/practice-final.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ps1.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ps3.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/ps5.html</loc>
+    <lastmod>2026-12-27T05:41:37.929Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/energy-optimization/readiness.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/01-draw-the-matrix.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/03-certificates.html</loc>
+    <lastmod>2026-12-27T05:41:37.930Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/05-interior-point.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/07-benders.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/09-tight-formulations.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/11-lagrangian-relaxation.html</loc>
+    <lastmod>2026-12-27T05:41:37.931Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/13-admm.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/15-midterm.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/17-sampling.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/19-sddp.html</loc>
+    <lastmod>2026-12-27T05:41:37.932Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/21-robust-counterparts.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/23-chance-constraints.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/25-bilevel.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/27-talks-1.html</loc>
+    <lastmod>2026-12-27T05:41:37.933Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/discussions.html</loc>
+    <lastmod>2026-12-27T05:41:37.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/ledger.html</loc>
+    <lastmod>2026-12-27T05:41:37.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/ps1.html</loc>
+    <lastmod>2026-12-27T05:41:37.934Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/ps3.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/ps5.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/learn/courses/large-scale-optimization/syllabus.html</loc>
+    <lastmod>2026-12-27T05:41:37.935Z</lastmod>
+  </url>
+  <url>
+    <loc>https://henryutd2021.github.io/copyright.html</loc>
+    <lastmod>2026-12-27T05:41:37.915Z</lastmod>
   </url>
 </urlset>

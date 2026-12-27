@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?">
+
+<title>DC power flow · Session 9 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="DC power flow · Session 9">
+<meta property="og:description" content="Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/09-power-flow.html">
+<meta name="twitter:title" content="DC power flow · Session 9">
+<meta name="twitter:description" content="Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/09-power-flow.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Power does not follow the contract</h1>
+<p class="subtitle lead">Session 9 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 9 of Optimization and Economics of Energy Systems: Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/09-power-flow.html#learningresource", "name": "Power does not follow the contract", "description": "Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?", "learningResourceType": "Lecture", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["DC power flow", "power transfer distribution factor", "loop flow", "optimal power flow", "line limit"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/09-power-flow.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-09" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 9</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>5</dd></div><div><dt>Module</dt><dd>Networks, curved costs and markets</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/09.py" download="energy-optimization-09.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>State the assumptions of the DC power flow and where they fail.</li><li>Compute line flows and power transfer distribution factors of a small network from its reactances.</li><li>Formulate the DC optimal power flow as a linear program.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../f06-grid-and-outages.html">How does power reach your plug, and why does it sometimes fail?</a>, 20 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../a17-physical-feasibility.html">Will it work on the wires? Voltage, reactive power, inertia, ramps and hosting capacity</a>, 30 minutes</p><p class="kw"><b>Key terms</b> DC power flow, power transfer distribution factor, loop flow, optimal power flow, line limit</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:13"><a href="#model"><b>The model</b><span>13 min</span></a></li><li style="--m:13"><a href="#factors"><b>Distribution factors</b><span>13 min</span></a></li><li class="work" style="--m:5"><a href="#second"><b>A second sale</b><span>5 min</span></a></li><li style="--m:8"><a href="#superposition"><b>Superposition</b><span>8 min</span></a></li><li style="--m:12"><a href="#dispatch"><b>Dispatch with a limit</b><span>12 min</span></a></li><li class="work" style="--m:13"><a href="#lab"><b>Lab and code</b><span>13 min</span></a></li><li class="work" style="--m:4"><a href="#close"><b>Exit check</b><span>4 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 29 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">9.1</span> A sale from bus 1 to bus 3</h2>
+<div id="v-direct" class="cx-vote" data-answer="B">
+<p>Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?</p>
+<ol type="1">
+<li>300 MW, all of the sale</li>
+<li>200 MW, two thirds of it</li>
+<li>150 MW, half of it</li>
+<li>100 MW, one third of it</li>
+</ol>
+<div class="cx-argue">
+<p>A <strong>bus</strong> is a node of a power network: plants, loads and lines connect there. Name every path from bus 1 to bus 3. What could decide how much power takes each path?</p>
+</div>
+<div class="cx-answer">
+<p>200 MW. The other 100 MW reach bus 3 through bus 2. That path is two lines long and impedes the power twice as much as the direct line, so it carries half as much. The contract fixes how much enters at bus 1 and leaves at bus 3. It does not fix the path.</p>
+</div>
+</div>
+</section>
+<section id="model" class="level2 cx-seg" data-min="13" data-short="The model">
+<h2 class="anchored" data-anchor-id="model"><span class="cx-no">9.2</span> Two equations describe the network</h2>
+<div class="cx-board">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Name</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(p_n\)</span></td>
+<td style="text-align: left;"><strong>Net injection</strong></td>
+<td style="text-align: left;">production minus load at bus <span class="math inline">\(n\)</span>; negative where the bus draws power</td>
+<td style="text-align: left;">MW</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(f_\ell\)</span></td>
+<td style="text-align: left;"><strong>Flow</strong></td>
+<td style="text-align: left;">power on line <span class="math inline">\(\ell\)</span>; negative if it runs against the reference direction of the line</td>
+<td style="text-align: left;">MW</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\theta_n\)</span></td>
+<td style="text-align: left;"><strong>Voltage angle</strong></td>
+<td style="text-align: left;">how far the voltage wave at bus <span class="math inline">\(n\)</span> runs ahead of the wave at the reference bus</td>
+<td style="text-align: left;">rad</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(x_\ell\)</span></td>
+<td style="text-align: left;"><strong>Reactance</strong></td>
+<td style="text-align: left;">the angle difference that one megawatt on line <span class="math inline">\(\ell\)</span> needs; positive</td>
+<td style="text-align: left;">rad/MW</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>reference direction</strong> of a line fixes the sign of its flow. In this course it runs from the lower bus number to the higher one. The <strong>reference bus</strong> has the angle zero; any bus can be chosen, because only differences between angles matter.</p>
+</div>
+<div class="cx-say">
+<p><strong>Voltage angle.</strong> The voltages in a grid are waves with one common frequency. The wave at one bus can run ahead of the wave at another. This shift, written as an angle, drives the power: it flows from the bus that is ahead to the bus that is behind.</p>
+</div>
+<figure class="cx-fig figure" id="fig-triangle">
+<svg viewbox="0 0 380 244" style="width:100%;max-width:470px;margin:0 auto" role="img" aria-label="A triangle of three buses. Bus 1 is at the left, bus 2 at the top, bus 3 at the right. Arrows on the lines point from bus 1 to bus 2, from bus 1 to bus 3 and from bus 2 to bus 3. An arrow for the net injection points into each bus.">
+<line class="ln ink" x1="82" y1="184" x2="190" y2="66"></line><line class="ln ink" x1="82" y1="184" x2="298" y2="184"></line><line class="ln ink" x1="190" y1="66" x2="298" y2="184"></line>
+<path class="hd ink" d="M141 119.500 L135.500 133.600 L126.900 125.800 Z"></path><path class="hd ink" d="M197 184 L183 178 L183 190 Z"></path><path class="hd ink" d="M249 130.500 L234.900 124.200 L243.500 116.400 Z"></path>
+<line class="ln cx" x1="8" y1="184" x2="58" y2="184"></line><path class="hd cx" d="M70 184 L56 178 L56 190 Z"></path>
+<line class="ln cx" x1="190" y1="4" x2="190" y2="42"></line><path class="hd cx" d="M190 54 L184 40 L196 40 Z"></path>
+<line class="ln cx" x1="372" y1="184" x2="322" y2="184"></line><path class="hd cx" d="M310 184 L324 178 L324 190 Z"></path>
+<circle class="dt ink" cx="82" cy="184" r="8"></circle><circle class="dt ink" cx="190" cy="66" r="8"></circle><circle class="dt ink" cx="298" cy="184" r="8"></circle>
+<text class="tx ink" x="82" y="213" text-anchor="middle">Bus 1</text><text class="tx ink" x="82" y="233" text-anchor="middle">angle θ₁</text>
+<text class="tx ink" x="209" y="62">Bus 2, angle θ₂</text>
+<text class="tx ink" x="298" y="213" text-anchor="middle">Bus 3, reference bus</text><text class="tx ink" x="298" y="233" text-anchor="middle">angle θ₃ = 0</text>
+<text class="tx ink" x="32" y="173" text-anchor="middle">p₁</text><text class="tx ink" x="178" y="24" text-anchor="end">p₂</text><text class="tx ink" x="350" y="173" text-anchor="middle">p₃</text>
+<text class="tx ink" x="122" y="116" text-anchor="end">f₁₂</text><text class="tx ink" x="190" y="173" text-anchor="middle">f₁₃</text><text class="tx ink" x="258" y="116">f₂₃</text>
+</svg>
+<figcaption><b class="cx-no">Figure 9.1</b> The network of sessions 9 and 10. The arrows on the lines are the reference directions. Bus 3 has a load, so its net injection is negative.</figcaption>
+</figure>
+<section id="asm-dc" class="level3 cx-thm" data-kind="assumption">
+<h3 class="anchored" data-anchor-id="asm-dc"><span class="cx-no">Assumption 9.1</span> DC power flow</h3>
+<p>The network is in steady state, and for every bus and every line:</p>
+<ol type="1">
+<li>The voltage magnitude is at its nominal value.</li>
+<li>The angle difference across a line is so small that its sine can be replaced by the difference itself.</li>
+<li>Lines have no resistance, so no power is lost.</li>
+<li>Reactive power, which sustains electric and magnetic fields and delivers no net energy, is ignored.</li>
+</ol>
+<p>Then a line <span class="math inline">\(\ell\)</span> from bus <span class="math inline">\(i\)</span> to bus <span class="math inline">\(j\)</span> carries</p>
+<p><span class="math display">\[
+f_\ell = \frac{\theta_i - \theta_j}{x_\ell},
+\tag{9.1}\label{eq-line}
+\]</span></p>
+<p>and the net injection of a bus leaves over its lines:</p>
+<p><span class="math display">\[
+p_n = \sum_{\ell \text{ starts at } n} f_\ell \;-\; \sum_{\ell \text{ ends at } n} f_\ell .
+\tag{9.2}\label{eq-balance}
+\]</span></p>
+<p>The model with these two equations is the <strong>DC power flow</strong>.</p>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> The DC power flow does not describe a direct-current grid. Its equations have the form of those of a direct-current circuit, with angles in place of voltages and reactances in place of resistances. The grid itself runs on alternating current.</p>
+</div>
+<details class="cx-more">
+<summary>
+Where the line equation comes from
+</summary>
+<div class="cx-more-body">
+<p>Without resistance, a three-phase line carries</p>
+<p><span class="math display">\[
+f_\ell = \frac{V_i V_j}{X_\ell}\,\sin(\theta_i - \theta_j)
+\]</span></p>
+<p>megawatts in its three phases together. Here <span class="math inline">\(X_\ell\)</span> is the reactance of one phase in ohms. <span class="math inline">\(V_i\)</span> and <span class="math inline">\(V_j\)</span> are the voltage magnitudes at the two ends in kilovolts, measured between two phases. Point 1 of the assumption replaces <span class="math inline">\(V_i V_j\)</span> with <span class="math inline">\(V^2\)</span>, the square of the nominal voltage. Point 2 replaces the sine with its argument. The result is <span class="math inline">\(\eqref{eq-line}\)</span> with <span class="math inline">\(x_\ell = X_\ell / V^2\)</span>. For a line of 230 kV with 52.9 ohms, <span class="math inline">\(V^2 / X_\ell = 1{,}000\)</span> MW per radian and <span class="math inline">\(x_\ell = 0.001\)</span> rad/MW, the value of the example below.</p>
+</div>
+</details>
+<section id="ex-sale" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-sale"><span class="cx-no">Example 9.1</span> One sale over two paths</h3>
+<p>Take three lines with <span class="math inline">\(x = 0.001\)</span> rad/MW and the injections <span class="math inline">\(p_1 = 300\)</span>, <span class="math inline">\(p_2 = 0\)</span> and <span class="math inline">\(p_3 = -300\)</span> MW.</p>
+<ol type="1">
+<li><strong>Bus 2 passes on what it receives.</strong> Its balance is <span class="math inline">\(0 = f_{23} - f_{12}\)</span>, so both lines carry the same flow <span class="math inline">\(g\)</span>.</li>
+<li><strong>Bus 1 divides its injection.</strong> <span class="math inline">\(300 = f_{12} + f_{13}\)</span>, so <span class="math inline">\(f_{13} = 300 - g\)</span>.</li>
+<li><strong>Both paths have the same ends.</strong> By <span class="math inline">\(\eqref{eq-line}\)</span>, <span class="math inline">\(\theta_1 - \theta_3 = x f_{13}\)</span> over the direct line and <span class="math inline">\(\theta_1 - \theta_3 = x f_{12} + x f_{23} = 2xg\)</span> through bus 2.</li>
+<li><strong>Equate and solve.</strong> <span class="math inline">\(300 - g = 2g\)</span> gives <span class="math inline">\(g = 100\)</span>. Line 1‑3 carries 200 MW, and lines 1‑2 and 2‑3 carry 100 MW each.</li>
+<li><strong>Angles.</strong> With <span class="math inline">\(\theta_3 = 0\)</span>, <span class="math inline">\(\theta_1 = 0.001 \cdot 200 = 0.2\)</span> rad and <span class="math inline">\(\theta_2 = 0.001 \cdot 100 = 0.1\)</span> rad.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Two paths.</strong> If no power enters or leaves along the way, it divides between two paths in inverse proportion to their total reactances, here <span class="math inline">\(2x\)</span> and <span class="math inline">\(x\)</span>. With more paths or more injections, solve the equations.</p>
+</div>
+<div class="cx-board">
+<p><strong>What the model leaves out</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Assumption</th>
+<th style="text-align: left;">What is lost</th>
+<th style="text-align: left;">Where it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nominal voltages</td>
+<td style="text-align: left;">voltages that are too low or too high</td>
+<td style="text-align: left;">where voltage is the problem to be solved</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Small angle differences</td>
+<td style="text-align: left;">the sine: the linear flow is 0.7% too high at 0.2 rad and 4.7% too high at 30 degrees</td>
+<td style="text-align: left;">on long lines with large flows</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">No resistance</td>
+<td style="text-align: left;">losses, in the United States <a href="https://www.eia.gov/tools/faqs/faq.php?id=105&amp;t=3">about 5%</a> of the electricity transmitted and distributed</td>
+<td style="text-align: left;">where the resistance of a line is not small compared with its reactance</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No reactive power</td>
+<td style="text-align: left;">the part of a line’s capacity that reactive power takes up</td>
+<td style="text-align: left;">where sources of reactive power are scarce</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="factors" class="level2 cx-seg" data-min="13" data-short="Distribution factors">
+<h2 class="anchored" data-anchor-id="factors"><span class="cx-no">9.3</span> From injections to flows</h2>
+<section id="der-triangle" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-triangle">The flows of the triangle for any injections</h3>
+<ol type="1">
+<li><span class="math inline">\(\theta_3 = 0\)</span> <span class="cx-why">Bus 3 is the reference bus. Only differences between angles enter <span class="math inline">\(\eqref{eq-line}\)</span>, so one angle can be chosen.</span></li>
+<li><span class="math inline">\({f_{12} = (\theta_1 - \theta_2)/x}\)</span>,  <span class="math inline">\({f_{13} = \theta_1/x}\)</span>,  <span class="math inline">\({f_{23} = \theta_2/x}\)</span> <span class="cx-why">Equation <span class="math inline">\(\eqref{eq-line}\)</span> for three lines with the same reactance <span class="math inline">\(x\)</span>.</span></li>
+<li><span class="math inline">\(2\theta_1 - \theta_2 = x\,p_1\)</span>,  <span class="math inline">\(-\theta_1 + 2\theta_2 = x\,p_2\)</span> <span class="cx-why">The balances of buses 1 and 2 are <span class="math inline">\(p_1 = f_{12} + f_{13}\)</span> and <span class="math inline">\(p_2 = f_{23} - f_{12}\)</span>. Substitute the flows of step 2 and multiply by <span class="math inline">\(x\)</span>.</span></li>
+<li><span class="math inline">\({\theta_1 = x\,(2p_1 + p_2)/3}\)</span>,  <span class="math inline">\({\theta_2 = x\,(p_1 + 2p_2)/3}\)</span> <span class="cx-why">Twice the first equation plus the second gives <span class="math inline">\(3\theta_1\)</span>. The first plus twice the second gives <span class="math inline">\(3\theta_2\)</span>.</span></li>
+<li><span class="math inline">\(f_{12} = \tfrac13 p_1 - \tfrac13 p_2\)</span>,  <span class="math inline">\(f_{13} = \tfrac23 p_1 + \tfrac13 p_2\)</span>,  <span class="math inline">\(f_{23} = \tfrac13 p_1 + \tfrac23 p_2\)</span> <span class="cx-why">Substitute the angles into the flows of step 2. The reactance <span class="math inline">\(x\)</span> cancels: only the ratios of the reactances matter for the flows.</span></li>
+<li><span class="math inline">\(p_1 + p_2 + p_3 = 0\)</span> <span class="cx-why">The balance of bus 3 is <span class="math inline">\(p_3 = -f_{13} - f_{23} = -p_1 - p_2\)</span>. Without losses, exactly as much is withdrawn as is injected. For injections that do not add up to zero, no flows exist.</span></li>
+</ol>
+</section>
+<section id="def-ptdf" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-ptdf"><span class="cx-no">Definition 9.2</span> Power transfer distribution factor</h3>
+<p>Let <a href="#asm-dc" class="cx-ref">Assumption 9.1</a> hold in a connected network, and fix a reference bus. The <strong>power transfer distribution factor</strong> <span class="math inline">\(H_{\ell n}\)</span>, or PTDF, is the flow on line <span class="math inline">\(\ell\)</span> when one megawatt is injected at bus <span class="math inline">\(n\)</span> and withdrawn at the reference bus. For the reference bus itself it is zero.</p>
+</section>
+<div class="cx-board">
+<p><strong>The factors of the triangle</strong>, from step 5 of the derivation, with equal reactances and bus 3 as the reference bus</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Bus 1</th>
+<th style="text-align: right;">Bus 2</th>
+<th style="text-align: right;">Bus 3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Line 1‑2</td>
+<td style="text-align: right;"><span class="math inline">\(\tfrac13\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-\tfrac13\)</span></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Line 1‑3</td>
+<td style="text-align: right;"><span class="math inline">\(\tfrac23\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\tfrac13\)</span></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Line 2‑3</td>
+<td style="text-align: right;"><span class="math inline">\(\tfrac13\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\tfrac23\)</span></td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Read the row of line 1‑3. One megawatt injected at bus 2 puts a third of a megawatt on this line, even though the line does not touch bus 2.</p>
+</div>
+<div class="cx-board">
+<p>The <strong>contract path</strong> of a sale is the path over which it is scheduled. The <strong>loop flow</strong> on a line is the actual flow minus the scheduled flow. The schedule and the actual flow have the same injections, so their difference neither enters nor leaves the network at any bus. It circulates.</p>
+</div>
+<div class="cx-say">
+<p><strong>In practice.</strong> In 2008 traders scheduled power from the New York grid to its neighbor, the PJM grid, on a path around Lake Erie, through Ontario and the Midwest. About 80% of it flowed directly across the border between the two.</p>
+</div>
+<figure class="cx-fig figure" id="fig-loop">
+<div class="cx-panels small">
+<svg viewbox="0 0 220 172" style="width:100%;max-width:300px;margin:0 auto" role="img" aria-label="Schedule: 300 MW from bus 1 to bus 3 on the direct line, nothing on the other two lines.">
+<text class="tx ink" x="110" y="14" text-anchor="middle">Schedule</text>
+<line class="ln soft thin" x1="30" y1="130" x2="110" y2="42"></line><line class="ln soft thin" x1="110" y1="42" x2="190" y2="130"></line>
+<line class="ln cx" style="stroke-width:7.500" x1="30" y1="130" x2="190" y2="130"></line><path class="hd cx" d="M128 130 L104 118 L104 142 Z"></path>
+<circle class="dt ink" cx="30" cy="130" r="7"></circle><circle class="dt ink" cx="110" cy="42" r="7"></circle><circle class="dt ink" cx="190" cy="130" r="7"></circle>
+<text class="tx ink" x="62" y="82" text-anchor="end">0</text><text class="tx ink" x="158" y="82">0</text><text class="tx ink" x="110" y="162" text-anchor="middle">300 MW</text>
+<text class="tx soft" x="16" y="134" text-anchor="end">1</text><text class="tx soft" x="124" y="40">2</text><text class="tx soft" x="204" y="134">3</text>
+</svg>
+<svg viewbox="0 0 220 172" style="width:100%;max-width:300px;margin:0 auto" role="img" aria-label="Loop flow: 100 MW from bus 1 to bus 2, from bus 2 to bus 3, and from bus 3 back to bus 1.">
+<text class="tx ink" x="110" y="14" text-anchor="middle">plus the loop flow</text>
+<line class="ln warn" style="stroke-width:3.500" x1="30" y1="130" x2="110" y2="42"></line><line class="ln warn" style="stroke-width:3.500" x1="110" y1="42" x2="190" y2="130"></line><line class="ln warn" style="stroke-width:3.500" x1="190" y1="130" x2="30" y2="130"></line>
+<path class="hd warn" d="M76.100 79.300 L68.800 95.500 L61.400 88.800 Z"></path><path class="hd warn" d="M157.400 94.200 L142.700 86.100 L150.100 79.400 Z"></path><path class="hd warn" d="M100 130 L116 124 L116 136 Z"></path>
+<circle class="dt ink" cx="30" cy="130" r="7"></circle><circle class="dt ink" cx="110" cy="42" r="7"></circle><circle class="dt ink" cx="190" cy="130" r="7"></circle>
+<text class="tx ink" x="58" y="82" text-anchor="end">100</text><text class="tx ink" x="162" y="82">100</text><text class="tx ink" x="110" y="162" text-anchor="middle">100 MW, back to bus 1</text>
+<text class="tx soft" x="16" y="134" text-anchor="end">1</text><text class="tx soft" x="124" y="40">2</text><text class="tx soft" x="204" y="134">3</text>
+</svg>
+<svg viewbox="0 0 220 172" style="width:100%;max-width:300px;margin:0 auto" role="img" aria-label="Actual flow: 200 MW on the direct line, 100 MW from bus 1 to bus 2 and 100 MW from bus 2 to bus 3.">
+<text class="tx ink" x="110" y="14" text-anchor="middle">is the actual flow</text>
+<line class="ln cx" style="stroke-width:3.500" x1="30" y1="130" x2="110" y2="42"></line><line class="ln cx" style="stroke-width:3.500" x1="110" y1="42" x2="190" y2="130"></line><line class="ln cx" style="stroke-width:5.500" x1="30" y1="130" x2="190" y2="130"></line>
+<path class="hd cx" d="M76.100 79.300 L68.800 95.500 L61.400 88.800 Z"></path><path class="hd cx" d="M157.400 94.200 L142.700 86.100 L150.100 79.400 Z"></path><path class="hd cx" d="M122 130 L102 120 L102 140 Z"></path>
+<circle class="dt ink" cx="30" cy="130" r="7"></circle><circle class="dt ink" cx="110" cy="42" r="7"></circle><circle class="dt ink" cx="190" cy="130" r="7"></circle>
+<text class="tx ink" x="58" y="82" text-anchor="end">100</text><text class="tx ink" x="162" y="82">100</text><text class="tx ink" x="110" y="162" text-anchor="middle">200 MW</text>
+<text class="tx soft" x="16" y="134" text-anchor="end">1</text><text class="tx soft" x="124" y="40">2</text><text class="tx soft" x="204" y="134">3</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 9.2</b> 300 MW from bus 1 to bus 3, scheduled over the direct line. The loop flow of 100 MW takes a third of the sale off the direct line and puts it on the other two.</figcaption>
+</figure>
+</section>
+<section id="second" class="level2 cx-seg" data-min="5" data-kind="work" data-short="A second sale">
+<h2 class="anchored" data-anchor-id="second"><span class="cx-no">9.4</span> A second sale</h2>
+<div id="v-second" class="cx-vote" data-answer="C">
+<p>Bus 1 sells 300 MW to bus 3, and line 1‑2 carries 100 MW. Now bus 2 also sells 150 MW to bus 3. How much does line 1‑2 carry with both sales?</p>
+<ol type="1">
+<li>150 MW</li>
+<li>100 MW</li>
+<li>50 MW</li>
+<li>0 MW</li>
+</ol>
+<div class="cx-argue">
+<p>Use the table of factors (below <a href="#def-ptdf" class="cx-ref">Definition 9.2</a>) to find the flows of the second sale alone. In which direction does it use line 1‑2?</p>
+</div>
+<div class="cx-answer">
+<p>50 MW. One third of the second sale runs from bus 2 to bus 1 and on to bus 3. On line 1‑2 it runs against the first sale: <span class="math inline">\(100 - 50 = 50\)</span> MW.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Flow, MW</th>
+<th style="text-align: right;">Line 1‑2</th>
+<th style="text-align: right;">Line 1‑3</th>
+<th style="text-align: right;">Line 2‑3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">300 MW from bus 1 to bus 3</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">150 MW from bus 2 to bus 3</td>
+<td style="text-align: right;">−50</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Both sales</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">200</td>
+</tr>
+</tbody>
+</table>
+<p>The parties to the second contract never mention line 1‑3, yet they add 50 MW to it.</p>
+</div>
+</div>
+</section>
+<section id="superposition" class="level2 cx-seg" data-min="8" data-short="Superposition">
+<h2 class="anchored" data-anchor-id="superposition"><span class="cx-no">9.5</span> Flows add up, and the reference bus drops out</h2>
+<section id="prop-superposition" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-superposition"><span class="cx-no">Proposition 9.3</span> Superposition of flows</h3>
+<p>Let <a href="#asm-dc" class="cx-ref">Assumption 9.1</a> hold in a connected network with positive reactances, and let the injections add up to zero.</p>
+<ol type="a">
+<li><p>The flows are unique and linear in the injections: <span class="math inline">\(f_\ell = \sum_n H_{\ell n}\, p_n\)</span>. The flows of several sales together are the sums of the flows of the individual sales.</p></li>
+<li><p>If bus <span class="math inline">\(s\)</span> becomes the reference bus, every factor <span class="math inline">\(H_{\ell n}\)</span> changes to <span class="math inline">\(H_{\ell n} - H_{\ell s}\)</span>. The flows do not change.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-9.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-9.3">Proof of <a href="#prop-superposition" class="cx-ref">Proposition 9.3</a></h3>
+<p>Let <span class="math inline">\(r\)</span> be the first reference bus, so that <span class="math inline">\(\theta_r = 0\)</span>, and let <span class="math inline">\(N\)</span> be the number of buses.</p>
+<ol type="1">
+<li>If all injections are zero, all angles are equal. <span class="cx-why">No flow enters a bus with the largest angle. Its flows add up to zero, so each is zero, and its neighbors have the same angle. The network is connected, so this reaches every bus.</span></li>
+<li>The injections determine the angles, and the angles are linear in them. <span class="cx-why">The balances of the <span class="math inline">\(N - 1\)</span> buses other than <span class="math inline">\(r\)</span> are <span class="math inline">\(N - 1\)</span> linear equations for <span class="math inline">\(N - 1\)</span> angles. With zero injections there, the injection at <span class="math inline">\(r\)</span> is zero too, and by step 1 the only solution is zero. The matrix is therefore invertible.</span></li>
+<li><span class="math inline">\(f_\ell = \sum_n H_{\ell n}\, p_n\)</span> <span class="cx-why">By <span class="math inline">\(\eqref{eq-line}\)</span> the flows are linear too. The injections are a sum of sales, <span class="math inline">\(p_n\)</span> megawatts from each bus <span class="math inline">\(n\)</span> to bus <span class="math inline">\(r\)</span>, and each sale puts <span class="math inline">\(H_{\ell n}\, p_n\)</span> on line <span class="math inline">\(\ell\)</span>.</span></li>
+<li>One megawatt from bus <span class="math inline">\(n\)</span> to bus <span class="math inline">\(s\)</span> puts <span class="math inline">\(H_{\ell n} - H_{\ell s}\)</span> on line <span class="math inline">\(\ell\)</span>. <span class="cx-why">It is one megawatt from <span class="math inline">\(n\)</span> to <span class="math inline">\(r\)</span> minus one megawatt from <span class="math inline">\(s\)</span> to <span class="math inline">\(r\)</span>.</span></li>
+<li><span class="math inline">\(\sum_n (H_{\ell n} - H_{\ell s})\, p_n = \sum_n H_{\ell n}\, p_n - H_{\ell s} \sum_n p_n = \sum_n H_{\ell n}\, p_n\)</span> <span class="cx-why">The injections add up to zero, so the second sum vanishes.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>One flow, two sets of factors.</strong> The injections are 150, 150 and −300 MW. Each injection times its factor is one part of the flow on line 1‑3:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Reference bus</th>
+<th style="text-align: left;">Factors of buses 1, 2, 3</th>
+<th style="text-align: left;">Flow on line 1‑3, MW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bus 3</td>
+<td style="text-align: left;"><span class="math inline">\(\tfrac23,\ \tfrac13,\ 0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(100 + 50 + 0 = 150\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bus 1</td>
+<td style="text-align: left;"><span class="math inline">\(0,\ -\tfrac13,\ -\tfrac23\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0 - 50 + 200 = 150\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The second row of factors is the first minus <span class="math inline">\(\tfrac23\)</span>. A factor has a meaning only together with its reference bus.</p>
+</div>
+</section>
+<section id="dispatch" class="level2 cx-seg" data-min="12" data-short="Dispatch with a limit">
+<h2 class="anchored" data-anchor-id="dispatch"><span class="cx-no">9.6</span> The cheapest dispatch with a full line</h2>
+<section id="def-dcopf" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-dcopf"><span class="cx-no">Definition 9.4</span> DC optimal power flow</h3>
+<p>Bus <span class="math inline">\(n\)</span> has a load <span class="math inline">\(D_n\)</span> and a plant with running cost <span class="math inline">\(c_n\)</span> and capacity <span class="math inline">\(\overline P_n\)</span>, which is zero where there is no plant. Line <span class="math inline">\(\ell\)</span> may carry at most its <strong>line limit</strong> <span class="math inline">\(\overline f_\ell\)</span> in either direction. The <strong>DC optimal power flow</strong> is the least-cost dispatch whose flows respect all limits:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{P,\,p}\; &amp; \sum_n c_n P_n \\
+\text{s.t.}\; &amp; P_n - p_n = D_n &amp;&amp; \hspace{-1.5em}\text{all } n \\
+&amp; \sum_n p_n = 0 \\
+&amp; {-\overline f_\ell} \le \sum_n H_{\ell n} p_n \le \overline f_\ell &amp;&amp; \hspace{-1.5em}\text{all } \ell \\
+&amp; 0 \le P_n \le \overline P_n &amp;&amp; \hspace{-1.5em}\text{all } n
+\end{aligned}
+\tag{9.3}\label{eq-dcopf}
+\]</span></p>
+</section>
+<p>The flows are linear in the injections, so this is a linear program (<a href="04-words-to-algebra.html#def-lp" class="cx-ref">Definition 4.1</a>).</p>
+<section id="ex-dispatch" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-dispatch"><span class="cx-no">Example 9.2</span> 300 MW past a limit of 150 MW</h3>
+<p>The load is 300 MW at bus 3. Plant 1 at bus 1 costs $10/MWh, and plant 2 at bus 2 costs $30/MWh; each has a capacity of 400 MW. Line 1‑3 may carry 150 MW. The other two limits are too high to matter.</p>
+<ol type="1">
+<li><strong>Cheapest first.</strong> Plant 1 alone would cost $3,000 per hour and put <span class="math inline">\(\tfrac23 \cdot 300 = 200\)</span> MW on line 1‑3, 50 MW too much.</li>
+<li><strong>The limit in terms of the outputs.</strong> <span class="math inline">\(\tfrac23 P_1 + \tfrac13 P_2 \le 150\)</span>.</li>
+<li><strong>Substitute the balance.</strong> With <span class="math inline">\(P_2 = 300 - P_1\)</span> this is <span class="math inline">\(100 + \tfrac13 P_1 \le 150\)</span>, so <span class="math inline">\(P_1 \le 150\)</span>.</li>
+<li><strong>Minimize.</strong> The cost <span class="math inline">\(10P_1 + 30(300 - P_1) = 9{,}000 - 20P_1\)</span> falls with <span class="math inline">\(P_1\)</span>, so the limit is active: <span class="math inline">\(P_1 = 150\)</span> and <span class="math inline">\(P_2 = 150\)</span> MW.</li>
+<li><strong>Flows.</strong> <span class="math inline">\(f_{13} = 150\)</span>, <span class="math inline">\(f_{23} = 150\)</span> and <span class="math inline">\(f_{12} = 50 - 50 = 0\)</span> MW.</li>
+<li><strong>Cost.</strong> <span class="math inline">\(1{,}500 + 4{,}500 = 6{,}000\)</span> dollars per hour, twice the cost without the limit.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> A megawatt moved from plant 1 to plant 2 takes only <span class="math inline">\(\tfrac23 - \tfrac13 = \tfrac13\)</span> MW off line 1‑3. To take off 50 MW, 150 MW must move.</p>
+</div>
+<section id="task-empty" class="level3 cx-discuss" data-clock="1 alone, 2 in pairs">
+<h3 class="anchored" data-anchor-id="task-empty">An empty line</h3>
+<p>At the optimum, line 1‑2 carries nothing, and plant 1 has 250 MW to spare. Why can the operator not send more of its cheap power through bus 2?</p>
+</section>
+<div class="cx-board">
+<p><strong>Why the line stays empty.</strong> The operator sets injections, not paths. Two thirds of every additional megawatt from plant 1 would take line 1‑3, and this line is full. Line 1‑2 has room, but no injection can use it alone. It is empty because the flows of the two plants cancel on it: 50 MW from plant 1 run from bus 1 to bus 2, and 50 MW from plant 2 run from bus 2 to bus 1.</p>
+</div>
+</section>
+<section id="lab" class="level2 cx-seg" data-min="13" data-kind="work" data-short="Lab and code">
+<h2 class="anchored" data-anchor-id="lab"><span class="cx-no">9.7</span> Move the outputs, then let the solver do it</h2>
+<div class="lx-interactive cx-wide" data-learn="c1-09-power-flow" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-triangle"><b class="cx-no">Lab 9</b> Two plants, three lines and one limit</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Outputs of plants 1 and 2</th><th scope="col">Lines 1‑2, 1‑3, 2‑3</th><th scope="col">Cost</th><th scope="col">If line 1‑3 may carry 150 MW</th></tr></thead>
+<tbody>
+<tr><td>300 and 0 MW</td><td>100, 200, 100 MW</td><td>$3,000 per hour</td><td>infeasible</td></tr>
+<tr><td>225 and 75 MW</td><td>50, 175, 125 MW</td><td>$4,500 per hour</td><td>infeasible</td></tr>
+<tr><td>150 and 150 MW</td><td>0, 150, 150 MW</td><td>$6,000 per hour</td><td>optimal</td></tr>
+<tr><td>75 and 225 MW</td><td>−50, 125, 175 MW</td><td>$7,500 per hour</td><td>feasible</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you move the outputs, the load and the limit, and choose the reference bus.</p>
+</div>
+</div>
+<p>The code writes <span class="math inline">\(\eqref{eq-line}\)</span> and <span class="math inline">\(\eqref{eq-balance}\)</span> with matrices. The matrix <span class="math inline">\(A\)</span> has one row for each line, with 1 at the bus where the line starts and −1 at the bus where it ends. The flows are <span class="math inline">\(f = \mathrm{diag}(1/x)\,A\,\theta\)</span> and the injections <span class="math inline">\(p = A^\top f = B\,\theta\)</span>. The matrix <span class="math inline">\(B = A^\top \mathrm{diag}(1/x)\,A\)</span> is called the <strong>susceptance matrix</strong>.</p>
+<div id="cell-factors" class="cx-py" data-title="Factors for three reference buses, one set of flows">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per line: 1 at the bus where it starts, -1 where it ends</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">1</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>]])</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="fl">0.001</span>, <span class="fl">0.001</span>, <span class="fl">0.001</span>])     <span class="co"># reactances, rad per MW</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> factors(A, x, ref):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""MW on each line for 1 MW from each bus to the reference bus."""</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    by_angle <span class="op">=</span> A <span class="op">/</span> x[:, <span class="va">None</span>]           <span class="co"># flows = by_angle @ angles</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    B <span class="op">=</span> A.T <span class="op">@</span> by_angle                  <span class="co"># injections = B @ angles</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    rest <span class="op">=</span> [n <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(B)) <span class="cf">if</span> n <span class="op">!=</span> ref <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> np.zeros(A.shape)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    H[:, rest] <span class="op">=</span> by_angle[:, rest] <span class="op">@</span> np.linalg.inv(B[np.ix_(rest, rest)])</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> H</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>sales <span class="op">=</span> np.array([<span class="dv">300</span>, <span class="dv">150</span>, <span class="op">-</span><span class="dv">450</span>])      <span class="co"># MW injected at buses 1, 2, 3</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"ref bus  flows, MW    factors of line 1-3"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ref <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>]:</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> factors(A, x, ref)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>ref<span class="sc">:4d}</span><span class="ss">   "</span>, <span class="op">*</span>(<span class="ss">f"</span><span class="sc">{</span>f<span class="sc">:3.0f}</span><span class="ss">"</span> <span class="cf">for</span> f <span class="kw">in</span> H <span class="op">@</span> sales),</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>          <span class="st">"  "</span>, <span class="op">*</span>(<span class="ss">f"</span><span class="sc">{</span>h<span class="sc">:6.3f}</span><span class="ss">"</span> <span class="cf">for</span> h <span class="kw">in</span> H[<span class="dv">1</span>] <span class="op">+</span> <span class="fl">0.0</span>))</span></code></pre></div>
+<pre class="cx-out"><code>ref bus  flows, MW    factors of line 1-3
+   1     50 250 200     0.000 -0.333 -0.667
+   2     50 250 200     0.333  0.000 -0.333
+   3     50 250 200     0.667  0.333  0.000</code></pre>
+</div>
+<div id="cell-dispatch" class="cx-py" data-title="The DC optimal power flow of the triangle">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> factors(A, x, ref<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">0</span>])            <span class="co"># $ per MWh</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>capacity <span class="op">=</span> np.array([<span class="dv">400</span>, <span class="dv">400</span>, <span class="dv">0</span>])      <span class="co"># MW, no plant at bus 3</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">300</span>])          <span class="co"># MW</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dispatch(limit):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Least-cost outputs when line 1-3 may carry `limit` MW."""</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> cp.Variable(<span class="dv">3</span>, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    injection <span class="op">=</span> P <span class="op">-</span> demand</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    flow <span class="op">=</span> H <span class="op">@</span> injection</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    constraints <span class="op">=</span> [cp.<span class="bu">sum</span>(injection) <span class="op">==</span> <span class="dv">0</span>, P <span class="op">&lt;=</span> capacity,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                   flow[<span class="dv">1</span>] <span class="op">&lt;=</span> limit, flow[<span class="dv">1</span>] <span class="op">&gt;=</span> <span class="op">-</span>limit]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> cp.Problem(cp.Minimize(cost <span class="op">@</span> P), constraints)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    model.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> model.status <span class="op">==</span> <span class="st">"optimal"</span>, <span class="st">"no dispatch serves this load"</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> P.value, flow.value <span class="op">+</span> <span class="fl">0.0</span>, model.value</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"limit  $ per hour  plants 1, 2  lines 1-2, 1-3, 2-3"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> limit <span class="kw">in</span> [<span class="dv">250</span>, <span class="dv">150</span>, <span class="dv">120</span>]:</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    P, flow, hour <span class="op">=</span> dispatch(limit)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>limit<span class="sc">:5d}{</span>hour<span class="sc">:12,.0f}{</span>P[<span class="dv">0</span>]<span class="sc">:8.0f}{</span>P[<span class="dv">1</span>]<span class="sc">:5.0f}</span><span class="ss">"</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>flow[<span class="dv">0</span>]<span class="sc">:10.0f}{</span>flow[<span class="dv">1</span>]<span class="sc">:5.0f}{</span>flow[<span class="dv">2</span>]<span class="sc">:5.0f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>limit  $ per hour  plants 1, 2  lines 1-2, 1-3, 2-3
+  250       3,000     300    0       100  200  100
+  150       6,000     150  150         0  150  150
+  120       7,800      60  240       -60  120  180</code></pre>
+</div>
+<p>The next two cells are for after class. They use the network of Meridian Island: six buses and eight lines, with a load of 600 MW in this hour. Base is at North Point, Mid at the bus Mill and Peaker at Harbor. The file gives the reactances in per unit on a base of 100 MVA; divided by 100, they are in radians per megawatt.</p>
+<div id="cell-island" class="cx-py cx-home" data-title="Two ways to the same flows on the island">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>buses, grid <span class="op">=</span> load(<span class="st">"island_buses"</span>), load(<span class="st">"island_lines"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>names, limit <span class="op">=</span> buses[<span class="st">"bus"</span>], grid[<span class="st">"limit"</span>]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> grid[<span class="st">"x"</span>] <span class="op">/</span> <span class="dv">100</span>                     <span class="co"># rad per MW</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.zeros((<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row, (start, end) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(grid[<span class="st">"from"</span>], grid[<span class="st">"to"</span>])):</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    A[row, names.index(start)], A[row, names.index(end)] <span class="op">=</span> <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Cheapest first, without the network: Base 400 MW, Mid 200 MW</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>injection <span class="op">=</span> np.array([<span class="dv">400</span>, <span class="dv">200</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]) <span class="op">-</span> buses[<span class="st">"load"</span>]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># First way: the balances give the angles, the angles give the flows</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> A.T <span class="op">@</span> (A <span class="op">/</span> x[:, <span class="va">None</span>])</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>rest <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>]                  <span class="co"># all but Old Town, bus 4</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>angle <span class="op">=</span> np.zeros(<span class="dv">6</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>angle[rest] <span class="op">=</span> np.linalg.solve(B[np.ix_(rest, rest)], injection[rest])</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>flow <span class="op">=</span> A <span class="op">@</span> angle <span class="op">/</span> x</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Second way: the factors, here with Old Town as the reference bus</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>H <span class="op">=</span> factors(A, x, ref<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"largest difference </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(H <span class="op">@</span> injection <span class="op">-</span> flow)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.6f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> start, end, f, most <span class="kw">in</span> <span class="bu">zip</span>(grid[<span class="st">"from"</span>], grid[<span class="st">"to"</span>], flow, limit):</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    note <span class="op">=</span> <span class="st">", above the limit"</span> <span class="cf">if</span> <span class="bu">abs</span>(f) <span class="op">&gt;</span> most <span class="cf">else</span> <span class="st">""</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>f<span class="sc">:3.0f}</span><span class="ss"> of </span><span class="sc">{</span>most<span class="sc">:.0f}</span><span class="ss"> MW  </span><span class="sc">{</span>start<span class="sc">}</span><span class="ss"> - </span><span class="sc">{</span>end<span class="sc">}{</span>note<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>largest difference 0.000000 MW
+140 of 300 MW  North Point - Mill
+125 of 120 MW  North Point - Old Town, above the limit
+135 of 150 MW  North Point - Lake
+170 of 200 MW  Mill - Harbor
+110 of 150 MW  Mill - Old Town
+ 50 of 150 MW  Harbor - Airport
+ 55 of 100 MW  Old Town - Airport
+-45 of 100 MW  Airport - Lake</code></pre>
+</div>
+<div id="cell-limit" class="cx-py cx-home" data-title="What one line's limit costs the island">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> island(limit):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Outputs in MW and least cost of the hour in $."""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> cp.Variable(<span class="dv">6</span>, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    injection <span class="op">=</span> P <span class="op">-</span> buses[<span class="st">"load"</span>]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    flow <span class="op">=</span> H <span class="op">@</span> injection</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    constraints <span class="op">=</span> [cp.<span class="bu">sum</span>(injection) <span class="op">==</span> <span class="dv">0</span>, P <span class="op">&lt;=</span> buses[<span class="st">"pmax"</span>],</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                   flow <span class="op">&lt;=</span> limit, flow <span class="op">&gt;=</span> <span class="op">-</span>limit]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> cp.Problem(cp.Minimize(buses[<span class="st">"cost"</span>] <span class="op">@</span> P), constraints)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    model.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> P.value, model.value</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>P, hour <span class="op">=</span> island(limit)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>hour<span class="sc">:,.0f}</span><span class="ss"> per hour: Base </span><span class="sc">{</span>P[<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss"> MW, Mid </span><span class="sc">{</span>P[<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>island(limit <span class="op">+</span> <span class="dv">1000</span>)[<span class="dv">1</span>]<span class="sc">:,.0f}</span><span class="ss"> per hour without line limits"</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Line North Point - Old Town, the second row, from 55 to 140 MW</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>widths, costs <span class="op">=</span> np.arange(<span class="dv">55</span>, <span class="dv">141</span>, <span class="dv">5</span>), []</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> width <span class="kw">in</span> widths:</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    changed <span class="op">=</span> limit.copy()</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    changed[<span class="dv">1</span>] <span class="op">=</span> width</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    costs.append(island(changed)[<span class="dv">1</span>])</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>chart(widths, {<span class="st">"Least cost"</span>: costs}, ylabel<span class="op">=</span><span class="st">"$ per hour"</span>,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Limit of the line North Point - Old Town, MW"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>$12,675 per hour: Base 377.5 MW, Mid 222.5 MW
+$12,000 per hour without line limits</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140],"series":{"Least cost":[32861.5,30992.3,29123.1,27253.8,25384.6,23515.4,21646.2,19776.9,17907.7,16038.5,14700,14025,13350,12675,12000,12000,12000,12000]},"xlabel":"Limit of the line North Point - Old Town, MW","ylabel":"$ per hour"}</script>
+</div>
+<div class="cx-say">
+<p><strong>The curve.</strong> It is convex and piecewise linear, like the least cost of every linear program as a function of a right-hand side (<a href="08-shadow-prices.html#thm-shadow-price" class="cx-ref">Theorem 8.2</a>). Below about 55 MW no dispatch serves the island.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="4" data-kind="work" data-short="Exit check">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">9.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4" data-word="step">
+<p>A student asks an AI assistant: “Three identical lines join buses 1, 2 and 3. A plant at bus 1 ($10/MWh) and a plant at bus 2 ($30/MWh) serve 300 MW at bus 3. Line 1‑3 is limited to 150 MW. Find the dispatch.” The answer contains one wrong step.</p>
+<ol type="1">
+<li>From bus 1 to bus 3 there are two paths: the direct line, and the path through bus 2 with twice the reactance.</li>
+<li>Power divides in inverse proportion to the reactance: two thirds on the direct line and one third through bus 2.</li>
+<li>With the limit of 150 MW, bus 1 alone can send at most 225 MW.</li>
+<li>The other 75 MW come from the plant at bus 2. Its power reaches bus 3 over line 2‑3, so line 1‑3 stays at 150 MW.</li>
+</ol>
+<div class="cx-answer">
+<p>Step 4. Power injected at bus 2 divides as well: one third of it runs through bus 1 and over line 1‑3. With 225 and 75 MW the line carries <span class="math inline">\(\tfrac23 \cdot 225 + \tfrac13 \cdot 75 = 150 + 25 = 175\)</span> MW. The assistant let the power of plant 1 follow the reactances and that of plant 2 follow the contract. The least-cost dispatch is 150 and 150 MW, at $6,000 per hour. One line of arithmetic catches the error: the flow of the limited line, computed from all injections.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+Limit of line 1‑3, <span class="math inline">\(\lvert f_{13} \rvert \le 150\ \text{MW}\)</span>
+</dd>
+<dt>Its price</dt>
+<dd>
+Derived in session 10. The limit raises the cost of the hour from $3,000 to $6,000.
+</dd>
+<dt>Unit</dt>
+<dd>
+$ per MW per hour
+</dd>
+<dt>What it tells you</dt>
+<dd>
+The limit binds even though line 1‑3 is not the only path, because power divides by reactance.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>Power takes every path between its source and its load, in proportions set by the reactances. A contract fixes the injections but not the flows.</li>
+<li>The flows are linear in the net injections. A distribution factor depends on the reference bus; the flow of balanced injections does not.</li>
+<li>Line limits are therefore linear constraints, and the least-cost dispatch with a network is a linear program. One full line can raise its cost while other lines have room.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 10.</strong> The plants offer at $10 and $30/MWh, and line 1‑3 is full. One more megawatt is needed at bus 3. Which plants change their output, and by how much?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-double" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-double"><span class="cx-no">Exercise 9.1</span> One line with twice the reactance</h3>
+<p>The reactance of line 1‑2 doubles to <span class="math inline">\(2x\)</span>. Lines 1‑3 and 2‑3 keep the reactance <span class="math inline">\(x\)</span>. Find the flows of a sale of 300 MW from bus 1 to bus 3. Then repeat <a href="#ex-dispatch" class="cx-ref">Example 9.2</a> for this network. Does the least-cost dispatch change?</p>
+<div class="cx-check" data-answer="225" data-tol="0.5" data-unit="MW">
+<p>Flow of the sale on line 1‑3</p>
+</div>
+<div class="cx-check" data-answer="75" data-tol="0.5" data-unit="MW">
+<p>Flow of the sale on line 1‑2</p>
+</div>
+<div class="cx-check" data-answer="150" data-tol="0.5" data-unit="MW">
+<p>Output of plant 1 at the least cost</p>
+</div>
+<div class="cx-hint">
+<p>The path through bus 2 now has the reactance <span class="math inline">\(3x\)</span>. Both paths have the same ends.</p>
+</div>
+<div class="cx-hint">
+<p>For the dispatch you also need the share of plant 2 on line 1‑3. Which two paths lead from bus 2 to bus 3?</p>
+</div>
+<div class="cx-sol">
+<p>The paths have the reactances <span class="math inline">\(x\)</span> and <span class="math inline">\(3x\)</span>, so the direct line carries three quarters of the sale, 225 MW, and the path through bus 2 one quarter, 75 MW. A sale from bus 2 to bus 3 has the direct line with <span class="math inline">\(x\)</span> and the path through bus 1 with <span class="math inline">\(2x + x = 3x\)</span>, so one quarter of it uses line 1‑3.</p>
+<p>The limit reads <span class="math inline">\(\tfrac34 P_1 + \tfrac14 P_2 \le 150\)</span>. With <span class="math inline">\(P_2 = 300 - P_1\)</span> it becomes <span class="math inline">\(75 + \tfrac12 P_1 \le 150\)</span>, so again <span class="math inline">\(P_1 \le 150\)</span> and the dispatch stays at 150 and 150 MW. At this dispatch buses 1 and 2 have the same angle, so line 1‑2 carries nothing, whatever its reactance.</p>
+</div>
+</section>
+<section id="p-angles" class="level3 cx-prob" data-kind="formulate" data-min="15">
+<h3 class="anchored" data-anchor-id="p-angles"><span class="cx-no">Exercise 9.2</span> The same problem with angles</h3>
+<p>Write the DC optimal power flow of <a href="#ex-dispatch" class="cx-ref">Example 9.2</a> with outputs and angles as variables and without distribution factors. Give the unit of every variable and say which ones may be negative. Then find the angles of the optimal dispatch for <span class="math inline">\(x = 0.001\)</span> rad/MW.</p>
+<div class="cx-check" data-answer="0.15" data-tol="0.001" data-unit="rad">
+<p>Angle of bus 1</p>
+</div>
+<div class="cx-check" data-answer="0.15" data-tol="0.001" data-unit="rad">
+<p>Angle of bus 2</p>
+</div>
+<div class="cx-hint">
+<p>Every bus has one balance. Write each flow in it as an angle difference divided by <span class="math inline">\(x\)</span>.</p>
+</div>
+<div class="cx-sol">
+<p><span class="math display">\[
+\begin{aligned}
+\min_{P,\,\theta}\quad &amp; 10P_1 + 30P_2 \\
+\text{s.t.}\quad &amp; P_1 = \frac{\theta_1 - \theta_2}{x} + \frac{\theta_1 - \theta_3}{x} \\
+&amp; P_2 = \frac{\theta_2 - \theta_1}{x} + \frac{\theta_2 - \theta_3}{x} \\
+&amp; {-300} = \frac{\theta_3 - \theta_1}{x} + \frac{\theta_3 - \theta_2}{x} \\
+&amp; {-150} \le \frac{\theta_1 - \theta_3}{x} \le 150 \\
+&amp; \theta_3 = 0 \\
+&amp; 0 \le P_1 \le 400, \quad 0 \le P_2 \le 400
+\end{aligned}
+\]</span></p>
+<p>Outputs are in megawatts and nonnegative. Angles are in radians and may have either sign. At the optimum line 1‑3 carries 150 MW, so <span class="math inline">\(\theta_1 = 0.001 \cdot 150 = 0.15\)</span> rad. Line 1‑2 carries nothing, so <span class="math inline">\(\theta_2 = \theta_1 = 0.15\)</span> rad.</p>
+<p>Both forms have the same optimal dispatches. With factors the outputs are the only variables needed, since <span class="math inline">\(p_n = P_n - D_n\)</span>. With angles each balance involves only a bus and its neighbors, and the reactance of each line stays in one place. Session 23 uses this when it adds a line.</p>
+</div>
+</section>
+<section id="p-one-way" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-one-way"><span class="cx-no">Exercise 9.3</span> A limit that looks one way</h3>
+<p>A program enforces <span class="math inline">\(\sum_n H_{\ell n}\, p_n \le \overline f_\ell\)</span> for every line, and no other line constraint. In this hour plant 1 costs $30/MWh and plant 2 costs $10/MWh, and each has a capacity of 400 MW. The load is 300 MW at bus 3. Line 1‑2 may carry 60 MW, and the other limits are too high to matter. What cost does the program report, and what is the least cost? Describe a test that detects every wrong dispatch of this program, in any network.</p>
+<div class="cx-check" data-answer="3000" data-tol="1" data-unit="$ per hour">
+<p>Reported by the program</p>
+</div>
+<div class="cx-check" data-answer="4200" data-tol="1" data-unit="$ per hour">
+<p>Least cost</p>
+</div>
+<div class="cx-hint">
+<p>Which plant would run alone, and in which direction does its power use line 1‑2?</p>
+</div>
+<div class="cx-sol">
+<p>The program runs plant 2 alone, 300 MW for $3,000 per hour. Then <span class="math inline">\(f_{12} = -\tfrac13 \cdot 300 = -100\)</span>&nbsp;MW: 100 MW run from bus 2 to bus 1, 40 MW above the limit. The program accepts this, because <span class="math inline">\(-100 \le 60\)</span>.</p>
+<p>The missing constraint is <span class="math inline">\(\tfrac13 P_1 - \tfrac13 P_2 \ge -60\)</span>, that is <span class="math inline">\(P_2 - P_1 \le 180\)</span>. With <span class="math inline">\(P_1 + P_2 = 300\)</span> it gives <span class="math inline">\(P_2 \le 240\)</span>. The least-cost dispatch is 60 and 240 MW, for <span class="math inline">\(1{,}800 + 2{,}400 = 4{,}200\)</span> dollars per hour.</p>
+<p>A test: compute the flow of every line from the reported outputs, and compare its absolute value with the limit. Here <span class="math inline">\(\lvert f_{12} \rvert = 100 &gt; 60\)</span>. The test detects every wrong dispatch. If all flows pass, the reported dispatch is feasible. It is then also the cheapest, because every feasible dispatch was open to the program as well.</p>
+</div>
+</section>
+<section id="p-largest" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-largest"><span class="cx-no">Exercise 9.4</span> The largest sale to Airport</h3>
+<p>North Point sells power to Airport, and nothing else flows on the island. Compute the largest sale that respects all limits, from the factors and the limits alone. The three lines that meet at Airport have limits of 150, 100 and 100 MW. Why can the sale not reach 350 MW?</p>
+<div class="cx-check" data-answer="300" data-tol="0.5" data-unit="MW">
+<p>Largest sale</p>
+</div>
+<div class="cx-hint">
+<p>One megawatt from bus <span class="math inline">\(n\)</span> to bus <span class="math inline">\(m\)</span> puts <span class="math inline">\(H_{\ell n} - H_{\ell m}\)</span> on line <span class="math inline">\(\ell\)</span>, for any reference bus.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> H[:, <span class="dv">0</span>] <span class="op">-</span> H[:, <span class="dv">4</span>]               <span class="co"># North Point is bus 1, Airport bus 5</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>largest <span class="op">=</span> (limit <span class="op">/</span> np.<span class="bu">abs</span>(share)).<span class="bu">min</span>()</span></code></pre></div>
+<p>The line from Old Town to Airport takes one third of the sale and is full at 300 MW. The other two lines at Airport then carry 111 of 150 MW and 89 of 100 MW. Their spare capacity cannot be used: the shares are fixed by the reactances, so all flows of the sale grow in the same proportion until the first line is full.</p>
+</div>
+</section>
+<section id="p-bound" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-bound"><span class="cx-no">Exercise 9.5</span> How large can a factor be?</h3>
+<ol type="a">
+<li>Show that <span class="math inline">\(\lvert H_{\ell n} \rvert \le 1\)</span> for every line and every bus of a connected network with positive reactances.</li>
+<li>A network without loops is called <strong>radial</strong>. Show that its factors are 0, 1 or −1 and do not depend on the reactances.</li>
+<li>In which networks does the power of every sale follow a path that can be written into a contract?</li>
+</ol>
+<div class="cx-hint">
+<p>Let the power on line <span class="math inline">\(\ell\)</span> run from bus <span class="math inline">\(i\)</span> to bus <span class="math inline">\(j\)</span>. Collect in a set <span class="math inline">\(S\)</span> all buses whose angle is at least <span class="math inline">\(\theta_i\)</span>. In which direction do the lines between <span class="math inline">\(S\)</span> and the other buses carry power?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Inject one megawatt at bus <span class="math inline">\(n\)</span> and withdraw it at the reference bus. If line <span class="math inline">\(\ell\)</span> carries nothing, there is nothing to show. Otherwise its power runs from some bus <span class="math inline">\(i\)</span> to a bus <span class="math inline">\(j\)</span> with <span class="math inline">\(\theta_i &gt; \theta_j\)</span>. Let <span class="math inline">\(S\)</span> be the set of buses with an angle of at least <span class="math inline">\(\theta_i\)</span>. It contains <span class="math inline">\(i\)</span> and not <span class="math inline">\(j\)</span>. Every line between <span class="math inline">\(S\)</span> and the other buses carries power out of <span class="math inline">\(S\)</span> or nothing, because its end in <span class="math inline">\(S\)</span> has the larger angle. Add the balances of the buses in <span class="math inline">\(S\)</span>: flows inside <span class="math inline">\(S\)</span> cancel, so the power that leaves <span class="math inline">\(S\)</span> equals the net injection of <span class="math inline">\(S\)</span>. This is at most 1, since only bus <span class="math inline">\(n\)</span> has a positive injection. The flows that leave <span class="math inline">\(S\)</span> are nonnegative and add up to at most 1, and the flow on line <span class="math inline">\(\ell\)</span> is one of them.</p></li>
+<li><p>Without line <span class="math inline">\(\ell\)</span> a radial network splits into two parts. The line carries the net injection of the part where it starts. That is 1 if this part contains bus <span class="math inline">\(n\)</span> and not the reference bus, −1 if it contains the reference bus and not bus <span class="math inline">\(n\)</span>, and 0 otherwise. No reactance appears.</p></li>
+<li><p>In radial networks, where only one path connects any two buses. Every other network has a line that is part of a loop. Sell power from the bus at one end of this line to the bus at the other end. The bus that sells has the larger angle, so the line carries power. If the sale followed a single path, this path would be the line alone, and the rest of the loop would carry nothing. Then all angles along the rest of the loop would be equal, including those of the two ends of the line, and the line would carry nothing either.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Can the operator choose which line the power takes?</dt>
+<dd>
+<p>Not line by line, unless there is special equipment. A phase-angle regulator is a transformer that shifts the angle at one end of a line and so changes its flow. Such devices were installed on the border between Michigan and Ontario because of the loop flows around Lake Erie. Without them the operator changes the flows by changing the injections, as in <a href="#ex-dispatch" class="cx-ref">Example 9.2</a>, or by switching a line off.</p>
+</dd>
+<dt>What does the contract decide, if not the path?</dt>
+<dd>
+<p>Who pays whom, how much is injected at one bus, and how much is withdrawn at the other. The lines carry the sum of the flows of all contracts. By superposition the share of one contract can be calculated, but no meter can tell its megawatts from those of another.</p>
+</dd>
+<dt>Which bus should be the reference bus?</dt>
+<dd>
+<p>Any bus. Choose one and state it with the factors. Flows, dispatch and cost do not depend on the choice. The difference between two factors of the same line has a meaning of its own: <span class="math inline">\(H_{\ell n} - H_{\ell m}\)</span> is the share of a sale from bus <span class="math inline">\(n\)</span> to bus <span class="math inline">\(m\)</span> that line <span class="math inline">\(\ell\)</span> carries, for every reference bus.</p>
+</dd>
+<dt>When does the DC power flow fail?</dt>
+<dd>
+<p>When one of its four assumptions does. It accounts for neither voltages nor losses, and it overstates how much power a large angle difference can drive. How close its flows come to the true ones depends on the network and the hour, and has to be checked in each case. A dispatch from this model is a proposal that the full equations of alternating current must confirm.</p>
+</dd>
+<dt>Would the triangle be better off without line 1‑2?</dt>
+<dd>
+At a load of 300 MW it makes no difference, because the line is empty at the optimum. At 400 MW it does. With the line, the least cost is $11,000 per hour. Without it, plant 1 can send 150 MW over line 1‑3, and the cost falls to $9,000. In a network with loops a line can do harm. Session 23 studies when.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>D. S. Kirschen and G. Strbac, <em>Fundamentals of Power System Economics</em>, 3rd ed., Wiley, 2026. Chapter 6, “Integrating Wholesale Electricity Markets and Transmission Networks.” Section 6.3.2 treats centralized trading in a three-bus system, Section 6.3.4.4 the DC power flow approximation. In the second edition (2018) this is Chapter 5.</li>
+<li>B. Stott, J. Jardim, and O. Alsaç, <a href="https://doi.org/10.1109/tpwrs.2009.2021235">“DC power flow revisited,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;24, no. 3, pp.&nbsp;1290–1300, 2009. A critical account of the versions of the model and of their accuracy, which the authors call “by no means assured.”</li>
+<li>J. Hörsch, H. Ronellenfitsch, D. Witthaut, and T. Brown, <a href="https://doi.org/10.1016/j.epsr.2017.12.034">“Linear optimal power flow using cycle flows,”</a> <em>Electric Power Systems Research</em>, vol.&nbsp;158, pp.&nbsp;126–135, 2018. Sections 2.1 and 2.2 give the two formulations of this session, with angles and with distribution factors. Preprint: <a href="https://arxiv.org/abs/1704.01881">arXiv:1704.01881</a>, 2017.</li>
+<li>Federal Energy Regulatory Commission, <a href="https://www.ferc.gov/sites/default/files/2020-05/E-10_44.pdf">Opinion No.&nbsp;550, 156 FERC ¶ 61,202</a>, 22 September 2016. Paragraphs 2 to 8 recount the history of the loop flows around Lake Erie, with the schedules of 2008 and the phase-angle regulators.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/09.md"><pre tabindex="0">You are my study partner for session 9 of a university course on energy systems optimization: "Power does not follow the contract".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="08-shadow-prices.html"><span>Session 8</span><b>How far can you trust a shadow price?</b></a><a class="nx" href="10-locational-prices.html"><span>Session 10</span><b>Three prices from one full line</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%209">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/09-power-flow.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

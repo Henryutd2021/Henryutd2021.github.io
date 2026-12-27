@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Plan A costs 2,400 every year. Plan B costs 1,600 in four years out of five and 3,600 in the fifth. Which does a planner who minimizes expected cost choose, and what does that planner ignore?">
+
+<title>Conditional value-at-risk · Session 20 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Conditional value-at-risk · Session 20">
+<meta property="og:description" content="Plan A costs 2,400 every year. Plan B costs 1,600 in four years out of five and 3,600 in the fifth. Which does a planner who minimizes expected cost choose, and what does that planner ignore?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/20-risk.html">
+<meta name="twitter:title" content="Conditional value-at-risk · Session 20">
+<meta name="twitter:description" content="Plan A costs 2,400 every year. Plan B costs 1,600 in four years out of five and 3,600 in the fifth. Which does a planner who minimizes expected cost choose, and what does that planner ignore?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/20-risk.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">What the average hides</h1>
+<p class="subtitle lead">Session 20 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 20 of Large-Scale Optimization for Energy Systems: Plan A costs 2,400 every year. Plan B costs 1,600 in four years out of five and 3,600 in the fifth. Which does a planner who minimizes expected cost choose, and what does that planner ignore?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/20-risk.html#learningresource", "name": "What the average hides", "description": "Plan A costs 2,400 every year. Plan B costs 1,600 in four years out of five and 3,600 in the fifth. Which does a planner who minimizes expected cost choose, and what does that planner ignore?", "learningResourceType": "Debate", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["conditional value-at-risk", "value-at-risk", "coherent risk measure", "mean-risk model", "tail risk"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/20-risk.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-20" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 20</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>10</dd></div><div><dt>Module</dt><dd>Decisions under uncertainty</dd></div><div><dt>Format</dt><dd>Debate</dd></div><div><dt>Due</dt><dd>Project base-case checkpoint (Friday, 5&nbsp;p.m.)</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/20.py" download="large-scale-optimization-20.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Define value-at-risk and conditional value-at-risk and show by example that value-at-risk is not convex.</li><li>Derive the linear program for the conditional value-at-risk of a discrete distribution.</li><li>Formulate a mean-risk two-stage program and compute the weight at which the plan changes.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../a02-contracts-risk.html">Who carries the risk? Power purchase agreements and risk allocation</a>, 25 minutes</li><li><a href="17-sampling.html#def-saa">Definition 17.1</a>, 10 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../r06-uncertainty-properly.html">Uncertainty done properly: what to vary, how, and how to say it</a>, 30 minutes</p><p class="kw"><b>Key terms</b> conditional value-at-risk, value-at-risk, coherent risk measure, mean-risk model, tail risk</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:14"><a href="#tail"><b>Beyond the quantile</b><span>14 min</span></a></li><li style="--m:14"><a href="#minimum"><b>A minimization</b><span>14 min</span></a></li><li class="work" style="--m:12"><a href="#weight"><b>Mean and tail</b><span>12 min</span></a></li><li class="work" style="--m:17"><a href="#debate"><b>Debate</b><span>17 min</span></a></li><li class="work" style="--m:6"><a href="#code"><b>In code</b><span>6 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 47 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">20.1</span> A cheaper plan with one bad year</h2>
+<div id="v-plans" class="cx-vote" data-answer="C">
+<p>Two plans serve the same district. Plan A costs $2,400 in every year. Plan B costs $1,600 in four years out of five and $3,600 in the fifth. A planner minimizes expected cost. Which plan is chosen, and what does the planner ignore?</p>
+<ol type="1">
+<li>Plan A. The planner ignores that plan B is cheaper in most years.</li>
+<li>Plan B. The planner ignores nothing, because the mean includes every year.</li>
+<li>Plan B. The planner ignores how the cost is spread over the years.</li>
+<li>Either plan. Plan B’s savings equal its loss in the bad year.</li>
+</ol>
+<div class="cx-argue">
+<p>Compute both means. Then describe a third plan that has the same mean as plan B but that you would not call equivalent to it.</p>
+</div>
+<div class="cx-answer">
+<p>The mean of plan B is <span class="math inline">\(0.8 \cdot 1{,}600 + 0.2 \cdot 3{,}600 = 2{,}000\)</span> dollars, below 2,400, so the planner chooses B. The second answer is tempting, because the bad year does enter the mean. But it enters as one term of a sum, and a sum does not show its terms: a plan that costs $2,000 in every year has the same mean. This planner cannot tell the two apart, although one of them has a year that costs $3,600.</p>
+</div>
+</div>
+<section id="motion" class="level3 cx-discuss" data-clock="1 alone, 1 vote">
+<h3 class="anchored" data-anchor-id="motion">The motion, first vote</h3>
+<p><em>A public planner should minimize expected cost and nothing else.</em> Vote for or against, and write down your strongest reason in one sentence. Keep the note: the class votes again after the debate.</p>
+</section>
+</section>
+<section id="tail" class="level2 cx-seg" data-min="14" data-short="Beyond the quantile">
+<h2 class="anchored" data-anchor-id="tail"><span class="cx-no">20.2</span> What lies beyond the quantile</h2>
+<section id="def-cvar" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-cvar"><span class="cx-no">Definition 20.1</span> Value-at-risk and conditional value-at-risk</h3>
+<p>Let the cost (or loss) <span class="math inline">\(L\)</span> take the values <span class="math inline">\(L_\omega\)</span> with probabilities <span class="math inline">\(p_\omega &gt; 0\)</span>, and let <span class="math inline">\(0 &lt; \alpha &lt; 1\)</span> be a <strong>level</strong>. The <strong>value-at-risk</strong> is the smallest number that the cost does not exceed with probability at least <span class="math inline">\(\alpha\)</span>:</p>
+<p><span class="math display">\[
+\mathrm{VaR}_\alpha(L) = \min\{\, \eta : \Pr(L \le \eta) \ge \alpha \,\}
+\]</span></p>
+<p>The <strong>conditional value-at-risk</strong> is the mean of the <strong>tail</strong>, the most costly part of the distribution with probability <span class="math inline">\(1 - \alpha\)</span>. With <span class="math inline">\(v = \mathrm{VaR}_\alpha(L)\)</span>,</p>
+<p><span class="math display">\[
+\mathrm{CVaR}_\alpha(L) = \frac{1}{1-\alpha} \Big[ \big( \Pr(L \le v) - \alpha \big)\, v + \sum_{\omega :\, L_\omega &gt; v} p_\omega L_\omega \Big]
+\tag{20.1}\label{eq-cvar}
+\]</span></p>
+<p>For <span class="math inline">\(\alpha = 0\)</span> the tail is the whole distribution, and <span class="math inline">\(\mathrm{CVaR}_0(L)\)</span> is the mean.</p>
+</section>
+<div class="cx-say">
+<p><strong>Notation.</strong> The level <span class="math inline">\(\alpha\)</span> is the probability outside the tail: at <span class="math inline">\(\alpha = 0.8\)</span> the tail is 20% of the distribution. Some books use <span class="math inline">\(\alpha\)</span> for the probability of the tail instead. Plan B has <span class="math inline">\(\mathrm{VaR}_{0.8} = 1{,}600\)</span> and <span class="math inline">\(\mathrm{CVaR}_{0.8} = 3{,}600\)</span>.</p>
+</div>
+<section id="ex-five" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-five"><span class="cx-no">Example 20.1</span> The tail of five years</h3>
+<p>Five equally likely years cost 100, 120, 150, 200 and 400 million dollars. The mean is 194.</p>
+<ol type="1">
+<li><strong>Level 60%.</strong> The cost is at most 150 with probability 0.6, so the value-at-risk is 150. The years at 200 and 400 together have probability 0.4 and fill the tail: <span class="math inline">\(\mathrm{CVaR}_{0.6} = (0.2 \cdot 200 + 0.2 \cdot 400)/0.4 = 300\)</span>.</li>
+<li><strong>Level 50%.</strong> The cost is at most 120 with a probability of only 0.4, so the value-at-risk is 150 again. The tail needs probability 0.5. The two costliest years supply 0.4, and the missing 0.1 comes from the year at 150, half of that year’s probability: <span class="math inline">\(\mathrm{CVaR}_{0.5} = (0.1 \cdot 150 + 0.2 \cdot 200 + 0.2 \cdot 400)/0.5 = 270\)</span>.</li>
+<li><strong>No shortcut.</strong> The mean of the years above 150 is 300, and the mean of the years at 150 or above is 250. Neither is the tail mean at 50%.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-tail">
+<svg viewbox="0 0 560 240" role="img" aria-label="The five years as bars in order of cost: 100, 120, 150, 200 and 400 million dollars, each with probability 0.2. The level of 50 percent cuts the bar at 150 in half. The right half of this bar and the bars at 200 and 400 form the tail, and its mean is 270. The mean of all years is 194.">
+<path class="fl soft" d="M20 200V155H120V200ZM120 200V146H220V200ZM220 200V132.5H270V200Z"></path>
+<path class="fl cx" d="M270 200V132.5H320V200ZM320 200V110H420V200ZM420 200V20H520V200Z"></path>
+<path class="ln soft thin" d="M20 200H520M120 200V155M220 200V146M320 200V132.5M420 200V110"></path>
+<path class="ln ink dash" d="M20 112.7H270"></path><path class="ln cx thick" d="M270 78.5H520"></path>
+<path class="ln ink" d="M270 200V26"></path>
+<g class="ink"><text class="tx" x="70" y="190" text-anchor="middle">100</text><text class="tx" x="170" y="190" text-anchor="middle">120</text><text class="tx" x="245" y="190" text-anchor="middle">150</text><text class="tx" x="295" y="190" text-anchor="middle">150</text><text class="tx" x="370" y="190" text-anchor="middle">200</text><text class="tx" x="470" y="190" text-anchor="middle">400</text>
+<text class="tx" x="24" y="104">mean 194</text><text class="tx" x="280" y="69">mean of the tail 270</text><text class="tx" x="262" y="38" text-anchor="end">level 50%</text></g>
+<g class="soft"><text class="tx" x="20" y="218" text-anchor="middle">0</text><text class="tx" x="120" y="218" text-anchor="middle">0.2</text><text class="tx" x="220" y="218" text-anchor="middle">0.4</text><text class="tx" x="320" y="218" text-anchor="middle">0.6</text><text class="tx" x="420" y="218" text-anchor="middle">0.8</text><text class="tx" x="520" y="218" text-anchor="middle">1</text><text class="tx" x="520" y="236" text-anchor="end">probability, from cheap to costly</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 20.1</b> The years in order of cost. The level splits the year at 150: half of it belongs to the tail.</figcaption>
+</figure>
+<section id="ex-basket" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-basket"><span class="cx-no">Example 20.2</span> Value-at-risk advises against a second supplier</h3>
+<p>A district buys a share <span class="math inline">\(t\)</span> of its supply from supplier 1 and the rest from supplier 2. Each is out of service in 15% of all years, independently of the other, and a missing share costs 100 times its size. The level is 80%.</p>
+<ol type="1">
+<li><strong>One supplier</strong>, <span class="math inline">\(t = 0\)</span> or <span class="math inline">\(t = 1\)</span>. Nothing is lost with probability 0.85, more than the level. The value-at-risk is 0.</li>
+<li><strong>Half from each</strong>, <span class="math inline">\(t = 0.5\)</span>. Nothing is lost with probability <span class="math inline">\(0.85^2 = 0.7225\)</span>, less than the level. A loss of at most 50 has probability <span class="math inline">\(1 - 0.15^2 = 0.9775\)</span>. The value-at-risk is 50.</li>
+<li><strong>Not convex.</strong> A convex function of <span class="math inline">\(t\)</span> that is 0 at both ends cannot be 50 in the middle. The smallest value-at-risk puts the whole supply on one supplier, although the mean loss is 15 for every <span class="math inline">\(t\)</span>.</li>
+<li><strong>Tail mean.</strong> One supplier gives <span class="math inline">\((0.15 \cdot 100 + 0.05 \cdot 0)/0.2 = 75\)</span>, and half from each gives <span class="math inline">\((0.0225 \cdot 100 + 0.1775 \cdot 50)/0.2 = 55.6\)</span>. The conditional value-at-risk prefers two suppliers.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-basket">
+<svg viewbox="0 0 560 240" role="img" aria-label="Two risk measures at the level of 80 percent against the share bought from supplier 1. The value-at-risk is 0 at both ends and rises to 50 in the middle. The conditional value-at-risk is 75 at both ends and falls to 55.6 in the middle. The mean loss is 15 for every share.">
+<path class="ln soft thin" d="M40 200H540"></path>
+<path class="ln ink dash" d="M40 173H540"></path>
+<path class="ln ink" d="M40 200L290 110L540 200"></path><path class="ln cx thick" d="M40 65L290 99.9L540 65"></path>
+<circle class="dt ink" cx="40" cy="200" r="6"></circle><circle class="dt ink" cx="540" cy="200" r="6"></circle><circle class="dt cx" cx="290" cy="99.9" r="6"></circle>
+<g class="ink"><text class="tx" x="60" y="58">conditional value-at-risk</text><text class="tx" x="290" y="150" text-anchor="middle">value-at-risk</text><text class="tx" x="290" y="191" text-anchor="middle">mean 15</text></g>
+<g class="soft"><text class="tx" x="32" y="69" text-anchor="end">75</text><text class="tx" x="28" y="205" text-anchor="end">0</text><text class="tx" x="40" y="218" text-anchor="middle">0</text><text class="tx" x="290" y="218" text-anchor="middle">0.5</text><text class="tx" x="540" y="218" text-anchor="middle">1</text><text class="tx" x="540" y="236" text-anchor="end">share from supplier 1</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 20.2</b> Both measures at the level 80%, with a dot at each minimum. The value-at-risk is smallest with a single supplier, the conditional value-at-risk with half from each.</figcaption>
+</figure>
+<section id="def-coherent" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-coherent"><span class="cx-no">Definition 20.2</span> Coherent risk measure</h3>
+<p>A <strong>risk measure</strong> <span class="math inline">\(\rho\)</span> assigns a number to every random cost. It is <strong>coherent</strong> if for all costs <span class="math inline">\(L\)</span> and <span class="math inline">\(L'\)</span> on the same scenarios, all numbers <span class="math inline">\(a\)</span> and all <span class="math inline">\(t \ge 0\)</span>:</p>
+<ol type="1">
+<li><strong>Monotonicity.</strong> If <span class="math inline">\(L \le L'\)</span> in every scenario, then <span class="math inline">\(\rho(L) \le \rho(L')\)</span>.</li>
+<li><strong>Translation invariance.</strong> <span class="math inline">\(\rho(L + a) = \rho(L) + a\)</span>.</li>
+<li><strong>Positive homogeneity.</strong> <span class="math inline">\(\rho(tL) = t\,\rho(L)\)</span>.</li>
+<li><strong>Subadditivity.</strong> <span class="math inline">\(\rho(L + L') \le \rho(L) + \rho(L')\)</span>.</li>
+</ol>
+<p>Properties 3 and 4 make <span class="math inline">\(\rho\)</span> convex.</p>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Subadditivity says that the risk of a sum is at most the sum of the risks. The value-at-risk has properties 1 to 3 but lacks the fourth: in <a href="#ex-basket" class="cx-ref">Example 20.2</a> each half has a value-at-risk of 0, but their sum has a value-at-risk of 50.</p>
+</div>
+</section>
+<section id="minimum" class="level2 cx-seg" data-min="14" data-short="A minimization">
+<h2 class="anchored" data-anchor-id="minimum"><span class="cx-no">20.3</span> The mean of the tail is a minimum</h2>
+<section id="thm-cvar-minimization" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-cvar-minimization"><span class="cx-no">Theorem 20.3</span> Conditional value-at-risk as a minimization</h3>
+<p>Let <span class="math inline">\(L\)</span> take finitely many values <span class="math inline">\(L_\omega\)</span> with probabilities <span class="math inline">\(p_\omega &gt; 0\)</span>, let <span class="math inline">\(0 &lt; \alpha &lt; 1\)</span>, and let <span class="math inline">\((z)^+\)</span> be the larger of <span class="math inline">\(z\)</span> and 0. The function</p>
+<p><span class="math display">\[
+F_\alpha(\eta) = \eta + \frac{1}{1-\alpha} \sum_\omega p_\omega\, (L_\omega - \eta)^+
+\tag{20.2}\label{eq-formula}
+\]</span></p>
+<p>is convex, and its smallest value is <span class="math inline">\(\mathrm{CVaR}_\alpha(L)\)</span>. Its minimizers are the numbers <span class="math inline">\(\eta\)</span> with</p>
+<p><span class="math display">\[
+\Pr(L &lt; \eta) \le \alpha \le \Pr(L \le \eta),
+\]</span></p>
+<p>and <span class="math inline">\(\mathrm{VaR}_\alpha(L)\)</span> is the smallest of them. For <span class="math inline">\(\alpha = 0\)</span> the smallest value is the mean of <span class="math inline">\(L\)</span>.</p>
+</section>
+<section id="proof-of-theorem-20.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-20.3">Proof of <a href="#thm-cvar-minimization" class="cx-ref">Theorem 20.3</a></h3>
+<p>Follow the slope of <span class="math inline">\(F_\alpha\)</span>. Let <span class="math inline">\(v = \mathrm{VaR}_\alpha(L)\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(F_\alpha\)</span> is convex and piecewise linear <span class="cx-why">Every <span class="math inline">\((L_\omega - \eta)^+\)</span> is convex and piecewise linear in <span class="math inline">\(\eta\)</span>. The sum has weights <span class="math inline">\(p_\omega / (1 - \alpha) &gt; 0\)</span>, and the term <span class="math inline">\(\eta\)</span> is linear.</span></li>
+<li>Its slope to the right of <span class="math inline">\(\eta\)</span> is <span class="math inline">\(1 - \frac{\Pr(L &gt; \eta)}{1-\alpha}\)</span>, and to the left <span class="math inline">\(1 - \frac{\Pr(L \ge \eta)}{1-\alpha}\)</span> <span class="cx-why">A small step to the right lowers <span class="math inline">\((L_\omega - \eta)^+\)</span> for the outcomes above <span class="math inline">\(\eta\)</span>. A small step to the left raises it for these outcomes and for those equal to <span class="math inline">\(\eta\)</span>.</span></li>
+<li><span class="math inline">\(\eta\)</span> is a minimizer exactly when <span class="math inline">\({\Pr(L &lt; \eta)} \le \alpha \le {\Pr(L \le \eta)}\)</span> <span class="cx-why">A convex function is smallest where the slope to the left is at most zero and the slope to the right at least zero. By line 2 these two conditions are the inequalities stated here.</span></li>
+<li><span class="math inline">\(v\)</span> is the smallest minimizer <span class="cx-why">It is the smallest number with <span class="math inline">\(\Pr(L \le v) \ge \alpha\)</span>, so every smaller number violates the second condition, and <span class="math inline">\(\Pr(L &lt; v) &lt; \alpha\)</span> gives the first.</span></li>
+<li><span class="math inline">\(F_\alpha(v) = \frac{1}{1-\alpha} \big[ (1 - \alpha - \Pr(L &gt; v))\, v + \sum_{L_\omega &gt; v} p_\omega L_\omega \big] = \mathrm{CVaR}_\alpha(L)\)</span> <span class="cx-why">Collect the terms with <span class="math inline">\(v\)</span> in the formula. The factor <span class="math inline">\(1 - \alpha - \Pr(L &gt; v)\)</span> equals <span class="math inline">\(\Pr(L \le v) - \alpha\)</span>, the part of the outcome <span class="math inline">\(v\)</span> that belongs to the tail in the definition.</span></li>
+<li>For <span class="math inline">\(\alpha = 0\)</span> the smallest value is the mean <span class="cx-why">Here <span class="math inline">\(F_0(\eta) = \sum_\omega p_\omega \max(L_\omega, \eta)\)</span>. It is at least the mean, with equality for every <span class="math inline">\(\eta\)</span> up to the smallest cost.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Scope.</strong> With an expectation in place of the sum, the formula holds for every cost with a finite mean. Rockafellar and Uryasev proved it first for continuous distributions and then in general; see the <a href="#reading">readings</a>.</p>
+</div>
+<div class="cx-board">
+<p><strong>The formula on the five years.</strong> Values of <span class="math inline">\(F_\alpha(\eta)\)</span>, in million dollars:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(\eta\)</span></th>
+<th style="text-align: right;">120</th>
+<th style="text-align: right;">150</th>
+<th style="text-align: right;">175</th>
+<th style="text-align: right;">200</th>
+<th style="text-align: right;">250</th>
+<th style="text-align: right;">400</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">level 60%</td>
+<td style="text-align: right;">315</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">325</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">level 50%</td>
+<td style="text-align: right;">276</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">280</td>
+<td style="text-align: right;">310</td>
+<td style="text-align: right;">400</td>
+</tr>
+</tbody>
+</table>
+<p>At 60% every <span class="math inline">\(\eta\)</span> from 150 to 200 is a minimizer, because a cost of at most 150 has a probability of exactly 0.6. A solver returns one of them, so its <span class="math inline">\(\eta\)</span> need not be the value-at-risk. At 50% the only minimizer is 150.</p>
+</div>
+<section id="der-lp" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-lp">The tail mean inside a linear program</h3>
+<ol type="1">
+<li><span class="math inline">\(\mathrm{CVaR}_\alpha(L)\)</span> is the smallest value of <span class="math inline">\(\eta + \frac{1}{1-\alpha} \sum_\omega p_\omega s_\omega\)</span> subject to <span class="math inline">\(s_\omega \ge L_\omega - \eta\)</span> and <span class="math inline">\(s_\omega \ge 0\)</span> <span class="cx-why">For a fixed <span class="math inline">\(\eta\)</span> the smallest feasible <span class="math inline">\(s_\omega\)</span> is <span class="math inline">\((L_\omega - \eta)^+\)</span>, and its cost is positive, so an optimal solution takes it.</span></li>
+<li>The plan with the smallest <span class="math inline">\(\mathrm{CVaR}_\alpha(L(x))\)</span> comes from one minimization over <span class="math inline">\(x\)</span>, <span class="math inline">\(\eta\)</span> and <span class="math inline">\(s\)</span> <span class="cx-why">The theorem replaces the tail mean by a minimum, and two successive minimizations can be carried out as one.</span></li>
+<li>This is a linear program if <span class="math inline">\(x\)</span> ranges over a polyhedron and every <span class="math inline">\(L_\omega(x)\)</span> is affine or a maximum of affine functions <span class="cx-why">The row <span class="math inline">\(s_\omega + \eta \ge L_\omega(x)\)</span> splits into one linear row for each function. If the costs are only convex, the problem is a convex program.</span></li>
+</ol>
+</section>
+<section id="prop-cvar-dual" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-cvar-dual"><span class="cx-no">Proposition 20.4</span> The worst reweighting of the scenarios</h3>
+<p>For finitely many scenarios and <span class="math inline">\(0 \le \alpha &lt; 1\)</span>, the tail mean is the largest expected cost over other probabilities <span class="math inline">\(\tilde p_\omega\)</span> of the same scenarios:</p>
+<p><span class="math display">\[
+\mathrm{CVaR}_\alpha(L) = \max_{\tilde p}\, \Big\{ \sum_\omega \tilde p_\omega L_\omega : \sum_\omega \tilde p_\omega = 1,\ 0 \le \tilde p_\omega \le \frac{p_\omega}{1-\alpha} \Big\}
+\]</span></p>
+<p>Consequently the mean is at most <span class="math inline">\(\mathrm{CVaR}_\alpha(L)\)</span>, and conditional value-at-risk is a coherent risk measure. The proof, by linear programming duality, is <a href="#p-dual" class="cx-ref">Exercise 20.5</a>.</p>
+</section>
+<div class="cx-say">
+<p><strong>A second reading.</strong> The tail mean is the expected cost under the worst probabilities that the level allows. No scenario may count more than <span class="math inline">\(1/(1-\alpha)\)</span> times its own probability. At 80% that is five times, so the bad year of plan B can receive the full weight.</p>
+</div>
+</section>
+<section id="weight" class="level2 cx-seg" data-min="12" data-kind="work" data-short="Mean and tail">
+<h2 class="anchored" data-anchor-id="weight"><span class="cx-no">20.4</span> A weight between the mean and the tail</h2>
+<section id="def-mean-risk" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-mean-risk"><span class="cx-no">Definition 20.5</span> Mean-risk two-stage program</h3>
+<p>Let <span class="math inline">\(x \in X\)</span> be decided before the scenario <span class="math inline">\(\omega\)</span> is known, and <span class="math inline">\(y_\omega\)</span> afterward. For a level <span class="math inline">\(0 \le \alpha &lt; 1\)</span> and a weight <span class="math inline">\(0 \le \beta \le 1\)</span>, the <strong>mean-risk two-stage program</strong> minimizes <span class="math inline">\((1-\beta)\, \mathrm{E}[L] + \beta\, \mathrm{CVaR}_\alpha(L)\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; (1-\beta) \sum_\omega p_\omega L_\omega + \beta\, \Big( \eta + \frac{1}{1-\alpha} \sum_\omega p_\omega s_\omega \Big) \\
+\text{s.t.}\quad &amp; L_\omega = c^\top x + q_\omega^\top y_\omega \\
+&amp; T_\omega x + W_\omega y_\omega \ge h_\omega \\
+&amp; s_\omega \ge L_\omega - \eta \\
+&amp; x \in X,\ y_\omega \ge 0,\ s_\omega \ge 0
+\end{aligned}
+\]</span></p>
+<p>The rows hold for every scenario, and <span class="math inline">\(\eta\)</span> is free in sign. With <span class="math inline">\(\beta = 0\)</span> this is the recourse problem of <a href="17-sampling.html#def-saa" class="cx-ref">Definition 17.1</a>.</p>
+</section>
+<div class="cx-say">
+<p><strong>When only the tail counts.</strong> With <span class="math inline">\(\beta = 1\)</span> the program does not ask for cheap operation in the other scenarios, so the mean that it reports can be too high. Solve the operation of every scenario again at least cost, or take <span class="math inline">\(\beta\)</span> slightly below one.</p>
+</div>
+<section id="ex-capacity" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-capacity"><span class="cx-no">Example 20.3</span> Every plan between B and A</h3>
+<p>Capacity costs $20 per megawatt per year, and each missing megawatt costs $50. Demand is 80 MW in four years out of five and 120 MW in the fifth. The level is 80%.</p>
+<ol type="1">
+<li><strong>Cost.</strong> Below 80 MW one more megawatt saves more than it costs in every year, and above 120 MW it saves nothing. In between, an ordinary year costs <span class="math inline">\(20x\)</span> and the bad year <span class="math inline">\(20x + 50(120 - x) = 6{,}000 - 30x\)</span>. The plan <span class="math inline">\(x = 80\)</span> is plan B, and <span class="math inline">\(x = 120\)</span> is plan A.</li>
+<li><strong>Mean and tail.</strong> The mean is <span class="math inline">\(0.8 \cdot 20x + 0.2\,(6{,}000 - 30x) = 1{,}200 + 10x\)</span>. The bad year is exactly the 20% tail, so <span class="math inline">\(\mathrm{CVaR}_{0.8} = 6{,}000 - 30x\)</span>.</li>
+<li><strong>Weighted cost.</strong> One more megawatt changes it by <span class="math inline">\(10(1 - \beta) - 30\beta = 10 - 40\beta\)</span> dollars.</li>
+<li><strong>Best plan.</strong> For <span class="math inline">\(\beta &lt; 0.25\)</span> this is positive, and 80 MW is optimal. For <span class="math inline">\(\beta &gt; 0.25\)</span> it is negative, and 120 MW is optimal. At <span class="math inline">\(\beta = 0.25\)</span> all plans from 80 to 120 MW have a weighted cost of $2,400.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Plan A is plan B plus insurance. The premium for 40 MW is $800 a year, and the insurance pays $2,000 in the bad year, $400 on average. A planner who counts only the mean never buys it.</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-20-risk" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-tail"><b class="cx-no">Lab 20</b> The tail of a plan and the weight on it</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Plan</th><th scope="col">Mean</th><th scope="col">Mean of the tail at 80%</th><th scope="col">Weighted cost, β = 0.1</th><th scope="col">β = 0.25</th><th scope="col">β = 0.5</th></tr></thead>
+<tbody>
+<tr><td>80 MW</td><td>$2,000</td><td>$3,600</td><td>$2,160</td><td>$2,400</td><td>$2,800</td></tr>
+<tr><td>100 MW</td><td>$2,200</td><td>$3,000</td><td>$2,280</td><td>$2,400</td><td>$2,600</td></tr>
+<tr><td>120 MW</td><td>$2,400</td><td>$2,400</td><td>$2,400</td><td>$2,400</td><td>$2,400</td></tr>
+</tbody>
+</table>
+<table class="lx-facts">
+<thead><tr><th scope="col">Districts with one budget, independent bad years</th><th scope="col">1</th><th scope="col">2</th><th scope="col">9</th><th scope="col">25</th><th scope="col">100</th></tr></thead>
+<tbody><tr><td>Tail mean of the budget for 80 MW, per district</td><td>$3,600</td><td>$2,800</td><td>$2,387</td><td>$2,232</td><td>$2,114</td></tr></tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you move the level through the distribution, choose the weight and let districts share a budget.</p>
+</div>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> Which finding from the lab supports the motion of the debate, and which speaks against it? Write down one number for each side.</p>
+</div>
+</section>
+<section id="debate" class="level2 cx-seg" data-min="17" data-kind="work" data-short="Debate">
+<h2 class="anchored" data-anchor-id="debate"><span class="cx-no">20.5</span> Debate: the mean and nothing else</h2>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Three groups</h3>
+<dl>
+<dt>For the motion</dt>
+<dd>
+This group knows that one budget pays for 100 districts, each with the same two plans. If their bad years are independent, plan B costs the budget $2,000 per district on average, and $2,114 per district over the worst 20% of the budget’s years. Plan A costs $2,400 in every year.
+</dd>
+<dt>Against the motion</dt>
+<dd>
+This group knows what the bad year is: a heat wave that raises demand from 80 to 120 MW. A heat wave reaches all districts in the same year, so plan B then costs the budget $3,600 for every district.
+</dd>
+<dt>Judges</dt>
+<dd>
+The judges know both plans but neither fact. They sort every argument into one of three columns: calculation, assumption about the world, judgment about who should bear a bad year.
+</dd>
+</dl>
+</section>
+<section id="argue" class="level3 cx-discuss" data-clock="4 prepare, 7 debate, 2 judges, 1 vote">
+<h3 class="anchored" data-anchor-id="argue">Argue, then vote again</h3>
+<p>Each side has two minutes to open and one and a half to reply. A number counts only if its source is named: a plan, the lab or the card. The judges read out their three columns. Then the class votes on the motion a second time, and those who changed their vote name the argument that did it.</p>
+</section>
+<p>If you read alone, write the two best sentences of each side before you go on.</p>
+<div class="cx-board">
+<p><strong>Closing board.</strong> The sides disagree about the world before they disagree about values. The planner minimizes <span class="math inline">\({(1-\beta)\,\mathrm{E}[L]} + {\beta\,\mathrm{CVaR}_{0.8}(L)}\)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">The mean is enough</th>
+<th style="text-align: left;">The tail needs a weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">What must hold</td>
+<td style="text-align: left;">Many independent risks share the budget: many districts, or many years if the payer can save and borrow</td>
+<td style="text-align: left;">The bad years have a common cause, and the payer cannot wait for the good years</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What follows here</td>
+<td style="text-align: left;">With 9 or more districts, plan B has the lower mean and the lower tail mean</td>
+<td style="text-align: left;">Sharing the budget among districts changes nothing: plan B keeps a tail mean of $3,600</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Optimal plan</td>
+<td style="text-align: left;">Plan B for every <span class="math inline">\(\beta\)</span></td>
+<td style="text-align: left;">Plan B for <span class="math inline">\(\beta &lt; 0.25\)</span>, plan A for <span class="math inline">\(\beta &gt; 0.25\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The model gives the price of a milder bad year: $400 a year more in the mean for $1,200 less in the tail. It does not say whether that is worth paying, who bears the bad year, or whether the probabilities can be trusted.</p>
+</div>
+<div class="cx-say">
+<p><strong>What sharing removes.</strong> Averaging over many districts removes the part of the risk that is independent from district to district. The part that they have in common remains, however many districts share the budget.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="6" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">20.6</span> One column and one row for each scenario</h2>
+<div id="cell-tail" class="cx-py" data-title="Five years: the definition and the linear program">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tail_mean(cost, prob, alpha):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Value-at-risk and conditional value-at-risk at a level."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    order <span class="op">=</span> np.argsort(cost)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    cost, prob <span class="op">=</span> cost[order], prob[order]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    below <span class="op">=</span> np.cumsum(prob)                     <span class="co"># P(L &lt;= cost)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> np.argmax(below <span class="op">&gt;=</span> alpha <span class="op">-</span> <span class="fl">1e-9</span>)        <span class="co"># first year to reach alpha</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    split <span class="op">=</span> below[k] <span class="op">-</span> alpha                    <span class="co"># its part in the tail</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    tail <span class="op">=</span> split <span class="op">*</span> cost[k] <span class="op">+</span> prob[k <span class="op">+</span> <span class="dv">1</span>:] <span class="op">@</span> cost[k <span class="op">+</span> <span class="dv">1</span>:]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cost[k], tail <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> alpha)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tail_lp(cost, prob, alpha):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The same tail mean as a linear program in eta and s."""</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    S <span class="op">=</span> <span class="bu">len</span>(cost)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(np.r_[<span class="dv">1</span>, prob <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> alpha)],        <span class="co"># eta + scaled mean of s</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>           np.c_[np.ones(S), np.eye(S)], cost,  <span class="co"># eta + s &gt;= cost</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>           lb<span class="op">=</span>np.r_[<span class="op">-</span>np.inf, np.zeros(S)])      <span class="co"># eta is free in sign</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r.cost</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>cost, prob <span class="op">=</span> np.array([<span class="dv">100</span>, <span class="dv">120</span>, <span class="dv">150</span>, <span class="dv">200</span>, <span class="dv">400</span>]), np.full(<span class="dv">5</span>, <span class="fl">0.2</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> alpha <span class="kw">in</span> (<span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.8</span>):</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    var, tail <span class="op">=</span> tail_mean(cost, prob, alpha)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"level </span><span class="sc">{</span>alpha<span class="sc">:.0%}</span><span class="ss">: value-at-risk </span><span class="sc">{</span>var<span class="sc">}</span><span class="ss">, tail mean </span><span class="sc">{</span>tail<span class="sc">:.0f}</span><span class="ss">,"</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"by linear program </span><span class="sc">{</span>tail_lp(cost, prob, alpha)<span class="sc">:.0f}</span><span class="ss"> M$"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>level 50%: value-at-risk 150, tail mean 270, by linear program 270 M$
+level 60%: value-at-risk 150, tail mean 300, by linear program 300 M$
+level 80%: value-at-risk 200, tail mean 400, by linear program 400 M$</code></pre>
+</div>
+<div id="cell-weight" class="cx-py" data-title="Any two-stage model with a weight on the tail">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> sparse</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mean_risk(A, h, ub, yearly, prob, beta, alpha):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Least (1 - beta) mean + beta CVaR over z, eta and s."""</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    S, n <span class="op">=</span> yearly.shape                         <span class="co"># one row for each scenario</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> sparse.bmat([[A, <span class="va">None</span>, <span class="va">None</span>],</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>                        [<span class="op">-</span>yearly, np.ones((S, <span class="dv">1</span>)), sparse.identity(S)]])</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> np.r_[(<span class="dv">1</span> <span class="op">-</span> beta) <span class="op">*</span> (prob <span class="op">@</span> yearly), beta,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>                 beta <span class="op">*</span> prob <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> alpha)]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    low <span class="op">=</span> np.r_[np.zeros(n), <span class="op">-</span>np.inf, np.zeros(S)]</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(cost, rows.tocsr(), np.r_[h, np.zeros(S)],</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>           np.r_[ub, np.full(<span class="dv">1</span> <span class="op">+</span> S, np.inf)], low)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r.x[:n]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]])            <span class="co"># plan + shortfall &gt;= demand</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>yearly <span class="op">=</span> np.array([[<span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">0</span>], [<span class="dv">20</span>, <span class="dv">0</span>, <span class="dv">50</span>]])   <span class="co"># $ in each kind of year</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>prob <span class="op">=</span> np.array([<span class="fl">0.8</span>, <span class="fl">0.2</span>])</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> beta <span class="kw">in</span> (<span class="dv">0</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="dv">1</span>):</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> mean_risk(A, [<span class="dv">80</span>, <span class="dv">120</span>], np.full(<span class="dv">3</span>, np.inf), yearly, prob, beta, <span class="fl">0.8</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    var, tail <span class="op">=</span> tail_mean(yearly <span class="op">@</span> z, prob, <span class="fl">0.8</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"weight </span><span class="sc">{</span>beta<span class="sc">:.2f}</span><span class="ss">: build </span><span class="sc">{</span>z[<span class="dv">0</span>]<span class="sc">:3.0f}</span><span class="ss"> MW,"</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"mean </span><span class="sc">{</span>prob <span class="op">@</span> yearly <span class="op">@</span> z<span class="sc">:,.0f}</span><span class="ss"> $, tail mean </span><span class="sc">{</span>tail<span class="sc">:,.0f}</span><span class="ss"> $"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>weight 0.00: build  80 MW, mean 2,000 $, tail mean 3,600 $
+weight 0.20: build  80 MW, mean 2,000 $, tail mean 3,600 $
+weight 0.30: build 120 MW, mean 2,400 $, tail mean 2,400 $
+weight 1.00: build 120 MW, mean 2,400 $, tail mean 2,400 $</code></pre>
+</div>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Taking the solver’s plan for the only optimal one. At weight 0.25, which the loop leaves out, all plans from 80 to 120 MW are optimal, and the solver would return one of them without a warning.</p>
+</div>
+<p>In the next cell the scenarios are sampled years of Meridia, with random load, gas price and wind. Meridia is fictional. The hourly shapes of its load, wind and sunshine are real, from Form EIA-930 for 2025.</p>
+<div id="cell-meridia" class="cx-py cx-home" data-title="What a milder bad year is made of in Meridia">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> mini, whole</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">2</span>, scenarios<span class="op">=</span><span class="dv">24</span>, step<span class="op">=</span><span class="dv">6</span>)   <span class="co"># 24 sampled years</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>_, A, h, ub <span class="op">=</span> whole(m)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>k, S <span class="op">=</span> <span class="bu">len</span>(m.cx), <span class="bu">len</span>(m.scenarios)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>yearly, prob <span class="op">=</span> np.zeros((S, <span class="bu">len</span>(ub))), np.full(S, <span class="dv">1</span> <span class="op">/</span> S)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>yearly[:, :k] <span class="op">=</span> m.cx                          <span class="co"># capacity, in every year</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, b <span class="kw">in</span> <span class="bu">enumerate</span>(m.blocks):              <span class="co"># operation, in its own year</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(b.q)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    yearly[b.scenario, k <span class="op">+</span> i <span class="op">*</span> n:k <span class="op">+</span> (i <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> n] <span class="op">=</span> b.q <span class="op">/</span> b.prob</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>plans <span class="op">=</span> {}</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> beta <span class="kw">in</span> (<span class="dv">0</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>):</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> mean_risk(A, h, ub, sparse.csr_array(yearly), prob, beta, <span class="fl">0.8</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    plans[beta] <span class="op">=</span> z[:k], yearly <span class="op">@</span> z</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    gas <span class="op">=</span> <span class="bu">sum</span>(x <span class="cf">for</span> x, name <span class="kw">in</span> <span class="bu">zip</span>(z, m.x_names) <span class="cf">if</span> <span class="st">"gas"</span> <span class="kw">in</span> name)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"weight </span><span class="sc">{</span>beta<span class="sc">}</span><span class="ss">: mean </span><span class="sc">{</span>prob <span class="op">@</span> yearly <span class="op">@</span> z<span class="sc">:,.0f}</span><span class="ss"> M$, tail mean"</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>tail_mean(yearly <span class="op">@</span> z, prob, <span class="fl">0.8</span>)[<span class="dv">1</span>]<span class="sc">:,.0f}</span><span class="ss"> M$, gas </span><span class="sc">{</span>gas<span class="sc">:.1f}</span><span class="ss"> GW"</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>chart(<span class="bu">range</span>(<span class="dv">1</span>, S <span class="op">+</span> <span class="dv">1</span>), {<span class="ss">f"Weight </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">"</span>: np.sort(plans[b][<span class="dv">1</span>])</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                        <span class="cf">for</span> b <span class="kw">in</span> (<span class="dv">0</span>, <span class="fl">0.9</span>)},</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Sampled years, from cheap to costly"</span>, ylabel<span class="op">=</span><span class="st">"Million $ a year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>weight 0: mean 11,224 M$, tail mean 13,199 M$, gas 19.4 GW
+weight 0.5: mean 11,285 M$, tail mean 13,042 M$, gas 18.9 GW
+weight 0.9: mean 11,494 M$, tail mean 12,947 M$, gas 17.8 GW</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24],"series":{"Weight 0":[9720.24,9819.09,9923.06,10042.3,10148.3,10237,10402.7,10418.8,10458.4,10513.1,10576.8,10726.6,10821.2,11098.6,11230.3,11554.8,11692.4,12035.4,12162.3,12167.1,13023.5,13319.4,13530.9,13747],"Weight 0.9":[10471.8,10556.3,10580.2,10651.9,10685.2,10756.6,10831.1,10845.2,10929.1,10982.3,11011.6,11027.5,11193.1,11415.6,11457.1,11703.7,11900.7,12095.5,12141.2,12316.7,12699,13007.6,13248,13337.1]},"xlabel":"Sampled years, from cheap to costly","ylabel":"Million $ a year"}</script>
+</div>
+<div class="cx-say">
+<p><strong>What the weight buys.</strong> Under the plan without a weight, the five costliest years have a mean gas price of $57/MWh, against $44 in all 24, and a load 11% above the mean. Wind and solar plants cost the same in every year, so building more of them raises the cost of the cheap years and lowers that of the costly ones.</p>
+</div>
+<div id="cell-fresh" class="cx-py cx-home" data-title="The same three plans on 200 new years">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">2</span>, scenarios<span class="op">=</span><span class="dv">200</span>, step<span class="op">=</span><span class="dv">6</span>, seed<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>even <span class="op">=</span> np.full(<span class="dv">200</span>, <span class="dv">1</span> <span class="op">/</span> <span class="dv">200</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> beta, (x, old) <span class="kw">in</span> plans.items():</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> np.full(<span class="dv">200</span>, new.cx <span class="op">@</span> x)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> new.blocks:                      <span class="co"># operate every new year</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        cost[b.scenario] <span class="op">+=</span> lp(b.q, b.W, b.h <span class="op">-</span> b.T <span class="op">@</span> x).cost <span class="op">/</span> b.prob</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"weight </span><span class="sc">{</span>beta<span class="sc">}</span><span class="ss">: tail mean </span><span class="sc">{</span>tail_mean(old, prob, <span class="fl">0.8</span>)[<span class="dv">1</span>]<span class="sc">:,.0f}</span><span class="ss">"</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"in the sample, </span><span class="sc">{</span>tail_mean(cost, even, <span class="fl">0.8</span>)[<span class="dv">1</span>]<span class="sc">:,.0f}</span><span class="ss"> in new years,"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"mean </span><span class="sc">{</span>cost<span class="sc">.</span>mean()<span class="sc">:,.0f}</span><span class="ss"> M$"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>weight 0: tail mean 13,199 in the sample, 13,477 in new years, mean 11,463 M$
+weight 0.5: tail mean 13,042 in the sample, 13,254 in new years, mean 11,487 M$
+weight 0.9: tail mean 12,947 in the sample, 13,238 in new years, mean 11,681 M$</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Fitted to five years.</strong> From weight 0.5 to 0.9 the tail mean of the sample falls by 95, but in new years by only 16, while the mean rises by 194. The larger weight fits the plan to the five costly years that happened to be drawn.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">20.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="3">
+<p>A consultant’s memo answers a client’s question: “Five equally likely years cost 100, 120, 150, 200 and 400 million dollars. Find the mean and the conditional value-at-risk at 60%.” The memo contains one wrong line.</p>
+<ol type="1">
+<li>The mean is 194.</li>
+<li>The costliest 40% of the distribution consists of the years at 200 and 400.</li>
+<li>The conditional value-at-risk at 60% is the cost that is exceeded in 40% of the years, which is 150.</li>
+<li>The formula <span class="math inline">\(\eta + \mathrm{E}[(L - \eta)^+]/0.4\)</span> has the same value for every <span class="math inline">\(\eta\)</span> from 150 to 200.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. The cost exceeded in 40% of the years is the value-at-risk. The conditional value-at-risk is the mean of the years beyond it, <span class="math inline">\((200 + 400)/2 = 300\)</span>. Line 4 already held the check: at <span class="math inline">\(\eta = 150\)</span> the formula gives <span class="math inline">\(150 + (0.2 \cdot 50 + 0.2 \cdot 250)/0.4 = 300\)</span>. A tail mean below the mean of 194 is impossible in any case.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>When a risk measure is the right description of what is not known</strong></p>
+<ul>
+<li><strong>It needs</strong> a list of outcomes with probabilities that can be defended.</li>
+<li><strong>It fits</strong> when a bad year cannot be averaged away, and when someone can say what a milder one is worth.</li>
+<li><strong>It does not fit</strong> when the probabilities are guesses, or when many independent risks share one budget.</li>
+<li><strong>It guarantees</strong> the mean cost over the worst <span class="math inline">\(1 - \alpha\)</span> of the listed outcomes. An outcome that is not on the list is not covered.</li>
+</ul>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Mean-risk optimization with conditional value-at-risk
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The level <span class="math inline">\(\alpha\)</span> and the weight <span class="math inline">\(\beta\)</span> on the tail
+</dd>
+<dt>What comes back</dt>
+<dd>
+A plan with its mean and its tail mean: 80 MW with $2,000 and $3,600, or 120 MW with $2,400 for both
+</dd>
+<dt>Bound</dt>
+<dd>
+The mean is never above the conditional value-at-risk. In the example the plan changes at <span class="math inline">\(\beta = 0.25\)</span>.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The mean does not show how a cost is spread. The conditional value-at-risk is the mean of the costliest part of the distribution, and an outcome that the level splits counts only in part.</li>
+<li>It is the smallest value of a convex function of one number <span class="math inline">\(\eta\)</span>. In a linear program it takes one free column, plus one column and one row for each scenario.</li>
+<li>A weight on the tail matters when bad outcomes come together. Independent risks that share a budget average out, and for them the mean is enough.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 21.</strong> A risk measure needs probabilities. If all you know about a supplier is that it may deliver up to 30% less, what can you still guarantee?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-tail" class="level3 cx-prob" data-kind="hand" data-min="10">
+<h3 class="anchored" data-anchor-id="p-tail"><span class="cx-no">Exercise 20.1</span> The five years at another level</h3>
+<p>The five equally likely years of <a href="#ex-five" class="cx-ref">Example 20.1</a> cost 100, 120, 150, 200 and 400 million dollars.</p>
+<ol type="a">
+<li>Find the value-at-risk and the conditional value-at-risk at 70% from the definition.</li>
+<li>Evaluate <span class="math inline">\(F_{0.7}\)</span> at 150 and at 200. Which of the two is a minimizer?</li>
+<li>From what level upward does the conditional value-at-risk equal the cost of the worst year?</li>
+</ol>
+<div class="cx-check" data-answer="200" data-tol="0.5" data-unit="M$">
+<p>Value-at-risk at 70%</p>
+</div>
+<div class="cx-check" data-answer="333.33" data-tol="0.5" data-unit="M$">
+<p>Conditional value-at-risk at 70%</p>
+</div>
+<div class="cx-check" data-answer="80" data-tol="0.5" data-unit="%">
+<p>Level in part (c)</p>
+</div>
+<div class="cx-hint">
+<p>The tail has probability 0.3. The worst year fills 0.2 of it.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>The cost is at most 150 with probability 0.6 and at most 200 with probability 0.8, so the value-at-risk is 200. The worst year supplies 0.2 of the tail, and the missing 0.1 comes from the year at 200: <span class="math inline">\((0.1 \cdot 200 + 0.2 \cdot 400)/0.3 = 333.33\)</span>.</li>
+<li><span class="math inline">\(F_{0.7}(150) = 150 + (0.2 \cdot 50 + 0.2 \cdot 250)/0.3 = 350\)</span> and <span class="math inline">\(F_{0.7}(200) = 200 + 0.2 \cdot 200/0.3 = 333.33\)</span>. The minimizer is 200, and it is the only one, because <span class="math inline">\(\Pr(L &lt; 200) = 0.6 &lt; 0.7 &lt; 0.8 = \Pr(L \le 200)\)</span>.</li>
+<li>The tail must fit into the worst year: <span class="math inline">\(1 - \alpha \le 0.2\)</span>, so <span class="math inline">\(\alpha \ge 0.8\)</span>. From there on the level has no effect: the list of scenarios alone decides.</li>
+</ol>
+</div>
+</section>
+<section id="p-level" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-level"><span class="cx-no">Exercise 20.2</span> The level matters as much as the weight</h3>
+<p>Take the plans of <a href="#ex-capacity" class="cx-ref">Example 20.3</a> with <span class="math inline">\(80 \le x \le 120\)</span>.</p>
+<ol type="a">
+<li>At the level 60% write <span class="math inline">\(\mathrm{CVaR}_{0.6}\)</span> as a function of <span class="math inline">\(x\)</span>. What is it for plan B?</li>
+<li>At which weight does the optimal plan change at this level?</li>
+<li>Show that at the level 40% the plan of 80 MW is optimal for every weight.</li>
+</ol>
+<div class="cx-check" data-answer="2600" data-tol="5" data-unit="$">
+<p>Conditional value-at-risk of plan B at 60%</p>
+</div>
+<div class="cx-check" data-answer="0.667" data-tol="0.01">
+<p>Weight in part (b)</p>
+</div>
+<div class="cx-hint">
+<p>At 60% the tail is twice as large as the bad year. Which years fill the other half?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>The bad year supplies 0.2 of the tail and ordinary years the other 0.2: <span class="math inline">\(\mathrm{CVaR}_{0.6} = 0.5\,(6{,}000 - 30x) + 0.5 \cdot 20x = 3{,}000 - 5x\)</span>. For plan B it is $2,600.</li>
+<li>One more megawatt changes the weighted cost by <span class="math inline">\(10(1-\beta) - 5\beta = 10 - 15\beta\)</span>, which is zero at <span class="math inline">\(\beta = 2/3\)</span>.</li>
+<li>At 40% the tail has probability 0.6, of which ordinary years supply 0.4: <span class="math inline">\(\mathrm{CVaR}_{0.4} = \tfrac13(6{,}000 - 30x) + \tfrac23 \cdot 20x = 2{,}000 + \tfrac{10}{3}x\)</span>. Mean and tail mean both rise with <span class="math inline">\(x\)</span>, so no weight makes a megawatt worth its cost. A weight on the tail has a meaning only together with a level.</li>
+</ol>
+</div>
+</section>
+<section id="p-limit" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-limit"><span class="cx-no">Exercise 20.3</span> A limit instead of a weight</h3>
+<p>A regulator does not want to name a weight. The rule is: minimize the expected cost, subject to a conditional value-at-risk at 80% of at most $3,000.</p>
+<ol type="a">
+<li>Write this rule for a two-stage model as a linear program.</li>
+<li>Solve it by hand for <a href="#ex-capacity" class="cx-ref">Example 20.3</a>.</li>
+<li>By how much does the expected cost fall when the limit is raised by one dollar? Which weight <span class="math inline">\(\beta\)</span> does this price correspond to?</li>
+</ol>
+<div class="cx-check" data-answer="100" data-tol="0.5" data-unit="MW">
+<p>Optimal capacity</p>
+</div>
+<div class="cx-check" data-answer="2200" data-tol="2" data-unit="$">
+<p>Expected cost</p>
+</div>
+<div class="cx-check" data-answer="0.333" data-tol="0.005">
+<p>Fall in expected cost per dollar</p>
+</div>
+<div class="cx-hint">
+<p>The tail mean in the constraint may be replaced by <span class="math inline">\(\eta + \frac{1}{1-\alpha} \sum_\omega p_\omega s_\omega\)</span>. Why does it do no harm if this value is too large?</p>
+</div>
+<div class="cx-hint">
+<p>For part (c), price the limit with a multiplier <span class="math inline">\(\mu\)</span> and divide the Lagrangian by <span class="math inline">\(1 + \mu\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Minimize <span class="math inline">\(\sum_\omega p_\omega L_\omega\)</span> over the rows of <a href="#def-mean-risk" class="cx-ref">Definition 20.5</a> and one more row, <span class="math inline">\(\eta + \frac{1}{1-\alpha} \sum_\omega p_\omega s_\omega \le 3{,}000\)</span>. For every <span class="math inline">\(\eta\)</span> and every feasible <span class="math inline">\(s\)</span> the left side is at least the tail mean, so the row never admits a plan that breaks the rule. A plan that keeps the rule satisfies the row with <span class="math inline">\(\eta = \mathrm{VaR}_\alpha(L)\)</span> and <span class="math inline">\(s_\omega = (L_\omega - \eta)^+\)</span>.</li>
+<li><span class="math inline">\(6{,}000 - 30x \le 3{,}000\)</span> gives <span class="math inline">\(x \ge 100\)</span>. The mean <span class="math inline">\(1{,}200 + 10x\)</span> rises with <span class="math inline">\(x\)</span>, so <span class="math inline">\(x = 100\)</span> is optimal, with a mean of $2,200.</li>
+<li>Raising the limit by one dollar allows <span class="math inline">\(1/30\)</span> MW less, and the mean falls by <span class="math inline">\(10/30 = 1/3\)</span> dollar. The Lagrangian is the mean plus <span class="math inline">\(\mu = 1/3\)</span> times the tail mean. Divided by <span class="math inline">\(1 + \mu\)</span>, it has the weights <span class="math inline">\(0.75\)</span> and <span class="math inline">\(0.25\)</span>: the price of the limit corresponds to the weight at which all plans tie. A weight below or above that one returns 80 or 120 MW, never a plan in between. A limit can ask for any of these plans.</li>
+</ol>
+</div>
+</section>
+<section id="p-pool" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-pool"><span class="cx-no">Exercise 20.4</span> How many districts make the tail harmless?</h3>
+<p>Each of <span class="math inline">\(n\)</span> districts chooses plan B, and one budget pays for all. In any given year each district has its bad year with probability 0.2, independently of the others.</p>
+<ol type="a">
+<li>For <span class="math inline">\(n = 2\)</span>, list the possible values of the average cost per district with their probabilities, and compute its conditional value-at-risk at 80% by hand.</li>
+<li>Write a program for any <span class="math inline">\(n\)</span>. From what <span class="math inline">\(n\)</span> onward is this tail mean below the $2,400 of plan A?</li>
+<li>What does the program return if all districts have their bad year at the same time?</li>
+</ol>
+<div class="cx-check" data-answer="2800" data-tol="2" data-unit="$">
+<p>Tail mean for two districts</p>
+</div>
+<div class="cx-check" data-answer="9" data-tol="0">
+<p>Smallest number of districts in part (b)</p>
+</div>
+<div class="cx-hint">
+<p>The number of districts with a bad year has a binomial distribution. If it is <span class="math inline">\(j\)</span>, the average cost is <span class="math inline">\(1{,}600 + 2{,}000\,j/n\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>The average is $1,600 with probability 0.64, $2,600 with 0.32 and $3,600 with 0.04. The tail takes 0.04 from the last and 0.16 from the second: <span class="math inline">\((0.04 \cdot 3{,}600 + 0.16 \cdot 2{,}600)/0.2 = 2{,}800\)</span> dollars.</li>
+<li>With <code>tail_mean</code> from the first cell:</li>
+</ol>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> math <span class="im">import</span> comb</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">25</span>, <span class="dv">100</span>):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    bad <span class="op">=</span> np.arange(n <span class="op">+</span> <span class="dv">1</span>)                      <span class="co"># districts with a bad year</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> np.array([comb(n, j) <span class="op">*</span> <span class="fl">0.2</span><span class="op">**</span>j <span class="op">*</span> <span class="fl">0.8</span><span class="op">**</span>(n <span class="op">-</span> j) <span class="cf">for</span> j <span class="kw">in</span> bad])</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(n, <span class="bu">round</span>(tail_mean(<span class="dv">1600</span> <span class="op">+</span> <span class="dv">2000</span> <span class="op">*</span> bad <span class="op">/</span> n, p, <span class="fl">0.8</span>)[<span class="dv">1</span>]))</span></code></pre></div>
+<p>The tail mean is 2,435 for eight districts and 2,387 for nine. For 100 it is 2,114. As <span class="math inline">\(n\)</span> grows it approaches the mean of 2,000, because the standard deviation of the average falls like <span class="math inline">\(1/\sqrt{n}\)</span>.</p>
+<ol start="3" type="a">
+<li>Then all districts have the same year, and the average is the cost of one district: $1,600 or $3,600, with a tail mean of 3,600 for every <span class="math inline">\(n\)</span>. The number of districts matters only through what differs between them.</li>
+</ol>
+</div>
+</section>
+<section id="p-dual" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-dual"><span class="cx-no">Exercise 20.5</span> The worst reweighting</h3>
+<p>Let <span class="math inline">\(L\)</span> take finitely many values <span class="math inline">\(L_\omega\)</span> with probabilities <span class="math inline">\(p_\omega &gt; 0\)</span>, and let <span class="math inline">\(0 \le \alpha &lt; 1\)</span>.</p>
+<ol type="a">
+<li>Write the dual of the linear program in line 1 of the <a href="#der-lp">derivation</a>, and prove <a href="#prop-cvar-dual" class="cx-ref">Proposition 20.4</a>.</li>
+<li>Find the optimal probabilities <span class="math inline">\(\tilde p\)</span> for the five years at 50%.</li>
+<li>Deduce the four properties of a coherent risk measure. Which properties of the set of the <span class="math inline">\(\tilde p\)</span> do you use?</li>
+</ol>
+<div class="cx-check" data-answer="0.2" data-tol="0.005">
+<p>New probability of the year at 150 in part (b)</p>
+</div>
+<div class="cx-hint">
+<p>The variable <span class="math inline">\(\eta\)</span> is free, so its dual row is an equation. Each <span class="math inline">\(s_\omega \ge 0\)</span> gives an inequality.</p>
+</div>
+<div class="cx-hint">
+<p>For part (c) write the tail mean of <span class="math inline">\(L + L'\)</span> as a maximum over <span class="math inline">\(\tilde p\)</span> of a sum of two terms.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Give the row <span class="math inline">\(s_\omega + \eta \ge L_\omega\)</span> the multiplier <span class="math inline">\(\tilde p_\omega \ge 0\)</span>. The dual maximizes <span class="math inline">\(\sum_\omega \tilde p_\omega L_\omega\)</span>. The free variable <span class="math inline">\(\eta\)</span>, with cost 1, gives <span class="math inline">\(\sum_\omega \tilde p_\omega = 1\)</span>, and <span class="math inline">\(s_\omega\)</span> gives <span class="math inline">\(\tilde p_\omega \le p_\omega/(1-\alpha)\)</span>. So the multipliers are probabilities. The primal is feasible, with <span class="math inline">\(\eta = \max_\omega L_\omega\)</span> and <span class="math inline">\(s = 0\)</span>. The dual is feasible, with <span class="math inline">\(\tilde p = p\)</span>. By strong duality of linear programs both values are attained and equal, and the primal value is <span class="math inline">\(\mathrm{CVaR}_\alpha(L)\)</span> by <a href="#thm-cvar-minimization" class="cx-ref">Theorem 20.3</a>. The choice <span class="math inline">\(\tilde p = p\)</span> shows that the mean is not larger.</li>
+<li>No <span class="math inline">\(\tilde p_\omega\)</span> exceeds <span class="math inline">\(0.2/0.5 = 0.4\)</span>. The maximum gives 0.4 to each of the years at 400 and 200 and the remaining 0.2 to the year at 150: <span class="math inline">\(160 + 80 + 30 = 270\)</span>. The split year of <a href="#ex-five" class="cx-ref">Example 20.1</a> shows up here as this 0.2 in place of 0.4.</li>
+<li>If <span class="math inline">\(L \le L'\)</span>, then <span class="math inline">\(\sum_\omega \tilde p_\omega L_\omega \le \sum_\omega \tilde p_\omega L'_\omega\)</span> for every feasible <span class="math inline">\(\tilde p\)</span>, because <span class="math inline">\(\tilde p \ge 0\)</span>, and the maxima are ordered in the same way. Because the <span class="math inline">\(\tilde p_\omega\)</span> sum to one, adding <span class="math inline">\(a\)</span> to every cost adds <span class="math inline">\(a\)</span> to every sum. A factor <span class="math inline">\(t \ge 0\)</span> can be taken out of the maximum. The maximum of a sum is at most the sum of the maxima, which is subadditivity. Only <span class="math inline">\(\tilde p \ge 0\)</span> and <span class="math inline">\(\sum_\omega \tilde p_\omega = 1\)</span> were used: a worst case over any set of probabilities is coherent. For finitely many scenarios the converse holds too (Artzner and others, Proposition 4.1).</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>How should a planner choose the level and the weight?</dt>
+<dd>
+<p>By showing what each choice does. In the example the decision is one question: is a bad year that is $1,200 milder worth $400 a year? The frontier of mean against tail mean poses it in dollars. A limit on the tail, as in <a href="#p-limit" class="cx-ref">Exercise 20.3</a>, is often easier to defend in public than a weight.</p>
+</dd>
+<dt>Why not use the variance?</dt>
+<dd>
+<p>Because it counts a cheap year as risk. A plan that always costs $2,400 has variance zero. A plan that costs $2,000 or $2,400 has a positive one, and with a large weight on the variance it loses, although it never costs more. The mean plus a multiple of the variance is not monotone, and so it is not coherent.</p>
+</dd>
+<dt>Is a high level the same as planning for the worst case?</dt>
+<dd>
+<p>Eventually it is. Once the tail is no larger than the probability of the costliest scenario, the tail mean is the cost of that scenario. For the five years this holds from 80% on. Then the result depends on which scenarios were put on the list.</p>
+</dd>
+<dt>Can the tail mean of a sample be trusted?</dt>
+<dd>
+<p>Less than the sample’s mean. With 24 sampled years and a level of 80% the tail holds fewer than five of them, and the plan is fitted to these few. The mean-risk problem is itself a recourse problem in <span class="math inline">\(x\)</span> and <span class="math inline">\(\eta\)</span>, so its sampled optimal value is too low on average, by <a href="17-sampling.html#thm-saa-bias" class="cx-ref">Theorem 17.2</a>. Test the plan on new years.</p>
+</dd>
+<dt>When does the method fail?</dt>
+<dd>
+<p>When the probabilities are wrong, the tail mean describes a distribution that does not exist. When the cost is not convex in the decision, for example with on-off decisions, the formula still gives the tail mean of a fixed plan, but the joint problem is no longer a linear program.</p>
+</dd>
+<dt>How does a risk measure enter a problem with many stages?</dt>
+<dd>
+In stochastic dual dynamic programming the expected cost-to-go of each stage can be replaced by a mixture of its mean and its conditional value-at-risk, given the state. The result is a <strong>nested risk measure</strong>. It is coherent, but it is not the conditional value-at-risk of the total cost. Section 6.7 of the book in the <a href="#reading">readings</a> treats it.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>R. T. Rockafellar and S. Uryasev, <a href="https://doi.org/10.21314/jor.2000.038">“Optimization of conditional value-at-risk,”</a> <em>The Journal of Risk</em>, vol.&nbsp;2, no. 3, pp.&nbsp;21–41, 2000. The paper that introduced the minimization formula. Section 2 states it for continuous distributions and chooses the plan and <span class="math inline">\(\eta\)</span> in one problem.</li>
+<li>R. T. Rockafellar and S. Uryasev, <a href="https://doi.org/10.1016/s0378-4266(02)00271-6">“Conditional value-at-risk for general loss distributions,”</a> <em>Journal of Banking &amp; Finance</em>, vol.&nbsp;26, no. 7, pp.&nbsp;1443–1471, 2002. Read Section 2 for the split of an outcome at the level and Section 3 for the formula and coherence. Its Theorem 16 treats limits on the tail mean, the idea of <a href="#p-limit" class="cx-ref">Exercise 20.3</a>.</li>
+<li>P. Artzner, F. Delbaen, J.-M. Eber and D. Heath, <a href="https://doi.org/10.1111/1467-9965.00068">“Coherent measures of risk,”</a> <em>Mathematical Finance</em>, vol.&nbsp;9, no. 3, pp.&nbsp;203–228, 1999. The four properties, an argument for each, and the failure of value-at-risk. It writes for future wealth instead of cost, so its signs are reversed.</li>
+<li>A. Shapiro, D. Dentcheva and A. Ruszczyński, <a href="https://doi.org/10.1137/1.9780898718751"><em>Lectures on Stochastic Programming: Modeling and Theory</em></a>, SIAM, 2009. Chapter 6, “Risk Averse Optimization.” Section 6.2.4 calls the measure average value-at-risk and writes <span class="math inline">\(\alpha\)</span> for the probability of the tail. Section 6.7 covers many stages.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/20.md"><pre tabindex="0">You are my study partner for session 20 of a university course on energy systems optimization: "What the average hides".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="19-sddp.html"><span>Session 19</span><b>Free water is not free</b></a><a class="nx" href="21-robust-counterparts.html"><span>Session 21</span><b>Safe against one failure, not against all</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2020">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/20-risk.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

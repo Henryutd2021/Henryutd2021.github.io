@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A town is fed over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?">
+
+<title>Transmission planning · Session 23 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Transmission planning · Session 23">
+<meta property="og:description" content="A town is fed over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/23-networks.html">
+<meta name="twitter:title" content="Transmission planning · Session 23">
+<meta name="twitter:description" content="A town is fed over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/23-networks.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">A new line that raises the cost</h1>
+<p class="subtitle lead">Session 23 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 23 of Optimization and Economics of Energy Systems: A town is fed over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/23-networks.html#learningresource", "name": "A new line that raises the cost", "description": "A town is fed over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?", "learningResourceType": "Workshop", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["transmission expansion problem", "power transfer distribution factor", "disjunctive constraint", "congestion cost", "big-M"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/23-networks.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-23" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 23</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>12</dd></div><div><dt>Module</dt><dd>Planning</dd></div><div><dt>Format</dt><dd>Workshop</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/23.py" download="energy-optimization-23.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate a transmission investment with a binary build decision and a big-M on the flow equation.</li><li>Explain with power transfer distribution factors why a new line can raise the operating cost.</li><li>Compute the yearly value of line capacity from shadow prices and compare a line with other options.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../a06-interconnection.html">Why does it take years to connect a power plant or a data center?</a>, 25 minutes</li><li><a href="09-power-flow.html#def-dcopf">Definition 9.4</a> and <a href="10-locational-prices.html#prop-lmp-decomposition">Proposition 10.2</a>, 15 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../a19-gis-siting.html">Where should it go? Siting with maps, from layers to a suitability score</a>, 25 minutes</p><p class="kw"><b>Key terms</b> transmission expansion problem, power transfer distribution factor, disjunctive constraint, congestion cost, big‑M</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li class="work" style="--m:13"><a href="#round-1"><b>Round 1: one hour</b><span>13 min</span></a></li><li style="--m:8"><a href="#harm"><b>When it does harm</b><span>8 min</span></a></li><li style="--m:12"><a href="#build"><b>Build or not</b><span>12 min</span></a></li><li class="work" style="--m:16"><a href="#round-2"><b>Round 2: one year</b><span>16 min</span></a></li><li style="--m:7"><a href="#value"><b>Marginal and whole</b><span>7 min</span></a></li><li class="work" style="--m:8"><a href="#round-3"><b>Round 3: options</b><span>8 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Close</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 48 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">23.1</span> One more way into town</h2>
+<div id="v-line" class="cx-vote" data-answer="C">
+<p>A cheap plant serves a town over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?</p>
+<ol type="1">
+<li>No.&nbsp;Power has one more way to reach the town.</li>
+<li>No.&nbsp;The operator can leave the new line empty.</li>
+<li>Yes, because a small line can limit the old path.</li>
+<li>Yes, but only because the line must be paid for.</li>
+</ol>
+<div class="cx-argue">
+<p>What determines how much power the new line takes: the operator or the reactances? What happens on the old path once the new line is full?</p>
+</div>
+<div class="cx-answer">
+<p>Yes. Power divides between parallel paths in fixed shares. Once the direct line is full, the old path cannot take more either, and the town needs its own expensive plant. The running cost rises before anyone has paid for the line. The second answer describes a pipe with a valve. A line in service has none: the angles at its ends fix its flow.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>History.</strong> In 1968 Dietrich <a href="https://doi.org/10.1007/bf01918335">Braess showed</a> that a new road can lengthen the trips of the drivers who use the network. There each driver chooses a route. Here nobody chooses: the reactances divide the power.</p>
+</div>
+</section>
+<section id="round-1" class="level2 cx-seg" data-min="13" data-kind="work" data-short="Round 1: one hour">
+<h2 class="anchored" data-anchor-id="round-1"><span class="cx-no">23.2</span> Round 1: one hour</h2>
+<figure class="cx-fig figure" id="fig-town">
+<svg viewbox="0 26 380 248" style="width:100%;max-width:480px;margin:0 auto" role="img" aria-label="The town. Plant 1 is at bus 1 on the left and costs 10 dollars per megawatt-hour. The old path runs from bus 1 through bus 2 at the top to bus 3 on the right, on two lines with a limit of 300 megawatts each. Bus 3 is the town, with a load of 300 megawatts and plant 3 at 30 dollars per megawatt-hour. The candidate is a dashed direct line from bus 1 to bus 3 with limit K.">
+<line class="ln ink" x1="82" y1="190" x2="190" y2="72"></line><line class="ln ink" x1="190" y1="72" x2="298" y2="190"></line><line class="ln cx dash" x1="82" y1="190" x2="298" y2="190"></line><line class="ln ink thin" x1="298" y1="190" x2="332" y2="190"></line>
+<circle class="dt s1" cx="82" cy="190" r="9"></circle><circle class="dt ink" cx="190" cy="72" r="6"></circle><circle class="dt ink" cx="298" cy="190" r="9"></circle><circle class="dt s4" cx="332" cy="190" r="9"></circle>
+<text class="tx ink" x="190" y="50" text-anchor="middle">Bus 2</text>
+<text class="tx ink" x="120" y="108" text-anchor="end">old path,</text><text class="tx ink" x="120" y="128" text-anchor="end">limit 300 MW</text><text class="tx ink" x="260" y="108">old path,</text><text class="tx ink" x="260" y="128">limit 300 MW</text>
+<text class="tx ink" x="190" y="178" text-anchor="middle">direct line, limit K</text>
+<text class="tx ink" x="82" y="223" text-anchor="middle">Bus 1</text><text class="tx ink" x="82" y="244" text-anchor="middle">plant 1</text><text class="tx ink" x="82" y="265" text-anchor="middle">$10/MWh</text>
+<text class="tx ink" x="298" y="223" text-anchor="middle">Bus 3, the town</text><text class="tx ink" x="298" y="244" text-anchor="middle">load 300 MW</text><text class="tx ink" x="298" y="265" text-anchor="middle">plant 3, $30/MWh</text>
+</svg>
+<figcaption><b class="cx-no">Figure 23.1</b> The town. The old path runs through bus 2, where nobody produces or uses power. The direct line is a candidate. All three lines have the same reactance x, whatever the limit K.</figcaption>
+</figure>
+<p>Each plant can serve the whole load. The town bears the running cost of both plants, and this is the cost that the session compares. At the prices of session 10 its bill would be a different amount. Without the direct line, plant 1 serves the load alone, and the hour costs <span class="math inline">\(300 \cdot 10 = 3{,}000\)</span> dollars. The dispatch is the DC optimal power flow of <a href="09-power-flow.html#def-dcopf" class="cx-ref">Definition 9.4</a>.</p>
+<section id="task-hour" class="level3 cx-discuss" data-label="Group work" data-clock="6 in groups of three, 4 together">
+<h3 class="anchored" data-anchor-id="task-hour">A limit for each group</h3>
+<p>Your group builds the direct line with a limit of 100, 150, 200 or 250 MW. Find the cheapest dispatch for the load of 300 MW, the flow on each line and the cost per hour. Write them on the board as one row of a table.</p>
+</section>
+<section id="ex-hundred" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-hundred"><span class="cx-no">Example 23.1</span> The direct line of 100 MW</h3>
+<ol type="1">
+<li><strong>Shares.</strong> Between bus 1 and bus 3 the direct line has the reactance <span class="math inline">\(x\)</span> and the old path <span class="math inline">\(2x\)</span>. So the direct line takes <span class="math inline">\(\tfrac23\)</span> of the output of plant 1 and the old path <span class="math inline">\(\tfrac13\)</span> (<a href="09-power-flow.html#ex-sale" class="cx-ref">Example 9.1</a>). With bus 3 as the reference bus, these shares are the power transfer distribution factors of the lines for bus 1 (<a href="09-power-flow.html#def-ptdf" class="cx-ref">Definition 9.2</a>).</li>
+<li><strong>The limit that binds.</strong> The direct line is full when <span class="math inline">\(\tfrac23 P_1 = 100\)</span>. Plant 1 produces 150 MW and cannot produce more.</li>
+<li><strong>The old path</strong> carries the other 50 MW. Each of its lines has room for 250 MW more.</li>
+<li><strong>Cost.</strong> Plant 3 produces the missing 150 MW. The hour costs <span class="math inline">\(150 \cdot 10 + 150 \cdot 30 = 6{,}000\)</span> dollars, twice the cost without the line.</li>
+<li><strong>One more megawatt of the limit</strong> lets plant 1 replace 1.5 MW of plant 3’s output. This saves <span class="math inline">\(1.5 \cdot 20 = 30\)</span> dollars per hour, the shadow price of the limit.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-hour">
+<div class="cx-panels">
+<svg viewbox="-2 0 360 240" role="img" aria-label="Without the direct line, plant 1 produces 300 megawatts. They flow through bus 2 to the town, and both lines of the old path are full. Plant 3 produces nothing.">
+<text class="tx ink b" x="175" y="18" text-anchor="middle">No direct line: $3,000 per hour</text>
+<line class="ln warn" style="stroke-width:14.0;opacity:.2" x1="68" y1="178" x2="175" y2="66"></line><line class="ln warn" style="stroke-width:14.0;opacity:.2" x1="175" y1="66" x2="282" y2="178"></line>
+<line class="ln warn" style="stroke-width:9.0" x1="68" y1="178" x2="175" y2="66"></line><line class="ln warn" style="stroke-width:9.0" x1="175" y1="66" x2="282" y2="178"></line><path class="hd warn" d="M130.0 113.1 L122.2 139.7 L103.8 122.1 Z"></path><path class="hd warn" d="M237.0 130.9 L210.8 121.9 L229.2 104.3 Z"></path>
+<line class="ln ink thin" x1="282" y1="178" x2="316" y2="178"></line><circle class="dt s1" cx="68" cy="178" r="12.0"></circle><circle class="dt ink" cx="175" cy="66" r="6"></circle><circle class="dt ink" cx="282" cy="178" r="9"></circle><circle class="dt s4" cx="316" cy="178" r="5.0"></circle>
+<text class="tx ink" x="106" y="112" text-anchor="end">300 MW, full</text><text class="tx ink" x="244" y="112">300 MW, full</text><text class="tx ink" x="175" y="45" text-anchor="middle">Bus 2</text>
+<text class="tx ink" x="68" y="212" text-anchor="middle">Bus 1</text><text class="tx ink" x="68" y="232" text-anchor="middle">plant 1: 300 MW</text>
+<text class="tx ink" x="282" y="212" text-anchor="middle">Bus 3, load 300 MW</text><text class="tx ink" x="282" y="232" text-anchor="middle">plant 3: 0 MW</text>
+</svg>
+<svg viewbox="-2 0 360 240" role="img" aria-label="With a direct line of 100 megawatts, plant 1 produces 150 megawatts. Of these, 100 flow on the direct line, which is full, and 50 through bus 2. Plant 3 produces the other 150 megawatts.">
+<text class="tx ink b" x="175" y="18" text-anchor="middle">A direct line of 100 MW: $6,000 per hour</text>
+<line class="ln cx" style="stroke-width:14.0;opacity:.2" x1="68" y1="178" x2="175" y2="66"></line><line class="ln cx" style="stroke-width:14.0;opacity:.2" x1="175" y1="66" x2="282" y2="178"></line>
+<line class="ln cx" style="stroke-width:2.75" x1="68" y1="178" x2="175" y2="66"></line><line class="ln cx" style="stroke-width:2.75" x1="175" y1="66" x2="282" y2="178"></line><path class="hd cx" d="M126.7 116.5 L122.0 132.9 L110.6 122.0 Z"></path><path class="hd cx" d="M233.7 127.5 L217.6 122.0 L229.0 111.1 Z"></path>
+<line class="ln warn" style="stroke-width:9.0;opacity:.2" x1="68" y1="178" x2="282" y2="178"></line><line class="ln warn" style="stroke-width:4.0" x1="68" y1="178" x2="282" y2="178"></line><path class="hd warn" d="M183.5 178.0 L166.5 186.8 L166.5 169.2 Z"></path>
+<text class="tx ink" x="175" y="163" text-anchor="middle">100 MW, full</text>
+<line class="ln ink thin" x1="282" y1="178" x2="316" y2="178"></line><circle class="dt s1" cx="68" cy="178" r="9.0"></circle><circle class="dt ink" cx="175" cy="66" r="6"></circle><circle class="dt ink" cx="282" cy="178" r="9"></circle><circle class="dt s4" cx="316" cy="178" r="8.0"></circle>
+<text class="tx ink" x="106" y="112" text-anchor="end">50 MW</text><text class="tx ink" x="244" y="112">50 MW</text><text class="tx ink" x="175" y="45" text-anchor="middle">Bus 2</text>
+<text class="tx ink" x="68" y="212" text-anchor="middle">Bus 1</text><text class="tx ink" x="68" y="232" text-anchor="middle">plant 1: 150 MW</text>
+<text class="tx ink" x="282" y="212" text-anchor="middle">Bus 3, load 300 MW</text><text class="tx ink" x="282" y="232" text-anchor="middle">plant 3: 150 MW</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 23.2</b> The same hour without and with a direct line of 100 MW. The width of a line shows its flow, and the faint band behind it shows the limit. The new line takes 250 MW off the old path and carries only 100 MW itself.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The limit of a line is a limit on the angle difference between its ends. The direct line of 100 MW allows a difference of <span class="math inline">\(100x\)</span> between bus 1 and bus 3. The old path has twice the reactance between the same buses, so it carries 50 MW.</p>
+</div>
+<div class="cx-board">
+<p><strong>Four limits at a load of 300 MW</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Direct line, MW</th>
+<th style="text-align: right;">Plant 1, MW</th>
+<th style="text-align: right;">Plant 3, MW</th>
+<th style="text-align: right;">Direct flow, MW</th>
+<th style="text-align: right;">Old path, MW</th>
+<th style="text-align: right;">$ per hour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">none</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">3,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">6,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">4,500</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">3,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">3,000</td>
+</tr>
+</tbody>
+</table>
+<p>A strong solution starts from the shares and finds the output of plant 1 at which the first line is full. A weak one fills the direct line and sends the rest over the old path, as if power were freight.</p>
+</div>
+</section>
+<section id="harm" class="level2 cx-seg" data-min="8" data-short="When it does harm">
+<h2 class="anchored" data-anchor-id="harm"><span class="cx-no">23.3</span> When a new line does harm</h2>
+<section id="prop-line-raises-cost" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-line-raises-cost"><span class="cx-no">Proposition 23.1</span> A new line can raise the operating cost</h3>
+<p>Let the DC power flow of <a href="09-power-flow.html#asm-dc" class="cx-ref">Assumption 9.1</a> hold. Plant 1 at bus 1 has running cost <span class="math inline">\(c_1\)</span>. Plant 3 is at bus 3, together with the load <span class="math inline">\(D &gt; 0\)</span>, and costs <span class="math inline">\(c_3 &gt; c_1\)</span>. Each plant can serve <span class="math inline">\(D\)</span> alone. The two buses are joined only by an old path, along which nobody produces or uses power. It has total reactance <span class="math inline">\(x_{\mathrm{o}}\)</span> and carries at most <span class="math inline">\(\overline f_{\mathrm{o}}\)</span>. In the least-cost dispatch it carries</p>
+<p><span class="math display">\[
+g = \min\{D,\ \overline f_{\mathrm{o}}\} .
+\]</span></p>
+<p>A direct line with reactance <span class="math inline">\(x_{\mathrm{d}}\)</span> and limit <span class="math inline">\(K\)</span> is put into service. It takes the share</p>
+<p><span class="math display">\[
+H = \frac{x_{\mathrm{o}}}{x_{\mathrm{o}} + x_{\mathrm{d}}}
+\]</span></p>
+<p>of the output of plant 1. The least operating cost is higher with the direct line than without it if and only if <span class="math inline">\(K &lt; H g\)</span>.</p>
+</section>
+<div class="cx-say">
+<p><strong>In words.</strong> Next to a single old path, a new line does no harm if it can carry its share of the power that flows today. In the town this share is <span class="math inline">\(\tfrac23 \cdot 300 = 200\)</span> MW. Below this limit the line raises the cost of the hour.</p>
+</div>
+<section id="proof-of-proposition-23.1" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-23.1">Proof of <a href="#prop-line-raises-cost" class="cx-ref">Proposition 23.1</a></h3>
+<p>The proof compares what plant 1 can produce in the two networks.</p>
+<ol type="1">
+<li>Without the direct line, plant 1 produces <span class="math inline">\(g\)</span>. <span class="cx-why">It is cheaper, so it produces as much as the load and the old path allow.</span></li>
+<li>With the direct line, <span class="math inline">\(H P_1 \le K\)</span> and <span class="math inline">\((1 - H) P_1 \le \overline f_{\mathrm{o}}\)</span>. <span class="cx-why">The two paths divide the output of plant 1 in inverse proportion to their reactances, and each has its limit.</span></li>
+<li>Plant 1 therefore produces <span class="math inline">\(\min\Bigl\{D,\ \dfrac{K}{H},\ \dfrac{\overline f_{\mathrm{o}}}{1 - H}\Bigr\}\)</span>. <span class="cx-why">Again as much as the load and the limits allow.</span></li>
+<li>This is less than <span class="math inline">\(g\)</span> if and only if <span class="math inline">\(K / H &lt; g\)</span>. <span class="cx-why">The other two terms are never less than <span class="math inline">\(g\)</span>: <span class="math inline">\({D \ge g}\)</span>, and <span class="math inline">\(\overline f_{\mathrm{o}} / (1 - H) &gt; \overline f_{\mathrm{o}} \ge g\)</span>.</span></li>
+<li>The cost is higher if and only if plant 1 produces less. <span class="cx-why">It is <span class="math inline">\(c_3 D - (c_3 - c_1) P_1\)</span>, because plant 3 produces the rest.</span></li>
+</ol>
+</section>
+</section>
+<section id="build" class="level2 cx-seg" data-min="12" data-short="Build or not">
+<h2 class="anchored" data-anchor-id="build"><span class="cx-no">23.4</span> An unbuilt line is not a line of 0 MW</h2>
+<section id="task-midpoint" class="level3 cx-discuss" data-clock="1 alone, 2 in pairs, 1 together">
+<h3 class="anchored" data-anchor-id="task-midpoint">Halfway between two good plans</h3>
+<p>At a load of 300 MW, two plans serve the town from plant 1 alone:</p>
+<ul>
+<li>no direct line, and 300 MW on the old path;</li>
+<li>a direct line of 200 MW, with 200 MW on it and 100 MW on the old path.</li>
+</ul>
+<p>Write down the midpoint of the two plans: the limit of the direct line and both flows. Can the network carry them? What does this mean for a linear program that chooses the limit <span class="math inline">\(K\)</span>?</p>
+</section>
+<div class="cx-board">
+<p><strong>The midpoint</strong> is a direct line of 100 MW with 100 MW on it and 200 MW on the old path. The reactances forbid it: the direct line would take 200 of the 300 MW. Both plans are possible but their midpoint is not, so by <a href="04-words-to-algebra.html#prop-midpoint" class="cx-ref">Proposition 4.3</a> no linear constraints in real variables describe the choice. Two shortcuts fail in opposite ways:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">The model of the direct line</th>
+<th style="text-align: left;">What it allows</th>
+<th style="text-align: left;">The error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">the flow equation and a limit <span class="math inline">\(K \ge 0\)</span></td>
+<td style="text-align: left;">“No line” becomes a line of 0 MW in service. It holds bus 1 and bus 3 at the same angle, so plant 1 can send nothing.</td>
+<td style="text-align: left;">It can never show that no line is best.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a limit <span class="math inline">\(K \ge 0\)</span> and no flow equation</td>
+<td style="text-align: left;">Power is sent wherever there is room, like freight.</td>
+<td style="text-align: left;">It can never show that a line does harm.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="def-transmission-expansion" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-transmission-expansion"><span class="cx-no">Definition 23.2</span> Transmission expansion problem with a binary build decision</h3>
+<p>Period <span class="math inline">\(s\)</span> is one hour that represents <span class="math inline">\(w_s\)</span> hours of the year, its weight (<a href="22-wind-solar-storage.html#def-representative-periods" class="cx-ref">Definition 22.3</a>). A candidate line <span class="math inline">\(\ell\)</span> from bus <span class="math inline">\(i\)</span> to bus <span class="math inline">\(j\)</span> has reactance <span class="math inline">\(x_\ell\)</span> and a yearly cost of <span class="math inline">\(F_\ell\)</span> per megawatt of its limit <span class="math inline">\(K_\ell\)</span>, which may be as high as <span class="math inline">\(\overline K_\ell\)</span>. The <strong>transmission expansion problem</strong> chooses the lines and the dispatch in every period:</p>
+<p><span class="math display">\[
+\min\;\; \sum_{\ell \text{ new}} F_\ell K_\ell + \sum_s w_s \sum_n c_n P_{n,s}
+\]</span></p>
+<p>In every period, each bus is balanced, plants and old lines respect their limits, and the old lines follow the flow equation of <a href="09-power-flow.html#asm-dc" class="cx-ref">Assumption 9.1</a>. Each candidate satisfies, again in every period,</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; \lvert f_\ell \rvert \le K_\ell \le \overline K_\ell\, y_\ell, \;\; y_\ell \in \{0, 1\} \\
+&amp; \Bigl\lvert f_\ell - \frac{\theta_i - \theta_j}{x_\ell} \Bigr\rvert \le M_\ell\, (1 - y_\ell) .
+\end{aligned}
+\tag{23.1}\label{eq-build}
+\]</span></p>
+<p>The <strong>build decision</strong> <span class="math inline">\(y_\ell\)</span> is 1 if the line is built and 0 if it is not. The last row is a <strong>disjunctive constraint</strong>: it imposes the flow equation on a line that is built and nothing on one that is not, provided that <span class="math inline">\(M_\ell\)</span> is large enough.</p>
+</section>
+<section id="der-m" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-m">The smallest valid M in the town</h3>
+<ol type="1">
+<li>If the line is not built, the last row of <span class="math inline">\(\eqref{eq-build}\)</span> reads <span class="math inline">\(\lvert \theta_1 - \theta_3 \rvert \le M x\)</span>. <span class="cx-why">With <span class="math inline">\(y = 0\)</span> the limit and the flow are zero. What remains must not cut off any flow on the old path (<a href="17-integers.html#def-big-m" class="cx-ref">Definition 17.4</a>).</span></li>
+<li><span class="math inline">\(\theta_1 - \theta_3 = (\theta_1 - \theta_2) + (\theta_2 - \theta_3) \le 300x + 300x\)</span> <span class="cx-why">The flow equations of the two old lines, each of which carries at most 300 MW.</span></li>
+<li><span class="math inline">\(M = 600\ \text{MW}\)</span> is valid, and no smaller number is. <span class="cx-why">With 300 MW on the old path, step 2 holds with equality.</span></li>
+<li>With <span class="math inline">\(M = 300\ \text{MW}\)</span>, the old path could carry only 150 MW. <span class="cx-why">Step 1 then allows an angle difference of <span class="math inline">\(300x\)</span>, and the old path has the reactance <span class="math inline">\(2x\)</span>.</span></li>
+<li>In any network, <span class="math inline">\(M_\ell = \dfrac{1}{x_\ell} \sum_k x_k \overline f_k\)</span> is valid, where the sum runs over a path of old lines between the ends of line <span class="math inline">\(\ell\)</span>. <span class="cx-why">Step 2 for a path of any length. The path with the smallest sum gives the smallest of these numbers.</span></li>
+</ol>
+</section>
+</section>
+<section id="round-2" class="level2 cx-seg" data-min="16" data-kind="work" data-short="Round 2: one year">
+<h2 class="anchored" data-anchor-id="round-2"><span class="cx-no">23.5</span> Round 2: one year</h2>
+<div class="cx-board">
+<p><strong>The year of the town</strong></p>
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Load, MW</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">150</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hours of the year</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">3,760</td>
+</tr>
+</tbody>
+</table>
+<p>If no line had a limit, plant 1 would produce all 2,364,000 MWh, for $23.64 million. The <strong>congestion cost</strong> of a plan is the amount by which the operating cost of the year exceeds this figure. In the town it is $20 for every megawatt-hour that plant 3 produces. Reports on U.S. markets <a href="https://www.pjm.com/-/media/DotCom/committees-groups/committees/mc/2026/20260424-special/2025-annual-state-of-the-market-report-for-pjm.pdf">use the same term</a> for a payment, the congestion rent of session 10.</p>
+<p>Plant 1 can produce at most 300 MW without the direct line and at most <span class="math inline">\(\tfrac32 K\)</span> with it. The direct line costs <span class="math inline">\(F = 8{,}000\)</span> dollars per megawatt per year.</p>
+</div>
+<section id="task-year" class="level3 cx-discuss" data-label="Group work" data-clock="5 in groups of three, 3 together">
+<h3 class="anchored" data-anchor-id="task-year">The yearly cost of one plan</h3>
+<p>Each group takes one plan: no direct line, or a limit of 100, 200, 300 or 400 MW. Find how many megawatt-hours plant 3 produces, the congestion cost, and the total including the yearly cost of the line. Your result is one row of a table. Which plan is best?</p>
+</section>
+<div class="cx-board">
+<p><strong>Five plans, in million dollars per year</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Direct line, MW</th>
+<th style="text-align: right;">Plant 3, MWh</th>
+<th style="text-align: right;">Congestion cost</th>
+<th style="text-align: right;">Cost of the line</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">none</td>
+<td style="text-align: right;">300,000</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1,050,000</td>
+<td style="text-align: right;">21.0</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">21.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">300,000</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">7.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">150,000</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">5.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">3.2</td>
+</tr>
+</tbody>
+</table>
+<p>The best of these plans is a line of 400 MW. A strong solution treats each load separately and asks whether plant 1 reaches its maximum output there. A weak one multiplies the cost of one hour by 8,760.</p>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> A planner wants to begin with 100 MW and to add 300 MW after five years. What do these five years cost the town, compared with no line?</p>
+<div class="cx-answer">
+<p>$79 million. With 100 MW, a year costs 21.8 million; with no line, it costs 6.0 million. The difference is paid five times.</p>
+</div>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c1-23-networks" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-line"><b class="cx-no">Lab 23</b> The year of the town with a line of any size</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Direct line</th><th scope="col">Congestion cost, million $ a year</th><th scope="col">Cost of the line at $8,000 per MW</th><th scope="col">Total</th><th scope="col">The next megawatt saves</th></tr></thead>
+<tbody>
+<tr><td>none</td><td>6.0</td><td>0</td><td>6.0</td><td></td></tr>
+<tr><td>50 MW</td><td>34.1</td><td>0.4</td><td>34.5</td><td>$262,800 a year</td></tr>
+<tr><td>150 MW</td><td>13.5</td><td>1.2</td><td>14.7</td><td>$150,000 a year</td></tr>
+<tr><td>250 MW</td><td>4.5</td><td>2.0</td><td>6.5</td><td>$30,000 a year</td></tr>
+<tr><td>350 MW</td><td>1.5</td><td>2.8</td><td>4.3</td><td>$30,000 a year</td></tr>
+<tr><td>450 MW</td><td>0</td><td>3.6</td><td>3.6</td><td>$0</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can change the limit and the cost of the line, watch the flows, and try two other options for the town.</p>
+</div>
+</div>
+<div id="cell-plan" class="cx-py" data-title="The plan of the town as a mixed-integer program">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> np.array([<span class="dv">600</span>, <span class="dv">300</span>, <span class="dv">150</span>])     <span class="co"># load of the town, MW</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> np.array([<span class="dv">1000</span>, <span class="dv">4000</span>, <span class="dv">3760</span>])   <span class="co"># hours of the year</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="fl">0.0005</span>                             <span class="co"># reactance of every line, rad/MW</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plan(line_cost, M<span class="op">=</span><span class="dv">600</span>):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Best limit of the direct line, MW; line and congestion cost, $."""</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    plant1, plant3 <span class="op">=</span> cp.Variable(<span class="dv">3</span>, nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable(<span class="dv">3</span>, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    direct, angle1, angle2 <span class="op">=</span> cp.Variable(<span class="dv">3</span>), cp.Variable(<span class="dv">3</span>), cp.Variable(<span class="dv">3</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    limit, built <span class="op">=</span> cp.Variable(nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable(boolean<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> plant1 <span class="op">-</span> direct                 <span class="co"># balance of bus 1</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> line_cost <span class="op">*</span> limit <span class="op">+</span> hours <span class="op">@</span> (<span class="dv">20</span> <span class="op">*</span> plant3)     <span class="co"># congestion cost</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> cp.Problem(cp.Minimize(cost), [</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        plant1 <span class="op">+</span> plant3 <span class="op">==</span> demand, cp.<span class="bu">abs</span>(path) <span class="op">&lt;=</span> <span class="dv">300</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        path <span class="op">==</span> (angle1 <span class="op">-</span> angle2) <span class="op">/</span> x, path <span class="op">==</span> angle2 <span class="op">/</span> x,   <span class="co"># angle3 = 0</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        cp.<span class="bu">abs</span>(direct) <span class="op">&lt;=</span> limit, limit <span class="op">&lt;=</span> <span class="dv">600</span> <span class="op">*</span> built,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        cp.<span class="bu">abs</span>(direct <span class="op">-</span> angle1 <span class="op">/</span> x) <span class="op">&lt;=</span> M <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> built)])</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    model.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">max</span>(<span class="dv">0</span>, limit.value), model.value</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> line_cost <span class="kw">in</span> (<span class="dv">8000</span>, <span class="dv">12000</span>, <span class="dv">14000</span>, <span class="dv">16000</span>):</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    limit, cost <span class="op">=</span> plan(line_cost)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>limit<span class="sc">:3.0f}</span><span class="ss"> MW, </span><span class="sc">{</span>cost <span class="op">/</span> <span class="fl">1e6</span><span class="sc">:.1f}</span><span class="ss"> M$ at $</span><span class="sc">{</span>line_cost<span class="sc">:,}</span><span class="ss"> per MW"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>400 MW, 3.2 M$ at $8,000 per MW
+400 MW, 4.8 M$ at $12,000 per MW
+400 MW, 5.6 M$ at $14,000 per MW
+  0 MW, 6.0 M$ at $16,000 per MW</code></pre>
+</div>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> The number <span class="math inline">\(M\)</span> is too small. Call <code>plan(16000, M=300)</code>: the program builds 400 MW, for 6.4 million dollars instead of 6.0. Even if it is not built, the line limits the old path to 150 MW. The solver reports an optimal plan and gives no warning.</p>
+</div>
+</section>
+<section id="value" class="level2 cx-seg" data-min="7" data-short="Marginal and whole">
+<h2 class="anchored" data-anchor-id="value"><span class="cx-no">23.6</span> The next megawatt and the whole line</h2>
+<div id="v-whole" class="cx-vote" data-answer="D">
+<p>The town has a direct line of 150 MW. One more megawatt of it would save $150,000 a year. What does the whole line save in a year, compared with no line?</p>
+<ol type="1">
+<li>$22.5 million, which is 150 times $150,000</li>
+<li>More, because the first megawatts save the most</li>
+<li>Less than that, but still more than nothing</li>
+<li>Nothing. The town would pay less without it</li>
+</ol>
+<div class="cx-argue">
+<p>The congestion cost is $13.5 million with 150 MW and $6.0 million without the line. From what starting point are the savings of the 150 megawatts counted?</p>
+</div>
+<div class="cx-answer">
+<p>Nothing. The line costs the town $7.5 million a year, even before its own cost is counted. The second answer is right for a plant, whose savings are counted from zero megawatts (<a href="22-wind-solar-storage.html#cor-declining-value" class="cx-ref">Corollary 22.2</a>). The savings of a line are counted from a line of 0 MW in service, with a congestion cost of $47.28 million. The first 200 MW only repair the harm that the line itself does.</p>
+</div>
+</div>
+<section id="prop-line-value" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-line-value"><span class="cx-no">Proposition 23.3</span> Yearly value of line capacity</h3>
+<p>A line in service has limit <span class="math inline">\(K &gt; 0\)</span>, and its reactance does not depend on <span class="math inline">\(K\)</span>. For limits near <span class="math inline">\(K\)</span>, every load can be served. Let <span class="math inline">\(C_s(K)\)</span> be the least cost of one hour of period <span class="math inline">\(s\)</span>, <span class="math inline">\(\mu_s \ge 0\)</span> the shadow price of the limit in this hour, and <span class="math inline">\(W(K) = \sum_s w_s C_s(K)\)</span> the operating cost of the year.</p>
+<ol type="a">
+<li><p><span class="math inline">\(W\)</span> is convex and piecewise linear, and it never rises with <span class="math inline">\(K\)</span>.</p></li>
+<li><p>If the shadow prices <span class="math inline">\(\mu_s\)</span> are unique, <span class="math inline">\(W\)</span> falls at a rate of <span class="math inline">\(\sum_s w_s\, \mu_s\)</span> dollars a year per megawatt. One more megawatt saves this amount as long as the shadow prices do not change.</p></li>
+<li><p>The whole line saves <span class="math inline">\(W_0 - W(K)\)</span>, where <span class="math inline">\(W_0\)</span> is the operating cost without it. This can be negative while the sum in (b) is positive.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-23.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-23.3">Proof of <a href="#prop-line-value" class="cx-ref">Proposition 23.3</a></h3>
+<p>Steps 1 to 5 prove (a) and (b). The town with a direct line of 150 MW proves (c).</p>
+<ol type="1">
+<li>In period <span class="math inline">\(s\)</span> the limit <span class="math inline">\(K\)</span> appears only in the rows <span class="math inline">\(f \le K\)</span> and <span class="math inline">\(-f \le K\)</span>. <span class="cx-why">The line is in service and its reactance is fixed, so the flow equations do not change with <span class="math inline">\(K\)</span>.</span></li>
+<li>The least cost stays the same if these rows become <span class="math inline">\(f \le k\)</span>, <span class="math inline">\(-f \le k\)</span> and <span class="math inline">\(k = K\)</span>, where <span class="math inline">\(k\)</span> is an additional variable. <span class="cx-why">Now <span class="math inline">\(K\)</span> is the right-hand side of a single row, as <a href="08-shadow-prices.html#thm-shadow-price" class="cx-ref">Theorem 8.2</a> requires.</span></li>
+<li><span class="math inline">\(C_s\)</span> is convex and piecewise linear, and never rises with <span class="math inline">\(K\)</span>. <span class="cx-why">By the theorem the least cost is convex and piecewise linear in one right-hand side, and a larger <span class="math inline">\(K\)</span> rules out less.</span></li>
+<li>Where <span class="math inline">\(\mu_s\)</span> is unique, the slope of <span class="math inline">\(C_s\)</span> is <span class="math inline">\(-\mu_s\)</span>. <span class="cx-why">The row of <span class="math inline">\(k\)</span> in the dual makes the multiplier of <span class="math inline">\(k = K\)</span> the sum of the multipliers of the other two rows. Since <span class="math inline">\(K &gt; 0\)</span>, at most one of these binds, and its multiplier is <span class="math inline">\(-\mu_s\)</span>, because more room lowers the cost.</span></li>
+<li><span class="math inline">\(W\)</span> has the slope <span class="math inline">\(-\sum_s w_s\, \mu_s\)</span> and the properties of step 3. <span class="cx-why">A sum of convex functions with positive weights is convex.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>The direct line over the year</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Limit, MW</th>
+<th style="text-align: right;">Hours full</th>
+<th style="text-align: right;">The next megawatt saves, $</th>
+<th style="text-align: right;">Congestion cost, million $</th>
+<th style="text-align: right;">The whole line saves, million $</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">5,000</td>
+<td style="text-align: right;">150,000</td>
+<td style="text-align: right;">13.5</td>
+<td style="text-align: right;">−7.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">30,000</td>
+<td style="text-align: right;">4.5</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">350</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">30,000</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">4.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.0</td>
+</tr>
+</tbody>
+</table>
+<p>In every hour in which the line holds plant 1 back, one more megawatt saves $30. The rule behind <a href="21-capacity-expansion.html#thm-zero-profit" class="cx-ref">Theorem 21.2</a>, to build until the next megawatt no longer earns its cost, finds 400 MW at $8,000 per megawatt and also at $16,000. Only the comparison with no line shows that the second plan loses money.</p>
+</div>
+<div class="cx-say">
+<p><strong>In practice.</strong> In 2024 the U.S. regulator FERC ordered transmission providers to measure at least seven benefits of new regional lines over at least 20 years (<a href="https://www.govinfo.gov/content/pkg/FR-2024-06-11/pdf/2024-10872.pdf">Order No.&nbsp;1920</a>, paragraph 3; challenged in court). One is the saving in production cost, which is the decrease in <span class="math inline">\(W\)</span>.</p>
+</div>
+<p>The next cell is for after class. It reads the yearly value from the shadow prices and checks it with a second solve.</p>
+<div id="cell-value" class="cx-py cx-home" data-title="The value of one more megawatt, computed twice">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> year(limit):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Congestion cost of the year, $, and the duals of the limit."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    plant1 <span class="op">=</span> cp.Variable(<span class="dv">3</span>, nonneg<span class="op">=</span><span class="va">True</span>)       <span class="co"># plant 3 makes the rest</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    direct <span class="op">=</span> <span class="dv">2</span> <span class="op">/</span> <span class="dv">3</span> <span class="op">*</span> plant1 <span class="op">&lt;=</span> limit           <span class="co"># the share of the line</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> hours <span class="op">@</span> (<span class="dv">20</span> <span class="op">*</span> (demand <span class="op">-</span> plant1))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> cp.Problem(cp.Minimize(cost), [</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        plant1 <span class="op">&lt;=</span> demand, plant1 <span class="op">/</span> <span class="dv">3</span> <span class="op">&lt;=</span> <span class="dv">300</span>, direct])</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    model.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> model.value, direct.dual_value</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>no_line <span class="op">=</span> hours <span class="op">@</span> (<span class="dv">20</span> <span class="op">*</span> np.maximum(demand <span class="op">-</span> <span class="dv">300</span>, <span class="dv">0</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> limit <span class="kw">in</span> (<span class="dv">150</span>, <span class="dv">250</span>, <span class="dv">350</span>, <span class="dv">450</span>):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    cost, dual <span class="op">=</span> year(limit)                   <span class="co"># each dual counts its hours</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    saved <span class="op">=</span> cost <span class="op">-</span> year(limit <span class="op">+</span> <span class="dv">1</span>)[<span class="dv">0</span>]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>dual<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:7,.0f}</span><span class="ss"> $, checked </span><span class="sc">{</span>saved<span class="sc">:7,.0f}</span><span class="ss"> $ at </span><span class="sc">{</span>limit<span class="sc">}</span><span class="ss"> MW"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>(no_line <span class="op">-</span> cost) <span class="op">/</span> <span class="fl">1e6</span><span class="sc">:+.1f}</span><span class="ss"> M$ for the whole line"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>150,000 $, checked 150,000 $ at 150 MW
+   -7.5 M$ for the whole line
+ 30,000 $, checked  30,000 $ at 250 MW
+   +1.5 M$ for the whole line
+ 30,000 $, checked  30,000 $ at 350 MW
+   +4.5 M$ for the whole line
+      0 $, checked       0 $ at 450 MW
+   +6.0 M$ for the whole line</code></pre>
+</div>
+</section>
+<section id="round-3" class="level2 cx-seg" data-min="8" data-kind="work" data-short="Round 3: options">
+<h2 class="anchored" data-anchor-id="round-3"><span class="cx-no">23.7</span> Round 3: a line against other options</h2>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Three advocates</h3>
+<dl>
+<dt>The direct line</dt>
+<dd>
+It costs $8,000 per megawatt per year. Its best limit is 400 MW.
+</dd>
+<dt>The old path</dt>
+<dd>
+It can be made stronger. Each megawatt on each of its two lines costs $8,000 a year. The reactances do not change.
+</dd>
+<dt>The battery</dt>
+<dd>
+It is placed in the town. It costs $124,000 per megawatt per year and returns 85% of the energy that it takes in.
+</dd>
+</dl>
+</section>
+<section id="task-options" class="level3 cx-discuss" data-label="Group work" data-clock="4 in groups, 3 together">
+<h3 class="anchored" data-anchor-id="task-options">The best case for one option</h3>
+<p>Each group argues for one option over the others. Find its best size, its yearly cost, and what the town saves in total compared with doing nothing. Then find the highest cost per megawatt at which it still pays. Your result is one row of a table.</p>
+</section>
+<div class="cx-board">
+<p><strong>Three options, in million dollars per year</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">Best size</th>
+<th style="text-align: right;">Its cost</th>
+<th style="text-align: right;">Congestion cost left</th>
+<th style="text-align: right;">Saved in total</th>
+<th style="text-align: right;">Pays up to, $ per MW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Direct line</td>
+<td style="text-align: left;">400 MW</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.8</td>
+<td style="text-align: right;">15,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Old path</td>
+<td style="text-align: left;">300 MW on each line</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">10,000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Battery</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">at most 18,235</td>
+</tr>
+</tbody>
+</table>
+<p>A strong group that argues for the old path pays for each megawatt twice, because more room on one of its lines alone saves nothing. A strong group that argues for the battery stops at a bound. In each of the 1,000 hours with 600 MW, a megawatt of battery saves at most <span class="math inline">\(30 - 10/0.85 = 18.24\)</span> dollars. Over the year this is far below its cost, so no hourly model is needed.</p>
+</div>
+<p>The last cell, for after class, returns to the island of sessions 9 and 10, now with a peak load of 750 MW. It builds each of the seven missing lines in turn, with the reactance of the island’s longer lines and at $8,000 per megawatt per year. It prints what the line saves in a year at its best limit.</p>
+<div id="cell-island" class="cx-py cx-home" data-title="Seven missing lines of the island">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> load</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>buses, grid <span class="op">=</span> load(<span class="st">"island_buses"</span>), load(<span class="st">"island_lines"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>names, old <span class="op">=</span> buses[<span class="st">"bus"</span>], <span class="bu">list</span>(<span class="bu">zip</span>(grid[<span class="st">"from"</span>], grid[<span class="st">"to"</span>]))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>island <span class="op">=</span> (<span class="fl">0.75</span> <span class="op">*</span> load(<span class="st">"island_2025"</span>)[<span class="st">"load"</span>]).<span class="bu">round</span>(<span class="op">-</span><span class="dv">1</span>)      <span class="co"># peak 750 MW</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>level, weight <span class="op">=</span> np.unique(island, return_counts<span class="op">=</span><span class="va">True</span>)        <span class="co"># hours at each</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>needed <span class="op">=</span> np.outer(buses[<span class="st">"load"</span>] <span class="op">/</span> buses[<span class="st">"load"</span>].<span class="bu">sum</span>(), level)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> operate(new, line_cost<span class="op">=</span><span class="dv">8000</span>):</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Least cost of the year, $, and the best limits of the new lines."""</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    ends <span class="op">=</span> old <span class="op">+</span> new</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.append(grid[<span class="st">"x"</span>], [<span class="fl">0.2</span>] <span class="op">*</span> <span class="bu">len</span>(new)) <span class="op">/</span> <span class="dv">100</span>          <span class="co"># rad/MW</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.array([[(n <span class="op">==</span> i) <span class="op">-</span> (n <span class="op">==</span> j) <span class="cf">for</span> n <span class="kw">in</span> names] <span class="cf">for</span> i, j <span class="kw">in</span> ends])</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    P, angle <span class="op">=</span> cp.Variable(needed.shape, nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable(needed.shape)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    limit, flow <span class="op">=</span> cp.Variable(<span class="bu">len</span>(ends)), (A <span class="op">/</span> x[:, <span class="va">None</span>]) <span class="op">@</span> angle</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> buses[<span class="st">"cost"</span>] <span class="op">@</span> P <span class="op">@</span> weight <span class="op">+</span> line_cost <span class="op">*</span> cp.<span class="bu">sum</span>(limit[<span class="dv">8</span>:])</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> cp.Problem(cp.Minimize(cost), [</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        P <span class="op">-</span> needed <span class="op">==</span> A.T <span class="op">@</span> flow, P <span class="op">&lt;=</span> buses[<span class="st">"pmax"</span>][:, <span class="va">None</span>],</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        limit[:<span class="dv">8</span>] <span class="op">==</span> grid[<span class="st">"limit"</span>], cp.<span class="bu">abs</span>(flow) <span class="op">&lt;=</span> limit[:, <span class="va">None</span>]])</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    model.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> model.value, limit.value[<span class="dv">8</span>:]</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>none <span class="op">=</span> operate([])[<span class="dv">0</span>]</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pair <span class="kw">in</span> combinations(names, <span class="dv">2</span>):</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> pair <span class="kw">not</span> <span class="kw">in</span> old <span class="kw">and</span> pair[::<span class="op">-</span><span class="dv">1</span>] <span class="kw">not</span> <span class="kw">in</span> old:</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>        cost, best <span class="op">=</span> operate([pair])</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>(none <span class="op">-</span> cost) <span class="op">/</span> <span class="fl">1e6</span><span class="sc">:+.2f}</span><span class="ss"> M$, </span><span class="sc">{</span>best[<span class="dv">0</span>]<span class="sc">:3.0f}</span><span class="ss"> MW,"</span>,</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>              <span class="st">" - "</span>.join(pair))</span></code></pre></div>
+<pre class="cx-out"><code>+0.67 M$, 101 MW, North Point - Harbor
++0.64 M$, 123 MW, North Point - Airport
++0.10 M$,  89 MW, Mill - Airport
+-1.90 M$,  57 MW, Mill - Lake
+-1.55 M$,  18 MW, Harbor - Old Town
++0.07 M$,  19 MW, Harbor - Lake
+-0.94 M$,  12 MW, Old Town - Lake</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Three of seven do harm.</strong> The line from Mill to Lake costs the island 1.9 million dollars a year at its best limit. In that plan its shadow prices add up to its cost of $8,000, as they do for the four useful lines. The marginal value cannot tell the harmful lines from the useful ones.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Close">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">23.8</span> Freight or power?</h2>
+<div class="cx-audit" data-bad="3" data-word="step">
+<p>An intern answers this question in a short note: “Plant 1 ($10/MWh) serves a town of 300 MW over a path of two lines of 300 MW each. Plant 3 in the town costs $30/MWh. A direct line with the reactance of one of the old lines and a limit of 100 MW is added. What happens to the cost?” One step of the note is wrong.</p>
+<ol type="1">
+<li>Without the new line, plant 1 sends 300 MW over the old path, and the cost is $3,000 per hour.</li>
+<li>With the new line, the power of plant 1 divides: two thirds take the direct line and one third the old path.</li>
+<li>The direct line carries up to 100 MW, and the old path carries the rest. Plant 1 still serves the town, with 100 MW on the direct line and 200 MW on the old path, and the cost stays at $3,000.</li>
+<li>A direct line with a limit above 200 MW would not be full at this load.</li>
+</ol>
+<div class="cx-answer">
+<p>Step 3. It sends power like freight and contradicts step 2: two thirds of 300 MW are 200 MW, twice the limit. Plant 1 can produce only 150 MW. Plant 3 produces the other 150 MW, and the cost is $6,000 per hour. A test catches the error: compute the flow on the direct line as two thirds of the output of plant 1.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+Limit of the new line, <span class="math inline">\(\lvert f_{13} \rvert \le K\)</span>, in every hour of the year
+</dd>
+<dt>Its price</dt>
+<dd>
+30 in each hour in which it binds. Over the year this adds up to 150,000 at 150 MW and 30,000 at 250 MW.
+</dd>
+<dt>Unit</dt>
+<dd>
+$ per MW per hour; over the year, $ per MW per year
+</dd>
+<dt>What it tells you</dt>
+<dd>
+What one more megawatt of the line saves. The line as a whole can still have a negative value: below 200 MW the town pays more than with no line at all.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>Next to a single old path, a new line takes a fixed share of the power. If it cannot carry its share of what flows today, it limits the old path, and the operating cost rises. In a larger network neither half of the rule is certain.</li>
+<li>An unbuilt line is not a line of zero megawatts. The plan needs a binary build decision and a flow equation that holds only if the line is built, with an <span class="math inline">\(M\)</span> that covers the largest possible angle difference.</li>
+<li>The shadow prices of the year give the value of one more megawatt of a line. The value of the whole line comes from comparing two networks, one with the line and one without it.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 24.</strong> The line was chosen on cost alone. If the island also limits its emissions, the plan needs one more constraint. What will its price be called?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-120" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-120"><span class="cx-no">Exercise 23.1</span> A direct line of 120 MW</h3>
+<p>The town has a load of 300 MW, and the direct line has a limit of 120 MW.</p>
+<ol type="a">
+<li><p>Find the cheapest dispatch, the flow on each line and the cost per hour.</p></li>
+<li><p>Find the price at each bus as the cost of one more megawatt of load there. Which price is not the offer of any plant?</p></li>
+<li><p>For which loads of the town does this line raise the cost of the hour?</p></li>
+</ol>
+<div class="cx-check" data-answer="180" data-tol="0.5" data-unit="MW">
+<p>Output of plant 1</p>
+</div>
+<div class="cx-check" data-answer="5400" data-tol="1" data-unit="$ per hour">
+<p>Cost</p>
+</div>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="$/MWh">
+<p>Price at bus 2</p>
+</div>
+<div class="cx-hint">
+<p>The direct line takes two thirds of the output of plant 1.</p>
+</div>
+<div class="cx-hint">
+<p>For (b), one megawatt drawn at bus 2 takes a third of a megawatt off the direct line. This is the factor of bus 2 (<a href="09-power-flow.html#def-ptdf" class="cx-ref">Definition 9.2</a>).</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(\tfrac23 P_1 \le 120\)</span> gives <span class="math inline">\(P_1 = 180\)</span> and <span class="math inline">\(P_3 = 120\)</span> MW. The direct line carries 120 MW and the old path 60 MW. The cost is <span class="math inline">\(1{,}800 + 3{,}600 = 5{,}400\)</span> dollars per hour.</p></li>
+<li><p>At bus 1, one more megawatt comes from plant 1 and costs $10; at bus 3, it comes from plant 3 and costs $30. A megawatt drawn at bus 2 relieves the direct line by <span class="math inline">\(\tfrac13\)</span> MW. Plant 1 can then produce half a megawatt more, because <span class="math inline">\(\tfrac23 \cdot \tfrac12 = \tfrac13\)</span>. Plant 3 produces the other half. The price at bus 2 is <span class="math inline">\(5 + 15 = 20\)</span> dollars, which is the offer of neither plant.</p></li>
+<li><p>By <a href="#prop-line-raises-cost" class="cx-ref">Proposition 23.1</a> the line does harm if <span class="math inline">\(120 &lt; \tfrac23 \min\{D, 300\}\)</span>. This holds for every load above 180 MW.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-two" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-two"><span class="cx-no">Exercise 23.2</span> Two routes, at most one line</h3>
+<p>Candidate A is the direct line of the session, with reactance <span class="math inline">\(x\)</span>, at $8,000 per megawatt per year. Candidate B takes a longer route from bus 1 to the town. It has reactance <span class="math inline">\(2x\)</span> and costs $10,000. At most one of them may be built, with a limit of up to 600 MW. The loads and hours are those of the town’s year.</p>
+<ol type="a">
+<li><p>Write the constraints of both candidates and the one that allows at most one line.</p></li>
+<li><p>Find the smallest valid <span class="math inline">\(M\)</span> for each candidate.</p></li>
+<li><p>Find the best limit of candidate B and its total cost, including the congestion cost. Which line should the town build?</p></li>
+<li><p>Use the flows to explain why the line with more reactance needs fewer megawatts.</p></li>
+</ol>
+<div class="cx-check" data-answer="300" data-tol="0.5" data-unit="MW">
+<p>Smallest valid M of candidate B</p>
+</div>
+<div class="cx-check" data-answer="300" data-tol="0.5" data-unit="MW">
+<p>Best limit of candidate B</p>
+</div>
+<div class="cx-check" data-answer="3" data-tol="0.01" data-unit="million $ per year">
+<p>Total with candidate B</p>
+</div>
+<div class="cx-hint">
+<p>What share of the output of plant 1 does candidate B take next to an old path with reactance <span class="math inline">\(2x\)</span>?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Both flows enter the balances of bus 1 and bus 3. For each load level <span class="math inline">\(s\)</span>, with the angle at bus 3 set to zero,</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+&amp; \lvert f_{A,s} \rvert \le K_A \le 600\, y_A \\
+&amp; \lvert f_{B,s} \rvert \le K_B \le 600\, y_B \\
+&amp; \lvert f_{A,s} - \theta_{1,s} / x \rvert \le M_A (1 - y_A) \\
+&amp; \lvert f_{B,s} - \theta_{1,s} / (2x) \rvert \le M_B (1 - y_B) \\
+&amp; y_A + y_B \le 1, \quad y_A, y_B \in \{0, 1\}
+\end{aligned}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>The old path allows an angle difference of <span class="math inline">\(600x\)</span>. So <span class="math inline">\(M_A = 600\)</span> MW and <span class="math inline">\(M_B = 600x / (2x) = 300\)</span> MW.</p></li>
+<li><p>Candidate B and the old path have the same reactance, so each carries half of the power, and plant 1 can produce up to <span class="math inline">\(2K\)</span> MW. Up to a limit of 300 MW, one more megawatt saves at least <span class="math inline">\(2 \cdot 20 \cdot 1{,}000 = 40{,}000\)</span> dollars a year, more than its cost of $10,000. With 300 MW, no congestion cost is left. The total is 3.0 million dollars, compared with 3.2 million for candidate A and 6.0 million for no line. The town should build B, even though each of its megawatts costs more.</p></li>
+<li><p>At 600 MW, candidate B and the old path carry 300 MW each, so the old path is used to its limit. Candidate A draws two thirds of the power to itself. It has to carry 400 MW, while the old path carries only 200.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-freight" class="level3 cx-prob" data-kind="error" data-min="20">
+<h3 class="anchored" data-anchor-id="p-freight"><span class="cx-no">Exercise 23.3</span> A plan without the flow equation</h3>
+<p>To keep the model of the town linear, a consultant describes the direct line by its limit alone, <span class="math inline">\(-K \le f_{13} \le K\)</span>, and lets the program choose <span class="math inline">\(K \ge 0\)</span>. At $8,000 per megawatt per year, the program builds 300 MW and reports a total of $2.4 million a year. “The congestion cost never rises with <span class="math inline">\(K\)</span>,” the consultant writes, “so the line can grow in small steps.”</p>
+<ol type="a">
+<li><p>What flows does the model find at a load of 600 MW with this line? What flows are possible?</p></li>
+<li><p>Find the true total of this plan. How far is it from the best plan?</p></li>
+<li><p>At $16,000 per megawatt per year, the model again builds 300 MW. Compare this plan with the best one.</p></li>
+<li><p>Name one calculation for a single hour that exposes the error.</p></li>
+</ol>
+<div class="cx-check" data-answer="5.4" data-tol="0.02" data-unit="million $ per year">
+<p>True total in (b)</p>
+</div>
+<div class="cx-check" data-answer="1.8" data-tol="0.02" data-unit="million $ per year">
+<p>Loss compared with the best plan in (c)</p>
+</div>
+<div class="cx-hint">
+<p>With a direct line of 300 MW, plant 1 can produce at most 450 MW.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The model sends 300 MW over the old path and 300 MW over the direct line, all from plant 1. The flow equations divide the power of plant 1 in the ratio 1 to 2. The direct line is full at 300 MW, the old path carries 150 MW, and plant 3 produces the last 150 MW.</p></li>
+<li><p>The congestion cost is <span class="math inline">\(150 \cdot 20 \cdot 1{,}000 = 3.0\)</span> million dollars, which the model reports as zero. The true total is <span class="math inline">\(2.4 + 3.0 = 5.4\)</span> million, 2.2 million above the best plan, a line of 400 MW.</p></li>
+<li><p>The line costs 4.8 million and leaves a congestion cost of 3.0 million, together 7.8 million. The best plan is no line, for 6.0 million. The consultant’s plan loses 1.8 million a year.</p></li>
+<li><p>Take a load of 300 MW and a limit of 100 MW. The model reports $3,000 per hour, but the flow equations give $6,000. Alternatively, compute the angle difference between bus 1 and bus 3 along both paths. The two results must agree, but here they do not.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-triangle" class="level3 cx-prob" data-kind="hand" data-min="25">
+<h3 class="anchored" data-anchor-id="p-triangle"><span class="cx-no">Exercise 23.4</span> A line that is never full</h3>
+<p>Take the triangle of <a href="09-power-flow.html#ex-dispatch" class="cx-ref">Example 9.2</a>: plant 1 at bus 1 costs $10/MWh, plant 2 at bus 2 costs $30/MWh, and each has 400 MW. Line 1‑3 can carry up to 150 MW, and the other two lines have room for any flow. Now line 1‑2 is the new line. The load <span class="math inline">\(D\)</span> at bus 3 is at most 400 MW.</p>
+<ol type="a">
+<li><p>Find the least cost per hour without line 1‑2, as a function of <span class="math inline">\(D\)</span>.</p></li>
+<li><p>Find it with line 1‑2.</p></li>
+<li><p>At which loads does the new line lower the cost, and at which does it raise it?</p></li>
+<li><p>Trace the harm at 400 MW through the flows.</p></li>
+</ol>
+<div class="cx-check" data-answer="9000" data-tol="1" data-unit="$ per hour">
+<p>Cost at 400 MW without line 1‑2</p>
+</div>
+<div class="cx-check" data-answer="11000" data-tol="1" data-unit="$ per hour">
+<p>Cost at 400 MW with line 1‑2</p>
+</div>
+<div class="cx-check" data-answer="300" data-tol="1" data-unit="MW">
+<p>Load above which the new line does harm</p>
+</div>
+<div class="cx-hint">
+<p>Without line 1‑2 each plant has its own line to bus 3. With it, line 1‑3 carries <span class="math inline">\(\tfrac23 P_1 + \tfrac13 P_2\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Plant 1 produces up to 150 MW, and plant 2 produces the rest. The cost is <span class="math inline">\(10D\)</span> for <span class="math inline">\(D \le 150\)</span> and <span class="math inline">\({1{,}500 + 30(D - 150)} = 30D - 3{,}000\)</span> above.</p></li>
+<li><p>Substitute <span class="math inline">\(P_2 = D - P_1\)</span> into <span class="math inline">\(\tfrac23 P_1 + \tfrac13 P_2 \le 150\)</span>. The limit is <span class="math inline">\(P_1 \le 450 - D\)</span>. Up to <span class="math inline">\(D = 225\)</span>, plant 1 serves the load alone, for <span class="math inline">\(10D\)</span>. Above this load the cost is <span class="math inline">\({10(450 - D) + 30(2D - 450)} = 50D - 9{,}000\)</span>.</p></li>
+<li><p>Up to 150 MW both costs are <span class="math inline">\(10D\)</span>. Between 150 and 300 MW the new line lowers the cost, because plant 1 gets a second path through bus 2. At 300 MW both costs are $6,000. Above 300 MW the new line raises the cost.</p></li>
+<li><p>Without line 1‑2 plant 2 sends its 250 MW over line 2‑3 and leaves line 1‑3 to plant 1. With line 1‑2 a third of plant 2’s power flows through bus 1 and uses line 1‑3. The output of plant 1 falls from 150 to 50 MW, and plant 2 produces 350 MW. Line 1‑2 carries 100 MW from bus 2 to bus 1. It is not full, but it does harm because it leads power onto a line that is.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-few" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-few"><span class="cx-no">Exercise 23.5</span> Only a few limits can be best</h3>
+<p>A line costs <span class="math inline">\(F &gt; 0\)</span> per megawatt per year. If it is built, its limit may be any <span class="math inline">\(K\)</span> between 0 and <span class="math inline">\(\overline K\)</span>. Suppose that every load can be served at each of these limits, and let <span class="math inline">\(W(K)\)</span> be the operating cost of the year, as in <a href="#prop-line-value" class="cx-ref">Proposition 23.3</a>.</p>
+<ol type="a">
+<li><p>Show that a best limit of a line in service can always be found among the points where the slope of <span class="math inline">\(W\)</span> changes and the two ends <span class="math inline">\(0\)</span> and <span class="math inline">\(\overline K\)</span>.</p></li>
+<li><p>In the town the slope of <span class="math inline">\(W\)</span> changes at 100, 200 and 400 MW. Use the flows to explain the three numbers.</p></li>
+<li><p>Let <span class="math inline">\(\overline K = 600\)</span> MW. Show that the best plan of the town is 400 MW for every <span class="math inline">\(F\)</span> below $15,000 and no line for every <span class="math inline">\(F\)</span> above it. What happens to the best limit as the line becomes more expensive?</p></li>
+</ol>
+<div class="cx-check" data-answer="15000" data-tol="1" data-unit="$ per MW per year">
+<p>Cost at which both plans are equally good</p>
+</div>
+<div class="cx-hint">
+<p>On each piece of <span class="math inline">\(W\)</span> the total <span class="math inline">\(W(K) + FK\)</span> is a straight line. Where is a straight line lowest?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>By part (a) of the proposition <span class="math inline">\(W\)</span> is piecewise linear, so the total <span class="math inline">\(W(K) + FK\)</span> is linear between two neighboring points of the list. A linear function on an interval is smallest at one of the ends, so the smallest value over all pieces is attained at a point of the list.</p></li>
+<li><p>The direct line carries two thirds of the output of plant 1. At a load <span class="math inline">\(d\)</span> it is full as long as <span class="math inline">\(K &lt; \tfrac23 d\)</span>. For the loads of 150, 300 and 600 MW these bounds are 100, 200 and 400 MW. At each of them the line stops being full at one load, and beyond that one more megawatt saves nothing in the hours with that load.</p></li>
+<li><p>Count only the costs above $23.64 million. Building no line costs 6.0 million. Lines in service with limits of 0, 100 and 200 MW have congestion costs of 47.28, 21.0 and 6.0 million, so with <span class="math inline">\(F &gt; 0\)</span> none of them beats building no line. A limit of 600 MW costs <span class="math inline">\(600F\)</span>, more than the <span class="math inline">\(400F\)</span> of 400 MW. So only 400 MW or no line can be best, and <span class="math inline">\(400F &lt; 6\)</span> million holds exactly for <span class="math inline">\(F &lt; 15{,}000\)</span>. The best limit does not shrink as the line becomes more expensive. It stays at 400 MW until the line disappears from the plan.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Could the operator leave the new line unused?</dt>
+<dd>
+<p>Only by switching it off. While the line is in service, the angles at its ends fix its flow. If lines may be opened and closed, the old network stays available, and a new line can no longer raise the cost of the dispatch. The model then needs one binary variable for each line and hour. The third reading solves this problem for a network of 118 buses.</p>
+</dd>
+<dt>Is a line that is large enough always harmless?</dt>
+<dd>
+<p>In the town, yes: it does no harm once it can carry its share of the power that flows today. In a larger network, no. In <a href="#p-triangle" class="cx-ref">Exercise 23.4</a> the new line has no limit at all and still raises the cost, because it leads power onto another line that is full. Three of the seven missing lines of the island do so at every size.</p>
+</dd>
+<dt>Is a line that is too small always harmful?</dt>
+<dd>
+<p>Next to a single old path, yes. In a larger network, not always. The new line can take power off an old line that is full. The cheap plant then produces more and the expensive one less, and this dispatch can put less power on the new line than today’s dispatch would. So a line that is too small for today’s dispatch can still lower the cost.</p>
+</dd>
+<dt>When does a new line never raise the operating cost?</dt>
+<dd>
+<p>When the best dispatch of the old network is still possible with it. This holds for a line that closes no loop, because its flow follows from the balances alone. It also holds for a line whose flow the operator can set with special equipment, such as the phase-angle regulators of session 9. The result of this session needs a loop and fixed reactances.</p>
+</dd>
+<dt>Would a private investor build the right line?</dt>
+<dd>
+<p>Not if the investor earns the congestion rent, the limit times its shadow price. This rent is highest just below 200 MW. The line then collects almost $30 million a year and saves the town nothing. From 400 MW on, the congestion is gone, and the rent with it.</p>
+</dd>
+<dt>Does the reactance stay the same when a line becomes larger?</dt>
+<dd>
+In general, no. By the conversion in session 9, the reactance in radians per megawatt falls with the square of the voltage, so a line with a higher voltage takes a larger share of the power. Give the model a list of standard lines, each with its own reactance, limit, cost and binary variable, and allow at most one of them on each route.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>L. Bahiense, G. C. Oliveira, M. Pereira, and S. Granville, <a href="https://doi.org/10.1109/59.932295">“A mixed integer disjunctive model for transmission network expansion,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;16, no. 3, pp.&nbsp;560–565, 2001. The model of <a href="#def-transmission-expansion" class="cx-ref">Definition 23.2</a> in a better-conditioned form. With it the authors prove the optimality of plans for several hard test networks.</li>
+<li>F. Wu, P. Varaiya, P. Spiller, and S. Oren, <a href="https://doi.org/10.1007/bf00133356">“Folk theorems on transmission access: Proofs and counterexamples,”</a> <em>Journal of Regulatory Economics</em>, vol.&nbsp;10, no. 1, pp.&nbsp;5–23, 1996. Section 3.1 shows with a small network that a stronger line can raise the least cost. The article refutes several other beliefs that treat power as freight.</li>
+<li>E. B. Fisher, R. P. O’Neill, and M. C. Ferris, <a href="https://doi.org/10.1109/TPWRS.2008.922256">“Optimal transmission switching,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;23, no. 3, pp.&nbsp;1346–1355, 2008. The operator may open lines. In a test network with 118 buses this lowers the cost of the dispatch by 25%.</li>
+<li>D. S. Kirschen and G. Strbac, <em>Fundamentals of Power System Economics</em>, 3rd ed., Wiley, 2026. Chapter 9, “Investing in Transmission.” Section 9.3 finds the best capacity of a line, also for a load that varies and in a meshed network. Section 9.4 treats alternatives to new lines.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/23.md"><pre tabindex="0">You are my study partner for session 23 of a university course on energy systems optimization: "A new line that raises the cost".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="22-wind-solar-storage.html"><span>Session 22</span><b>The next megawatt of solar is worth less</b></a><a class="nx" href="24-carbon.html"><span>Session 24</span><b>A cap and a tax are the same line</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2023">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/23-networks.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

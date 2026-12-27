@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Benders decomposition adds one constraint to a master problem that is already solved. Must the solver start again from scratch?">
+
+<title>Dual simplex and warm starts · Session 4 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Dual simplex and warm starts · Session 4">
+<meta property="og:description" content="Benders decomposition adds one constraint to a master problem that is already solved. Must the solver start again from scratch?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/04-warm-starts.html">
+<meta name="twitter:title" content="Dual simplex and warm starts · Session 4">
+<meta name="twitter:description" content="Benders decomposition adds one constraint to a master problem that is already solved. Must the solver start again from scratch?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/04-warm-starts.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">One new row, one pivot</h1>
+<p class="subtitle lead">Session 4 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 4 of Large-Scale Optimization for Energy Systems: Benders decomposition adds one constraint to a master problem that is already solved. Must the solver start again from scratch?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/04-warm-starts.html#learningresource", "name": "One new row, one pivot", "description": "Benders decomposition adds one constraint to a master problem that is already solved. Must the solver start again from scratch?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["revised simplex method", "dual simplex method", "basis", "warm start", "reduced cost"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/04-warm-starts.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-04" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 4</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>2</dd></div><div><dt>Module</dt><dd>Structure and solvers</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/04.py" download="large-scale-optimization-04.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Carry out a dual simplex pivot after a constraint is added to a solved linear program.</li><li>Explain which changes keep a basis primal feasible or dual feasible, and select the warm start accordingly.</li><li>Compare warm and cold starts on a master problem with a growing number of cuts.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li>The simplex method with dictionaries, for example <a href="../energy-optimization/06-simplex.html#alg-simplex">Algorithm 6.2</a> and <a href="../energy-optimization/06-simplex.html#ex-second">Example 6.1</a> of Optimization and Economics of Energy Systems, 25 minutes</li></ul><p class="kw"><b>Key terms</b> revised simplex method, dual simplex method, basis, warm start, reduced cost</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li class="work" style="--m:15"><a href="#pivot"><b>One pivot</b><span>15 min</span></a></li><li style="--m:11"><a href="#basis"><b>Basis</b><span>11 min</span></a></li><li style="--m:11"><a href="#methods"><b>Two methods</b><span>11 min</span></a></li><li class="work" style="--m:18"><a href="#changes"><b>Which method</b><span>18 min</span></a></li><li class="work" style="--m:9"><a href="#cost"><b>Cost of a row</b><span>9 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Before you leave</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 53 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">4.1</span> The plan is rejected</h2>
+<div id="v-row" class="cx-vote" data-answer="C">
+<p>A site has a grid connection of 120 MW and 200 hectares of land. A megawatt of solar power is worth $50,000 a year and takes 2 hectares. A megawatt of wind power is worth $40,000 and takes 1 hectare for foundations and roads. The simplex method ends with 80 MW of solar and 40 MW of wind, and with the value</p>
+<p><span class="math display">\[
+z = 5{,}600 - 30s_1 - 10s_2
+\]</span></p>
+<p>in thousands of dollars a year, where <span class="math inline">\(s_1 \ge 0\)</span> is the unused connection and <span class="math inline">\(s_2 \ge 0\)</span> the unused land. Now the grid operator limits solar to 60 MW. What does the old formula for <span class="math inline">\(z\)</span> still tell you?</p>
+<ol type="1">
+<li>The new optimum is worth 5,600 as well</li>
+<li>The new optimum is worth 1,000 less, 50 for each lost megawatt</li>
+<li>No plan within the new limit is worth more than 5,600</li>
+<li>Nothing, because its plan is no longer feasible</li>
+</ol>
+<div class="cx-argue">
+<p>Does the formula still hold for every plan within the new limit? Which signs do <span class="math inline">\(s_1\)</span> and <span class="math inline">\(s_2\)</span> have there?</p>
+</div>
+<div class="cx-answer">
+<p>The formula follows from the definitions of <span class="math inline">\(s_1\)</span> and <span class="math inline">\(s_2\)</span>, and the limit changes neither. Every plan that is still allowed has <span class="math inline">\(s_1 \ge 0\)</span> and <span class="math inline">\(s_2 \ge 0\)</span>, so it is worth at most 5,600. The plan is lost, but the bound remains. The second option forgets that wind can use the connection that solar gives up. The new optimum is 60 MW of each, worth 5,400.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Where this happens.</strong> In Benders decomposition a master problem proposes a plan, and a second problem answers with a constraint that the plan violates. The master is then solved again, in every round. Sessions 6 to 8 build such methods.</p>
+</div>
+</section>
+<section id="pivot" class="level2 cx-seg" data-min="15" data-kind="work" data-short="One pivot">
+<h2 class="anchored" data-anchor-id="pivot"><span class="cx-no">4.2</span> One pivot repairs the plan</h2>
+<div class="cx-board">
+<p>The site chooses <span class="math inline">\(x_1\)</span> megawatts of solar and <span class="math inline">\(x_2\)</span> of wind power:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max_{x, s}\quad &amp; 50x_1 + 40x_2 \\
+\text{s.t.}\quad &amp; x_1 + x_2 + s_1 = 120 \\
+&amp; 2x_1 + x_2 + s_2 = 200 \\
+&amp; x_1, x_2, s_1, s_2 \ge 0
+\end{aligned}
+\tag{4.1}\label{eq-site}
+\]</span></p>
+<p>As in the first course, the simplex method ends with a <strong>dictionary</strong>: the basic variables and the value, written in terms of the nonbasic variables, which are zero in the plan.</p>
+<p><span class="math display">\[
+\begin{aligned}
+x_1 &amp;= 80 + s_1 - s_2 \\
+x_2 &amp;= 40 - 2s_1 + s_2 \\
+z &amp;= 5{,}600 - 30s_1 - 10s_2
+\end{aligned}
+\tag{4.2}\label{eq-old}
+\]</span></p>
+</div>
+<section id="ex-row" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-row"><span class="cx-no">Example 4.1</span> One new row, one pivot</h3>
+<p>The limit <span class="math inline">\(x_1 \le 60\)</span> joins model <span class="math inline">\(\eqref{eq-site}\)</span>, with a slack <span class="math inline">\(s_3 \ge 0\)</span> of its own.</p>
+<ol type="1">
+<li><strong>New row.</strong> <span class="math inline">\(s_3 = 60 - x_1 = -20 - s_1 + s_2\)</span>. The old plan violates the limit by 20 MW.</li>
+<li><strong>Leaving variable.</strong> The constant of <span class="math inline">\(s_3\)</span> is negative, so <span class="math inline">\(s_3\)</span> leaves the basis and becomes zero.</li>
+<li><strong>Entering variable.</strong> Only <span class="math inline">\(s_2\)</span> can raise <span class="math inline">\(s_3\)</span> to zero, because only its coefficient in the new row is positive.</li>
+<li><strong>Pivot.</strong> The new row gives <span class="math inline">\(s_2 = 20 + s_1 + s_3\)</span>. Inserted into <span class="math inline">\(\eqref{eq-old}\)</span>, this yields <span class="math inline">\(x_1 = 60 - s_3\)</span>, <span class="math inline">\(x_2 = 60 - s_1 + s_3\)</span> and <span class="math inline">\(z = 5{,}400 - 40s_1 - 10s_3\)</span>.</li>
+<li><strong>Check.</strong> No constant is negative, so the plan (60, 60) is feasible. No coefficient of <span class="math inline">\(z\)</span> is positive, so no plan is worth more than 5,400.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The coefficients of <span class="math inline">\(z\)</span> price the constraints: 40 for a megawatt of connection, and 10 for a megawatt of the limit, which is the difference between solar and wind. Land no longer has a price, because 20 hectares stay unused.</p>
+</div>
+<section id="task-enter" class="level3 cx-discuss" data-clock="4 in pairs, 2 together">
+<h3 class="anchored" data-anchor-id="task-enter">Which variable enters?</h3>
+<p>Suppose that the operator answers with <span class="math inline">\(3x_1 + 2x_2 \le 300\)</span> instead, so the new row is <span class="math inline">\(s_3 = -20 + s_1 + s_2\)</span>, and both nonbasic variables can raise <span class="math inline">\(s_3\)</span> to zero. In each pair, one lets <span class="math inline">\(s_1\)</span> enter and the other <span class="math inline">\(s_2\)</span>. Compare the two formulas for <span class="math inline">\(z\)</span>. Which plan is optimal, and which numbers in the old dictionary could have told you?</p>
+</section>
+<section id="derive-ratio" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="derive-ratio">The smallest ratio</h3>
+<p>In a dictionary without a positive coefficient of <span class="math inline">\(z\)</span>, let <span class="math inline">\(x_r = \bar x_r + \sum_j \alpha_j x_j\)</span> be a row with <span class="math inline">\(\bar x_r &lt; 0\)</span>, and let <span class="math inline">\(z = \bar z + \sum_j \bar c_j x_j\)</span>. The variable <span class="math inline">\(x_r\)</span> leaves, and <span class="math inline">\(x_e\)</span> enters.</p>
+<ol type="1">
+<li><span class="math inline">\(\alpha_e &gt; 0\)</span> <span class="cx-why">All other nonbasic variables stay at zero, so raising <span class="math inline">\(x_e\)</span> has to lift <span class="math inline">\(x_r\)</span> from <span class="math inline">\(\bar x_r &lt; 0\)</span> to zero.</span></li>
+<li><span class="math inline">\(x_e = \bigl(x_r - \bar x_r - \sum_{j \ne e} \alpha_j x_j\bigr) / \alpha_e\)</span> <span class="cx-why">The row of <span class="math inline">\(x_r\)</span>, solved for <span class="math inline">\(x_e\)</span>.</span></li>
+<li><span class="math inline">\(z = \bar z + t\,\bar x_r - t\,x_r + \sum_{j \ne e} (\bar c_j + t\,\alpha_j)\,x_j\)</span> with <span class="math inline">\(t = -\bar c_e / \alpha_e \ge 0\)</span> <span class="cx-why">Line 2 inserted in the formula for <span class="math inline">\(z\)</span>.</span></li>
+<li>No coefficient is positive if and only if <span class="math inline">\(t \le -\bar c_j / \alpha_j\)</span> for all <span class="math inline">\(j\)</span> with <span class="math inline">\(\alpha_j &gt; 0\)</span> <span class="cx-why">The coefficient <span class="math inline">\(-t\)</span> is never positive. For <span class="math inline">\(\alpha_j \le 0\)</span> neither is <span class="math inline">\(\bar c_j + t\,\alpha_j\)</span>, a sum of two numbers that are at most zero.</span></li>
+<li>The variable with the smallest ratio <span class="math inline">\(-\bar c_j / \alpha_j\)</span> among all <span class="math inline">\(\alpha_j &gt; 0\)</span> enters <span class="cx-why">The number <span class="math inline">\(t\)</span> is itself one of these ratios, so line 4 asks for the smallest.</span></li>
+<li>The value falls by <span class="math inline">\(t\,|\bar x_r|\)</span>, the ratio times the violation <span class="cx-why">The constant in line 3.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>In the pairs.</strong> The ratios are 30 for <span class="math inline">\(s_1\)</span> and 10 for <span class="math inline">\(s_2\)</span>. If <span class="math inline">\(s_2\)</span> enters, <span class="math inline">\(z = 5{,}400 - 20s_1 - 10s_3\)</span> at (60, 60). If <span class="math inline">\(s_1\)</span> enters, <span class="math inline">\(z = 5{,}000 + 20s_2 - 30s_3\)</span> at (100, 0), a feasible plan that is not optimal.</p>
+</div>
+</section>
+<section id="basis" class="level2 cx-seg" data-min="11" data-short="Basis">
+<h2 class="anchored" data-anchor-id="basis"><span class="cx-no">4.3</span> What a basis determines</h2>
+<section id="def-basis" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-basis"><span class="cx-no">Definition 4.1</span> Basis, primal and dual feasible</h3>
+<p>Write all variables, slacks included, as one vector <span class="math inline">\(x\)</span>:</p>
+<p><span class="math display">\[
+\max\{c^\top x : Ax = b,\ x \ge 0\}
+\tag{4.3}\label{eq-standard}
+\]</span></p>
+<p>The <span class="math inline">\(m\)</span> rows of <span class="math inline">\(A\)</span> are linearly independent, and <span class="math inline">\(a_j\)</span> is the column of <span class="math inline">\(x_j\)</span>. A <strong>basis</strong> is a choice of <span class="math inline">\(m\)</span> columns that form an invertible matrix <span class="math inline">\(B\)</span>. Their variables <span class="math inline">\(x_B\)</span>, with the objective coefficients <span class="math inline">\(c_B\)</span>, are basic. The others are nonbasic; <span class="math inline">\(N\)</span> is the set of their indices. The basis determines the <strong>basic solution</strong>, in which <span class="math inline">\(x_j = 0\)</span> for <span class="math inline">\(j \in N\)</span>, the <strong>multipliers</strong> <span class="math inline">\(y\)</span> of the rows, and the <strong>reduced costs</strong> <span class="math inline">\(\bar c_j\)</span> of the columns:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\bar x_B &amp;= B^{-1}b \\
+y^\top &amp;= c_B^\top B^{-1} \\
+\bar c_j &amp;= c_j - y^\top a_j
+\end{aligned}
+\tag{4.4}\label{eq-basis}
+\]</span></p>
+<p>The basis is <strong>primal feasible</strong> if <span class="math inline">\(\bar x_B \ge 0\)</span>, and <strong>dual feasible</strong> if <span class="math inline">\(\bar c_j \le 0\)</span> for all <span class="math inline">\(j\)</span>.</p>
+</section>
+<div class="cx-say">
+<p><strong>Signs.</strong> In a minimization a basis is dual feasible if no reduced cost is negative. In both cases the condition says that the multipliers <span class="math inline">\(y\)</span> are feasible for the dual program.</p>
+</div>
+<section id="derive-dictionary" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="derive-dictionary">The dictionary of a basis</h3>
+<p>Let <span class="math inline">\(x\)</span> be any point with <span class="math inline">\(Ax = b\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(Bx_B + \sum_{j \in N} a_j x_j = b\)</span> <span class="cx-why">The basic columns are collected in <span class="math inline">\(B\)</span>.</span></li>
+<li><span class="math inline">\(x_B = \bar x_B - \sum_{j \in N} B^{-1}a_j\,x_j\)</span> <span class="cx-why">Multiplied by <span class="math inline">\(B^{-1}\)</span>, which exists.</span></li>
+<li><span class="math inline">\(c^\top x = c_B^\top \bar x_B + \sum_{j \in N} \bigl(c_j - c_B^\top B^{-1}a_j\bigr)\,x_j\)</span> <span class="cx-why">Line 2 inserted in <span class="math inline">\(c_B^\top x_B + \sum_{j \in N} c_j x_j\)</span>.</span></li>
+<li><span class="math inline">\(c^\top x = y^\top b + \sum_{j \in N} \bar c_j\,x_j\)</span> <span class="cx-why">The definitions of <span class="math inline">\(y\)</span> and <span class="math inline">\(\bar c_j\)</span>. Lines 2 and 4 are the dictionary.</span></li>
+<li>If <span class="math inline">\(B\)</span> is dual feasible, <span class="math inline">\(c^\top x \le y^\top b\)</span> for every feasible <span class="math inline">\(x\)</span> <span class="cx-why">Every <span class="math inline">\(x_j \ge 0\)</span> and every <span class="math inline">\(\bar c_j \le 0\)</span>. This is <a href="02-duality.html#thm-weak-duality" class="cx-ref">Theorem 2.2</a>, weak duality, for a linear program. The basic solution itself may be infeasible.</span></li>
+<li>If <span class="math inline">\(B\)</span> is primal feasible too, its basic solution is optimal <span class="cx-why">It is feasible and worth <span class="math inline">\(y^\top b\)</span>, the bound of line 5.</span></li>
+</ol>
+</section>
+<section id="ex-inverse" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-inverse"><span class="cx-no">Example 4.2</span> The old dictionary from the inverse</h3>
+<p>Take model <span class="math inline">\(\eqref{eq-site}\)</span> with <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> as basic variables.</p>
+<ol type="1">
+<li><strong>Inverse.</strong> <span class="math inline">\(B = \begin{pmatrix} 1 &amp; 1 \\ 2 &amp; 1 \end{pmatrix}\)</span> has the inverse <span class="math inline">\(B^{-1} = \begin{pmatrix} -1 &amp; 1 \\ 2 &amp; -1 \end{pmatrix}\)</span>.</li>
+<li><strong>Basic solution.</strong> <span class="math inline">\(\bar x_B = B^{-1}b = (-120 + 200,\; 240 - 200) = (80, 40)\)</span>.</li>
+<li><strong>Multipliers.</strong> <span class="math inline">\(y^\top = (50, 40)\,B^{-1} = (30, 10)\)</span>.</li>
+<li><strong>Reduced costs.</strong> The column of <span class="math inline">\(s_1\)</span> is <span class="math inline">\((1, 0)\)</span> and its objective coefficient is zero, so its reduced cost is <span class="math inline">\(0 - 30 = -30\)</span>. For <span class="math inline">\(s_2\)</span> it is <span class="math inline">\(-10\)</span>.</li>
+<li><strong>Dependence.</strong> The right-hand side enters step 2 only. The objective coefficients 50 and 40 enter steps 3 and 4 only.</li>
+</ol>
+</section>
+</section>
+<section id="methods" class="level2 cx-seg" data-min="11" data-short="Two methods">
+<h2 class="anchored" data-anchor-id="methods"><span class="cx-no">4.4</span> Two methods that never write the dictionary</h2>
+<div class="cx-board">
+<p>The planning model of Meridia with four weeks has 7,616 rows and 7,638 columns. Its dictionary would hold 58 million numbers, but a pivot uses one row and one column of them. The <strong>revised</strong> simplex method keeps only the basis, and finds this row and this column by solving linear systems with <span class="math inline">\(B\)</span> and <span class="math inline">\(B^\top\)</span>.</p>
+</div>
+<section id="alg-revised-simplex" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-revised-simplex"><span class="cx-no">Algorithm 4.2</span> Revised simplex method</h3>
+<p>Start with a primal feasible basis of <span class="math inline">\(\eqref{eq-standard}\)</span> and <span class="math inline">\(\bar x_B = B^{-1}b\)</span>.</p>
+<ol type="1">
+<li>Solve <span class="math inline">\(B^\top y = c_B\)</span>.</li>
+<li><strong>Pricing.</strong> Compute <span class="math inline">\(\bar c_j = c_j - y^\top a_j\)</span> for <span class="math inline">\(j \in N\)</span>. If none is positive, stop: the basis is optimal. Otherwise a variable <span class="math inline">\(x_e\)</span> with <span class="math inline">\(\bar c_e &gt; 0\)</span> enters.</li>
+<li>Solve <span class="math inline">\(Bd = a_e\)</span>. If <span class="math inline">\(d \le 0\)</span>, stop: the program is unbounded.</li>
+<li><strong>Ratio test.</strong> Among the rows with <span class="math inline">\(d_i &gt; 0\)</span>, let row <span class="math inline">\(r\)</span> have the smallest ratio <span class="math inline">\(t = \bar x_i / d_i\)</span>. Its basic variable leaves.</li>
+<li>Replace <span class="math inline">\(\bar x_B\)</span> by <span class="math inline">\(\bar x_B - t\,d\)</span> and then its entry <span class="math inline">\(r\)</span> by <span class="math inline">\(t\)</span>, the value of <span class="math inline">\(x_e\)</span>. Exchange the two columns and go to step 1.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Two factors.</strong> A solver reorders the rows and columns of <span class="math inline">\(B\)</span>, writes it as a product of two triangular factors and updates these after each pivot. At the optimum of Meridia, <span class="math inline">\(B\)</span> has about 14,700 nonzero entries, and the factors have hardly more.</p>
+</div>
+<section id="alg-dual-simplex" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-dual-simplex"><span class="cx-no">Algorithm 4.3</span> Dual simplex method</h3>
+<p>Start with a dual feasible basis of <span class="math inline">\(\eqref{eq-standard}\)</span>.</p>
+<ol type="1">
+<li>Solve <span class="math inline">\(B\bar x_B = b\)</span>. If <span class="math inline">\(\bar x_B \ge 0\)</span>, stop: the basis is optimal. Otherwise a variable <span class="math inline">\(x_r\)</span> with <span class="math inline">\(\bar x_r &lt; 0\)</span> leaves.</li>
+<li>Let <span class="math inline">\(e_r\)</span> be the unit vector with its one in the row of <span class="math inline">\(x_r\)</span>. Solve <span class="math inline">\(B^\top \rho = e_r\)</span> and compute <span class="math inline">\(\alpha_j = -\rho^\top a_j\)</span> for <span class="math inline">\(j \in N\)</span>. If none is positive, stop: the program is infeasible.</li>
+<li><strong>Ratio test.</strong> Compute <span class="math inline">\(\bar c_j\)</span> for the current basis as in steps 1 and 2 of <a href="#alg-revised-simplex" class="cx-ref">Algorithm 4.2</a>. Among the columns with <span class="math inline">\(\alpha_j &gt; 0\)</span>, the variable with the smallest ratio <span class="math inline">\(t = -\bar c_j / \alpha_j\)</span> enters.</li>
+<li>Exchange the two columns and go to step 1.</li>
+</ol>
+<p>Every basis on the way is dual feasible. Its value <span class="math inline">\(y^\top b\)</span> is an upper bound on the optimal value, and each pivot lowers it by <span class="math inline">\(t\,|\bar x_r|\)</span>. If every ratio is positive, no basis returns, so the method stops.</p>
+</section>
+<div class="cx-say">
+<p><strong>The question from session 3.</strong> If no <span class="math inline">\(\alpha_j\)</span> is positive, <span class="math inline">\(x_r = \bar x_r + \sum_j \alpha_j x_j\)</span> is negative for every <span class="math inline">\(x \ge 0\)</span>. The vector <span class="math inline">\(\rho\)</span>, which the ratio test needs anyway, is then a certificate of infeasibility (<a href="#p-ray" class="cx-ref">Exercise 4.5</a>).</p>
+</div>
+<div id="cell-simplex" class="cx-py cx-home" data-title="Both methods in one function">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> simplex(c, A, b, basis):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Maximize c'x with A x = b, x &gt;= 0. Returns basis, x and pivots."""</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    basis, pivots <span class="op">=</span> <span class="bu">list</span>(basis), <span class="dv">0</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        B <span class="op">=</span> A[:, basis]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        plan, y <span class="op">=</span> np.linalg.solve(B, b), np.linalg.solve(B.T, c[basis])</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        reduced <span class="op">=</span> c <span class="op">-</span> y <span class="op">@</span> A</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> plan.<span class="bu">min</span>() <span class="op">&gt;</span> <span class="op">-</span><span class="fl">1e-9</span>:                 <span class="co"># primal feasible</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>            e <span class="op">=</span> reduced.argmax()               <span class="co"># enters</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> reduced[e] <span class="op">&lt;</span> <span class="fl">1e-9</span>:              <span class="co"># dual feasible too</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                x <span class="op">=</span> np.zeros(<span class="bu">len</span>(c))</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>                x[basis] <span class="op">=</span> plan</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> basis, x, pivots</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>            d <span class="op">=</span> np.linalg.solve(B, A[:, e])</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            rows <span class="op">=</span> np.flatnonzero(d <span class="op">&gt;</span> <span class="fl">1e-9</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> <span class="bu">len</span>(rows), <span class="st">"unbounded"</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            r <span class="op">=</span> <span class="bu">min</span>(rows, key<span class="op">=</span><span class="kw">lambda</span> i: plan[i]<span class="op">/</span>d[i])</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:                                  <span class="co"># the dual simplex method</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> reduced.<span class="bu">max</span>() <span class="op">&lt;</span> <span class="fl">1e-9</span>, <span class="st">"neither method can start"</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>            r <span class="op">=</span> plan.argmin()                  <span class="co"># leaves</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>            row <span class="op">=</span> <span class="op">-</span>np.linalg.solve(B.T, np.eye(<span class="bu">len</span>(b))[r]) <span class="op">@</span> A</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>            columns <span class="op">=</span> np.flatnonzero(row <span class="op">&gt;</span> <span class="fl">1e-9</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">assert</span> <span class="bu">len</span>(columns), <span class="st">"infeasible"</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>            e <span class="op">=</span> <span class="bu">min</span>(columns, key<span class="op">=</span><span class="kw">lambda</span> j: <span class="op">-</span>reduced[j]<span class="op">/</span>row[j])</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        basis[r] <span class="op">=</span> <span class="bu">int</span>(e)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        pivots <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>value, limits <span class="op">=</span> np.array([<span class="fl">50.0</span>, <span class="dv">40</span>, <span class="dv">0</span>, <span class="dv">0</span>]), np.array([<span class="fl">120.0</span>, <span class="dv">200</span>])</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">1.0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]])   <span class="co"># x1, x2, s1, s2</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>old, x, pivots <span class="op">=</span> simplex(value, A, limits, [<span class="dv">2</span>, <span class="dv">3</span>])</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>pivots<span class="sc">}</span><span class="ss"> pivots from (0, 0) to (</span><span class="sc">{</span>x[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>x[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss">),"</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f" worth </span><span class="sc">{</span>value <span class="op">@</span> x<span class="sc">:,.0f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>2 pivots from (0, 0) to (80, 40), worth 5,600</code></pre>
+</div>
+</section>
+<section id="changes" class="level2 cx-seg" data-min="18" data-kind="work" data-short="Which method">
+<h2 class="anchored" data-anchor-id="changes"><span class="cx-no">4.5</span> Which change calls for which method</h2>
+<section id="task-changes" class="level3 cx-discuss" data-clock="4 in pairs">
+<h3 class="anchored" data-anchor-id="task-changes">Five changes</h3>
+<p>Return to the old model and its dictionary <span class="math inline">\(\eqref{eq-old}\)</span>. For each change, say which numbers in the dictionary change, the constants or the coefficients of <span class="math inline">\(z\)</span>, and which method can start from the old basis.</p>
+<ol type="1">
+<li>The connection grows from 120 to 150 MW.</li>
+<li>Solar is limited to 60 MW.</li>
+<li>The value of solar rises from 50 to 90.</li>
+<li>A third technology is offered. Per megawatt it is worth 64 and takes 1 MW of connection and 3 hectares.</li>
+<li>Changes 2 and 3 happen together.</li>
+</ol>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-04-warm-starts" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-basis"><b class="cx-no">Lab 4</b> Change the model, keep the basis</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Limit, value of solar</th><th scope="col">New row</th><th scope="col">Value z</th><th scope="col">Pivots</th></tr></thead>
+<tbody>
+<tr><td>90 MW, 50</td><td>s₃ = 10 − s₁ + s₂</td><td>5,600 − 30s₁ − 10s₂</td><td>none, (80, 40) stays optimal</td></tr>
+<tr><td>60 MW, 50</td><td>s₃ = −20 − s₁ + s₂</td><td>5,600 − 30s₁ − 10s₂</td><td>1 dual, to (60, 60)</td></tr>
+<tr><td>120 MW, 90</td><td>s₃ = 40 − s₁ + s₂</td><td>8,800 + 10s₁ − 50s₂</td><td>1 primal, to (100, 0)</td></tr>
+<tr><td>60 MW, 90</td><td>s₃ = −20 − s₁ + s₂</td><td>8,800 + 10s₁ − 50s₂</td><td>neither method can start</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move the limit and the value, watch the dictionary of the old basis change, and make the pivots.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Reading the picture.</strong> The dot is the basic solution. The tinted wedge, with the plain feasible set inside it, holds all points that the two nonbasic variables allow. The basis is primal feasible if the dot lies in the feasible set, and dual feasible if the whole wedge lies below the dashed line.</p>
+</div>
+<section id="prop-warm-start" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-warm-start"><span class="cx-no">Proposition 4.4</span> Warm start after a change of the model</h3>
+<p>Let <span class="math inline">\(B\)</span> be a primal and dual feasible basis of <span class="math inline">\(\eqref{eq-standard}\)</span> with the multipliers <span class="math inline">\(y\)</span>.</p>
+<ol type="a">
+<li><p><strong>New right-hand side</strong> <span class="math inline">\(b'\)</span>: <span class="math inline">\(B\)</span> remains dual feasible.</p></li>
+<li><p><strong>New inequality row</strong> <span class="math inline">\(w^\top x \le \beta\)</span>, that is, <span class="math inline">\(w^\top x + s = \beta\)</span> with a new slack <span class="math inline">\(s \ge 0\)</span>: the old basic columns and the column of <span class="math inline">\(s\)</span> form a basis of the larger program. It is dual feasible, with the multipliers <span class="math inline">\((y, 0)\)</span>.</p></li>
+<li><p><strong>New column</strong> <span class="math inline">\(a_k\)</span> with the objective coefficient <span class="math inline">\(c_k\)</span>: <span class="math inline">\(B\)</span> remains primal feasible, with <span class="math inline">\(x_k = 0\)</span>.</p></li>
+<li><p><strong>New objective coefficients</strong> <span class="math inline">\(c'\)</span>: <span class="math inline">\(B\)</span> remains primal feasible.</p></li>
+</ol>
+<p>In (a) and (b) the dual simplex method can start from the old basis, and <span class="math inline">\(y^\top b'\)</span> or <span class="math inline">\(y^\top b\)</span> is an upper bound on the new optimal value. In (c) and (d) the revised simplex method can start.</p>
+</section>
+<section id="proof-of-proposition-4.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-4.4">Proof of <a href="#prop-warm-start" class="cx-ref">Proposition 4.4</a></h3>
+<p>The basis determines the numbers in <span class="math inline">\(\eqref{eq-basis}\)</span>, and each change enters only some of them.</p>
+<ol type="1">
+<li>Part (a): <span class="math inline">\(\bar c_j = c_j - c_B^\top B^{-1}a_j\)</span> does not contain <span class="math inline">\(b\)</span> <span class="cx-why">The reduced costs keep their values, none of them positive. The basic solution becomes <span class="math inline">\(B^{-1}b'\)</span>, which may have negative entries.</span></li>
+<li>Parts (c) and (d): <span class="math inline">\(\bar x_B = B^{-1}b\)</span> contains neither <span class="math inline">\(c\)</span> nor the new column <span class="cx-why">The basic solution stays nonnegative. Reduced costs may become positive, for the new column if <span class="math inline">\(c_k &gt; y^\top a_k\)</span>.</span></li>
+<li>Part (b): <span class="math inline">\(B' = \begin{pmatrix} B &amp; 0 \\ w_B^\top &amp; 1 \end{pmatrix}\)</span> is invertible <span class="cx-why">Its determinant is the determinant of <span class="math inline">\(B\)</span>, by expansion along the last column.</span></li>
+<li><span class="math inline">\((y^\top, 0)\,B' = (y^\top B,\ 0) = (c_B^\top,\ 0)\)</span> <span class="cx-why">So <span class="math inline">\((y, 0)\)</span> are the multipliers of <span class="math inline">\(B'\)</span>: the new slack is basic, and its objective coefficient is zero.</span></li>
+<li><span class="math inline">\(c_j - (y^\top, 0)\begin{pmatrix} a_j \\ w_j \end{pmatrix} = c_j - y^\top a_j = \bar c_j \le 0\)</span> <span class="cx-why">The new row has the multiplier zero, so no reduced cost changes.</span></li>
+<li>The bounds are the values of these bases, <span class="math inline">\(y^\top b'\)</span> and <span class="math inline">\((y^\top, 0)\begin{pmatrix} b \\ \beta \end{pmatrix} = y^\top b\)</span> <span class="cx-why">Line 5 of the derivation of the dictionary holds for every dual feasible basis.</span></li>
+</ol>
+</section>
+<section id="ex-changes" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-changes"><span class="cx-no">Example 4.3</span> The five changes</h3>
+<p>Apply <a href="#prop-warm-start" class="cx-ref">Proposition 4.4</a> to the old model, with <span class="math inline">\(y = (30, 10)\)</span>.</p>
+<ol type="1">
+<li><strong>Connection of 150 MW.</strong> The constants become <span class="math inline">\(B^{-1}(150, 200) = (50, 100)\)</span>. None is negative, so the basis stays optimal. No pivot is needed, yet the plan moves to (50, 100), worth 6,500.</li>
+<li><strong>Solar at most 60 MW.</strong> The new row has the constant <span class="math inline">\(-20\)</span>. The dual simplex method takes one pivot, to 5,400.</li>
+<li><strong>Value of solar 90.</strong> The formula becomes <span class="math inline">\(z = 8{,}800 + 10s_1 - 50s_2\)</span>. The primal simplex method takes one pivot, to 9,000.</li>
+<li><strong>Third technology.</strong> Its reduced cost is <span class="math inline">\(64 - 30 - 3 \cdot 10 = 4\)</span>. The primal simplex method takes one pivot, to 5,760.</li>
+<li><strong>Limit and value together.</strong> A constant is <span class="math inline">\(-20\)</span> and a coefficient is <span class="math inline">\(+10\)</span>, so neither method can start. With the limit first, one dual pivot is needed and the new value needs none; the optimum is worth 7,800. With the value first, three pivots are needed.</li>
+</ol>
+</section>
+</section>
+<section id="cost" class="level2 cx-seg" data-min="9" data-kind="work" data-short="Cost of a row">
+<h2 class="anchored" data-anchor-id="cost"><span class="cx-no">4.6</span> What a new row costs</h2>
+<section id="ex-rounds" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-rounds"><span class="cx-no">Example 4.4</span> Three rounds</h3>
+<p>The operator answers three plans in succession, each time with a row that the last plan violates.</p>
+<ol type="1">
+<li><strong>Round 1.</strong> The slack of <span class="math inline">\(5x_1 + 3x_2 \le 510\)</span> is <span class="math inline">\(s_3 = -10 + s_1 + 2s_2\)</span>. The ratios are 30 and 5, so <span class="math inline">\(s_2\)</span> enters. The new optimum is (75, 45), worth <span class="math inline">\(5{,}600 - 5 \cdot 10 = 5{,}550\)</span>.</li>
+<li><strong>Round 2.</strong> The slack of <span class="math inline">\(3x_1 + 2x_2 \le 312\)</span> is <span class="math inline">\(s_4 = -3 + \tfrac12 s_1 + \tfrac12 s_3\)</span>. The ratios are 50 and 10, so <span class="math inline">\(s_3\)</span> enters: (72, 48), worth <span class="math inline">\(5{,}550 - 10 \cdot 3 = 5{,}520\)</span>.</li>
+<li><strong>Round 3.</strong> The slack of <span class="math inline">\(4x_1 + 3x_2 \le 430\)</span> is <span class="math inline">\(s_5 = -2 + s_1 + s_4\)</span>. The ratios are 20 and 10, so <span class="math inline">\(s_4\)</span> enters: (70, 50), worth <span class="math inline">\(5{,}520 - 10 \cdot 2 = 5{,}500\)</span>.</li>
+<li><strong>From scratch.</strong> From <span class="math inline">\((0, 0)\)</span>, with the variable of largest reduced cost entering, the simplex method needs 2 pivots for the old model, then 3, 4 and 5.</li>
+<li><strong>Count.</strong> The three rounds cost 3 pivots from the old basis and 12 from scratch.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-walks">
+<svg viewbox="0 0 640 340" role="img" aria-label="Solar power against the unused connection. The feasible set lies above the lines of the rows. The walk from (0, 0) comes down over the corners at 100, 90, 84 and 76 megawatts of solar power to the optimum at 70. The walk from the old basis runs along the connection limit from 80 through 75 and 72 to 70 megawatts.">
+<rect class="bg" x="46" y="10" width="546" height="288"></rect>
+<path class="fl paper" d="M46.0 266.4L97.0 266.4L184.3 246.7L300.8 207.3L388.2 167.8L533.8 69.2L446.4 10.0L46.0 10.0Z"></path>
+<path class="ln s2" d="M46.0 266.4L592.0 266.4"></path>
+<path class="ln s3" d="M242.6 266.4L592.0 29.7"></path>
+<path class="ln s4 thin" d="M169.8 266.4L592.0 75.8"></path>
+<path class="ln s4 thin" d="M126.1 266.4L592.0 108.6"></path>
+<path class="ln s4 thin" d="M97.0 266.4L592.0 154.7"></path>
+<path class="ln ink thick dash" d="M446.4 10.0L533.8 69.2L388.2 167.8L300.8 207.3L184.3 246.7L97.0 266.4"></path>
+<path class="ln cx thick" d="M242.6 266.4L169.8 266.4L126.1 266.4L97.0 266.4"></path>
+<circle class="dt ink" cx="533.8" cy="69.2" r="5"></circle>
+<circle class="dt ink" cx="388.2" cy="167.8" r="5"></circle>
+<circle class="dt ink" cx="300.8" cy="207.3" r="5"></circle>
+<circle class="dt ink" cx="184.3" cy="246.7" r="5"></circle>
+<circle class="dt ring bad" cx="242.6" cy="266.4" r="5.5"></circle>
+<circle class="dt ring bad" cx="169.8" cy="266.4" r="5.5"></circle>
+<circle class="dt ring bad" cx="126.1" cy="266.4" r="5.5"></circle>
+<circle class="dt good" cx="97.0" cy="266.4" r="7"></circle>
+<text class="tx ink" x="519.8" y="74.2" text-anchor="end">(100, 0)</text>
+<text class="tx ink" x="377.2" y="163.8" text-anchor="end">(90, 20)</text>
+<text class="tx ink" x="289.8" y="203.3" text-anchor="end">(84, 30)</text>
+<text class="tx ink" x="173.3" y="241.7" text-anchor="end">(76, 42)</text>
+<text class="tx ink" x="444.4" y="26.0" text-anchor="end">from (0, 0)</text>
+<text class="tx ink" x="238.6" y="290.4">old optimum (80, 40)</text>
+<text class="tx ink" x="169.8" y="290.4" text-anchor="middle">row 1</text>
+<text class="tx ink" x="126.1" y="290.4" text-anchor="middle">2</text>
+<text class="tx ink" x="97.0" y="290.4" text-anchor="middle">3</text>
+<text class="tx ink" x="101.0" y="254.4" text-anchor="end">(70, 50)</text>
+<text class="tx ink" x="597.0" y="80.8">row 1</text>
+<text class="tx ink" x="597.0" y="113.6">row 2</text>
+<text class="tx ink" x="597.0" y="159.7">row 3</text>
+<text class="tx ink" x="597.0" y="34.7">land</text>
+<text class="tx ink" x="588.0" y="259.4" text-anchor="end">connection</text>
+<text class="tx soft" x="97.0" y="316.0" text-anchor="middle">70</text>
+<text class="tx soft" x="242.6" y="316.0" text-anchor="middle">80</text>
+<text class="tx soft" x="388.2" y="316.0" text-anchor="middle">90</text>
+<text class="tx soft" x="533.8" y="316.0" text-anchor="middle">100</text>
+<text class="tx soft" x="38.0" y="271.4" text-anchor="end">0</text>
+<text class="tx soft" x="38.0" y="172.8" text-anchor="end">10</text>
+<text class="tx soft" x="38.0" y="74.2" text-anchor="end">20</text>
+<text class="tx ink" x="592" y="336" text-anchor="end">Solar power x₁, MW</text>
+<text class="tx ink" x="13" y="10" text-anchor="end" transform="rotate(-90 13 10)">Unused connection s₁, MW</text>
+</svg>
+<figcaption><b class="cx-no">Figure 4.1</b> The three rounds, drawn against solar power and the unused connection <i>s</i><sub>1</sub> = 120 − <i>x</i><sub>1</sub> − <i>x</i><sub>2</sub>, which spreads the corners apart. The feasible set lies above the lines. Each round moves the old basis by one pivot along the connection limit. Each row adds a corner to the dashed walk from (0, 0).</figcaption>
+</figure>
+<div id="cell-rounds" class="cx-py" data-title="Three rounds, counted twice">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> add_row(c, A, b, row, limit):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The model with one more row, row @ x &lt;= limit, and its slack."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    m, n <span class="op">=</span> A.shape</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    row <span class="op">=</span> np.append(row, np.zeros(n <span class="op">-</span> <span class="bu">len</span>(row)))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> np.block([[A, np.zeros((m, <span class="dv">1</span>))], [row, <span class="dv">1</span>]])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.append(c, <span class="dv">0</span>), A, np.append(b, limit)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>model, basis <span class="op">=</span> (value, A, limits), old</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"old basis  scratch  optimum"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> row, limit <span class="kw">in</span> [([<span class="dv">5</span>, <span class="dv">3</span>], <span class="dv">510</span>), ([<span class="dv">3</span>, <span class="dv">2</span>], <span class="dv">312</span>), ([<span class="dv">4</span>, <span class="dv">3</span>], <span class="dv">430</span>)]:</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> add_row(<span class="op">*</span>model, row, limit)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(model[<span class="dv">0</span>])                       <span class="co"># the new slack is column n - 1</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    basis, x, warm <span class="op">=</span> simplex(<span class="op">*</span>model, basis <span class="op">+</span> [n <span class="op">-</span> <span class="dv">1</span>])</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    scratch <span class="op">=</span> simplex(<span class="op">*</span>model, <span class="bu">range</span>(<span class="dv">2</span>, n))[<span class="dv">2</span>]        <span class="co"># all slacks: (0, 0)</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>warm<span class="sc">:5}{</span>scratch<span class="sc">:10}</span><span class="ss">      (</span><span class="sc">{</span>x[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>x[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss">)"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>old basis  scratch  optimum
+    1         3      (75, 45)
+    1         4      (72, 48)
+    1         5      (70, 50)</code></pre>
+</div>
+<div class="cx-say ask">
+<p><strong>Your turn.</strong> Add the row <code>([1, 0], 40)</code> as a fourth answer. It allows 40 MW of solar, 30 less than the last plan. Guess both counts, then run the cell. Why do so few pivots repair so deep a cut?</p>
+<div class="cx-answer">
+<p>One pivot, against two from the slacks. The plan moves along the connection limit from (70, 50) to (40, 80), and no other row lies on the way. The depth of a cut sets the length of the move; the corners on the way set the number of pivots.</p>
+</div>
+</div>
+<div id="cell-master" class="cx-py" data-title="A master problem that gains a row in every round">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp, again</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">4</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> rng.uniform(<span class="dv">0</span>, <span class="dv">1</span>, (<span class="dv">200</span>, <span class="dv">10</span>))<span class="op">**</span><span class="fl">1.5</span>      <span class="co"># output per MW built, by hour</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> rng.uniform(<span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>)             <span class="co"># MW</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.append(rng.uniform(<span class="dv">60</span>, <span class="dv">120</span>, <span class="dv">10</span>), <span class="dv">1</span>)  <span class="co"># $ per MW built, then theta</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>plan, rows, rhs, count <span class="op">=</span> np.zeros(<span class="dv">10</span>), [], [], []</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">40</span>):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    short <span class="op">=</span> np.maximum(<span class="dv">0</span>, demand <span class="op">-</span> share <span class="op">@</span> plan)       <span class="co"># MW not served</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    slope <span class="op">=</span> <span class="op">-</span><span class="dv">10</span><span class="op">*</span>share[short <span class="op">&gt;</span> <span class="dv">0</span>].<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)           <span class="co"># $ per MW built</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    rows.append(np.append(<span class="op">-</span>slope, <span class="dv">1</span>))                  <span class="co"># theta - slope @ x</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    rhs.append(<span class="dv">10</span><span class="op">*</span>short.<span class="bu">sum</span>() <span class="op">-</span> slope <span class="op">@</span> plan)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    fresh <span class="op">=</span> lp(cost, rows, rhs, presolve<span class="op">=</span><span class="st">"off"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    master <span class="op">=</span> again(master, rows<span class="op">=</span>(rows[<span class="op">-</span><span class="dv">1</span>:], rhs[<span class="op">-</span><span class="dv">1</span>:])) <span class="cf">if</span> k <span class="cf">else</span> fresh</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    count.append((master.iterations, fresh.iterations))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    plan <span class="op">=</span> master.x[:<span class="dv">10</span>]</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"old basis  scratch  in rounds"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> first <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">40</span>, <span class="dv">10</span>):</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    warm, cold <span class="op">=</span> np.mean(count[first:first <span class="op">+</span> <span class="dv">10</span>], axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>warm<span class="sc">:7.1f}{</span>cold<span class="sc">:10.1f}</span><span class="ss">   </span><span class="sc">{</span>first <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span>first <span class="op">+</span> <span class="dv">10</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>old basis  scratch  in rounds
+    2.0       3.6   1 to 10
+    1.7       9.2   11 to 20
+    3.3      13.7   21 to 30
+    3.7      18.0   31 to 40</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Where the rows come from.</strong> The plan builds ten kinds of plants. The operation of 200 hours returns the cost of the unserved power and the slope of that cost, and together they form one row for the master. Session 7 derives such rows from dual values.</p>
+</div>
+<div id="cell-meridia" class="cx-py cx-home" data-title="One change at a time on the model of Meridia">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> mini, whole</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>five <span class="op">=</span> <span class="bu">dict</span>(regions<span class="op">=</span><span class="dv">5</span>, weeks<span class="op">=</span><span class="dv">4</span>)                <span class="co"># 7,616 rows</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(<span class="op">**</span>five)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>c, A5, b5, ub <span class="op">=</span> whole(m)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>co2 <span class="op">=</span> np.concatenate([<span class="dv">0</span><span class="op">*</span>m.cx] <span class="op">+</span> [w.co2 <span class="cf">for</span> w <span class="kw">in</span> m.blocks])</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>more <span class="op">=</span> np.where(b5 <span class="op">&gt;</span> <span class="dv">0</span>, <span class="fl">1.1</span><span class="op">*</span>b5, b5)            <span class="co"># every load 10% higher</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>dear <span class="op">=</span> whole(mini(<span class="op">**</span>five, gas_price<span class="op">=</span><span class="dv">45</span>))[<span class="dv">0</span>]    <span class="co"># gas was 40 $/MWh</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>simple <span class="op">=</span> <span class="bu">dict</span>(solver<span class="op">=</span><span class="st">"simplex"</span>, presolve<span class="op">=</span><span class="st">"off"</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>changes <span class="op">=</span> [  <span class="co"># name, the change, the new model, HiGHS: 1 dual, 4 primal</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"a cap of 28 Mt of CO2"</span>, <span class="bu">dict</span>(rows<span class="op">=</span>([<span class="op">-</span>co2], [<span class="op">-</span><span class="dv">28</span>])),</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>     (c, whole(m, cap<span class="op">=</span><span class="dv">28</span>)[<span class="dv">1</span>], np.append(b5, <span class="op">-</span><span class="dv">28</span>)), <span class="dv">1</span>),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"10% more load"</span>, <span class="bu">dict</span>(b<span class="op">=</span>more), (c, A5, more), <span class="dv">1</span>),</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"gas at 45 $/MWh"</span>, <span class="bu">dict</span>(c<span class="op">=</span>dear), (dear, A5, b5), <span class="dv">4</span>)]</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"iterations, scratch = 100%"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, change, model5, method <span class="kw">in</span> changes:</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp(c, A5, b5, ub, <span class="op">**</span>simple)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    s.highs.setOptionValue(<span class="st">"simplex_strategy"</span>, method)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    warm, fresh <span class="op">=</span> again(s, <span class="op">**</span>change), lp(<span class="op">*</span>model5, ub, <span class="op">**</span>simple)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>warm<span class="sc">.</span>iterations<span class="op">/</span>fresh<span class="sc">.</span>iterations<span class="sc">:4.0%}</span><span class="ss">  </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>iterations, scratch = 100%
+  3%  a cap of 28 Mt of CO2
+  2%  10% more load
+  5%  gas at 45 $/MWh</code></pre>
+</div>
+<p>The cell gives the new row and the new loads to the dual simplex method and the new costs to the primal one, as <a href="#prop-warm-start" class="cx-ref">Proposition 4.4</a> says. The share grows with the size of the change: a cap of 20 million tonnes takes 13% instead of 3%. HiGHS can give new costs to the dual simplex method too. It then restores dual feasibility first, loses primal feasibility on the way, and here needs more than four times as many iterations as the primal method.</p>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Before you leave">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">4.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="3">
+<p>A student asks an AI assistant: “Maximize <span class="math inline">\(50x_1 + 40x_2\)</span> subject to <span class="math inline">\(x_1 + x_2 \le 120\)</span> and <span class="math inline">\(2x_1 + x_2 \le 200\)</span>. The optimum is (80, 40), worth 5,600, with the multipliers (30, 10). Now the limit <span class="math inline">\(x_1 \le 60\)</span> is added. Solve again.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>The old plan has <span class="math inline">\(x_1 = 80\)</span>, so it violates the limit by 20.</li>
+<li>The new row does not change the formula for the value, which is still <span class="math inline">\(5{,}600 - 30s_1 - 10s_2\)</span>.</li>
+<li>The old basis is infeasible and of no use, so the simplex method has to start again from <span class="math inline">\((0, 0)\)</span>.</li>
+<li>The new optimum is <span class="math inline">\((60, 60)\)</span>, worth 5,400, with the multipliers <span class="math inline">\((40, 0, 10)\)</span>.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. One kind of feasibility is mistaken for the other. The old basis is not primal feasible, but line 2 says that it is still dual feasible, and the dual simplex method needs no more. One pivot leads to line 4. The final numbers are right, so checking them does not find the mistake. Counting the pivots does: one from the old basis, two from <span class="math inline">\((0, 0)\)</span>.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Dual simplex method with a warm start
+</dd>
+<dt>What is sent out</dt>
+<dd>
+One new row, added to a master problem that is already solved, here <span class="math inline">\(x_1 \le 60\)</span>
+</dd>
+<dt>What comes back</dt>
+<dd>
+The new optimum after one pivot, (60, 60), and a multiplier for every row
+</dd>
+<dt>Bound</dt>
+<dd>
+The value of every basis on the way bounds the new optimum from above, because the problem is a maximization. It falls from 5,600 to 5,400.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>A basis determines a plan and the multipliers of the rows. The right-hand side enters only the plan. The objective coefficients enter only the multipliers and the reduced costs.</li>
+<li>After a new right-hand side or a new inequality row, the old basis is still dual feasible, and the dual simplex method can start from it. After a new column or new objective coefficients, it is still primal feasible, and the revised simplex method can start from it.</li>
+<li>A row that cuts off the last plan often costs few pivots from the old basis: one in each round of <a href="#ex-rounds" class="cx-ref">Example 4.4</a>, against 3, 4 and 5 from <span class="math inline">\((0, 0)\)</span>.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 5.</strong> The simplex method can reuse a basis because it sits at a vertex. What would a method that never visits a vertex have to give up, and what could it gain?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-cut" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-cut"><span class="cx-no">Exercise 4.1</span> Another answer from the operator</h3>
+<p>The operator answers the plan (80, 40) of model <span class="math inline">\(\eqref{eq-site}\)</span> with the row <span class="math inline">\(4x_1 + 3x_2 \le 410\)</span>.</p>
+<ol type="a">
+<li><p>Write the slack <span class="math inline">\(s_3\)</span> of this row in terms of <span class="math inline">\(s_1\)</span> and <span class="math inline">\(s_2\)</span>.</p></li>
+<li><p>Compute the ratios and carry out the pivot. State the new plan, its value and the multipliers of the three rows.</p></li>
+<li><p>What would the formula for <span class="math inline">\(z\)</span> be if the other variable had entered?</p></li>
+</ol>
+<div class="cx-check" data-answer="-30" data-tol="0.01">
+<p>Constant in the row of the new slack</p>
+</div>
+<div class="cx-check" data-answer="5300" data-tol="0.5" data-unit="k$">
+<p>Value of the new optimum</p>
+</div>
+<div class="cx-check" data-answer="10" data-tol="0.01">
+<p>Multiplier of the new row</p>
+</div>
+<div class="cx-hint">
+<p>Insert <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> from <span class="math inline">\(\eqref{eq-old}\)</span> into <span class="math inline">\(s_3 = 410 - 4x_1 - 3x_2\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(s_3 = 410 - 4(80 + s_1 - s_2) - 3(40 - 2s_1 + s_2) = -30 + 2s_1 + s_2\)</span>.</p></li>
+<li><p>The ratios are <span class="math inline">\(30/2 = 15\)</span> for <span class="math inline">\(s_1\)</span> and <span class="math inline">\(10/1 = 10\)</span> for <span class="math inline">\(s_2\)</span>, so <span class="math inline">\(s_2\)</span> enters with <span class="math inline">\(s_2 = 30 - 2s_1 + s_3\)</span>. Then <span class="math inline">\(x_1 = 50 + 3s_1 - s_3\)</span>, <span class="math inline">\(x_2 = 70 - 4s_1 + s_3\)</span> and <span class="math inline">\(z = 5{,}300 - 10s_1 - 10s_3\)</span>. The plan is (50, 70), worth 5,300, and the multipliers are <span class="math inline">\((10, 0, 10)\)</span>. The value fell by the ratio times the violation, <span class="math inline">\(10 \cdot 30\)</span>.</p></li>
+<li><p>With <span class="math inline">\(s_1 = 15 - \tfrac12 s_2 + \tfrac12 s_3\)</span> the formula becomes <span class="math inline">\(z = 5{,}150 + 5s_2 - 15s_3\)</span>. The plan (95, 10) is feasible, but a coefficient is positive, so a primal pivot has to follow.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-offer" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-offer"><span class="cx-no">Exercise 4.2</span> One offer, before and after the limit</h3>
+<p>A supplier offers a third technology for the site. Per megawatt it is worth 46 thousand dollars a year and takes 1 MW of the connection and 3 hectares. Without the offer, the limit <span class="math inline">\(x_1 \le 60\)</span> leads to the optimal basis <span class="math inline">\(\{x_1, x_2, s_2\}\)</span>. With the rows in the order connection, land, limit,</p>
+<p><span class="math display">\[
+B^{-1} = \begin{pmatrix} 0 &amp; 0 &amp; 1 \\ 1 &amp; 0 &amp; -1 \\ -1 &amp; 1 &amp; -1 \end{pmatrix}.
+\]</span></p>
+<ol type="a">
+<li><p>Compute the reduced cost of the offer at the old optimum of model <span class="math inline">\(\eqref{eq-site}\)</span>.</p></li>
+<li><p>Compute the multipliers <span class="math inline">\(y^\top = c_B^\top B^{-1}\)</span> after the limit, and the reduced cost of the offer again.</p></li>
+<li><p>Carry out the primal pivot. Which variable leaves, and what is the new plan worth?</p></li>
+<li><p>Why is the offer refused before the limit and accepted after it?</p></li>
+</ol>
+<div class="cx-check" data-answer="-14" data-tol="0.01">
+<p>Reduced cost before the limit</p>
+</div>
+<div class="cx-check" data-answer="6" data-tol="0.01">
+<p>Reduced cost after the limit</p>
+</div>
+<div class="cx-check" data-answer="5460" data-tol="0.5" data-unit="k$">
+<p>Value of the new plan</p>
+</div>
+<div class="cx-hint">
+<p>The offer has the column <span class="math inline">\((1, 3, 0)\)</span>, because the limit concerns solar only. For (c), <span class="math inline">\(d = B^{-1}(1, 3, 0)^\top\)</span> says how fast the basic variables fall.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>With <span class="math inline">\(y = (30, 10)\)</span> the reduced cost is <span class="math inline">\(46 - 30 - 3 \cdot 10 = -14\)</span>.</p></li>
+<li><p><span class="math inline">\(y^\top = 50\,(0, 0, 1) + 40\,(1, 0, -1) + 0\,(-1, 1, -1) = (40, 0, 10)\)</span>. The reduced cost is <span class="math inline">\(46 - 40 - 3 \cdot 0 = 6\)</span>.</p></li>
+<li><p><span class="math inline">\(d = (0, 1, 2)\)</span>: each megawatt of the offer replaces a megawatt of wind and uses 2 of the free hectares. The ratios are <span class="math inline">\(60/1\)</span> for <span class="math inline">\(x_2\)</span> and <span class="math inline">\(20/2\)</span> for <span class="math inline">\(s_2\)</span>. So <span class="math inline">\(s_2\)</span> leaves at 10 MW, and the plan is 60 MW of solar, 50 of wind and 10 of the offer, worth <span class="math inline">\(5{,}400 + 6 \cdot 10 = 5{,}460\)</span>. The multipliers are now <span class="math inline">\((37, 3, 7)\)</span>. None is negative, so the plan is optimal.</p></li>
+<li><p>The offer needs a lot of land. Before the limit a hectare is worth 10. The limit on solar leaves 20 hectares unused, so land no longer has a price, and the offer has to beat only the price of the connection.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-early" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-early"><span class="cx-no">Exercise 4.3</span> A run that ends too early</h3>
+<p>Two changes reach the site at once: solar is worth 90, and wind is limited to 30 MW. A student starts the dual simplex method from the old basis.</p>
+<p><em>The formula for the value becomes <span class="math inline">\(z = 8{,}800 + 10s_1 - 50s_2\)</span>, and the new row is <span class="math inline">\(s_3 = 30 - x_2 = -10 + 2s_1 - s_2\)</span>. The slack <span class="math inline">\(s_3\)</span> is negative and leaves. Only <span class="math inline">\(s_1\)</span> has a positive coefficient in its row, so <span class="math inline">\(s_1\)</span> enters. The pivot leads to the plan (85, 30), worth 8,850. No constant is negative, so this plan is optimal.</em></p>
+<ol type="a">
+<li><p>Find the mistake.</p></li>
+<li><p>Compute the formula for <span class="math inline">\(z\)</span> after the pivot, and the true optimum.</p></li>
+<li><p>Make the two changes one after the other, so that a method can start each time. How many pivots does this take?</p></li>
+</ol>
+<div class="cx-check" data-answer="9000" data-tol="0.5" data-unit="k$">
+<p>Value of the true optimum</p>
+</div>
+<div class="cx-hint">
+<p>A plan is optimal if two conditions hold. Which of them did the student check, and which one was assumed?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The last sentence is wrong, and the cause lies at the start. The dual simplex method may stop when no constant is negative, because no reduced cost was ever positive. Here <span class="math inline">\(s_1\)</span> had the reduced cost <span class="math inline">\(+10\)</span> from the beginning, so the old basis was not dual feasible.</p></li>
+<li><p><span class="math inline">\(s_1 = 5 + \tfrac12 s_2 + \tfrac12 s_3\)</span> gives <span class="math inline">\(z = 8{,}850 - 45s_2 + 5s_3\)</span>. The coefficient of <span class="math inline">\(s_3\)</span> is positive. A primal pivot follows: <span class="math inline">\(s_3\)</span> enters and <span class="math inline">\(x_2 = 30 - s_3\)</span> leaves, which leads to (100, 0), worth 9,000.</p></li>
+<li><p>Value first: the old basis is primal feasible, and one primal pivot leads to (100, 0). The limit on wind then holds, and no pivot is needed. One pivot in all. In the other order it takes two: a dual pivot to (85, 30) for the limit, then the primal pivot.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-deep" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-deep"><span class="cx-no">Exercise 4.4</span> How deep may a row cut?</h3>
+<p>Take the model after the three rounds of <a href="#ex-rounds" class="cx-ref">Example 4.4</a>, with its optimum (70, 50), and add one more row, <span class="math inline">\(x_2 \le u\)</span>. Do this for <span class="math inline">\(u = 45\)</span>, <span class="math inline">\(35\)</span>, <span class="math inline">\(25\)</span> and <span class="math inline">\(10\)</span>, each time starting from the same model.</p>
+<ol type="a">
+<li><p>Count the pivots of <code>simplex</code> from the old basis and from <span class="math inline">\((0, 0)\)</span>.</p></li>
+<li><p>For <span class="math inline">\(u = 35\)</span> the first pivot already makes the new row hold. Why is it not the last one?</p></li>
+<li><p>Which of the two starts would you choose for <span class="math inline">\(u = 10\)</span>, and what does this say about warm starts?</p></li>
+</ol>
+<div class="cx-check" data-answer="2" data-tol="0">
+<p>Pivots from the old basis for u = 35</p>
+</div>
+<div class="cx-check" data-answer="3" data-tol="0">
+<p>Pivots from the old basis for u = 10</p>
+</div>
+<div class="cx-check" data-answer="2" data-tol="0">
+<p>Pivots from (0, 0) for u = 10</p>
+</div>
+<div class="cx-hint">
+<p>Run the cell of the three rounds first, as printed and without the row of “Your turn”. Then <code>model</code> and <code>basis</code> hold the last model and its basis. Call <code>add_row(*model, [0, 1], u)</code> and do not overwrite <code>model</code>.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> u <span class="kw">in</span> (<span class="dv">45</span>, <span class="dv">35</span>, <span class="dv">25</span>, <span class="dv">10</span>):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    deeper <span class="op">=</span> add_row(<span class="op">*</span>model, [<span class="dv">0</span>, <span class="dv">1</span>], u)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(deeper[<span class="dv">0</span>])</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    _, x, warm <span class="op">=</span> simplex(<span class="op">*</span>deeper, basis <span class="op">+</span> [n <span class="op">-</span> <span class="dv">1</span>])</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    fresh <span class="op">=</span> simplex(<span class="op">*</span>deeper, <span class="bu">range</span>(<span class="dv">2</span>, n))[<span class="dv">2</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(u, warm, fresh, x[:<span class="dv">2</span>].<span class="bu">round</span>(<span class="dv">2</span>), <span class="bu">round</span>(deeper[<span class="dv">0</span>] <span class="op">@</span> x, <span class="dv">1</span>))</span></code></pre></div>
+<ol type="a">
+<li>The rows cut deeper and deeper:</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(u\)</span></th>
+<th style="text-align: right;">From the old basis</th>
+<th style="text-align: right;">From <span class="math inline">\((0, 0)\)</span></th>
+<th style="text-align: left;">Optimum</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">(73.75, 45)</td>
+<td style="text-align: right;">5,487.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">(80.67, 35)</td>
+<td style="text-align: right;">5,433.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">(87, 25)</td>
+<td style="text-align: right;">5,350.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">(95, 10)</td>
+<td style="text-align: right;">5,150.0</td>
+</tr>
+</tbody>
+</table>
+<ol start="2" type="a">
+<li><p>The pivot moves along the third row, <span class="math inline">\(4x_1 + 3x_2 = 430\)</span>, to (81.25, 35). There <span class="math inline">\(3x_1 + 2x_2 = 313.75\)</span>, which is more than 312. The second row, which held before, is now violated and has to be repaired too.</p></li>
+<li><p>From <span class="math inline">\((0, 0)\)</span>, with 2 pivots instead of 3. A warm start saves work if the optimum moves past few other rows. This deep cut moves it past the operator’s three rows, and each of them can cost the dual simplex method a pivot.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-ray" class="level3 cx-prob" data-kind="proof" data-min="20" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-ray"><span class="cx-no">Exercise 4.5</span> When no variable can enter</h3>
+<ol type="a">
+<li><p>The operator asks for at least 130 MW at the site, <span class="math inline">\(x_1 + x_2 \ge 130\)</span>. Write this row with a slack <span class="math inline">\(s_3 \ge 0\)</span>, express <span class="math inline">\(s_3\)</span> in terms of <span class="math inline">\(s_1\)</span> and <span class="math inline">\(s_2\)</span>, and start the dual simplex method. What happens?</p></li>
+<li><p>Let <a href="#alg-dual-simplex" class="cx-ref">Algorithm 4.3</a> stop in step 2 because no <span class="math inline">\(\alpha_j\)</span> is positive. Prove that <span class="math inline">\(\rho^\top A \ge 0\)</span> and <span class="math inline">\(\rho^\top b &lt; 0\)</span>, and conclude that program <span class="math inline">\(\eqref{eq-standard}\)</span> has no feasible point.</p></li>
+<li><p>Let the program have the form <span class="math inline">\(A_0 x \le b\)</span>, <span class="math inline">\(x \ge 0\)</span>, with one slack in each row. Prove that <span class="math inline">\(\rho \ge 0\)</span>, and that <span class="math inline">\(\rho\)</span> is a certificate in the sense of <a href="03-certificates.html#lem-farkas" class="cx-ref">Lemma 3.1</a>. Which sum of rows is it in (a)?</p></li>
+</ol>
+<div class="cx-hint">
+<p>For (b), compute <span class="math inline">\(\rho^\top a_j\)</span> for the basic columns from <span class="math inline">\(B^\top \rho = e_r\)</span>, and for the others from <span class="math inline">\(\alpha_j\)</span>.</p>
+</div>
+<div class="cx-hint">
+<p>For (c), the column of a slack is a unit vector.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p><span class="math inline">\(s_3 = x_1 + x_2 - 130 = -10 - s_1\)</span>, because <span class="math inline">\(x_1 + x_2 = 120 - s_1\)</span>. The constant is negative and no coefficient is positive. The slack cannot rise to zero while <span class="math inline">\(s_1 \ge 0\)</span>: the program is infeasible.</p></li>
+<li><p>For a basic column, <span class="math inline">\(\rho^\top a_j\)</span> is an entry of <span class="math inline">\(\rho^\top B = e_r^\top\)</span>, so it is 0 or 1. For <span class="math inline">\(j \in N\)</span>, <span class="math inline">\(\rho^\top a_j = -\alpha_j \ge 0\)</span>. Hence <span class="math inline">\(\rho^\top A \ge 0\)</span>. Moreover, <span class="math inline">\(\rho^\top b = e_r^\top B^{-1}b = \bar x_r &lt; 0\)</span>. If some <span class="math inline">\(x \ge 0\)</span> satisfied <span class="math inline">\(Ax = b\)</span>, then <span class="math inline">\(0 \le \rho^\top Ax = \rho^\top b &lt; 0\)</span>, a contradiction.</p></li>
+<li><p>The column of the slack in row <span class="math inline">\(i\)</span> is the unit vector <span class="math inline">\(e_i\)</span>, so (b) gives <span class="math inline">\(\rho_i = \rho^\top e_i \ge 0\)</span>. The other columns give <span class="math inline">\(\rho^\top A_0 \ge 0\)</span>. In the form of the lemma the system is <span class="math inline">\(-A_0 x \ge -b\)</span>, <span class="math inline">\(x \ge 0\)</span>. The vector <span class="math inline">\(\rho \ge 0\)</span> satisfies <span class="math inline">\((-A_0)^\top \rho \le 0\)</span> and <span class="math inline">\((-b)^\top \rho &gt; 0\)</span>, which is a certificate. In (a) <span class="math inline">\(\rho = (1, 0, 1)\)</span>: the rows <span class="math inline">\(x_1 + x_2 \le 120\)</span> and <span class="math inline">\(-x_1 - x_2 \le -130\)</span> add up to <span class="math inline">\(0 \le -10\)</span>.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Does one new row always cost one pivot?</dt>
+<dd>
+No.&nbsp;The first pivot makes the new row hold and may violate others. In the model of <a href="#ex-rounds" class="cx-ref">Example 4.4</a> the row <span class="math inline">\(x_2 \le 35\)</span> takes two pivots. In <a href="#cell-master">the master problem</a> a new row takes two to four iterations on average, while the count from scratch grows from 4 to 18.
+</dd>
+<dt>When is a warm start not worth it?</dt>
+<dd>
+When the optimum moves past many other rows. A deep cut can then take more pivots from the old basis than from scratch, as in <a href="#p-deep" class="cx-ref">Exercise 4.4</a>. If a change destroys both kinds of feasibility, neither method can start. HiGHS, given a basis, also skips its presolve, which often makes a model much smaller; some other solvers can carry the basis over to the smaller model.
+</dd>
+<dt>What if the new constraint is an equation?</dt>
+<dd>
+An equation <span class="math inline">\(w^\top x = \beta\)</span> has no slack that could join the basis. Write it as two inequalities, each with a slack of its own. Part (b) of <a href="#prop-warm-start" class="cx-ref">Proposition 4.4</a> covers both rows, and the old plan violates at most one of them.
+</dd>
+<dt>Does a bound <span class="math inline">\(x_j \le u\)</span> need a row?</dt>
+<dd>
+No.&nbsp;A solver keeps each nonbasic variable at its lower or its upper bound, and the basis stays small. New bounds leave the reduced costs unchanged, as in part (a). So the dual simplex method can start from the old basis, for example at every node of branch and bound. In its ratio test a variable may jump from one bound to the other instead of entering: <strong>bound flipping</strong>.
+</dd>
+<dt>What happens at a ratio of zero?</dt>
+<dd>
+The basis changes, but the value does not. This occurs if a nonbasic variable has a reduced cost of zero, which is called dual degeneracy. After several such pivots an earlier basis could return, and the method would cycle. The smallest-index rule excludes this: among all basic variables with a negative value, and among all variables with the smallest ratio, take the one with the smallest index.
+</dd>
+<dt>Why does my solver count differently?</dt>
+<dd>
+It chooses differently. For <a href="#ex-row" class="cx-ref">Example 4.1</a> HiGHS reports 1 iteration from the old basis and 3 from scratch, without presolve; by hand the second count is 2. Solvers weigh the candidates for the leaving row and start from scratch in their own way. Compare only counts from one solver with the same options.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>D. Bertsimas and J. N. Tsitsiklis, <em>Introduction to Linear Optimization</em>, Athena Scientific, 1997. Section 3.3 describes the revised simplex method, Section 4.5 the dual simplex method, both for a minimization. Section 5.1 goes through the changes of <a href="#prop-warm-start" class="cx-ref">Proposition 4.4</a> one by one.</li>
+<li>Q. Huangfu and J. A. J. Hall, <a href="https://doi.org/10.1007/s12532-017-0130-5">“Parallelizing the dual revised simplex method,”</a> <em>Mathematical Programming Computation</em>, vol.&nbsp;10, pp.&nbsp;119–142, 2018. Section 2 presents the dual simplex method as a solver carries it out, with the choice of the leaving row, the bound flipping ratio test and the update of the factors.</li>
+<li>HiGHS documentation, <a href="https://ergo-code.github.io/HiGHS/dev/guide/further/">“Further features.”</a> The section on hot starts says when the solver reuses a basis, and why it then leaves out presolve.</li>
+<li>C. E. Lemke, <a href="https://doi.org/10.1002/nav.3800010107">“The dual method of solving the linear programming problem,”</a> <em>Naval Research Logistics Quarterly</em>, vol.&nbsp;1, pp.&nbsp;36–47, 1954. The paper introduced the dual simplex method.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/04.md"><pre tabindex="0">You are my study partner for session 4 of a university course on energy systems optimization: "One new row, one pivot".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="03-certificates.html"><span>Session 3</span><b>Proof that no plan exists</b></a><a class="nx" href="05-interior-point.html"><span>Session 5</span><b>Through the middle</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%204">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/04-warm-starts.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

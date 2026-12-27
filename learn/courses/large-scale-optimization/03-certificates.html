@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A solver says that a model is infeasible. Can it prove that with a short certificate you can check by hand?">
+
+<title>Polyhedra and Farkas’ lemma · Session 3 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Polyhedra and Farkas’ lemma · Session 3">
+<meta property="og:description" content="A solver says that a model is infeasible. Can it prove that with a short certificate you can check by hand?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/03-certificates.html">
+<meta name="twitter:title" content="Polyhedra and Farkas’ lemma · Session 3">
+<meta name="twitter:description" content="A solver says that a model is infeasible. Can it prove that with a short certificate you can check by hand?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/03-certificates.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Proof that no plan exists</h1>
+<p class="subtitle lead">Session 3 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 3 of Large-Scale Optimization for Energy Systems: A solver says that a model is infeasible. Can it prove that with a short certificate you can check by hand?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/03-certificates.html#learningresource", "name": "Proof that no plan exists", "description": "A solver says that a model is infeasible. Can it prove that with a short certificate you can check by hand?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["extreme point", "extreme ray", "Farkas' lemma", "certificate of infeasibility", "value function"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/03-certificates.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-03" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 3</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>2</dd></div><div><dt>Module</dt><dd>Structure and solvers</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/03.py" download="large-scale-optimization-03.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>State the representation theorem for polyhedra and identify the extreme points and extreme rays of a small set.</li><li>Derive Farkas’ lemma from linear programming duality and construct a certificate of infeasibility.</li><li>Show that the optimal value of a linear program is convex and piecewise linear in its right-hand side wherever the program is feasible.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li>Strong duality with its proof, for example <a href="../energy-optimization/07-duality.html#thm-strong-duality">Theorem 7.4</a> of Optimization and Economics of Energy Systems, 20 minutes</li></ul><p class="kw"><b>Key terms</b> extreme point, extreme ray, Farkas’ lemma, certificate of infeasibility, value function</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:14"><a href="#certificate"><b>Farkas’ lemma</b><span>14 min</span></a></li><li class="work" style="--m:10"><a href="#search"><b>Two searches</b><span>10 min</span></a></li><li style="--m:12"><a href="#corners"><b>Corners and rays</b><span>12 min</span></a></li><li style="--m:11"><a href="#value"><b>Value function</b><span>11 min</span></a></li><li class="work" style="--m:7"><a href="#prices"><b>Prices as bounds</b><span>7 min</span></a></li><li class="work" style="--m:9"><a href="#code"><b>In code</b><span>9 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Before you leave</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 38 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">3.1</span> The solver says infeasible</h2>
+<div id="v-proof" class="cx-vote" data-answer="B">
+<p>A solver reports that a planning model with 7,616 rows has no solution. You want to check this without solving anything yourself. What is the shortest proof that the solver could hand you?</p>
+<ol type="1">
+<li>The plan that comes closest, with the rows it violates</li>
+<li>One number for each row of the model</li>
+<li>The list of all plans that the search has tried</li>
+<li>None, because infeasibility can only be searched for</li>
+</ol>
+<div class="cx-argue">
+<p>Take a smaller claim first. Convince each other in one line of arithmetic that plants of 100 and 30 MW cannot serve 150 MW. What did you do with the three rows of that model?</p>
+</div>
+<div class="cx-answer">
+<p>One number for each row. For the two plants you added the limits and compared the sum with the load, so every row was used once. In a large model every row is multiplied by its number, and all rows are added. If the variables cancel and a false statement such as <span class="math inline">\(0 \ge 20\)</span> remains, no plan satisfies all the rows. The closest plan proves nothing about the others, and a list of failed attempts does not show that every plan fails.</p>
+</div>
+</div>
+</section>
+<section id="certificate" class="level2 cx-seg" data-min="14" data-short="Farkas' lemma">
+<h2 class="anchored" data-anchor-id="certificate"><span class="cx-no">3.2</span> A proof that adds up the rows</h2>
+<section id="ex-rows" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-rows"><span class="cx-no">Example 3.1</span> Add up three rows</h3>
+<p>Plants of 100 and 30 MW face a load of 150 MW. Every row is written with <span class="math inline">\(\ge\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+p_1 + p_2 &amp;\ge 150 \\
+-p_1 &amp;\ge -100 \\
+-p_2 &amp;\ge -30
+\end{aligned}
+\tag{3.1}\label{eq-rows}
+\]</span></p>
+<ol type="1">
+<li><strong>Multiply.</strong> Each row gets a nonnegative multiplier, here <span class="math inline">\((1, 1, 1)\)</span>. Such a multiplier keeps the direction of the row.</li>
+<li><strong>Add.</strong> On the left both variables cancel. On the right <span class="math inline">\(150 - 100 - 30 = 20\)</span> remains.</li>
+<li><strong>Read.</strong> A dispatch that satisfies the three rows also satisfies their sum, <span class="math inline">\(0 \ge 20\)</span>. This is false, so no such dispatch exists.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Units.</strong> The three rows are in megawatts and the multipliers are pure numbers. The constant is therefore a power: no plant can serve 20 MW of the load.</p>
+</div>
+<section id="lem-farkas" class="level3 cx-thm" data-kind="lemma">
+<h3 class="anchored" data-anchor-id="lem-farkas"><span class="cx-no">Lemma 3.1</span> Farkas’ lemma</h3>
+<p>Let <span class="math inline">\(A\)</span> be an <span class="math inline">\(m \times n\)</span> matrix and <span class="math inline">\(b \in \mathbb{R}^m\)</span>. Exactly one of the two statements is true:</p>
+<ol type="a">
+<li><p>There is a vector <span class="math inline">\(x \ge 0\)</span> with <span class="math inline">\(Ax \ge b\)</span>.</p></li>
+<li><p>There is a vector <span class="math inline">\(y \ge 0\)</span> with <span class="math inline">\(A^\top y \le 0\)</span> and <span class="math inline">\(b^\top y &gt; 0\)</span>.</p></li>
+</ol>
+<p>A vector <span class="math inline">\(y\)</span> as in (b) is a <strong>certificate of infeasibility</strong> of the system <span class="math inline">\(Ax \ge b\)</span>, <span class="math inline">\(x \ge 0\)</span>.</p>
+</section>
+<section id="proof-of-lemma-3.1" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-lemma-3.1">Proof of <a href="#lem-farkas" class="cx-ref">Lemma 3.1</a></h3>
+<p>Line 1 shows that the two statements exclude each other. The other lines show that (a) is true whenever (b) is false.</p>
+<ol type="1">
+<li><span class="math inline">\(0 \ge (A^\top y)^\top x = y^\top (Ax) \ge y^\top b &gt; 0\)</span> is a contradiction <span class="cx-why">For <span class="math inline">\(x\)</span> as in (a) and <span class="math inline">\(y\)</span> as in (b): first <span class="math inline">\(A^\top y \le 0\)</span> and <span class="math inline">\(x \ge 0\)</span>, then <span class="math inline">\(y \ge 0\)</span> and <span class="math inline">\(Ax \ge b\)</span>, finally <span class="math inline">\(b^\top y &gt; 0\)</span>.</span></li>
+<li>If (b) is false, <span class="math inline">\(\max\{b^\top y : A^\top y \le 0,\ y \ge 0\}\)</span> has the value zero <span class="cx-why">The point <span class="math inline">\(y = 0\)</span> is feasible with the value zero. A feasible <span class="math inline">\(y\)</span> with a positive value would be as in (b).</span></li>
+<li>The dual, <span class="math inline">\(\min\{0^\top x : Ax \ge b,\ x \ge 0\}\)</span>, then has an optimal solution <span class="cx-why">Strong duality: a linear program with a finite optimal value has optimal multipliers, by <a href="02-duality.html#thm-strong-duality" class="cx-ref">Theorem 2.5</a> with a price on every constraint.</span></li>
+<li>This solution is an <span class="math inline">\(x\)</span> as in (a) <span class="cx-why">It is feasible for the dual. Its cost is always zero, so feasibility is all that is required of it.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Signs.</strong> Because <span class="math inline">\(x \ge 0\)</span>, a negative coefficient does no harm: it can only make the left side smaller. A variable without a sign constraint must cancel exactly. A row with <span class="math inline">\(=\)</span> may take a multiplier of either sign.</p>
+</div>
+<div id="v-dual" class="cx-vote" data-answer="C">
+<p>The linear program <span class="math inline">\(\min\{c^\top x : Ax \ge b,\ x \ge 0\}\)</span> is infeasible. What is certain about its dual?</p>
+<ol type="1">
+<li>It is infeasible as well</li>
+<li>It is unbounded</li>
+<li>It has no optimal solution</li>
+<li>It has a finite optimal value</li>
+</ol>
+<div class="cx-argue">
+<p>What would strong duality say if the dual had an optimal solution? Then test the other options on one variable and one row, with <span class="math inline">\(c = -1\)</span>, <span class="math inline">\(A = 0\)</span> and <span class="math inline">\(b = 1\)</span>.</p>
+</div>
+<div class="cx-answer">
+<p>It has no optimal solution. If it had one, strong duality would give the program an optimal solution too. The dual is therefore unbounded or infeasible. Unbounded is the usual case, and it is certain when the costs are nonnegative, because <span class="math inline">\(y = 0\)</span> is then feasible. It is not certain in general: the program of minimizing <span class="math inline">\(-x\)</span> subject to <span class="math inline">\(0 \cdot x \ge 1\)</span>, <span class="math inline">\(x \ge 0\)</span> is infeasible, and so is its dual, which requires <span class="math inline">\(0 \cdot y \le -1\)</span>.</p>
+</div>
+</div>
+<section id="cor-infeasible-dual" class="level3 cx-thm" data-kind="corollary">
+<h3 class="anchored" data-anchor-id="cor-infeasible-dual"><span class="cx-no">Corollary 3.2</span> The dual of an infeasible program</h3>
+<p>Consider <span class="math inline">\(\min\{c^\top x : Ax \ge b,\ x \ge 0\}\)</span> and its dual <span class="math inline">\(\max\{b^\top y : A^\top y \le c,\ y \ge 0\}\)</span>.</p>
+<ol type="a">
+<li><p>If the dual is unbounded, the program is infeasible.</p></li>
+<li><p>If the program is infeasible and the dual has a feasible point <span class="math inline">\(\bar y\)</span>, the dual is unbounded: for every certificate <span class="math inline">\(y\)</span> the points <span class="math inline">\(\bar y + ty\)</span> with <span class="math inline">\(t \ge 0\)</span> are feasible, and their value grows without bound.</p></li>
+</ol>
+</section>
+<section id="proof-of-corollary-3.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-corollary-3.2">Proof of <a href="#cor-infeasible-dual" class="cx-ref">Corollary 3.2</a></h3>
+<ol type="1">
+<li><span class="math inline">\(b^\top y \le c^\top x\)</span> for all feasible <span class="math inline">\(y\)</span> and <span class="math inline">\(x\)</span>, which proves (a) <span class="cx-why">This is weak duality. A single feasible <span class="math inline">\(x\)</span> would bound every value of the dual.</span></li>
+<li><span class="math inline">\(A^\top(\bar y + ty) \le c\)</span> and <span class="math inline">\(\bar y + ty \ge 0\)</span> for all <span class="math inline">\(t \ge 0\)</span> <span class="cx-why"><span class="math inline">\(A^\top \bar y \le c\)</span> and <span class="math inline">\(A^\top y \le 0\)</span>, and both vectors are nonnegative.</span></li>
+<li><span class="math inline">\(b^\top(\bar y + ty) = b^\top \bar y + t\,b^\top y\)</span> grows without bound <span class="cx-why">By <a href="#lem-farkas" class="cx-ref">Lemma 3.1</a> there is a certificate, and <span class="math inline">\(b^\top y &gt; 0\)</span>.</span></li>
+</ol>
+</section>
+</section>
+<section id="search" class="level2 cx-seg" data-min="10" data-kind="work" data-short="Two searches">
+<h2 class="anchored" data-anchor-id="search"><span class="cx-no">3.3</span> Search for a dispatch and for a proof</h2>
+<div class="cx-board">
+<p>Take region A of <a href="01-draw-the-matrix.html#ex-cap" class="cx-ref">Example 1.1</a> alone. It needs 100 MWh: <span class="math inline">\(x_1\)</span> from coal at 1.0 tonnes of CO<sub>2</sub> per megawatt-hour and <span class="math inline">\(x_2\)</span> from gas at 0.4 tonnes. It may emit <span class="math inline">\(E\)</span> tonnes:</p>
+<p><span class="math display">\[
+\begin{aligned}
+x_1 + x_2 &amp;\ge 100 \\
+-x_1 - 0.4x_2 &amp;\ge -E \\
+x_1, x_2 &amp;\ge 0
+\end{aligned}
+\tag{3.2}\label{eq-cap}
+\]</span></p>
+<p>With the multipliers <span class="math inline">\(y_1, y_2 \ge 0\)</span> the two rows add up to</p>
+<p><span class="math display">\[
+(y_1 - y_2)\,x_1 + (y_1 - 0.4y_2)\,x_2 \ge 100y_1 - E\,y_2 .
+\tag{3.3}\label{eq-sum}
+\]</span></p>
+<p>By <a href="#lem-farkas" class="cx-ref">Lemma 3.1</a> exactly one of two searches succeeds, for a dispatch or for a certificate.</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-03-certificates" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-search"><b class="cx-no">Lab 3.1</b> A dispatch or a certificate</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Cap</th><th scope="col">Multipliers of demand and cap</th><th scope="col">Sum of the rows</th><th scope="col">What it proves</th></tr></thead>
+<tbody>
+<tr><td>20 t</td><td>0.5 and 0.5</td><td>0 coal + 0.3 gas ≥ 40</td><td>nothing, gas remains</td></tr>
+<tr><td>20 t</td><td>0.3 and 1</td><td>−0.7 coal − 0.1 gas ≥ 10</td><td>no dispatch exists</td></tr>
+<tr><td>20 t</td><td>0.4 and 1</td><td>−0.6 coal + 0 gas ≥ 20</td><td>no dispatch exists</td></tr>
+<tr><td>45 t</td><td>0.4 and 1</td><td>−0.6 coal + 0 gas ≥ −5</td><td>nothing: 100 MWh from gas is a dispatch</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move a dispatch and a pair of multipliers and see which of the two searches can succeed.</p>
+</div>
+</div>
+</section>
+<section id="corners" class="level2 cx-seg" data-min="12" data-short="Corners and rays">
+<h2 class="anchored" data-anchor-id="corners"><span class="cx-no">3.4</span> Finitely many corners and rays</h2>
+<div class="cx-board">
+<p>In the lab one pair of multipliers, <span class="math inline">\((0.4, 1)\)</span>, settles every cap below 40 tonnes. Is there always a finite list of multipliers that settles every right-hand side? The answer lies in the shape of the set from which they are taken.</p>
+</div>
+<section id="def-extreme-point-ray" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-extreme-point-ray"><span class="cx-no">Definition 3.3</span> Extreme point and extreme ray</h3>
+<p>Let <span class="math inline">\(P = \{x \in \mathbb{R}^n : Ax \ge b\}\)</span> be a nonempty <strong>polyhedron</strong>, the solution set of finitely many linear inequalities.</p>
+<ol type="a">
+<li><p>A point of <span class="math inline">\(P\)</span> is an <strong>extreme point</strong> if it is not the midpoint of two different points of <span class="math inline">\(P\)</span>.</p></li>
+<li><p>A vector <span class="math inline">\(d\)</span> is a <strong>direction</strong> of <span class="math inline">\(P\)</span> if <span class="math inline">\(x + td \in P\)</span> for all <span class="math inline">\(x \in P\)</span> and all <span class="math inline">\(t \ge 0\)</span>. The directions form the <strong>recession cone</strong> <span class="math inline">\(\{d : Ad \ge 0\}\)</span>.</p></li>
+<li><p>A direction <span class="math inline">\(d \ne 0\)</span> is an <strong>extreme ray</strong> if it is a sum of two directions only when both are nonnegative multiples of <span class="math inline">\(d\)</span>. The positive multiples of <span class="math inline">\(d\)</span> count as the same ray.</p></li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-walks">
+<svg viewbox="0 0 380 300" style="width:100%;max-width:450px" role="img" aria-label="The set of points with x1 and x2 at least zero and x1 plus x2 at least two. Its corners are (2, 0) and (0, 2), its rays point to the right and upward. From the point (3, 1) one walk goes left to (1, 1), the middle of the edge between the corners. Another goes down to (3, 0) and then left to the corner (2, 0).">
+<rect class="bg" x="50" y="16" width="316" height="240"></rect>
+<path class="fl cx" d="M50 96L50 16L366 16L366 256L210 256Z"></path>
+<path class="ln cx" d="M50 16V96L210 256H366"></path>
+<path class="ln ink" d="M290 176H138"></path><path class="hd ink" d="M130 176L141 170.500V181.500Z"></path>
+<path class="ln soft dash" d="M290 176V247"></path><path class="hd soft" d="M290 254L284.500 243H295.500Z"></path>
+<path class="ln soft dash" d="M290 251H220"></path><path class="hd soft" d="M213 251L224 245.500V256.500Z"></path>
+<circle class="dt ink" cx="50" cy="96" r="6"></circle><circle class="dt ink" cx="210" cy="256" r="6"></circle>
+<circle class="dt cx" cx="130" cy="176" r="5"></circle><circle class="dt cx" cx="290" cy="176" r="7"></circle>
+<g class="ink"><text class="tx" x="300" y="171">(3, 1)</text><text class="tx" x="122" y="200" text-anchor="end">(1, 1)</text><text class="tx" x="60" y="92">(0, 2)</text><text class="tx" x="203" y="248" text-anchor="end">(2, 0)</text>
+<text class="tx" x="212" y="166" text-anchor="middle">2 · (1, 0)</text></g>
+<g class="soft"><text class="tx" x="298" y="219">1 · (0, 1)</text><text class="tx" x="252" y="242" text-anchor="middle">1 · (1, 0)</text>
+<text class="tx" x="50" y="275" text-anchor="middle">0</text><text class="tx" x="130" y="275" text-anchor="middle">1</text><text class="tx" x="210" y="275" text-anchor="middle">2</text><text class="tx" x="290" y="275" text-anchor="middle">3</text>
+<text class="tx" x="42" y="181" text-anchor="end">1</text><text class="tx" x="42" y="101" text-anchor="end">2</text><text class="tx" x="42" y="21" text-anchor="end">3</text></g>
+<g class="ink"><text class="tx" x="366" y="294" text-anchor="end">x₁</text><text class="tx" x="14" y="30">x₂</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 3.1</b> The set <i>P</i> of all <i>x</i>&nbsp;≥&nbsp;0 with <i>x</i><sub>1</sub>&nbsp;+&nbsp;<i>x</i><sub>2</sub>&nbsp;≥&nbsp;2 has two extreme points and the extreme rays (1,&nbsp;0) and (0,&nbsp;1). Two walks from (3,&nbsp;1) give two sums: ½&nbsp;(2,&nbsp;0) + ½&nbsp;(0,&nbsp;2) + 2&nbsp;(1,&nbsp;0), and (2,&nbsp;0) + (1,&nbsp;0) + (0,&nbsp;1).</figcaption>
+</figure>
+<section id="thm-representation" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-representation"><span class="cx-no">Theorem 3.4</span> Representation theorem for polyhedra</h3>
+<p>Let <span class="math inline">\(P\)</span> be a nonempty polyhedron that contains no line, for example any nonempty polyhedron in <span class="math inline">\(\{x : x \ge 0\}\)</span>. Then <span class="math inline">\(P\)</span> has finitely many extreme points <span class="math inline">\(x^1, \dots, x^K\)</span>, at least one, and finitely many extreme rays <span class="math inline">\(d^1, \dots, d^L\)</span>, none if <span class="math inline">\(P\)</span> is bounded. A point <span class="math inline">\(x\)</span> lies in <span class="math inline">\(P\)</span> if and only if</p>
+<p><span class="math display">\[
+x = \sum_{k=1}^K \alpha_k x^k + \sum_{\ell=1}^L \beta_\ell d^\ell
+\tag{3.4}\label{eq-representation}
+\]</span></p>
+<p>with weights <span class="math inline">\(\alpha \ge 0\)</span> that add up to 1 and weights <span class="math inline">\(\beta \ge 0\)</span>. The weights need not be unique.</p>
+</section>
+<section id="proof-of-theorem-3.4-in-the-plane" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-3.4-in-the-plane">Proof of <a href="#thm-representation" class="cx-ref">Theorem 3.4</a> in the plane</h3>
+<p>Every sum of this form lies in <span class="math inline">\(P\)</span>, by convexity and by the definition of a direction. For the converse, walk from <span class="math inline">\(x \in P\)</span> to the boundary.</p>
+<ol type="1">
+<li>If <span class="math inline">\(P\)</span> has nonzero directions, <span class="math inline">\(x = z + \beta d\)</span> with an extreme ray <span class="math inline">\(d\)</span>, <span class="math inline">\(\beta \ge 0\)</span> and a boundary point <span class="math inline">\(z\)</span> <span class="cx-why">They form one ray or a wedge between two rays, and these are the extreme rays. Walk from <span class="math inline">\(x\)</span> against one of them. The walk ends, because <span class="math inline">\(P\)</span> contains no line.</span></li>
+<li>If <span class="math inline">\(P\)</span> has no such direction, <span class="math inline">\(x\)</span> is a convex combination of two boundary points <span class="cx-why">Walk from <span class="math inline">\(x\)</span> both ways along any line. A walk that never ends would follow such a direction.</span></li>
+<li>A boundary point lies on an <strong>edge</strong>, the part of <span class="math inline">\(P\)</span> in which one nonzero row holds with equality: a point, a segment or a half-line <span class="cx-why">If no nonzero row held with equality, a small step in any direction would stay in <span class="math inline">\(P\)</span>. An edge lies on a line but is not all of that line.</span></li>
+<li>The ends of an edge are extreme points of <span class="math inline">\(P\)</span>, and a half-line runs along an extreme ray <span class="cx-why">If the midpoint of two points of <span class="math inline">\(P\)</span> lies on the edge, so do both points, because neither violates the row. An end is therefore not such a midpoint. The argument for directions is the same.</span></li>
+<li>So <span class="math inline">\(x\)</span> has the form <span class="math inline">\(\eqref{eq-representation}\)</span> <span class="cx-why">Each boundary point is a weighted mean of two extreme points, or an extreme point plus a multiple of an extreme ray. There are finitely many of both, since each nonzero row has at most one edge.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>All dimensions.</strong> In <span class="math inline">\(\mathbb{R}^n\)</span> the walk ends on a face, a polyhedron of smaller dimension, and continues there. The converse holds too: every set of the form <span class="math inline">\(\eqref{eq-representation}\)</span> is a polyhedron. The two directions are named after Minkowski and Weyl.</p>
+</div>
+</section>
+<section id="value" class="level2 cx-seg" data-min="11" data-short="Value function">
+<h2 class="anchored" data-anchor-id="value"><span class="cx-no">3.5</span> The optimal value as a maximum</h2>
+<section id="prop-value-function" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-value-function"><span class="cx-no">Proposition 3.5</span> Value function of a linear program</h3>
+<p>Fix <span class="math inline">\(A\)</span> and <span class="math inline">\(c\)</span>, and let <span class="math inline">\(v(b)\)</span> be the optimal value of <span class="math inline">\(\min\{c^\top x : Ax \ge b,\ x \ge 0\}\)</span>, with <span class="math inline">\(v(b) = +\infty\)</span> if the program is infeasible. Let <span class="math inline">\(Y = \{y \ge 0 : A^\top y \le c\}\)</span> be nonempty; <span class="math inline">\(c \ge 0\)</span> is enough for this. Let <span class="math inline">\(y^1, \dots, y^K\)</span> be its extreme points and <span class="math inline">\(r^1, \dots, r^L\)</span> its extreme rays.</p>
+<ol type="a">
+<li><p>If <span class="math inline">\(b^\top r^\ell &gt; 0\)</span> for some <span class="math inline">\(\ell\)</span>, the program is infeasible, and <span class="math inline">\(r^\ell\)</span> is a certificate.</p></li>
+<li><p>Otherwise it has an optimal solution, and</p></li>
+</ol>
+<p><span class="math display">\[
+v(b) = \max_{k = 1, \dots, K}\; b^\top y^k .
+\tag{3.5}\label{eq-value}
+\]</span></p>
+<p>So <span class="math inline">\(v\)</span> is convex, and it is piecewise linear on the set of right-hand sides for which the program is feasible.</p>
+</section>
+<section id="proof-of-proposition-3.5" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-3.5">Proof of <a href="#prop-value-function" class="cx-ref">Proposition 3.5</a></h3>
+<ol type="1">
+<li><span class="math inline">\(v(b) = \sup\{b^\top y : y \in Y\}\)</span> for every <span class="math inline">\(b\)</span> <span class="cx-why">If the program is feasible, a point of <span class="math inline">\(Y\)</span> bounds its value from below, and strong duality gives equality. If not, both sides are <span class="math inline">\(+\infty\)</span> by <a href="#cor-infeasible-dual" class="cx-ref">Corollary 3.2</a>.</span></li>
+<li>For <span class="math inline">\(y \in Y\)</span>, <span class="math inline">\(b^\top y = \sum_k \alpha_k\, b^\top y^k + \sum_\ell \beta_\ell\, b^\top r^\ell\)</span> <span class="cx-why"><a href="#thm-representation" class="cx-ref">Theorem 3.4</a>: the set <span class="math inline">\(Y\)</span> is nonempty and contains no line, because <span class="math inline">\(y \ge 0\)</span>.</span></li>
+<li>If <span class="math inline">\(b^\top r^\ell &gt; 0\)</span>, the supremum is <span class="math inline">\(+\infty\)</span>, and <span class="math inline">\(r^\ell\)</span> is a certificate <span class="cx-why">The weight <span class="math inline">\(\beta_\ell\)</span> can grow without bound. The directions of <span class="math inline">\(Y\)</span> are the <span class="math inline">\(r \ge 0\)</span> with <span class="math inline">\(A^\top r \le 0\)</span>, so <span class="math inline">\(r^\ell\)</span> is as in (b) of <a href="#lem-farkas" class="cx-ref">Lemma 3.1</a>.</span></li>
+<li>If no ray has a positive value, the supremum is <span class="math inline">\(\max_k b^\top y^k\)</span> <span class="cx-why">The rays contribute at most zero. What remains is a weighted mean of the numbers <span class="math inline">\(b^\top y^k\)</span>, which is at most the largest of them. The value is finite, so an optimal solution exists.</span></li>
+<li><span class="math inline">\(v\)</span> is convex, and piecewise linear where it is finite <span class="cx-why">A maximum of finitely many linear functions of <span class="math inline">\(b\)</span> is both. The conditions <span class="math inline">\(b^\top r^\ell \le 0\)</span> describe a convex set, and <span class="math inline">\(+\infty\)</span> outside it preserves convexity.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>One list for every right-hand side.</strong> The vector <span class="math inline">\(b\)</span> enters the dual only through its objective. The corners and rays of <span class="math inline">\(Y\)</span> stay the same for every load, every cap and every plan for new plants.</p>
+</div>
+<section id="ex-cap-cost" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-cap-cost"><span class="cx-no">Example 3.2</span> The cost of a tighter cap</h3>
+<p>Region A serves its 100 MWh at the least cost under the cap <span class="math inline">\(E\)</span> of <span class="math inline">\(\eqref{eq-cap}\)</span>. Coal costs $20 and gas $50 per megawatt-hour.</p>
+<ol type="1">
+<li><strong>Dual set.</strong> <span class="math inline">\(Y\)</span> is given by <span class="math inline">\(y_1 - y_2 \le 20\)</span>, <span class="math inline">\(y_1 - 0.4y_2 \le 50\)</span> and <span class="math inline">\(y \ge 0\)</span>. Here <span class="math inline">\(y_1\)</span> prices energy in $/MWh and <span class="math inline">\(y_2\)</span> prices CO<sub>2</sub> in $/t.</li>
+<li><strong>Extreme points.</strong> They are <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\((20, 0)\)</span> and <span class="math inline">\((70, 50)\)</span>, the points of <span class="math inline">\(Y\)</span> at which two of the four inequalities hold with equality.</li>
+<li><strong>Extreme rays.</strong> A direction has <span class="math inline">\(d \ge 0\)</span> and <span class="math inline">\(d_1 \le 0.4d_2\)</span>, which implies <span class="math inline">\(d_1 \le d_2\)</span>. The extreme ones are <span class="math inline">\((0, 1)\)</span> and <span class="math inline">\((0.4, 1)\)</span>.</li>
+<li><strong>Feasibility.</strong> For <span class="math inline">\(b = (100, -E)\)</span> the rays have the values <span class="math inline">\(-E\)</span> and <span class="math inline">\(40 - E\)</span>. Below 40 tonnes, <span class="math inline">\((0.4, 1)\)</span> is a certificate. From 40 tonnes on, a dispatch exists.</li>
+<li><strong>Cost.</strong> For <span class="math inline">\(E \ge 40\)</span> the extreme points give <span class="math inline">\(v = \max\{0,\ 2{,}000,\ 7{,}000 - 50E\}\)</span>.</li>
+<li><strong>Reading.</strong> From 100 tonnes on, coal alone serves the load for $2,000. Below that, each tonne less costs $50: a megawatt-hour moved from coal to gas costs $30 and saves 0.6 tonnes. Under a cap of 60 tonnes the least cost is $4,000.</li>
+</ol>
+</section>
+</section>
+<section id="prices" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Prices as bounds">
+<h2 class="anchored" data-anchor-id="prices"><span class="cx-no">3.6</span> Prices below the cost curve</h2>
+<div class="cx-board">
+<p>A pair of prices <span class="math inline">\((y_1, y_2)\)</span> in the dual set of <a href="#ex-cap-cost" class="cx-ref">Example 3.2</a> gives a lower bound for every cap at once:</p>
+<p><span class="math display">\[
+\text{least cost at the cap } E \;\ge\; 100y_1 - E\,y_2 .
+\]</span></p>
+<p>Drawn against <span class="math inline">\(E\)</span>, the bound is a line with slope <span class="math inline">\(-y_2\)</span>.</p>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-03-certificates-prices" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-prices"><b class="cx-no">Lab 3.2</b> One pair of prices, a bound for every cap</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Cap</th><th scope="col">Prices of energy and CO<sub>2</sub></th><th scope="col">Weights</th><th scope="col">Bound</th><th scope="col">Least cost</th></tr></thead>
+<tbody>
+<tr><td>60 t</td><td>$56/MWh, $40/t</td><td>0.28 of (20, 0), 0.72 of (70, 50), 4 of the ray (0, 1)</td><td>$3,200</td><td>$4,000</td></tr>
+<tr><td>60 t</td><td>$70/MWh, $50/t</td><td>1 of (70, 50)</td><td>$4,000</td><td>$4,000</td></tr>
+<tr><td>100 t</td><td>$45/MWh, $25/t</td><td>0.5 of (20, 0), 0.5 of (70, 50)</td><td>$2,000</td><td>$2,000</td></tr>
+<tr><td>30 t</td><td>$90/MWh, $100/t</td><td>1 of (70, 50), 50 of the ray (0.4, 1)</td><td>$6,000</td><td>no dispatch</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move the pair of prices through the dual set, read its weights, and see its bound for every cap as a line below the least cost.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>From corners to cuts.</strong> Each corner gives a line below the cost curve, and each ray gives a wall. A large model has far too many of both to list. Session 7 generates only those that are needed.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="9" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">3.7</span> Certificates and corners in code</h2>
+<div id="cell-ray" class="cx-py" data-title="Take a certificate from the solver and check it">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># each system reads A x &gt;= b with x &gt;= 0</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>systems <span class="op">=</span> {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"two plants, 150 MW"</span>: ([[<span class="dv">1</span>, <span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>]], [<span class="dv">150</span>, <span class="op">-</span><span class="dv">100</span>, <span class="op">-</span><span class="dv">30</span>]),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"100 MWh, cap 20 t"</span>: ([[<span class="dv">1</span>, <span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="fl">0.4</span>]], [<span class="dv">100</span>, <span class="op">-</span><span class="dv">20</span>])}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, (A, b) <span class="kw">in</span> systems.items():</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp([<span class="dv">0</span>, <span class="dv">0</span>], A, b)                  <span class="co"># no costs: any solution would do</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> s.ray <span class="kw">is</span> <span class="va">None</span>:                     <span class="co"># no certificate came back</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">.</span>status<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> s.ray                             <span class="co"># one number for each row</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    left, right <span class="op">=</span> y <span class="op">@</span> np.array(A), y <span class="op">@</span> np.array(b)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">.</span>status<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  multipliers "</span>, y)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  coefficients"</span>, left.<span class="bu">round</span>(<span class="dv">6</span>) <span class="op">+</span> <span class="fl">0.0</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  constant     </span><span class="sc">{</span>right<span class="sc">:.0f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>infeasible: two plants, 150 MW
+  multipliers  [1. 1. 1.]
+  coefficients [0. 0.]
+  constant     20
+infeasible: 100 MWh, cap 20 t
+  multipliers  [0.4 1. ]
+  coefficients [-0.6  0. ]
+  constant     20</code></pre>
+</div>
+<div class="cx-say trap">
+<p><strong>Signs in software.</strong> HiGHS lets you type a limit as <span class="math inline">\(\le\)</span> and then reports its multiplier with a minus sign: <span class="math inline">\((1, -1, -1)\)</span> for the first system. Compute the coefficients and the constant yourself, as the cell does. CVXPY returns no multipliers for an infeasible problem.</p>
+</div>
+<div id="cell-corners" class="cx-py" data-title="The least cost as a maximum over corners">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># prices of energy and CO2 at which no fuel earns more than it costs:</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># G y &lt;= g holds the signs y &gt;= 0, then the rows of coal and gas</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> np.array([[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="dv">1</span>, <span class="op">-</span><span class="fl">0.4</span>]])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> [<span class="dv">20</span>, <span class="dv">50</span>]                         <span class="co"># $ per MWh: coal, gas</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>g <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">+</span> cost)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>meet <span class="op">=</span> [np.linalg.solve(G[[i, j]], g[[i, j]]) <span class="op">+</span> <span class="fl">0.0</span>     <span class="co"># two rows with "="</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i, j <span class="kw">in</span> combinations(<span class="bu">range</span>(<span class="dv">4</span>), <span class="dv">2</span>)]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>corners <span class="op">=</span> np.array([y <span class="cf">for</span> y <span class="kw">in</span> meet <span class="cf">if</span> (G <span class="op">@</span> y <span class="op">&lt;=</span> g <span class="op">+</span> <span class="fl">1e-9</span>).<span class="bu">all</span>()])</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(corners)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> [[<span class="dv">1</span>, <span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="fl">0.4</span>]]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"demand  cap  corners  solver"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> demand, cap <span class="kw">in</span> ((<span class="dv">100</span>, <span class="dv">40</span>), (<span class="dv">100</span>, <span class="dv">60</span>), (<span class="dv">100</span>, <span class="dv">120</span>), (<span class="dv">150</span>, <span class="dv">80</span>), (<span class="dv">200</span>, <span class="dv">90</span>)):</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> [demand, <span class="op">-</span>cap]                                  <span class="co"># MWh and t</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp(cost, A, b)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    least <span class="op">=</span> np.inf <span class="cf">if</span> s.cost <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> s.cost</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>demand<span class="sc">:6}{</span>cap<span class="sc">:5}{</span>(corners <span class="op">@</span> b)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:9,.0f}{</span>least<span class="sc">:8,.0f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>[[ 0.  0.]
+ [20.  0.]
+ [70. 50.]]
+demand  cap  corners  solver
+   100   40    5,000   5,000
+   100   60    4,000   4,000
+   100  120    2,000   2,000
+   150   80    6,500   6,500
+   200   90    9,500   9,500</code></pre>
+</div>
+<div id="cell-week" class="cx-py cx-home" data-title="A plan made from daily averages">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse <span class="im">as</span> sp</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> mini, whole</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Meridia is fictional; its hourly shapes are EIA-930 data of 2025</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> <span class="bu">dict</span>(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">1</span>, shed<span class="op">=</span><span class="va">False</span>)       <span class="co"># all load must be served</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>days, hours <span class="op">=</span> mini(<span class="op">**</span>size, step<span class="op">=</span><span class="dv">24</span>), mini(<span class="op">**</span>size, step<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>plan <span class="op">=</span> lp(<span class="op">*</span>whole(days)).x[:<span class="bu">len</span>(days.cx)]          <span class="co"># GW, from daily averages</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>week <span class="op">=</span> hours.blocks[<span class="dv">0</span>]                            <span class="co"># the same week, 3 h each</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>need <span class="op">=</span> week.h <span class="op">-</span> week.T <span class="op">@</span> plan</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>n, m <span class="op">=</span> <span class="bu">len</span>(hours.col_names), <span class="bu">len</span>(hours.row_names)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>missing, proofs <span class="op">=</span> np.zeros(hours.periods), []</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(hours.periods):</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    rows, cols <span class="op">=</span> <span class="bu">slice</span>(t<span class="op">*</span>m, t<span class="op">*</span>m <span class="op">+</span> m), <span class="bu">slice</span>(t<span class="op">*</span>n, t<span class="op">*</span>n <span class="op">+</span> n)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># least total violation of the rows; its duals are the multipliers</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp([<span class="dv">0</span>]<span class="op">*</span>n <span class="op">+</span> [<span class="dv">1</span>]<span class="op">*</span>m, sp.hstack([week.W[rows, cols], sp.identity(m)]),</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>           need[rows])</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    missing[t] <span class="op">=</span> s.cost</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    proofs.append(s.dual)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>worst <span class="op">=</span> missing.argmax()</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>used <span class="op">=</span> [r <span class="cf">for</span> r, y <span class="kw">in</span> <span class="bu">zip</span>(hours.row_names, proofs[worst]) <span class="cf">if</span> y <span class="op">&gt;</span> <span class="fl">0.5</span>]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>links <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> used <span class="cf">if</span> <span class="st">"link"</span> <span class="kw">in</span> r]</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>(missing <span class="op">&gt;</span> <span class="fl">1e-6</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(missing)<span class="sc">}</span><span class="ss"> periods: no dispatch"</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> missing.<span class="bu">max</span>() <span class="op">&gt;</span> <span class="fl">1e-6</span>:</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    day, hour <span class="op">=</span> <span class="bu">divmod</span>(worst<span class="op">*</span>hours.step, <span class="dv">24</span>)</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>missing<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1f}</span><span class="ss"> GW missing on day </span><span class="sc">{</span>day <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>hour<span class="sc">}</span><span class="ss">:00"</span>)</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(used)<span class="sc">}</span><span class="ss"> rows prove it, </span><span class="sc">{</span><span class="bu">len</span>(links)<span class="sc">}</span><span class="ss"> are links"</span>)</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>chart(<span class="bu">range</span>(<span class="dv">0</span>, <span class="dv">168</span>, hours.step), {<span class="st">"missing"</span>: missing}, kind<span class="op">=</span><span class="st">"step"</span>,</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"hour of the week"</span>, ylabel<span class="op">=</span><span class="st">"GW"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>29 of 56 periods: no dispatch
+14.3 GW missing on day 1, 21:00
+12 rows prove it, 0 are links</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"step","x":[0,3,6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,111,114,117,120,123,126,129,132,135,138,141,144,147,150,153,156,159,162,165],"series":{"missing":[12.9332,12.1157,0,0,0,0,11.2455,14.3403,11.6049,11.2506,2.61762,0,0,0,10.3387,12.3724,10.0206,9.96074,0,0,0,0,8.82941,11.1522,9.1449,8.62167,0,0,0,0,5.48212,11.0145,8.91858,8.14936,0,0,0,0,6.94547,10.8373,8.76114,8.89718,0,0,0,0,8.66566,12.4806,10.0797,9.69461,0,0,0,0,10.8408,13.7598]},"xlabel":"hour of the week","ylabel":"GW"}</script>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The plan has enough energy for every day but too little power for the evenings and nights. No link is among the rows of the proof, so stronger links would not help. The daily averages hid the shortage; the certificate shows where it is.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Before you leave">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">3.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student asks an AI assistant: “Plants of 100 and 30 MW must serve 150 MW: <span class="math inline">\(p_1 + p_2 \ge 150\)</span>, <span class="math inline">\(p_1 \le 100\)</span>, <span class="math inline">\(p_2 \le 30\)</span>. Prove that no dispatch exists.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>Write the rows as <span class="math inline">\(p_1 + p_2 \ge 150\)</span>, <span class="math inline">\(-p_1 \ge -100\)</span> and <span class="math inline">\(-p_2 \ge -30\)</span>.</li>
+<li>Add them with the multipliers <span class="math inline">\((1, 1, 1)\)</span>. The variables cancel, and <span class="math inline">\(0 \ge 20\)</span> remains, which is false.</li>
+<li>So the system has no solution, and the multipliers are a proof that anyone can check.</li>
+<li>The multipliers <span class="math inline">\((2, 1, 1)\)</span> give the larger constant <span class="math inline">\(300 - 130 = 170\)</span>. They are a stronger certificate.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. With <span class="math inline">\((2, 1, 1)\)</span> the variables do not cancel. The sum is <span class="math inline">\(p_1 + p_2 \ge 170\)</span>, which is not false by itself, so these multipliers prove nothing. Nor does the size of the constant measure the strength of a proof: <span class="math inline">\((2, 2, 2)\)</span> gives <span class="math inline">\(0 \ge 40\)</span> and says the same as <span class="math inline">\((1, 1, 1)\)</span>. Compute the coefficient of every variable before you read the constant.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Certificate of infeasibility (Farkas’ lemma)
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The right-hand side of a system, here a load of 150 MW against limits of 100 and 30 MW
+</dd>
+<dt>What comes back</dt>
+<dd>
+One multiplier for each row, here <span class="math inline">\((1, 1, 1)\)</span>: the variables cancel and <span class="math inline">\(0 \ge 20\)</span> remains
+</dd>
+<dt>Bound</dt>
+<dd>
+None. The multipliers prove that no solution exists. In session 7 they become a feasibility cut.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The system <span class="math inline">\(Ax \ge b\)</span>, <span class="math inline">\(x \ge 0\)</span> has no solution if and only if some multipliers <span class="math inline">\(y \ge 0\)</span> combine its rows into a contradiction, with <span class="math inline">\(A^\top y \le 0\)</span> and <span class="math inline">\(b^\top y &gt; 0\)</span>.</li>
+<li>A nonempty polyhedron that contains no line consists of the convex combinations of its finitely many extreme points, plus nonnegative combinations of its finitely many extreme rays.</li>
+<li>If the dual set of a linear program is nonempty, its extreme rays determine the right-hand sides for which the program is feasible. For those, the optimal value is the maximum over the extreme points.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 4.</strong> A solver returned the multipliers <span class="math inline">\((1, 1, 1)\)</span> without being asked for them. Which quantities does the simplex method carry along that make such an answer available at once?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-budget" class="level3 cx-prob" data-kind="hand" data-min="10">
+<h3 class="anchored" data-anchor-id="p-budget"><span class="cx-no">Exercise 3.1</span> A budget that is too small</h3>
+<p>A utility needs at least 90 MW of new plants. Wind costs 2 million dollars per megawatt and gas 1 million. The budget is 100 million dollars, and the gas site has room for 40 MW.</p>
+<ol type="a">
+<li><p>Write the need, the budget and the site limit as three rows with <span class="math inline">\(\ge\)</span>. Find multipliers under which both variables cancel, with the multiplier 1 for the budget.</p></li>
+<li><p>What does the constant of the sum mean? Find the smallest budget for which a plan exists.</p></li>
+</ol>
+<div class="cx-check" data-answer="2" data-tol="0.01">
+<p>Multiplier of the first row</p>
+</div>
+<div class="cx-check" data-answer="40" data-tol="0.1" data-unit="million $">
+<p>Constant of the sum</p>
+</div>
+<div class="cx-check" data-answer="140" data-tol="0.5" data-unit="million $">
+<p>Smallest budget</p>
+</div>
+<div class="cx-hint">
+<p>Write one equation for each variable: its coefficient in the sum is zero. Start with wind, which appears in two rows only.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>With <span class="math inline">\(w\)</span> megawatts of wind and <span class="math inline">\(g\)</span> of gas, the rows are <span class="math inline">\(w + g \ge 90\)</span>, <span class="math inline">\(-2w - g \ge -100\)</span> and <span class="math inline">\(-g \ge -40\)</span>. Wind cancels if the first multiplier is 2. Gas then has the coefficient <span class="math inline">\(2 - 1 - y_3\)</span>, so <span class="math inline">\(y_3 = 1\)</span>. The multipliers <span class="math inline">\((2, 1, 1)\)</span> give <span class="math inline">\(0 \ge 180 - 100 - 40 = 40\)</span>, a contradiction.</p></li>
+<li><p>The budget row is in millions of dollars and has the multiplier 1, so the constant is the missing budget: 40 million dollars. With a budget <span class="math inline">\(B\)</span> the sum reads <span class="math inline">\(0 \ge 140 - B\)</span>. A plan therefore needs <span class="math inline">\(B \ge 140\)</span>. This is enough, because 50 MW of wind and 40 MW of gas cost <span class="math inline">\(100 + 40 = 140\)</span> million dollars.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-backstop" class="level3 cx-prob" data-kind="hand" data-min="20">
+<h3 class="anchored" data-anchor-id="p-backstop"><span class="cx-no">Exercise 3.2</span> A supplier without emissions</h3>
+<p>In <a href="#ex-cap-cost" class="cx-ref">Example 3.2</a> a third supplier now offers any amount of energy without emissions, at $90 per megawatt-hour.</p>
+<ol type="a">
+<li><p>Which inequality does this add to the dual set <span class="math inline">\(Y\)</span>? Find the extreme points and extreme rays of the new set.</p></li>
+<li><p>Give the least cost as a function of the cap for all <span class="math inline">\(E \ge 0\)</span>. What has become of the wall at 40 tonnes?</p></li>
+<li><p>The cap is fixed at 60 tonnes, and the demand <span class="math inline">\(D\)</span> varies. Which of your results can you use again? Give the least cost as a function of <span class="math inline">\(D\)</span>.</p></li>
+</ol>
+<div class="cx-check" data-answer="100" data-tol="0.5" data-unit="$/t">
+<p>Price of CO<sub>2</sub> at the new extreme point</p>
+</div>
+<div class="cx-check" data-answer="6000" data-tol="5" data-unit="$">
+<p>Least cost with a cap of 30 tonnes</p>
+</div>
+<div class="cx-check" data-answer="5400" data-tol="5" data-unit="$">
+<p>Least cost of 120 MWh with a cap of 60 tonnes</p>
+</div>
+<div class="cx-hint">
+<p>A new variable of the program is a new row of its dual. Draw <span class="math inline">\(Y\)</span> in the plane and mark what the new row cuts off.</p>
+</div>
+<div class="cx-hint">
+<p>For (c), look for the demand in the inequalities that describe <span class="math inline">\(Y\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The new variable appears in the demand row only, so the dual gains <span class="math inline">\(y_1 \le 90\)</span>. The points <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\((20, 0)\)</span> and <span class="math inline">\((70, 50)\)</span> remain extreme. The new one is <span class="math inline">\((90, 100)\)</span>, where <span class="math inline">\(y_1 = 90\)</span> meets <span class="math inline">\(y_1 - 0.4y_2 = 50\)</span>. The direction <span class="math inline">\((0.4, 1)\)</span> raises <span class="math inline">\(y_1\)</span>, so it is cut off. Only the ray <span class="math inline">\((0, 1)\)</span> is left.</p></li>
+<li><p>The ray has the value <span class="math inline">\(-E \le 0\)</span>, so a dispatch exists for every cap. The least cost is <span class="math inline">\(\max\{0,\ 2{,}000,\ 7{,}000 - 50E,\ 9{,}000 - 100E\}\)</span>, which is $6,000 at 30 tonnes. The wall has become a slope: below 40 tonnes each tonne less costs $100. This is what it costs to replace gas with energy from the new supplier, <span class="math inline">\((90 - 50)/0.4\)</span> dollars per tonne.</p></li>
+<li><p>The demand does not appear in <span class="math inline">\(Y\)</span>, so all extreme points and the ray can be used again. The least cost is <span class="math inline">\(\max\{0,\ 20D,\ 70D - 3{,}000,\ 90D - 6{,}000\}\)</span>, with kinks at 60 and 150 MWh, and $5,400 at 120 MWh. Between the kinks one more megawatt-hour costs $70, more than coal or gas: within the cap it takes 5/3 MWh more gas and 2/3 MWh less coal.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-sign" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-sign"><span class="cx-no">Exercise 3.3</span> A proof against an existing dispatch</h3>
+<p>The two plants of <a href="#ex-rows" class="cx-ref">Example 3.1</a> now face a load of 120 MW. A program adds the rows <span class="math inline">\(p_1 + p_2 \ge 120\)</span>, <span class="math inline">\(-p_1 \ge -100\)</span> and <span class="math inline">\(-p_2 \ge -30\)</span> with the multipliers <span class="math inline">\((-1, -1, -1)\)</span>. It finds that the variables cancel and that the constant is 10, and it reports <span class="math inline">\(0 \ge 10\)</span>: no dispatch exists.</p>
+<ol type="a">
+<li><p>Refute the report.</p></li>
+<li><p>Find the wrong step. What do the three rows prove with these multipliers?</p></li>
+<li><p>For 150 MW a solver takes the rows as typed, <span class="math inline">\(p_1 + p_2 \ge 150\)</span>, <span class="math inline">\(p_1 \le 100\)</span> and <span class="math inline">\(p_2 \le 30\)</span>, and returns <span class="math inline">\((1, -1, -1)\)</span>. Is this a valid proof? Give a rule for checking multipliers that needs no sign convention.</p></li>
+</ol>
+<div class="cx-check" data-answer="130" data-tol="0.5" data-unit="MW">
+<p>Largest load for which a dispatch exists</p>
+</div>
+<div class="cx-hint">
+<p>Multiply the row <span class="math inline">\(p_1 + p_2 \ge 120\)</span> alone by <span class="math inline">\(-1\)</span> and write down the result with its direction.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The dispatch <span class="math inline">\((100, 20)\)</span> satisfies all three rows. The two plants can serve any load up to 130 MW.</p></li>
+<li><p>A negative multiplier reverses a row. The three products are <span class="math inline">\(-p_1 - p_2 \le -120\)</span>, <span class="math inline">\(p_1 \le 100\)</span> and <span class="math inline">\(p_2 \le 30\)</span>. They add up to <span class="math inline">\(0 \le 10\)</span>, which is true and proves nothing. The program kept the direction <span class="math inline">\(\ge\)</span>.</p></li>
+<li><p>It is valid. The products are <span class="math inline">\(p_1 + p_2 \ge 150\)</span>, <span class="math inline">\(-p_1 \ge -100\)</span> and <span class="math inline">\(-p_2 \ge -30\)</span>, the rows of <a href="#ex-rows" class="cx-ref">Example 3.1</a>. The rule: multiply each row by its number and write the direction that results. If all rows then point the same way, they may be added, and you can see whether the sum is a contradiction.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-zones" class="level3 cx-prob" data-kind="code" data-min="30">
+<h3 class="anchored" data-anchor-id="p-zones"><span class="cx-no">Exercise 3.4</span> Five zones and one bottleneck</h3>
+<p>Five zones are connected by six lines, whose limits hold in both directions. The plants can produce 850 MW, the load is 650 MW, and each zone on its own could be served with what its lines can bring. Yet there is no dispatch.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Zone</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Plants, MW</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Load, MW</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">90</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Line</th>
+<th style="text-align: right;">AB</th>
+<th style="text-align: right;">AC</th>
+<th style="text-align: right;">BC</th>
+<th style="text-align: right;">CD</th>
+<th style="text-align: right;">DE</th>
+<th style="text-align: right;">AE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Limit, MW</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">70</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li><p>Write the balance of each zone and the limits of plants and lines as rows with <span class="math inline">\(\ge\)</span>. Compute a certificate with <code>lp</code>. Which rows have the multiplier 1?</p></li>
+<li><p>For every set of zones, compute the load minus the plants inside minus the limits of all lines that enter the set. For how many sets is the result positive?</p></li>
+<li><p>Which lines would you strengthen, and by how much? Does more capacity on line BC help?</p></li>
+</ol>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="MW">
+<p>Constant of the certificate</p>
+</div>
+<div class="cx-check" data-answer="1" data-tol="0">
+<p>Number of sets with a positive result</p>
+</div>
+<div class="cx-hint">
+<p>Give each line two variables, one for the flow in each direction. With the outputs this makes 17 variables, and there is one limit for each.</p>
+</div>
+<div class="cx-hint">
+<p>There are 31 nonempty sets of zones. <code>itertools.combinations</code> lists them.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># np, lp and combinations come from the cells of this page</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>zones <span class="op">=</span> <span class="st">"ABCDE"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> np.array([<span class="dv">400</span>, <span class="dv">60</span>, <span class="dv">40</span>, <span class="dv">250</span>, <span class="dv">100</span>])          <span class="co"># MW</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> np.array([<span class="dv">150</span>, <span class="dv">160</span>, <span class="dv">130</span>, <span class="dv">120</span>, <span class="dv">90</span>])        <span class="co"># MW</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> {<span class="st">"AB"</span>: <span class="dv">80</span>, <span class="st">"AC"</span>: <span class="dv">50</span>, <span class="st">"BC"</span>: <span class="dv">60</span>, <span class="st">"CD"</span>: <span class="dv">40</span>, <span class="st">"DE"</span>: <span class="dv">50</span>, <span class="st">"AE"</span>: <span class="dv">70</span>}</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># +1 where a line arrives, -1 where it leaves</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>ends <span class="op">=</span> np.array([[(z <span class="op">==</span> l[<span class="dv">1</span>]) <span class="op">-</span> (z <span class="op">==</span> l[<span class="dv">0</span>]) <span class="cf">for</span> l <span class="kw">in</span> limit] <span class="cf">for</span> z <span class="kw">in</span> zones])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>most <span class="op">=</span> np.concatenate([plant, <span class="op">*</span>[<span class="bu">list</span>(limit.values())]<span class="op">*</span><span class="dv">2</span>])</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.vstack([np.hstack([np.eye(<span class="dv">5</span>), ends, <span class="op">-</span>ends]), <span class="op">-</span>np.eye(<span class="dv">17</span>)])</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.concatenate([demand, <span class="op">-</span>most])</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> [k <span class="op">+</span> z <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"balance "</span>, <span class="st">"plant "</span>) <span class="cf">for</span> z <span class="kw">in</span> zones]</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>rows <span class="op">+=</span> [d <span class="op">+</span> l <span class="cf">for</span> d <span class="kw">in</span> (<span class="st">"line "</span>, <span class="st">"back "</span>) <span class="cf">for</span> l <span class="kw">in</span> limit]</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> lp(np.zeros(<span class="dv">17</span>), A, b).ray</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>y <span class="op">@</span> b<span class="sc">:.0f}</span><span class="ss"> MW:"</span>, [r <span class="cf">for</span> r, v <span class="kw">in</span> <span class="bu">zip</span>(rows, y) <span class="cf">if</span> v <span class="op">&gt;</span> <span class="fl">0.5</span>])</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> size <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">6</span>):</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> part <span class="kw">in</span> combinations(<span class="bu">range</span>(<span class="dv">5</span>), size):</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        inside <span class="op">=</span> <span class="st">""</span>.join(zones[z] <span class="cf">for</span> z <span class="kw">in</span> part)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        enters <span class="op">=</span> <span class="bu">sum</span>(u <span class="cf">for</span> l, u <span class="kw">in</span> limit.items()</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>                     <span class="cf">if</span> (l[<span class="dv">0</span>] <span class="kw">in</span> inside) <span class="op">!=</span> (l[<span class="dv">1</span>] <span class="kw">in</span> inside))</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        short <span class="op">=</span> <span class="bu">sum</span>(demand[z] <span class="op">-</span> plant[z] <span class="cf">for</span> z <span class="kw">in</span> part) <span class="op">-</span> enters</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> short <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>short<span class="sc">}</span><span class="ss"> MW short: </span><span class="sc">{</span>inside<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<ol type="a">
+<li><p>The multiplier is 1 for the balances and the plants of B and C, and for the lines AB, AC and CD in the direction that enters the pair. In the sum of these seven rows only the three flows that leave the pair remain, each with the coefficient <span class="math inline">\(-1\)</span>. Flows are nonnegative, so the left side is at most 0, and the row requires <span class="math inline">\(0 \ge 290 - 100 - 170 = 20\)</span>.</p></li>
+<li><p>Only the set of B and C has a positive result, and it is the same 20 MW. The certificate names a set of zones whose load exceeds its plants together with the lines that enter it.</p></li>
+<li><p>The lines AB, AC and CD need 20 MW more in total, on any of them. Line BC lies inside the set and does not appear in the certificate, so no amount of capacity on it changes the contradiction.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-violation" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-violation"><span class="cx-no">Exercise 3.5</span> The least violation</h3>
+<p>For the system <span class="math inline">\(Ax \ge b\)</span>, <span class="math inline">\(x \ge 0\)</span> let <span class="math inline">\(s_i \ge 0\)</span> be the amount by which row <span class="math inline">\(i\)</span> may be violated, and consider</p>
+<p><span class="math display">\[
+\min\Bigl\{ \sum_{i=1}^m s_i : Ax + s \ge b,\ x \ge 0,\ s \ge 0 \Bigr\} .
+\]</span></p>
+<ol type="a">
+<li><p>Show that this program always has an optimal solution, and that its value is zero if and only if the system has a solution.</p></li>
+<li><p>Write its dual. Use it to prove again that an infeasible system has a certificate.</p></li>
+<li><p>Show that for an infeasible system the least violation is the largest constant <span class="math inline">\(b^\top y\)</span> that a certificate with multipliers of at most 1 can have. Compute it for the rows <span class="math inline">\(\eqref{eq-rows}\)</span>.</p></li>
+</ol>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="MW">
+<p>Least violation of the three rows</p>
+</div>
+<div class="cx-hint">
+<p>For (a), find a feasible point with <span class="math inline">\(x = 0\)</span>. A linear program with a finite optimal value has an optimal solution.</p>
+</div>
+<div class="cx-hint">
+<p>The dual has one row for each component of <span class="math inline">\(x\)</span> and one for each <span class="math inline">\(s_i\)</span>. What does the row of <span class="math inline">\(s_i\)</span> say?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The point <span class="math inline">\(x = 0\)</span>, <span class="math inline">\(s_i = \max\{b_i, 0\}\)</span> is feasible, and no feasible point has a negative value. The optimal value is finite, so it is attained. It is zero if and only if <span class="math inline">\(s = 0\)</span> is possible, that is, if some <span class="math inline">\(x \ge 0\)</span> satisfies <span class="math inline">\(Ax \ge b\)</span>.</p></li>
+<li><p>The dual is <span class="math inline">\(\max\{b^\top y : A^\top y \le 0,\ 0 \le y_i \le 1\}\)</span>. The limits <span class="math inline">\(y_i \le 1\)</span> are the rows of the variables <span class="math inline">\(s_i\)</span>. If the system is infeasible, the least violation is positive. By strong duality the dual has an optimal solution with the same value. This <span class="math inline">\(y\)</span> satisfies <span class="math inline">\(y \ge 0\)</span>, <span class="math inline">\(A^\top y \le 0\)</span> and <span class="math inline">\(b^\top y &gt; 0\)</span>: it is a certificate.</p></li>
+<li><p>The least violation of an infeasible system is positive, and so is the optimal value of the dual. The feasible points of this dual with a positive value are exactly the certificates with multipliers of at most 1, so the optimal value is the largest constant. For the three rows it is 20 MW, at <span class="math inline">\(y = (1, 1, 1)\)</span>. A solver that finds it proves infeasibility and tells you how far the limits have to be relaxed: by 20 MW in total. The last cell of this page uses this program.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>My textbook derives strong duality from Farkas’ lemma. Is the proof here circular?</dt>
+<dd>
+<p>Not as long as one of the two is proved on its own. This page starts from strong duality, stated in session 2, and derives the lemma. Other texts prove the lemma first, for example by separating a point from a cone, and derive duality from it. Given one of them, the other follows in a few lines.</p>
+</dd>
+<dt>My software reports “infeasible” and nothing else. How do I get a certificate?</dt>
+<dd>
+<p>Minimize the total violation of the rows, as in <a href="#p-violation" class="cx-ref">Exercise 3.5</a>. This program always has an optimal solution. If its value is positive, its dual solution is a certificate. In CVXPY this is the method to use, because CVXPY returns no multipliers for an infeasible problem.</p>
+</dd>
+<dt>How many rows does a certificate need?</dt>
+<dd>
+<p>Never more than one plus the number of variables. The certificates with <span class="math inline">\(b^\top y = 1\)</span> form a polyhedron in <span class="math inline">\(\{y \ge 0\}\)</span> that is described by <span class="math inline">\(n + 1\)</span> equations once each <span class="math inline">\(A^\top y \le 0\)</span> has a slack. It has an extreme point, and at an extreme point at most <span class="math inline">\(n + 1\)</span> entries are positive. In practice far fewer are needed.</p>
+</dd>
+<dt>Why do planning models let load go unserved, at thousands of dollars per megawatt-hour?</dt>
+<dd>
+<p>Then every plan has a dispatch, and what is missing appears as a cost. In the dual, the price of energy cannot rise above the cost of unserved load, which cuts off the rays that would prove infeasibility. The third supplier of <a href="#p-backstop" class="cx-ref">Exercise 3.2</a> does the same. A model in which all load must be served needs the certificates.</p>
+</dd>
+<dt>Where does the lemma fail?</dt>
+<dd>
+With integer variables. No integer satisfies <span class="math inline">\(2x = 1\)</span>, but <span class="math inline">\(x = 0.5\)</span> does, so no multipliers can give a contradiction. It can also fail for convex constraints that are not linear. The inequality <span class="math inline">\(e^x \le 0\)</span> has no solution, yet the infimum of <span class="math inline">\(\mu e^x\)</span> is 0 for every <span class="math inline">\(\mu \ge 0\)</span> and never positive.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>D. Bertsimas and J. N. Tsitsiklis, <em>Introduction to Linear Optimization</em>, Athena Scientific, 1997. Chapter 4 proves the results of this session in all dimensions: see its sections on Farkas’ lemma, on cones and extreme rays, and on the representation of polyhedra. Chapter 5 has a section on the dependence on the right-hand side vector.</li>
+<li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, Cambridge University Press, 2004. Section 5.8 treats certificates of infeasibility for convex inequalities and says when they exist. It derives Farkas’ lemma from linear programming duality, as this page does. Free online from the authors.</li>
+<li>M. B. Nathanson, <a href="https://arxiv.org/abs/2212.00221">“Polytopes, polyhedra, and the Farkas lemma,”</a> arXiv:2212.00221, 2022. Sixteen pages that prove the lemma without duality and then both directions of the representation theorem.</li>
+<li>J. Gleeson and J. Ryan, <a href="https://doi.org/10.1287/ijoc.2.1.61">“Identifying minimally infeasible subsystems of inequalities,”</a> <em>ORSA Journal on Computing</em>, vol.&nbsp;2, no. 1, pp.&nbsp;61–63, 1990. To find all minimal infeasible sets of rows, from which no row can be left out, is to find all vertices of a related polyhedron.</li>
+<li>J. Farkas, <a href="https://doi.org/10.1515/crll.1902.124.1">“Theorie der einfachen Ungleichungen,”</a> <em>Journal für die reine und angewandte Mathematik</em>, no. 124, pp.&nbsp;1–27, 1902. The original, in German.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/03.md"><pre tabindex="0">You are my study partner for session 3 of a university course on energy systems optimization: "Proof that no plan exists".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="02-duality.html"><span>Session 2</span><b>The best bound a price can give</b></a><a class="nx" href="04-warm-starts.html"><span>Session 4</span><b>One new row, one pivot</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%203">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/03-certificates.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

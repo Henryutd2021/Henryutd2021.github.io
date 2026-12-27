@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Averaging the cuts of all blocks into one keeps the master problem small. Does it also need fewer iterations?">
+
+<title>Accelerating Benders decomposition · Session 8 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Accelerating Benders decomposition · Session 8">
+<meta property="og:description" content="Averaging the cuts of all blocks into one keeps the master problem small. Does it also need fewer iterations?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/08-faster-benders.html">
+<meta name="twitter:title" content="Accelerating Benders decomposition · Session 8">
+<meta name="twitter:description" content="Averaging the cuts of all blocks into one keeps the master problem small. Does it also need fewer iterations?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/08-faster-benders.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Why the fast version takes smaller steps</h1>
+<p class="subtitle lead">Session 8 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 8 of Large-Scale Optimization for Energy Systems: Averaging the cuts of all blocks into one keeps the master problem small. Does it also need fewer iterations?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/08-faster-benders.html#learningresource", "name": "Why the fast version takes smaller steps", "description": "Averaging the cuts of all blocks into one keeps the master problem small. Does it also need fewer iterations?", "learningResourceType": "Workshop", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["multi-cut master problem", "regularization", "proximal master problem", "proximal bundle method", "level method", "Pareto-optimal cut"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/08-faster-benders.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-08" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 8</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>4</dd></div><div><dt>Module</dt><dd>Decomposition by cuts</dd></div><div><dt>Format</dt><dd>Workshop</dd></div><div><dt>Due</dt><dd>Project paper choice (Friday, 5&nbsp;p.m.)</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/08.py" download="large-scale-optimization-08.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate single-cut and multi-cut master problems and compare their iteration counts.</li><li>Derive the proximal master problem and explain why its value is not a lower bound.</li><li>Describe Pareto-optimal cuts, level methods and generalized Benders decomposition, and state when each applies.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="07-benders.html#thm-benders-cuts">Theorem 7.2</a> and <a href="07-benders.html#alg-benders">Algorithm 7.3</a>, 20 minutes</li></ul><p class="kw"><b>Key terms</b> multi-cut master problem, regularization, proximal master problem, proximal bundle method, level method, Pareto-optimal cut</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:10"><a href="#blocks"><b>Cuts per block</b><span>10 min</span></a></li><li style="--m:12"><a href="#proximal"><b>Proximal term</b><span>12 min</span></a></li><li class="work" style="--m:12"><a href="#round-one"><b>Round 1</b><span>12 min</span></a></li><li class="work" style="--m:23"><a href="#rounds-meridia"><b>Rounds 2 and 3</b><span>23 min</span></a></li><li style="--m:7"><a href="#pareto"><b>Which cut</b><span>7 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 46 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">8.1</span> Two planners, the same five plans</h2>
+<div id="v-planners" class="cx-vote" data-answer="C">
+<p>Two planners solve the same planning model with twelve representative weeks by Benders decomposition. In every round planner A adds the twelve weekly cuts into a single cut and keeps one estimate for the operating cost of the year. Planner B keeps the twelve cuts and one estimate for each week. Both have priced the same five plans. Which statement must be true?</p>
+<ol type="1">
+<li>A’s lower bound is the higher one: its cut covers the whole year.</li>
+<li>The lower bounds are equal: both rest on the same twelve cuts.</li>
+<li>B’s lower bound is at least as high as A’s.</li>
+<li>A needs fewer rounds from here on: its master problem is smaller.</li>
+</ol>
+<div class="cx-argue">
+<p>Write A’s cut as a sum of B’s cuts. Which of the two master problems allows the lower estimate?</p>
+</div>
+<div class="cx-answer">
+<p>B’s lower bound is at least as high. Every cut of A is the sum of twelve cuts of B, so every solution that B’s master problem allows is allowed by A’s as well. The converse fails, because B holds each week by its highest cut, whichever round that cut came from. For the five plans priced later in this session the bounds are 6,130 and 7,322 million dollars a year, and the least cost is 9,620. A smaller master problem is solved faster, but it holds less information. In the table of this session the best run of A needs 28 rounds to reach a gap of 0.1%, and the best run of B needs 12.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>From session 7.</strong> The function <code>benders</code> of that session works like planner B: every round adds one cut for each week.</p>
+</div>
+</section>
+<section id="blocks" class="level2 cx-seg" data-min="10" data-short="Cuts per block">
+<h2 class="anchored" data-anchor-id="blocks"><span class="cx-no">8.2</span> One estimate, or one for each block</h2>
+<div class="cx-board">
+<p>The planner minimizes <span class="math inline">\(c^\top x + \sum_b Q_b(x)\)</span> over <span class="math inline">\(x \in X\)</span>, where block <span class="math inline">\(b\)</span> is operated at minimum cost:</p>
+<p><span class="math display">\[
+\begin{aligned}
+Q_b(x) = \min_{y_b \ge 0}\ &amp; q_b^\top y_b \\
+\text{s.t.}\ \ &amp; W_b y_b \ge h_b - T_b x
+\end{aligned}
+\tag{8.1}\label{eq-block}
+\]</span></p>
+<p>The blocks are <strong>representative periods</strong>, here weeks. If a week stands for four weeks of the year, <span class="math inline">\(q_b \ge 0\)</span> contains its running costs times four. Load may be shed at a high price, so every plan can be operated and no feasibility cut arises.</p>
+</div>
+<section id="def-multi-cut" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-multi-cut"><span class="cx-no">Definition 8.1</span> Single-cut and multi-cut master problems</h3>
+<p>Let <span class="math inline">\(\pi_b^j\)</span> be an optimal dual solution of block <span class="math inline">\(b\)</span> for the trial plan <span class="math inline">\(x^j\)</span>, <span class="math inline">\(j = 1, \dots, k\)</span>. The <strong>multi-cut master problem</strong> keeps an estimate <span class="math inline">\(\theta_b\)</span> for every block:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x \in X,\ \theta \ge 0}\ &amp; c^\top x + \sum_b \theta_b \\
+\text{s.t.}\ \ &amp; \theta_b \ge (h_b - T_b x)^\top \pi_b^j \ \ \text{for all } b \text{ and } j
+\end{aligned}
+\tag{8.2}\label{eq-multi}
+\]</span></p>
+<p>The <strong>single-cut master problem</strong> keeps one estimate <span class="math inline">\(\Theta\)</span> for all blocks together:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x \in X,\ \Theta \ge 0}\ &amp; c^\top x + \Theta \\
+\text{s.t.}\ \ &amp; \Theta \ge \sum_b (h_b - T_b x)^\top \pi_b^j \ \ \text{for all } j
+\end{aligned}
+\tag{8.3}\label{eq-single}
+\]</span></p>
+</section>
+<div class="cx-say trap">
+<p><strong>The weight counts once.</strong> The dual constraint <span class="math inline">\(W_b^\top \pi_b \le q_b\)</span> contains the weight of the week, so the multipliers and the cut contain it too. A master problem that multiplies a cut by the weight again is wrong (<a href="#p-weights" class="cx-ref">Exercise 8.3</a>).</p>
+</div>
+<section id="der-multi" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-multi">Separate estimates give the higher bound</h3>
+<p>Fix a plan <span class="math inline">\(x\)</span>. Let <span class="math inline">\(a_b^j = (h_b - T_b x)^\top \pi_b^j\)</span> be the value of a cut at this plan, and <span class="math inline">\(a_b^0 = 0\)</span> the value of <span class="math inline">\(\theta_b \ge 0\)</span>.</p>
+<ol type="1">
+<li>The multi-cut master problem estimates the operating cost of <span class="math inline">\(x\)</span> at <span class="math inline">\(\sum_b \max_j a_b^j\)</span> <span class="cx-why">Each <span class="math inline">\(\theta_b\)</span> can fall until its own highest cut holds it.</span></li>
+<li>The single-cut master problem estimates it at <span class="math inline">\(\max_j \sum_b a_b^j\)</span> <span class="cx-why">One number <span class="math inline">\(\Theta\)</span> can fall until the highest sum holds it, and all terms of a sum come from the same round.</span></li>
+<li><span class="math inline">\(\max_j \sum_b a_b^j \le \sum_b \max_j a_b^j\)</span> <span class="cx-why">For every <span class="math inline">\(j\)</span> each term is at most the maximum of its block. The two sides are equal only if one and the same <span class="math inline">\(j\)</span> gives the maximum of every block: one round, or <span class="math inline">\(j = 0\)</span>.</span></li>
+<li><span class="math inline">\(\sum_b \max_j a_b^j \le \sum_b Q_b(x)\)</span> <span class="cx-why">Every cut lies on or below <span class="math inline">\(Q_b\)</span>, by <a href="07-benders.html#thm-benders-cuts" class="cx-ref">Theorem 7.2</a>, and <span class="math inline">\(Q_b \ge 0\)</span> because <span class="math inline">\(q_b \ge 0\)</span>.</span></li>
+<li>After the same trial plans the single-cut bound is at most the multi-cut bound, and both are at most the optimal cost <span class="cx-why">Add <span class="math inline">\(c^\top x\)</span> in lines 3 and 4 and minimize over <span class="math inline">\(x \in X\)</span>.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Rounds.</strong> The proof of <a href="07-benders.html#thm-benders-finite" class="cx-ref">Theorem 7.4</a> counts the cuts that can arise: at most <span class="math inline">\(\sum_b |V_b|\)</span> with separate estimates, and up to <span class="math inline">\(\prod_b |V_b|\)</span> with a single one. This is the worst case. In a given run the single-cut method can still finish first, as the example below shows.</p>
+</div>
+<details class="cx-more">
+<summary>
+A system in which the single cut needs fewer rounds
+</summary>
+<div class="cx-more-body">
+<p>New capacity costs $35 per megawatt and nothing to run. Two seasons have weight ½ each. In the first season 40 MW are needed, and old plants can supply 30 MW at $20/MWh. In the second season 90 MW are needed, and old plants can supply 80 MW at $40/MWh. The rest is bought, at $120/MWh in the first season and at $80/MWh in the second. Each season counts as one hour.</p>
+<p>From <span class="math inline">\(x = 0\)</span> the method with one cut a round prices 0, 29 and 10 MW. With a cut for each season it prices 0, 50, 15 and 10 MW. The optimal plan is 10 MW, with a cost of $2,250. After round 1 the multi-cut bound is the higher one, 1,750 compared with 1,015, but its plan of 50 MW teaches less than the plan of 29 MW.</p>
+</div>
+</details>
+<section id="ex-seasons" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-seasons"><span class="cx-no">Example 8.1</span> Two seasons and their average</h3>
+<p>Capacity costs $20 per megawatt. The demand is 80 MW in season&nbsp;1 and 120 MW in season&nbsp;2, each with weight ½. A missing megawatt costs $50, so <span class="math inline">\({Q_1(x) = 25 \max(0,\ 80 - x)}\)</span> and <span class="math inline">\({Q_2(x) = 25 \max(0,\ 120 - x)}\)</span>.</p>
+<ol type="1">
+<li><strong>Plan 0.</strong> Both seasons are short, and the plan costs 5,000. The cuts are <span class="math inline">\({\theta_1 \ge 2{,}000 - 25x}\)</span> and <span class="math inline">\({\theta_2 \ge 3{,}000 - 25x}\)</span>.</li>
+<li><strong>Their sum.</strong> The cut <span class="math inline">\(\Theta \ge 5{,}000 - 50x\)</span> reaches zero at 100 MW. The single-cut master problem goes there and reports 2,000. The plan costs 2,500, because season 2 is short of 20 MW.</li>
+<li><strong>The second sum.</strong> The cut <span class="math inline">\(\Theta \ge 3{,}000 - 25x\)</span> leads to 120 MW and the lower bound 2,400, which is the cost of this plan. With one cut a round, three plans are needed.</li>
+<li><strong>Separate cuts.</strong> <span class="math inline">\(\theta_2\)</span> stays positive up to 120 MW, so the multi-cut master problem goes there at once and reports 2,400. Two plans are enough.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-average">
+<svg viewbox="0 0 640 300" role="img" aria-label="Total cost against capacity, from 40 to 160 megawatts. The true cost falls from 3,800 dollars to 2,600 at 80 megawatts, then slowly to 2,400 at 120 megawatts, and rises to 3,200 at 160. The model with the sum of both cuts agrees with it up to 80 megawatts, falls on to 2,000 at 100 megawatts, and meets the true cost again at 120.">
+<path class="ln thin soft" d="M70 10V250H560"></path>
+<path class="fl cx faint" d="M230 158L310 227L390 181Z"></path>
+<path class="ln thick cx dash" d="M230 158L310 227L390 181"></path>
+<path class="ln thick ink" d="M70 20L230 158L390 181L550 89"></path>
+<circle class="dt cx" cx="310" cy="227" r="6"></circle><circle class="dt ink" cx="390" cy="181" r="6"></circle>
+<g class="ink"><text class="tx" x="166" y="72">true cost, and the model</text><text class="tx" x="166" y="89">with a cut for each season</text>
+<text class="tx" x="384" y="155" text-anchor="end">2,400 at 120 MW</text><text class="tx cx" x="266" y="205" text-anchor="end">sum of both cuts:</text><text class="tx cx" x="266" y="222" text-anchor="end">2,000 at 100 MW</text>
+<text class="tx" x="550" y="288" text-anchor="end">Capacity x, MW</text><text class="tx" x="78" y="20">$</text></g>
+<g class="soft"><text class="tx" x="62" y="29" text-anchor="end">3,800</text><text class="tx" x="62" y="186" text-anchor="end">2,400</text><text class="tx" x="62" y="232" text-anchor="end">2,000</text>
+<text class="tx" x="70" y="268" text-anchor="middle">40</text><text class="tx" x="230" y="268" text-anchor="middle">80</text><text class="tx" x="310" y="268" text-anchor="middle">100</text><text class="tx" x="390" y="268" text-anchor="middle">120</text><text class="tx" x="550" y="268" text-anchor="middle">160</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 8.1</b> Total cost of a plan and its two models after the first round. The sum of the cuts is the cut of a system that needs the average demand, 100 MW. No season has this demand.</figcaption>
+</figure>
+</section>
+<section id="proximal" class="level2 cx-seg" data-min="12" data-short="Proximal term">
+<h2 class="anchored" data-anchor-id="proximal"><span class="cx-no">8.3</span> Stay near the best plan</h2>
+<p>In session 7 the master jumped from 30 to 120 MW. The planner had priced nothing in between, and at 120 MW the model was $900 too low. The remedy is a charge on the distance from the best plan.</p>
+<section id="def-proximal-master" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-proximal-master"><span class="cx-no">Definition 8.2</span> Proximal master problem</h3>
+<p>Let <span class="math inline">\(\hat x\)</span>, the <strong>center</strong>, be the best plan priced so far, and let <span class="math inline">\(\rho &gt; 0\)</span>. The <strong>proximal master problem</strong> is</p>
+<p><span class="math display">\[
+\min_{x \in X,\ \theta \ge 0}\ c^\top x + \sum_b \theta_b + \frac{\rho}{2}\, \lVert x - \hat x \rVert^2
+\tag{8.4}\label{eq-proximal}
+\]</span></p>
+<p>under all cuts found so far. If <span class="math inline">\(X\)</span> is closed and convex, this problem has exactly one optimal plan, <span class="math inline">\(x^+\)</span>. A term that keeps a solution near a reference point is a <strong>regularization</strong>.</p>
+</section>
+<section id="alg-proximal" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-proximal"><span class="cx-no">Algorithm 8.3</span> Benders decomposition with a proximal term</h3>
+<ol type="1">
+<li><strong>Start</strong> with a trial plan <span class="math inline">\(x^1 \in X\)</span>, a weight <span class="math inline">\(\rho &gt; 0\)</span> and a tolerance <span class="math inline">\(\varepsilon \ge 0\)</span>.</li>
+<li><strong>Price</strong> the trial plan in every block. If it is the first plan, or costs less than the center, it becomes the center <span class="math inline">\(\hat x\)</span>, and its cost becomes the upper bound.</li>
+<li><strong>Cuts.</strong> Add the cuts of all blocks, either one for each block or their sum.</li>
+<li><strong>Bound.</strong> Solve the master problem without the term. Its value is the lower bound. Stop if the bounds differ by at most <span class="math inline">\(\varepsilon\)</span>.</li>
+<li><strong>Move.</strong> Solve the proximal master problem. Its plan <span class="math inline">\(x^+\)</span> is the next trial plan. Return to step 2.</li>
+</ol>
+</section>
+<section id="ex-proximal" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-proximal"><span class="cx-no">Example 8.2</span> Eighty megawatts instead of 120</h3>
+<p>Take the toy system of session 7: new capacity costs $25 per megawatt and runs at $10/MWh, an old plant has 60 MW at $40/MWh, and the demand is 90 MW. After two rounds the cuts are <span class="math inline">\(x \ge 30\)</span> and <span class="math inline">\(\theta \ge 3{,}600 - 30x\)</span>, and the center is <span class="math inline">\(\hat x = 30\)</span> with a cost of 3,450. Let <span class="math inline">\(\rho = 0.1\)</span>.</p>
+<ol type="1">
+<li><strong>Without the term</strong> the master problem builds until the estimate is zero: <span class="math inline">\(x = 120\)</span>, value 3,000.</li>
+<li><strong>With the term</strong> minimize <span class="math inline">\({3{,}600 - 5x + 0.05\,(x - 30)^2}\)</span>. The derivative is zero at <span class="math inline">\({x^+ = 30 + 5/0.1 = 80}\)</span>, where <span class="math inline">\(\theta^+ = 1{,}200\)</span>.</li>
+<li><strong>Two values.</strong> <span class="math inline">\(c^\top x^+ + \theta^+ = 2{,}000 + 1{,}200 = 3{,}200\)</span>. The term adds <span class="math inline">\(0.05 \cdot 50^2 = 125\)</span>, so the proximal master problem has the value 3,325.</li>
+<li><strong>The reply.</strong> Operation at 80 MW costs <span class="math inline">\(800 + 400 = 1{,}200\)</span>. The plan costs 3,200, which is the new upper bound.</li>
+<li><strong>The lower bound</strong> is 3,000, from line 1. The least cost is 3,150, so neither 3,200 nor 3,325 is a lower bound.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-proximal">
+<svg viewbox="0 0 640 300" role="img" aria-label="Total cost against capacity, from 30 to 134 megawatts. The true cost falls from 3,450 dollars at 30 megawatts to its least value 3,150 at 90 and then rises steeply. The master problem follows it to 90 megawatts and falls on to 3,000 at 120. The proximal master problem starts at the same point, is lowest at 80 megawatts with 3,325 dollars, and lies above the least cost everywhere.">
+<path class="ln thin soft" d="M70 10V250H560"></path>
+<path class="ln thin soft dash" d="M70 188.5H550"></path>
+<path class="ln thick cx dash" d="M362.2 188.5L487.4 219.2L545.8 147.5"></path>
+<path class="ln thick ink" d="M111.7 127L362.2 188.5L495.7 24.5"></path>
+<path class="ln thick s3" d="M111.7 127L132.6 132.2L153.5 136.2L174.3 140.1L195.2 143.4L216.1 146.2L237 148.5L257.8 150.3L278.7 151.6L299.6 152.4L320.4 152.6L341.3 152.4L362.2 151.6L383 150.3L403.9 148.5L424.8 146.2L445.7 143.4L466.5 140.1L487.4 136.2L508.3 101.1L529.1 65.5L545.8 36.6"></path>
+<path class="ln thin ink" d="M320.4 152.6V178.2"></path>
+<circle class="dt s1" cx="111.7" cy="127" r="6"></circle><circle class="dt s3" cx="320.4" cy="152.6" r="6"></circle><circle class="dt ink" cx="320.4" cy="178.2" r="4.5"></circle><circle class="dt cx" cx="487.4" cy="219.2" r="6"></circle>
+<g class="ink"><text class="tx" x="111.7" y="113" text-anchor="middle">center</text><text class="tx" x="196" y="171" text-anchor="end">true cost</text>
+<text class="tx s3" x="380" y="110" text-anchor="end">proximal master:</text><text class="tx s3" x="380" y="127" text-anchor="end">3,325 at 80 MW</text><text class="tx cx" x="380" y="216" text-anchor="end">master:</text><text class="tx cx" x="380" y="233" text-anchor="end">3,000 at 120 MW</text>
+<text class="tx" x="328" y="172">125</text><text class="tx" x="78" y="204">least cost</text>
+<text class="tx" x="550" y="288" text-anchor="end">Capacity x, MW</text><text class="tx" x="78" y="20">$</text></g>
+<g class="soft"><text class="tx" x="62" y="132" text-anchor="end">3,450</text><text class="tx" x="62" y="193.5" text-anchor="end">3,150</text><text class="tx" x="62" y="224" text-anchor="end">3,000</text>
+<text class="tx" x="111.7" y="268" text-anchor="middle">30</text><text class="tx" x="320.4" y="268" text-anchor="middle">80</text><text class="tx" x="362.2" y="268" text-anchor="middle">90</text><text class="tx" x="487.4" y="268" text-anchor="middle">120</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 8.2</b> The toy system after two rounds. Up to 90 MW the master problem agrees with the true cost, and beyond that it is too low. The term raises it everywhere except at the center.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Slope and step.</strong> One more megawatt lowers the model by $5. For the same megawatt the term charges <span class="math inline">\(\rho\)</span> dollars times the distance already covered. The two are equal at a distance of <span class="math inline">\(5/\rho = 50\)</span>&nbsp;MW. A larger <span class="math inline">\(\rho\)</span> gives a shorter step.</p>
+</div>
+<section id="prop-proximal-not-bound" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-proximal-not-bound"><span class="cx-no">Proposition 8.4</span> The proximal master gives no lower bound</h3>
+<p>Let <span class="math inline">\(F(x) = c^\top x + \sum_b Q_b(x)\)</span> have the least value <span class="math inline">\(z^*\)</span> on <span class="math inline">\(X\)</span>. Let the master problem contain the cuts of the center <span class="math inline">\(\hat x\)</span>, and let <span class="math inline">\(\underline z\)</span> be its value without the term. Let <span class="math inline">\((x^+, \theta^+)\)</span> solve <span class="math inline">\(\eqref{eq-proximal}\)</span>, and let <span class="math inline">\({v^+ = c^\top x^+ + \sum_b \theta_b^+}\)</span>.</p>
+<ol type="a">
+<li><p><span class="math inline">\(\underline z \le z^*\)</span>, and <span class="math inline">\(\displaystyle \underline z \le v^+ \le {v^+ + \frac{\rho}{2} \lVert x^+ - \hat x \rVert^2} \le F(\hat x)\)</span>.</p></li>
+<li><p>In general neither <span class="math inline">\(v^+\)</span> nor <span class="math inline">\({v^+ + \tfrac{\rho}{2} \lVert x^+ - \hat x \rVert^2}\)</span> is a lower bound on <span class="math inline">\(z^*\)</span>.</p></li>
+<li><p>If <span class="math inline">\(X\)</span> is convex and <span class="math inline">\(x^+ = \hat x\)</span>, then <span class="math inline">\(\hat x\)</span> is an optimal plan.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-8.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-8.4">Proof of <a href="#prop-proximal-not-bound" class="cx-ref">Proposition 8.4</a></h3>
+<p>Let <span class="math inline">\(m(x)\)</span> be <span class="math inline">\(c^\top x\)</span> plus the lowest estimates that the cuts allow at the plan <span class="math inline">\(x\)</span>. The master problem minimizes <span class="math inline">\(m\)</span> over <span class="math inline">\(X\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(\underline z \le z^*\)</span> <span class="cx-why">Every cut lies on or below <span class="math inline">\(Q_b\)</span>, so <span class="math inline">\(m \le F\)</span>.</span></li>
+<li><span class="math inline">\(\underline z \le m(x^+) = v^+\)</span>, and the term only adds to it <span class="cx-why">The plan <span class="math inline">\(x^+\)</span> is one of those over which the minimum <span class="math inline">\(\underline z\)</span> is taken. Its estimates <span class="math inline">\(\theta^+\)</span> are as low as the cuts allow.</span></li>
+<li>The value of <span class="math inline">\(\eqref{eq-proximal}\)</span> is at most <span class="math inline">\(F(\hat x)\)</span> <span class="cx-why">The center is a feasible plan with a term of zero, and the model is exact there: <span class="math inline">\(m(\hat x) = F(\hat x)\)</span>.</span></li>
+<li>In <a href="#ex-proximal" class="cx-ref">Example 8.2</a> the two values are 3,200 and 3,325, and <span class="math inline">\(z^* = 3{,}150\)</span> <span class="cx-why">One example proves (b).</span></li>
+<li>If <span class="math inline">\(x^+ = \hat x\)</span>, then <span class="math inline">\(m(\hat x) \le {m(x) + \tfrac{\rho}{2}\, t\, \lVert x - \hat x \rVert^2}\)</span> for <span class="math inline">\(x \in X\)</span> and <span class="math inline">\(0 &lt; t \le 1\)</span> <span class="cx-why">Compare the center with the plan <span class="math inline">\(\hat x + t(x - \hat x)\)</span>. The model is convex, so its value there is at most <span class="math inline">\((1 - t)\, m(\hat x) + t\, m(x)\)</span>. Divide by <span class="math inline">\(t\)</span>.</span></li>
+<li><span class="math inline">\(F(\hat x) = m(\hat x) \le m(x) \le F(x)\)</span> <span class="cx-why">Let <span class="math inline">\(t\)</span> go to zero. This proves (c).</span></li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Why it bounds nothing.</strong> The minimum of a function is guaranteed to be a lower bound if the function is nowhere above the true cost. The term, however, raises the model at every plan except the center. At 80 MW the raised model is $125 above the true cost.</p>
+</div>
+</section>
+<section id="round-one" class="level2 cx-seg" data-min="12" data-kind="work" data-short="Round 1">
+<h2 class="anchored" data-anchor-id="round-one"><span class="cx-no">8.4</span> Round 1: two capacities on a map</h2>
+<div class="cx-board">
+<p><strong>The system.</strong> The planner builds up to 60 GW of wind in the Plains, at $138 million per gigawatt per year, and up to 30 GW of solar at the Coast, at $71 million. Twelve typical days represent the year. Each has four periods of six hours, and its weight is the number of days that it represents. Gas plants serve the rest of the load at $80/MWh. The first plan is 10 GW of each.</p>
+</div>
+<p>Meridia is fictional, but the hourly shapes of its load, wind and sunshine are real, from Form EIA-930 for 2025.</p>
+<section id="eight" class="level3 cx-discuss" data-clock="2 predict, 7 run, 3 compare">
+<h3 class="anchored" data-anchor-id="eight">Eight runs</h3>
+<p>Work in groups of three. Run the lab with one cut a round and with one cut a day, each with <span class="math inline">\(\rho\)</span>&nbsp;=&nbsp;0, 0.3, 3 and 30. Before you start, predict the shortest and the longest of the eight runs. Hand in the numbers of rounds and two sentences: what goes wrong when <span class="math inline">\(\rho\)</span> is too small, and what goes wrong when it is too large.</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-08-faster-benders" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-paths"><b class="cx-no">Lab 8</b> The path of the trial plans</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<caption>Rounds until the bounds are within 0.1%, by the weight ρ in M$/GW²</caption>
+<thead><tr><th scope="col">Cuts in a round</th><th scope="col">0</th><th scope="col">0.1</th><th scope="col">0.3</th><th scope="col">1</th><th scope="col">3</th><th scope="col">10</th><th scope="col">30</th></tr></thead>
+<tbody>
+<tr><td>One, the sum</td><td>12</td><td>12</td><td>10</td><td>6</td><td>5</td><td>12</td><td>37</td></tr>
+<tr><td>One a day</td><td>4</td><td>4</td><td>4</td><td>4</td><td>5</td><td>7</td><td>15</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can follow the trial plans on a map, round by round, for every weight and for both kinds of cut.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>After round 1.</strong> With one cut a round the four runs take 12, 10, 5 and 37 rounds, and with one cut a day they take 4, 4, 5 and 15. If <span class="math inline">\(\rho\)</span> is too small, the plans swing: without the term, five of the twelve plans cost more than the best plan before them. If <span class="math inline">\(\rho\)</span> is too large, almost every plan is an improvement, but a tiny one. A cut for each day makes the model better, so it needs less restraint.</p>
+</div>
+<p>A strong answer names both failures and uses <a href="#der-multi">the derivation</a> to explain why the two kinds of cut need different weights. A weak one says only that <span class="math inline">\(\rho\)</span> has to be tuned.</p>
+</section>
+<section id="rounds-meridia" class="level2 cx-seg" data-min="23" data-kind="work" data-short="Rounds 2 and 3">
+<h2 class="anchored" data-anchor-id="rounds-meridia"><span class="cx-no">8.5</span> Rounds 2 and 3: eleven capacities</h2>
+<section id="round-two" class="level3 cx-discuss" data-clock="9 run, 4 compare">
+<h3 class="anchored" data-anchor-id="round-two">Round 2: a row for the board</h3>
+<p>Run the three cells: the toy system, then Meridia with three regions and twelve weeks. Choose a number of cuts in a round (1, 2, 3, 4, 6 or 12) and a weight <span class="math inline">\(\rho\)</span> that no other group has chosen. Predict the number of rounds, run <code>benders</code>, and write your row on the board: cuts in a round, <span class="math inline">\(\rho\)</span>, rounds, weeks solved, cuts in the last master problem.</p>
+</section>
+<div id="cell-master" class="cx-py" data-title="The master problem, with and without the term">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp, qp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> master(c, limit, rows, right, rho<span class="op">=</span><span class="dv">0</span>, center<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The next plan, and the value of c x + sum of theta there."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    n, groups <span class="op">=</span> <span class="bu">len</span>(c), rows.shape[<span class="dv">1</span>] <span class="op">-</span> <span class="bu">len</span>(c)     <span class="co"># one theta a group</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> np.r_[c, np.ones(groups)]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> np.r_[limit, np.full(groups, np.inf)]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> rho <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        z <span class="op">=</span> lp(cost, rows, right, top).x</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:                                          <span class="co"># rho/2 |x - center|^2</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        pull <span class="op">=</span> np.r_[rho <span class="op">*</span> center <span class="op">*</span> np.ones(n), np.zeros(groups)]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        curve <span class="op">=</span> np.r_[np.full(n, rho), np.zeros(groups)]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        z <span class="op">=</span> qp(cost <span class="op">-</span> pull, curve, rows, right, top).x</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> z[:n], cost <span class="op">@</span> z</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>rows, right <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">30</span>, <span class="dv">1</span>]]), np.array([<span class="dv">30</span>, <span class="dv">3600</span>])</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"plan  value  with the term"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rho <span class="kw">in</span> (<span class="dv">0</span>, <span class="fl">0.1</span>):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    x, value <span class="op">=</span> master(np.array([<span class="dv">25</span>]), [np.inf], rows, right, rho, <span class="dv">30</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    term <span class="op">=</span> rho <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> (x[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">30</span>)<span class="op">**</span><span class="dv">2</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>x[<span class="dv">0</span>]<span class="sc">:4.0f}{</span>value<span class="sc">:7,.0f}{</span>value <span class="op">+</span> term<span class="sc">:9,.0f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>plan  value  with the term
+ 120  3,000    3,000
+  80  3,200    3,325</code></pre>
+</div>
+<div id="cell-price" class="cx-py" data-title="Five plans, two master problems">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> again, mini, whole</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> price(blocks, x, groups):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Operating cost of plan x, and one cut for each group of blocks."""</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> blocks:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        need <span class="op">=</span> b.h <span class="op">-</span> b.T <span class="op">@</span> x                       <span class="co"># left for the operation</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        b.run <span class="op">=</span> again(b.run, b<span class="op">=</span>need) <span class="cf">if</span> <span class="bu">hasattr</span>(b, <span class="st">"run"</span>) <span class="cf">else</span> <span class="op">\</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>            lp(b.q, b.W, need)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    cuts <span class="op">=</span> np.array([np.r_[b.T.T <span class="op">@</span> b.run.dual, b.h <span class="op">@</span> b.run.dual]</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>                     <span class="cf">for</span> b <span class="kw">in</span> blocks])             <span class="co"># slope, constant</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    cuts <span class="op">=</span> cuts.reshape(groups, <span class="op">-</span><span class="dv">1</span>, cuts.shape[<span class="dv">1</span>]).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> np.c_[cuts[:, :<span class="op">-</span><span class="dv">1</span>], np.eye(groups)]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(b.run.cost <span class="cf">for</span> b <span class="kw">in</span> blocks), rows, cuts[:, <span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> groups <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">12</span>):</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    _, rows, right <span class="op">=</span> <span class="bu">zip</span>(<span class="op">*</span>[price(m.blocks, share <span class="op">*</span> m.ux, groups)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                           <span class="cf">for</span> share <span class="kw">in</span> (<span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>)])</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    x, low <span class="op">=</span> master(m.cx, m.ux, np.vstack(rows), np.hstack(right))</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>low<span class="sc">:5,.0f}</span><span class="ss"> M$, </span><span class="sc">{</span>groups<span class="sc">}</span><span class="ss"> cut</span><span class="sc">{</span><span class="st">'s'</span> <span class="op">*</span> (groups <span class="op">&gt;</span> <span class="dv">1</span>)<span class="sc">}</span><span class="ss"> a round"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>lp(<span class="op">*</span>whole(m))<span class="sc">.</span>cost<span class="sc">:5,.0f}</span><span class="ss"> M$, least cost"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>6,130 M$, 1 cut a round
+7,322 M$, 12 cuts a round
+9,620 M$, least cost</code></pre>
+</div>
+<div id="cell-loop" class="cx-py" data-title="The loop, and four rows of the table">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> benders(c, limit, blocks, groups, rho, tol<span class="op">=</span><span class="fl">1e-3</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Each round: plan, its cost, lower bound, upper bound."""</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    x, best, rows, right, log <span class="op">=</span> <span class="dv">0</span> <span class="op">*</span> c, np.inf, [], [], []</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="bu">len</span>(log) <span class="op">&lt;</span> <span class="dv">200</span>:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        cost, new, b <span class="op">=</span> price(blocks, x, groups)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        rows.append(new)<span class="op">;</span> right.append(b)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> c <span class="op">@</span> x <span class="op">+</span> cost <span class="op">&lt;</span> best:</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>            best, center <span class="op">=</span> c <span class="op">@</span> x <span class="op">+</span> cost, x         <span class="co"># the best plan so far</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> c, limit, np.vstack(rows), np.hstack(right)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        plan, low <span class="op">=</span> master(<span class="op">*</span>model)                 <span class="co"># gives the lower bound</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        log.append((x, c <span class="op">@</span> x <span class="op">+</span> cost, low, best))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> best <span class="op">-</span> low <span class="op">&lt;=</span> tol <span class="op">*</span> best:</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> master(<span class="op">*</span>model, rho, center)[<span class="dv">0</span>] <span class="cf">if</span> rho <span class="cf">else</span> plan</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> log</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"rounds weeks cuts  a round  rho"</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> groups, rho <span class="kw">in</span> ((<span class="dv">1</span>, <span class="fl">0.3</span>), (<span class="dv">1</span>, <span class="dv">3</span>), (<span class="dv">12</span>, <span class="fl">0.3</span>), (<span class="dv">12</span>, <span class="dv">3</span>)):</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(benders(m.cx, m.ux, m.blocks, groups, rho))</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>n<span class="sc">:6}{</span><span class="dv">12</span><span class="op">*</span>n<span class="sc">:6}{</span>groups<span class="op">*</span>n<span class="sc">:5}{</span>groups<span class="sc">:9}{</span>rho<span class="sc">:5}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>rounds weeks cuts  a round  rho
+    53   636   53        1  0.3
+    28   336   28        1    3
+    12   144  144       12  0.3
+    15   180  180       12    3</code></pre>
+</div>
+<div class="cx-board">
+<p><strong>The table after round 2</strong>, rounds until the bounds are within 0.1%:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Weight ρ, M$/GW²</th>
+<th style="text-align: right;">0.1</th>
+<th style="text-align: right;">0.3</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">One cut a round</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One cut a week</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">59</td>
+</tr>
+</tbody>
+</table>
+<p>Without the term the runs take about 100 and about 20 rounds. These two numbers depend on which of several optimal plans the solver returns.</p>
+</div>
+<div class="cx-board">
+<p><strong>After round 2.</strong> The best weight depends on the kind of cut. The single-cut model is poor away from the plans already priced, so it needs strong restraint, with <span class="math inline">\(\rho\)</span> from 3 to 10. The model with a cut for every week can be trusted farther out, and it does best with <span class="math inline">\(\rho\)</span> of at most 1.</p>
+</div>
+<p>A strong group explains this difference before it sees the table. A weak one reports the best <span class="math inline">\(\rho\)</span> as a property of the instance.</p>
+<section id="round-three" class="level3 cx-discuss" data-clock="4 prepare, 4 defend, 2 together">
+<h3 class="anchored" data-anchor-id="round-three">Round 3: defend a row</h3>
+<p>Each group draws one situation and chooses the row it would run there. Compute the time of the whole run for your row and for its strongest rival, from the counts on the board. Another group then challenges your choice.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">One week takes</th>
+<th style="text-align: left;">The master problem of a round takes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">5 minutes, one after another</td>
+<td style="text-align: left;">a second</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">5 minutes, all twelve in parallel</td>
+<td style="text-align: left;">a second</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">a second, one after another</td>
+<td style="text-align: left;">a minute for every ten cuts it holds</td>
+</tr>
+</tbody>
+</table>
+</section>
+<div class="cx-board">
+<p><strong>After round 3</strong>, twelve cuts a round with <span class="math inline">\(\rho = 0.3\)</span> against one cut with <span class="math inline">\(\rho = 3\)</span>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Twelve cuts</th>
+<th style="text-align: left;">One cut</th>
+<th style="text-align: left;">What counts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">12 h</td>
+<td style="text-align: left;">28 h</td>
+<td style="text-align: left;">the weeks solved, 144 against 336</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">1 h</td>
+<td style="text-align: left;">2 h 20 min</td>
+<td style="text-align: left;">the rounds, 12 against 28</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">96 min</td>
+<td style="text-align: left;">46 min</td>
+<td style="text-align: left;">the cuts held: the large master problem grows by twelve rows a round</td>
+</tr>
+</tbody>
+</table>
+<p>No row is best in all three situations. Situation B is possible because the weeks of a round do not depend on one another.</p>
+</div>
+<p>A strong defense multiplies the counts by the times of its own situation and says which time would have to change to reverse the choice. A weak one quotes only the smallest number of rounds.</p>
+<div id="cell-weeks" class="cx-py cx-home" data-title="More weeks, fewer rounds?">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>weeks, rounds <span class="op">=</span> (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">12</span>), {<span class="st">"One cut a round"</span>: [],</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                                      <span class="st">"One cut a week"</span>: []}</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> w <span class="kw">in</span> weeks:</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span>w)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, groups <span class="kw">in</span> ((<span class="st">"One cut a round"</span>, <span class="dv">1</span>), (<span class="st">"One cut a week"</span>, w)):</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        rounds[name].append(<span class="bu">len</span>(benders(s.cx, s.ux, s.blocks, groups, <span class="dv">1</span>)))</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, line <span class="kw">in</span> rounds.items():</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">""</span>.join(<span class="ss">f"</span><span class="sc">{</span>n<span class="sc">:3}</span><span class="ss">"</span> <span class="cf">for</span> n <span class="kw">in</span> line), name.lower())</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>chart(weeks, rounds, xlabel<span class="op">=</span><span class="st">"Representative weeks"</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      ylabel<span class="op">=</span><span class="st">"Rounds to a gap of 0.1%"</span>)</span></code></pre></div>
+<pre class="cx-out"><code> 25 43 41 40 45 39 one cut a round
+ 25 20 13 17 13 12 one cut a week</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[1,2,4,6,8,12],"series":{"One cut a round":[25,43,41,40,45,39],"One cut a week":[25,20,13,17,13,12]},"xlabel":"Representative weeks","ylabel":"Rounds to a gap of 0.1%"}</script>
+</div>
+<div class="cx-say">
+<p><strong>The larger model ends sooner.</strong> With <span class="math inline">\(\rho = 1\)</span> and a cut for every week, twelve weeks take fewer rounds than one week, because every round adds twelve cuts. With a single cut the number of rounds does not fall in this way.</p>
+</div>
+</section>
+<section id="pareto" class="level2 cx-seg" data-min="7" data-short="Which cut">
+<h2 class="anchored" data-anchor-id="pareto"><span class="cx-no">8.6</span> When several cuts are right</h2>
+<section id="ex-exact" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-exact"><span class="cx-no">Example 8.3</span> Many exact cuts at 30 MW</h3>
+<p>Take the toy system of <a href="#ex-proximal" class="cx-ref">Example 8.2</a> at the plan of 30 MW. Both plants run at their limits and serve exactly 90 MW.</p>
+<ol type="1">
+<li><strong>The dual solutions.</strong> All <span class="math inline">\(\pi = (40 + t,\ 30 + t,\ t)\)</span> with <span class="math inline">\(t \ge 0\)</span> are optimal. The three entries belong to the demand, the new plant and the old plant.</li>
+<li><strong>The cuts.</strong> They are <span class="math inline">\(\theta \ge 3{,}600 - 30x + t\,(30 - x)\)</span>. Each is exact at 30 MW. Above 30 MW a larger <span class="math inline">\(t\)</span> gives a lower cut.</li>
+<li><strong>The cost of a poor choice.</strong> With <span class="math inline">\(t = 20\)</span> the cut is <span class="math inline">\(4{,}200 - 50x\)</span>. The master problem builds 84 MW and reports 2,100 as its lower bound. With <span class="math inline">\(t = 0\)</span> it reports 3,000.</li>
+</ol>
+</section>
+<section id="def-pareto-cut" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-pareto-cut"><span class="cx-no">Definition 8.5</span> Pareto-optimal cut</h3>
+<p>Let <span class="math inline">\(\pi\)</span> and <span class="math inline">\(\pi'\)</span> be feasible in the dual of block <span class="math inline">\(b\)</span>. The cut of <span class="math inline">\(\pi\)</span> <strong>dominates</strong> the cut of <span class="math inline">\(\pi'\)</span> on <span class="math inline">\(X\)</span> if</p>
+<p><span class="math display">\[
+(h_b - T_b x)^\top \pi \ \ge\ (h_b - T_b x)^\top \pi' \quad \text{for every } x \in X,
+\]</span></p>
+<p>with strict inequality for at least one <span class="math inline">\(x \in X\)</span>. A cut that no other cut dominates is <strong>Pareto-optimal</strong>.</p>
+</section>
+<div class="cx-board">
+<p><strong>How to find one.</strong> Fix a <strong>core point</strong> <span class="math inline">\(x^\circ\)</span>, a plan in the relative interior of the convex hull of <span class="math inline">\(X\)</span>. Among the dual solutions that are optimal at <span class="math inline">\(x^k\)</span>, take one whose cut is highest at <span class="math inline">\(x^\circ\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max_{\pi \ge 0}\ &amp; (h_b - T_b x^\circ)^\top \pi \\
+\text{s.t.}\ \ &amp; W_b^\top \pi \le q_b \\
+&amp; (h_b - T_b x^k)^\top \pi = Q_b(x^k)
+\end{aligned}
+\tag{8.5}\label{eq-pareto}
+\]</span></p>
+<p>If this problem has an optimal solution, its cut is Pareto-optimal. The price is a second linear program for each block.</p>
+</div>
+<div class="cx-say">
+<p><strong>When it matters.</strong> Two cuts that are exact at <span class="math inline">\(x^k\)</span> differ by an affine function that is zero there. If <span class="math inline">\(x^k\)</span> lies inside <span class="math inline">\(X\)</span>, neither can dominate the other. In <a href="06-cutting-planes.html#ex-solar" class="cx-ref">Example 6.3</a> both slopes at 50 MW, <span class="math inline">\(-20\)</span> and 4, are worth a cut. The choice matters at plans on the boundary of <span class="math inline">\(X\)</span>.</p>
+</div>
+<details class="cx-more">
+<summary>
+Why the cut of this problem is Pareto-optimal
+</summary>
+<div class="cx-more-body">
+<p>Let <span class="math inline">\(\pi\)</span> solve <span class="math inline">\(\eqref{eq-pareto}\)</span>, and suppose that the cut of <span class="math inline">\(\pi'\)</span> dominates its cut on <span class="math inline">\(X\)</span>. An inequality between affine functions that holds on <span class="math inline">\(X\)</span> holds on the convex hull of <span class="math inline">\(X\)</span>, hence also at <span class="math inline">\(x^\circ\)</span>.</p>
+<p>At <span class="math inline">\(x^k\)</span> the cut of <span class="math inline">\(\pi'\)</span> is at least <span class="math inline">\(Q_b(x^k)\)</span>, and by weak duality no cut is higher. So <span class="math inline">\(\pi'\)</span> is feasible in <span class="math inline">\(\eqref{eq-pareto}\)</span>. Its cut is not lower than that of <span class="math inline">\(\pi\)</span> at <span class="math inline">\(x^\circ\)</span>, and because <span class="math inline">\(\pi\)</span> is optimal it is not higher either: the two cuts are equal at <span class="math inline">\(x^\circ\)</span>.</p>
+<p>Let <span class="math inline">\(d(x)\)</span> be the difference of the two cuts. It is affine, at least zero on the convex hull, and zero at <span class="math inline">\(x^\circ\)</span>. Suppose that <span class="math inline">\(d(x) &gt; 0\)</span> at some <span class="math inline">\(x \in X\)</span>. Because <span class="math inline">\(x^\circ\)</span> lies in the relative interior, the segment from <span class="math inline">\(x\)</span> to <span class="math inline">\(x^\circ\)</span> can be continued a little beyond <span class="math inline">\(x^\circ\)</span> inside the hull, and there <span class="math inline">\(d\)</span> would be negative. This is impossible, so <span class="math inline">\(d = 0\)</span> on <span class="math inline">\(X\)</span>. Then no inequality is strict, and the cut of <span class="math inline">\(\pi'\)</span> does not dominate.</p>
+</div>
+</details>
+<div class="cx-board">
+<p><strong>Four more tools</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">When it applies</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Level method</td>
+<td style="text-align: left;">It takes the plan nearest to <span class="math inline">\(\hat x\)</span> with a model value of at most <span class="math inline">\(\underline z + \lambda\,(\bar z - \underline z)\)</span>. Here <span class="math inline">\(\bar z\)</span> is the upper bound and <span class="math inline">\(0 &lt; \lambda &lt; 1\)</span>.</td>
+<td style="text-align: left;">A good <span class="math inline">\(\rho\)</span> is hard to find. The parameter <span class="math inline">\(\lambda\)</span> has no unit.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Trust region</td>
+<td style="text-align: left;">It lets no capacity differ from <span class="math inline">\(\hat x\)</span> by more than a given number of megawatts.</td>
+<td style="text-align: left;">The master problem has to stay a linear program.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Generalized Benders decomposition (<a href="https://doi.org/10.1007/bf00934810">Geoffrion, 1972</a>)</td>
+<td style="text-align: left;">It takes the cuts from Lagrange multipliers of a convex operating problem.</td>
+<td style="text-align: left;">Running costs are quadratic, or the operation is conic, and Slater’s condition (<a href="02-duality.html#def-slater" class="cx-ref">Definition 2.4</a>) gives multipliers at every trial plan. The method ends within a tolerance.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cuts inside branch and bound</td>
+<td style="text-align: left;">It adds cuts at the nodes of one search tree instead of solving each master problem to the end.</td>
+<td style="text-align: left;">The plan contains yes-or-no decisions (<a href="10-lazy-constraints.html">session 10</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>The rule for the first two is that of <a href="#prop-proximal-not-bound" class="cx-ref">Proposition 8.4</a>: the lower bound comes from the master problem without the restriction.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">8.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="3">
+<p>In the toy system the cuts after two rounds are <span class="math inline">\(x \ge 30\)</span> and <span class="math inline">\(\theta \ge 3{,}600 - 30x\)</span>. A student asks an AI assistant to replace the master problem with the proximal master problem: minimize <span class="math inline">\({25x + \theta + 0.05\,(x - 30)^2}\)</span>. The answer contains one wrong line.</p>
+<ol type="1">
+<li>The master problem without the quadratic term jumps to <span class="math inline">\(x = 120\)</span> with a value of $3,000.</li>
+<li>The proximal master problem stays closer to the best plan and returns <span class="math inline">\(x = 80\)</span>.</li>
+<li>Its optimal value is $3,325, which is the new and tighter lower bound.</li>
+<li>The plan <span class="math inline">\(x = 80\)</span> costs $2,000 to build and $1,200 to operate, $3,200 in total. This is a better upper bound than $3,450.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. The value of a problem with a penalty is reported as a bound. The term adds $125 at 80 MW, and 3,325 is above the optimal cost of 3,150, so it is not a lower bound. The lower bound is still 3,000, from the master problem without the term. One look at line 4 catches the error: a lower bound of 3,325 above a known upper bound of 3,200 is impossible.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Multi-cut and regularized Benders decomposition
+</dd>
+<dt>What is sent out</dt>
+<dd>
+A trial plan, kept near the best plan by a quadratic term
+</dd>
+<dt>What comes back</dt>
+<dd>
+One cut for each block, a representative week that carries its weight in <span class="math inline">\(q_b\)</span>
+</dd>
+<dt>Bound</dt>
+<dd>
+The lower bound comes only from the master problem without the term: 3,000. The value of the proximal master problem, 3,325, is not a bound.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>After the same trial plans, separate estimates for the blocks give a lower bound at least as high as one estimate for their sum. The master problem then grows by one row for each block in every round.</li>
+<li>A proximal term keeps the next plan near the best plan priced so far, where the model can be trusted. With a small weight the plans swing, and with a large one the steps are short.</li>
+<li>The value of the proximal master problem is not a lower bound. Only the master problem without the term gives one.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 9.</strong> Every cut so far came from the dual of a linear program. If the operator has to decide whether a unit is on or off, a solver first lets this decision be a fraction. How much does the bound of this relaxation depend on the way the on-off rule is written?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-step" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-step"><span class="cx-no">Exercise 8.1</span> A step from another center</h3>
+<p>In the toy system of <a href="#ex-proximal" class="cx-ref">Example 8.2</a> the cuts are <span class="math inline">\(x \ge 30\)</span> and <span class="math inline">\(\theta \ge 3{,}600 - 30x\)</span>, but the best plan so far is <span class="math inline">\(\hat x = 60\)</span>&nbsp;MW.</p>
+<ol type="a">
+<li>Solve the proximal master problem with <span class="math inline">\(\rho = 0.2\)</span>. Give the plan, both values of <a href="#prop-proximal-not-bound" class="cx-ref">Proposition 8.4</a>&nbsp;(b), the cost of the plan and the lower bound.</li>
+<li>For which <span class="math inline">\(\rho\)</span> is the optimal plan of 90 MW the next trial plan? Is it then proven to be optimal?</li>
+<li>Up to which value of <span class="math inline">\(\rho\)</span> does the term leave the plan of the master problem, 120 MW, unchanged?</li>
+</ol>
+<div class="cx-check" data-answer="85" data-tol="0.1" data-unit="MW">
+<p>Plan in (a)</p>
+</div>
+<div class="cx-check" data-answer="3237.5" data-tol="0.6" data-unit="$">
+<p>Value of the proximal master problem in (a)</p>
+</div>
+<div class="cx-check" data-answer="0.1667" data-tol="0.002">
+<p><span class="math inline">\(\rho\)</span> in (b)</p>
+</div>
+<div class="cx-check" data-answer="0.0833" data-tol="0.002">
+<p><span class="math inline">\(\rho\)</span> in (c)</p>
+</div>
+<div class="cx-hint">
+<p>As long as the estimate is positive, the model falls by $5 for every megawatt. The step ends where the charge for one more megawatt, <span class="math inline">\(\rho\,(x - 60)\)</span>, reaches 5.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>The step is <span class="math inline">\(5/0.2 = 25\)</span>&nbsp;MW, so <span class="math inline">\(x^+ = 85\)</span> and <span class="math inline">\(\theta^+ = 3{,}600 - 2{,}550 = 1{,}050\)</span>. The first value is <span class="math inline">\(2{,}125 + 1{,}050 = 3{,}175\)</span>, and the term adds <span class="math inline">\(0.1 \cdot 25^2 = 62.5\)</span>, which gives 3,237.5. Operation costs <span class="math inline">\(850 + 5 \cdot 40 = 1{,}050\)</span>, as the model says, so the plan costs 3,175. The lower bound comes from the master problem without the term and is still 3,000.</li>
+<li>The step must be 30 MW: <span class="math inline">\(\rho = 5/30 = 1/6\)</span>. The plan costs 3,150 and the proximal master problem has the value 3,225. The plan is optimal, but the method does not know it yet. The lower bound stays at 3,000 until the master problem holds the cut <span class="math inline">\(\theta \ge 900\)</span>. This cut is exact at 90 MW, and so is the old cut. If the operator returns the old one again, the next step leads to 120 MW and brings the missing cut.</li>
+<li>The estimate is zero from 120 MW on, and the model then rises. The plan stays at 120 MW as long as the charge there is at most 5, that is, <span class="math inline">\(60\rho \le 5\)</span> or <span class="math inline">\(\rho \le 1/12\)</span>. A weight below a certain size has no effect at all.</li>
+</ol>
+</div>
+</section>
+<section id="p-pareto" class="level3 cx-prob" data-kind="formulate" data-min="15">
+<h3 class="anchored" data-anchor-id="p-pareto"><span class="cx-no">Exercise 8.2</span> A second question to the operator</h3>
+<p>At 30 MW the toy operator has many optimal dual solutions (<a href="#ex-exact" class="cx-ref">Example 8.3</a>).</p>
+<ol type="a">
+<li>Write down problem <span class="math inline">\(\eqref{eq-pareto}\)</span> for this plan with the core point <span class="math inline">\(x^\circ = 100\)</span>&nbsp;MW. State in words what is maximized and what the last constraint says.</li>
+<li>Solve it. Compare its value with that of the solution with <span class="math inline">\(t = 20\)</span>.</li>
+<li>What happens with <span class="math inline">\(x^\circ = 10\)</span>&nbsp;MW, and why?</li>
+</ol>
+<div class="cx-check" data-answer="600" data-tol="1" data-unit="$">
+<p>Optimal value in (b)</p>
+</div>
+<div class="cx-hint">
+<p>The dual constraints are <span class="math inline">\(\pi_1 - \pi_2 \le 10\)</span> and <span class="math inline">\(\pi_1 - \pi_3 \le 40\)</span>. All solutions that are optimal at 30 MW are known, so one number <span class="math inline">\(t \ge 0\)</span> is left to choose.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Maximize the height of the cut at 100 MW over the multipliers whose cut is exact at 30 MW: <span class="math display">\[
+\begin{aligned}
+\max_{\pi \ge 0}\ &amp; 90\pi_1 - 100\pi_2 - 60\pi_3 \\
+\text{s.t.}\ \ &amp; \pi_1 - \pi_2 \le 10 \\
+&amp; \pi_1 - \pi_3 \le 40 \\
+&amp; 90\pi_1 - 30\pi_2 - 60\pi_3 = 2{,}700
+\end{aligned}
+\]</span></li>
+<li>With <span class="math inline">\(\pi = (40 + t,\ 30 + t,\ t)\)</span> the objective is <span class="math inline">\(600 - 70t\)</span>. The maximum is 600 at <span class="math inline">\(t = 0\)</span>, which gives the cut <span class="math inline">\(3{,}600 - 30x\)</span>. The solution with <span class="math inline">\(t = 20\)</span> has the value <span class="math inline">\(-800\)</span>. Its cut <span class="math inline">\(4{,}200 - 50x\)</span> is dominated on the set of all plans of 30 MW or more.</li>
+<li>The objective becomes <span class="math inline">\(3{,}300 + 20t\)</span> and grows without bound. A plan of 10 MW cannot be operated, and the direction <span class="math inline">\((1, 1, 1)\)</span> is the certificate that gave <span class="math inline">\(x \ge 30\)</span> in session 7. So take a core point that can be operated. Where load may be shed, every plan can be.</li>
+</ol>
+</div>
+</section>
+<section id="p-weights" class="level3 cx-prob" data-kind="error" data-min="12">
+<h3 class="anchored" data-anchor-id="p-weights"><span class="cx-no">Exercise 8.3</span> A weight applied twice</h3>
+<p>A program solves <a href="#ex-seasons" class="cx-ref">Example 8.1</a> with a cut for each season. The operating problems contain the weight ½ in their costs. The program multiplies every cut by ½ once more before adding it to the master problem.</p>
+<ol type="a">
+<li>Follow the method from <span class="math inline">\(x = 0\)</span>. Which plan does it return in round 2, with which lower bound, and what happens then?</li>
+<li>Which test finds the error in round 1, without knowing the optimum?</li>
+<li>In <code>mini(weeks=12)</code> each week stands for 4⅓ weeks. What does the same error do there?</li>
+</ol>
+<div class="cx-check" data-answer="80" data-tol="0.1" data-unit="MW">
+<p>Plan in round 2</p>
+</div>
+<div class="cx-check" data-answer="2100" data-tol="1" data-unit="$">
+<p>Lower bound after round 1</p>
+</div>
+<div class="cx-hint">
+<p>The two wrong cuts are <span class="math inline">\(\theta_1 \ge 1{,}000 - 12.5x\)</span> and <span class="math inline">\(\theta_2 \ge 1{,}500 - 12.5x\)</span>. Find the slope of the model to the left and to the right of 80 MW.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Up to 80 MW the model falls by <span class="math inline">\(25 - 20 = 5\)</span> dollars per megawatt, and beyond that it rises by <span class="math inline">\(20 - 12.5 = 7.5\)</span>. The master problem returns 80 MW and reports <span class="math inline">\(1{,}600 + 500 = 2{,}100\)</span>. The plan costs <span class="math inline">\(1{,}600 + 1{,}000 = 2{,}600\)</span>. The new cut of season 2 is the old one, so the next plan is 80 MW again. The gap stays at 500, and the optimal plan of 120 MW for 2,400 is never found.</li>
+<li>A cut must reproduce the operating cost at its own plan. At <span class="math inline">\(x = 0\)</span> the two wrong cuts add up to 2,500, but the operator reported 5,000. This test takes one line of code and belongs in every implementation.</li>
+<li>A weight above 1 makes the cuts too high. They exceed the true cost at their own plan, and the value of the master problem is no longer a lower bound. The program can then stop at a wrong plan with a gap of zero.</li>
+</ol>
+</div>
+</section>
+<section id="p-level" class="level3 cx-prob" data-kind="code" data-min="25">
+<h3 class="anchored" data-anchor-id="p-level"><span class="cx-no">Exercise 8.4</span> Choose a level instead of a weight</h3>
+<p>The <strong>level method</strong> of <a href="https://doi.org/10.1007/bf01585555">Lemaréchal, Nemirovskii and Nesterov, 1995</a>, needs no <span class="math inline">\(\rho\)</span>. With the bounds <span class="math inline">\(\underline z\)</span> and <span class="math inline">\(\bar z\)</span> it sets the level <span class="math inline">\(\ell = \underline z + \lambda\,(\bar z - \underline z)\)</span> and, in the version that keeps the best plan as its center, takes the plan nearest to this center whose model value is at most <span class="math inline">\(\ell\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x \in X,\ \theta \ge 0}\ &amp; \tfrac12 \lVert x - \hat x \rVert^2 \\
+\text{s.t.}\ \ &amp; c^\top x + \sum_b \theta_b \le \ell \\
+&amp; \text{all cuts found so far}
+\end{aligned}
+\]</span></p>
+<p>Replace the proximal step in <code>benders</code> by this problem and run the instance of round 2 with <span class="math inline">\(\lambda\)</span>&nbsp;=&nbsp;0.3, 0.5 and 0.7, with one cut and with twelve cuts a round. How sensitive is the number of rounds to <span class="math inline">\(\lambda\)</span>, compared with <span class="math inline">\(\rho\)</span>? Does the level problem give a lower bound?</p>
+<div class="cx-check" data-answer="37" data-tol="2">
+<p>Rounds with one cut and <span class="math inline">\(\lambda = 0.5\)</span></p>
+</div>
+<div class="cx-check" data-answer="20" data-tol="2">
+<p>Rounds with twelve cuts and <span class="math inline">\(\lambda = 0.5\)</span></p>
+</div>
+<div class="cx-hint">
+<p>Measure the estimates in billions of dollars. Divide the slopes and constants of the cuts and the level constraint by 1,000. With numbers of similar size the interior-point solver reaches its accuracy.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> level_step(c, limit, rows, right, low, best, lam, center):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    n, groups <span class="op">=</span> <span class="bu">len</span>(c), rows.shape[<span class="dv">1</span>] <span class="op">-</span> <span class="bu">len</span>(c)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    level <span class="op">=</span> low <span class="op">+</span> lam <span class="op">*</span> (best <span class="op">-</span> low)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    cuts <span class="op">=</span> np.c_[rows[:, :n] <span class="op">/</span> <span class="dv">1000</span>, rows[:, n:]]       <span class="co"># theta in billions</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    below <span class="op">=</span> <span class="op">-</span>np.r_[c <span class="op">/</span> <span class="dv">1000</span>, np.ones(groups)]           <span class="co"># c x + theta &lt;= level</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> qp(np.r_[<span class="op">-</span>center, np.zeros(groups)],</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>           np.r_[np.ones(n), np.zeros(groups)],</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>           np.vstack([cuts, below]), np.r_[right, <span class="op">-</span>level] <span class="op">/</span> <span class="dv">1000</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>           np.r_[limit, np.full(groups, np.inf)]).x</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> z[:n]</span></code></pre></div>
+<p>In <code>benders</code> the last line of the loop becomes <code>x = level_step(*model, low, best, lam, center)</code>. The runs with one cut take 34, 37 and 43 rounds for <span class="math inline">\(\lambda\)</span>&nbsp;=&nbsp;0.3, 0.5 and 0.7, and those with twelve cuts take 17, 20 and 29. The best weights of the proximal term do better, with 28 and 12 rounds. The number of rounds depends on <span class="math inline">\(\lambda\)</span> too: with twelve cuts <span class="math inline">\(\lambda = 0.7\)</span> takes about 70% more rounds than 0.3. Over the weights of the table, 0.1 to 30, the spread is larger, 28 to 68 rounds with one cut and 12 to 59 with twelve, and <span class="math inline">\(\rho\)</span> has a unit that changes with the model. The level problem minimizes a distance, so its value says nothing about the cost. The lower bound still comes from the master problem without the restriction.</p>
+</div>
+</section>
+<section id="p-large" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-large"><span class="cx-no">Exercise 8.5</span> How long a run with a large weight can last</h3>
+<p>Let <span class="math inline">\(X\)</span> be a polyhedron and <span class="math inline">\({F(x) = c^\top x + \sum_b Q_b(x)}\)</span> as in <a href="#prop-proximal-not-bound" class="cx-ref">Proposition 8.4</a>. All cuts come from extreme points of the dual, so only finitely many exist. <a href="#alg-proximal" class="cx-ref">Algorithm 8.3</a> runs with a fixed <span class="math inline">\(\rho\)</span> and <span class="math inline">\(\varepsilon = 0\)</span>. Consider a round that brings no new cut: the master problem already contains the cuts of <span class="math inline">\(x^+\)</span> before <span class="math inline">\(x^+\)</span> is priced.</p>
+<ol type="a">
+<li>Show that <span class="math inline">\(g = \rho\,(\hat x - x^+)\)</span> is a subgradient of <span class="math inline">\(F\)</span> at <span class="math inline">\(x^+\)</span> on <span class="math inline">\(X\)</span>.</li>
+<li>Conclude that <span class="math inline">\({F(\hat x) - F(x^+) \ge \rho\, \lVert \hat x - x^+ \rVert^2}\)</span>.</li>
+<li>Let <span class="math inline">\(\sigma &gt; 0\)</span> be the smallest norm of a subgradient of <span class="math inline">\(F\)</span> at a plan that is not optimal. How many rounds without a new cut can there be, and what does the bound say about large <span class="math inline">\(\rho\)</span>?</li>
+</ol>
+<div class="cx-hint">
+<p>In (a) compare the value of the proximal master problem at <span class="math inline">\(x^+\)</span> with its value at <span class="math inline">\(x^+ + t(x - x^+)\)</span>, divide by <span class="math inline">\(t\)</span> and let <span class="math inline">\(t\)</span> go to zero. The model is exact at <span class="math inline">\(x^+\)</span> and nowhere above <span class="math inline">\(F\)</span>.</p>
+</div>
+<div class="cx-hint">
+<p>In (c) distinguish whether <span class="math inline">\(x^+\)</span> is optimal. If it is not, then <span class="math inline">\(\lVert g \rVert \ge \sigma\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Let <span class="math inline">\(m\)</span> be the model, as in the proof of the proposition, and let <span class="math inline">\(x \in X\)</span>. The plan <span class="math inline">\(x^+\)</span> minimizes <span class="math inline">\(m(x) + \tfrac{\rho}{2} \lVert x - \hat x \rVert^2\)</span> on <span class="math inline">\(X\)</span>. Compare it with <span class="math inline">\(x^+ + t(x - x^+)\)</span>, use the convexity of <span class="math inline">\(m\)</span> and divide by <span class="math inline">\(t\)</span>: <span class="math inline">\(m(x) - m(x^+) - g^\top (x - x^+) + \tfrac{\rho}{2}\, t\, \lVert x - x^+ \rVert^2 \ge 0\)</span>. As <span class="math inline">\(t\)</span> goes to zero, <span class="math inline">\(m(x) \ge m(x^+) + g^\top (x - x^+)\)</span>. The cuts of <span class="math inline">\(x^+\)</span> are in the model, so <span class="math inline">\(m(x^+) = F(x^+)\)</span>, and <span class="math inline">\(m \le F\)</span> everywhere. Hence <span class="math inline">\(F(x) \ge F(x^+) + g^\top (x - x^+)\)</span>.</li>
+<li>Put <span class="math inline">\(x = \hat x\)</span>: <span class="math inline">\(F(\hat x) \ge F(x^+) + \rho\, \lVert \hat x - x^+ \rVert^2\)</span>.</li>
+<li>The number <span class="math inline">\(\sigma\)</span> exists: <span class="math inline">\(F\)</span> is piecewise linear on a polyhedron, so it has only finitely many different sets of subgradients. Each is closed, and zero belongs to it only at an optimal plan. If <span class="math inline">\(x^+\)</span> is not optimal, then <span class="math inline">\(\lVert \hat x - x^+ \rVert = \lVert g \rVert / \rho \ge \sigma / \rho\)</span>, and by (b) the cost falls by at least <span class="math inline">\(\sigma^2 / \rho\)</span>. It cannot fall below <span class="math inline">\(z^*\)</span>, so there are at most <span class="math inline">\(\rho\,(F(x^1) - z^*)/\sigma^2\)</span> such rounds. In at most one more round <span class="math inline">\(x^+\)</span> is optimal: it becomes the center, and by (b) a further step without a new cut would have length zero. The model would then be lowest at the center, as in the proof of (c) of the proposition, and the run would have stopped in step 4. Rounds with a new cut are finite in number, so the run ends. The bound grows in proportion to <span class="math inline">\(\rho\)</span>: with a large weight every step is short, however good the model is. In the toy system with <span class="math inline">\(\rho = 0.1\)</span> and a slope of 5, one step lowers the cost by <span class="math inline">\(25/0.1 = 250\)</span>, from 3,450 to 3,200.</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>How do I choose ρ?</dt>
+<dd>
+<p>The length of a step is the slope of the model at the next plan, divided by <span class="math inline">\(\rho\)</span>. Decide which step is sensible, for example a tenth of the largest capacity, and compute <span class="math inline">\(\rho\)</span> from the slope of the first cuts. Then adapt it: raise <span class="math inline">\(\rho\)</span> after a plan that costs more than the center, and lower it after several improvements in a row. A poor <span class="math inline">\(\rho\)</span> costs rounds, but the bounds stay valid.</p>
+</dd>
+<dt>Is this the proximal bundle method?</dt>
+<dd>
+<p>Yes, applied to the function <span class="math inline">\(F\)</span>. The <strong>proximal bundle method</strong> minimizes any convex function that is known through an oracle, with the model of <a href="06-cutting-planes.html#alg-kelley" class="cx-ref">Algorithm 6.2</a> and the same quadratic term. Its center usually moves only if the new point delivers a fixed share of the improvement that the model promised. Ruszczyński proposed the idea in 1986 for sums of polyhedral functions, as <a href="https://doi.org/10.1007/bf01580883">regularized decomposition</a>.</p>
+</dd>
+<dt>Must I solve two master problems in every round?</dt>
+<dd>
+<p>The proximal master problem gives the next plan, and the other one gives the lower bound. You may solve the second one only every fifth round. The method then notices later that it can stop, but nothing else changes. If the blocks take most of the time, the second master problem hardly matters.</p>
+</dd>
+<dt>How far can the splitting go?</dt>
+<dd>
+<p>Nothing links two periods in this version of Meridia, so each of the 672 three-hour periods can have a cut of its own. With <span class="math inline">\(\rho = 1\)</span> the bounds then meet after 5 rounds instead of 12, but every round adds 672 rows. Groups of weeks lie between the extremes. The number of cuts is a choice about time, as in round 3.</p>
+</dd>
+<dt>When does the proximal term fail?</dt>
+<dd>
+When the plan contains yes-or-no decisions. Part (c) of <a href="#prop-proximal-not-bound" class="cx-ref">Proposition 8.4</a> needs a convex set <span class="math inline">\(X\)</span>. Suppose that the toy plant comes in units of 30 MW, with <span class="math inline">\(\rho = 1\)</span>. The step from 30 to 60 MW saves $150 and is charged $450, so the proximal master problem returns 30 MW again, although 90 MW is best. If <span class="math inline">\(x^+ = \hat x\)</span> while the gap is open, take the plan of the master problem without the term.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>R. Rahmaniani, T. G. Crainic, M. Gendreau and W. Rei, <a href="https://doi.org/10.1016/j.ejor.2016.12.005">“The Benders decomposition algorithm: A literature review,”</a> <em>European Journal of Operational Research</em>, vol.&nbsp;259, no. 3, pp.&nbsp;801–817, 2017. A map of the ways to speed up the method. Read sections 5.1, 6.1 and 7, on the solution of the master problem, on alternative formulations with stabilization and on the choice of cuts. The section numbers are those of the preprint, CIRRELT-2016-30.</li>
+<li>T. L. Magnanti and R. T. Wong, <a href="https://doi.org/10.1287/opre.29.3.464">“Accelerating Benders decomposition: Algorithmic enhancement and model selection criteria,”</a> <em>Operations Research</em>, vol.&nbsp;29, no. 3, pp.&nbsp;464–484, 1981. The source of Pareto-optimal cuts and of problem <span class="math inline">\(\eqref{eq-pareto}\)</span>. The paper also compares formulations of the same problem, the theme of session 9.</li>
+<li>J. R. Birge and F. V. Louveaux, <a href="https://doi.org/10.1016/0377-2217(88)90159-2">“A multicut algorithm for two-stage stochastic linear programs,”</a> <em>European Journal of Operational Research</em>, vol.&nbsp;34, no. 3, pp.&nbsp;384–392, 1988. One cut for every scenario, with theory and experiments on the number of rounds.</li>
+<li>L. Göke, F. Schmidt and M. Kendziorski, <a href="https://doi.org/10.1016/j.ejor.2024.01.016">“Stabilized Benders decomposition for energy planning under climate uncertainty,”</a> <em>European Journal of Operational Research</em>, vol.&nbsp;316, no. 1, pp.&nbsp;183–199, 2024. States the proximal, level and trust-region methods for a planning model with many weather years, in section 3 of the preprint, and compares them in experiments. Preprint: <a href="https://arxiv.org/abs/2208.07078">arXiv:2208.07078</a>, 2022.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/08.md"><pre tabindex="0">You are my study partner for session 8 of a university course on energy systems optimization: "Why the fast version takes smaller steps".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="07-benders.html"><span>Session 7</span><b>Cuts from an operator who cannot build</b></a><a class="nx" href="09-tight-formulations.html"><span>Session 9</span><b>The same integers, a different model</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%208">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/08-faster-benders.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Water in the reservoir costs nothing. Should hydro run before any plant that burns fuel?">
+
+<title>Multistage problems and SDDP · Session 19 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Multistage problems and SDDP · Session 19">
+<meta property="og:description" content="Water in the reservoir costs nothing. Should hydro run before any plant that burns fuel?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/19-sddp.html">
+<meta name="twitter:title" content="Multistage problems and SDDP · Session 19">
+<meta name="twitter:description" content="Water in the reservoir costs nothing. Should hydro run before any plant that burns fuel?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/19-sddp.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Free water is not free</h1>
+<p class="subtitle lead">Session 19 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 19 of Large-Scale Optimization for Energy Systems: Water in the reservoir costs nothing. Should hydro run before any plant that burns fuel?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/19-sddp.html#learningresource", "name": "Free water is not free", "description": "Water in the reservoir costs nothing. Should hydro run before any plant that burns fuel?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["multistage stochastic programming", "SDDP", "cost-to-go function", "stagewise independence", "water value"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/19-sddp.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-19" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 19</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>10</dd></div><div><dt>Module</dt><dd>Decisions under uncertainty</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/19.py" download="large-scale-optimization-19.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate a multistage stochastic linear program and its dynamic-programming recursion.</li><li>Carry out the forward and backward passes of SDDP by hand on a three-stage problem with a shared cut.</li><li>Interpret the slope of a cut as the water value, and state which bound is deterministic and which is statistical.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../09-storage.html">How does storage move energy through time?</a>, 15 minutes</li><li><a href="../../a08-storage-duration.html">How long should storage last? From batteries to seasonal stores</a>, 30 minutes</li></ul><p class="kw"><b>Key terms</b> multistage stochastic programming, SDDP, cost-to-go function, stagewise independence, water value</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:5"><a href="#open"><b>Opening vote</b><span>5 min</span></a></li><li style="--m:8"><a href="#tree"><b>Scenario tree</b><span>8 min</span></a></li><li style="--m:14"><a href="#recursion"><b>Cost-to-go</b><span>14 min</span></a></li><li class="work" style="--m:17"><a href="#passes"><b>Two passes</b><span>17 min</span></a></li><li style="--m:10"><a href="#algorithm"><b>Algorithm, bounds</b><span>10 min</span></a></li><li style="--m:5"><a href="#value"><b>Water value</b><span>5 min</span></a></li><li class="work" style="--m:11"><a href="#valley"><b>Lab and laptop</b><span>11 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 38 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">19.1</span> A full reservoir and three stages</h2>
+<div id="v-release" class="cx-vote" data-answer="D">
+<p>A reservoir is full and holds 9 MWh. In each of three stages the demand is 10 MWh, and the turbine can produce at most 8 MWh. Thermal plants supply the rest. The first 5 MWh of a stage cost $20 each, and every further one costs $100. Before stage 2 and again before stage 3, a wet season refills the reservoir with a chance of one half. A dry season brings nothing. Which release in stage 1 gives the least expected cost?</p>
+<ol type="1">
+<li>8 MWh. Water costs nothing, so it runs before any plant that burns fuel.</li>
+<li>3 MWh, because the water may have to last for three stages.</li>
+<li>Nothing. Both seasons may be dry, and then the water is worth most.</li>
+<li>5 MWh. The other 5 MWh cost only $20 each, and the water kept may later replace energy at $100.</li>
+</ol>
+<div class="cx-argue">
+<p>Take one more megawatt-hour of release. What does it save now? What may it cost later, and with what chance?</p>
+</div>
+<div class="cx-answer">
+<p>5 MWh. A sixth megawatt-hour would save $20 now. Kept in the reservoir, it replaces energy at $100 if the next season is dry, so it saves $50 on average. The fifth saves $100 now, which is more than $50. With the best decisions in the later stages, the expected cost is $470. It is $560 after a release of 8 MWh, $595 after 3 MWh and $820 after none.</p>
+</div>
+</div>
+<p>Vote, compare your reasons with a neighbor, and vote again. Later in this class you compute the answer on the board, in two passes through the stages. On the way, the water gets a price, although nobody pays for it.</p>
+</section>
+<section id="tree" class="level2 cx-seg" data-min="8" data-short="Scenario tree">
+<h2 class="anchored" data-anchor-id="tree"><span class="cx-no">19.2</span> A decision for every history</h2>
+<div class="cx-board">
+<p>In stage <span class="math inline">\(t\)</span> the turbine releases <span class="math inline">\(r_t\)</span> and the reservoir keeps <span class="math inline">\(E_t\)</span>. The season before the stage brings <span class="math inline">\(a_t\)</span>: nothing before stage 1, then 9 if wet and 0 if dry. Thermal energy is <span class="math inline">\(P_{1,t}\)</span> at $20 and <span class="math inline">\(P_{2,t}\)</span> at $100. All are energies in MWh. With <span class="math inline">\(E_0 = 9\)</span>, every stage has the same model:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; 20\, P_{1,t} + 100\, P_{2,t} \\
+\text{s.t.}\ \ &amp; r_t + P_{1,t} + P_{2,t} \ge 10 \\
+&amp; r_t + E_t \le E_{t-1} + a_t \\
+&amp; r_t + E_t \le 9 \\
+&amp; r_t \le 8, \quad P_{1,t} \le 5
+\end{aligned}
+\]</span></p>
+<p>No variable is negative. Water that is not released stays in the reservoir, and what exceeds 9 MWh is spilled.</p>
+</div>
+<p>Stage 1 decides before any season is known. Stage 2 knows the first season, stage 3 knows both. The sequence of seasons so far is a <strong>history</strong>. The histories are the nodes of the <strong>scenario tree</strong>, and a plan needs a release for each of them, here <span class="math inline">\(1 + 2 + 4 = 7\)</span>.</p>
+<figure class="cx-fig figure" id="fig-tree">
+<svg viewbox="0 0 400 214" style="width:100%;max-width:492px" role="img" aria-label="Scenario tree of the reservoir. One node for stage 1 with the release r 1. A dry or a wet season, each with a chance of one half, leads to two nodes for stage 2, and again a dry or a wet season to four nodes for stage 3. Each of the four paths has a chance of one quarter.">
+<text class="tx ink b" x="38.0" y="17.0" text-anchor="middle">Stage 1</text>
+<text class="tx ink b" x="164.0" y="17.0" text-anchor="middle">Stage 2</text>
+<text class="tx ink b" x="290.0" y="17.0" text-anchor="middle">Stage 3</text>
+<text class="tx ink b" x="364.0" y="17.0" text-anchor="middle">Chance</text>
+<path class="ln thin soft" d="M54.9 114.8L147.1 81.2"></path>
+<text class="tx ink" x="97.0" y="89.0" text-anchor="middle">dry</text>
+<path class="ln thin soft" d="M181.7 71.8L272.3 55.2"></path>
+<text class="tx ink" x="227.0" y="54.5" text-anchor="middle">dry</text>
+<path class="ln thin soft" d="M181.7 78.2L272.3 94.8"></path>
+<text class="tx ink" x="227.0" y="105.5" text-anchor="middle">wet</text>
+<path class="ln thin soft" d="M54.9 127.2L147.1 160.8"></path>
+<text class="tx ink" x="97.0" y="164.0" text-anchor="middle">wet</text>
+<path class="ln thin soft" d="M181.7 163.8L272.3 147.2"></path>
+<text class="tx ink" x="227.0" y="146.5" text-anchor="middle">dry</text>
+<path class="ln thin soft" d="M181.7 170.2L272.3 186.8"></path>
+<text class="tx ink" x="227.0" y="197.5" text-anchor="middle">wet</text>
+<circle class="fl s1" cx="38.0" cy="121.0" r="16"></circle><circle class="ln thin s1" cx="38.0" cy="121.0" r="16"></circle><text class="tx ink" x="38.0" y="126.0" text-anchor="middle">r₁</text>
+<circle class="fl s1" cx="164.0" cy="75.0" r="16"></circle><circle class="ln thin s1" cx="164.0" cy="75.0" r="16"></circle><text class="tx ink" x="164.0" y="80.0" text-anchor="middle">r₂</text>
+<circle class="fl s1" cx="164.0" cy="167.0" r="16"></circle><circle class="ln thin s1" cx="164.0" cy="167.0" r="16"></circle><text class="tx ink" x="164.0" y="172.0" text-anchor="middle">r₂</text>
+<circle class="fl s1" cx="290.0" cy="52.0" r="16"></circle><circle class="ln thin s1" cx="290.0" cy="52.0" r="16"></circle><text class="tx ink" x="290.0" y="57.0" text-anchor="middle">r₃</text>
+<text class="tx ink" x="364.0" y="57.0" text-anchor="middle">¼</text>
+<circle class="fl s1" cx="290.0" cy="98.0" r="16"></circle><circle class="ln thin s1" cx="290.0" cy="98.0" r="16"></circle><text class="tx ink" x="290.0" y="103.0" text-anchor="middle">r₃</text>
+<text class="tx ink" x="364.0" y="103.0" text-anchor="middle">¼</text>
+<circle class="fl s1" cx="290.0" cy="144.0" r="16"></circle><circle class="ln thin s1" cx="290.0" cy="144.0" r="16"></circle><text class="tx ink" x="290.0" y="149.0" text-anchor="middle">r₃</text>
+<text class="tx ink" x="364.0" y="149.0" text-anchor="middle">¼</text>
+<circle class="fl s1" cx="290.0" cy="190.0" r="16"></circle><circle class="ln thin s1" cx="290.0" cy="190.0" r="16"></circle><text class="tx ink" x="290.0" y="195.0" text-anchor="middle">r₃</text>
+<text class="tx ink" x="364.0" y="195.0" text-anchor="middle">¼</text>
+</svg>
+<figcaption><b class="cx-no">Figure 19.1</b> The scenario tree of the reservoir. Every node has a release of its own. A path from stage 1 to stage 3 is one possible sequence of seasons.</figcaption>
+</figure>
+<section id="def-multistage" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-multistage"><span class="cx-no">Definition 19.1</span> Multistage stochastic linear program</h3>
+<p>In every stage <span class="math inline">\(t = 1, \dots, H\)</span> one of finitely many realizations <span class="math inline">\(\omega_t \in \Omega_t\)</span> of the data occurs. The first one, <span class="math inline">\(\omega_1\)</span>, is known. A <strong>policy</strong> assigns to every history <span class="math inline">\((\omega_1, \dots, \omega_t)\)</span> a <strong>state</strong> <span class="math inline">\(x_t \ge 0\)</span>, which the stage hands on, and an operation <span class="math inline">\(y_t \ge 0\)</span>. They depend on the history so far and on nothing that comes later. For a given <span class="math inline">\(x_0\)</span>, the program asks for the policy with the least expected cost, <span class="math inline">\(v^\star\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; \mathrm{E} \Big[ \sum_{t=1}^{H} q_{\omega_t}^\top y_t \Big] \\
+\text{s.t.}\ \ &amp; T_{\omega_t} x_{t-1} + U_{\omega_t} x_t + W_{\omega_t} y_t \ge h_{\omega_t} \\
+&amp; \text{in every stage, for every history}
+\end{aligned}
+\]</span></p>
+</section>
+<div class="cx-say">
+<p><strong>The state.</strong> In the example it is the water kept, <span class="math inline">\(x_t = E_t\)</span>. It takes the place of the common plan of session 18: it is all that a stage hands to the next one. With <span class="math inline">\(H = 2\)</span> the program is the recourse problem of <a href="17-sampling.html#def-saa" class="cx-ref">Definition 17.1</a>.</p>
+</div>
+<div class="cx-board">
+<p><strong>How the tree grows.</strong> With <span class="math inline">\(m\)</span> realizations in every stage after the first, the tree has <span class="math inline">\(m^{H-1}\)</span> paths.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Stages</th>
+<th style="text-align: right;">Realizations</th>
+<th style="text-align: right;">Paths</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3, the reservoir</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">12 months</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">177,147</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">52 weeks</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(2 \cdot 10^{24}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The first tree fits on a board. The last one does not fit in any computer’s memory.</p>
+</div>
+</section>
+<section id="recursion" class="level2 cx-seg" data-min="14" data-short="Cost-to-go">
+<h2 class="anchored" data-anchor-id="recursion"><span class="cx-no">19.3</span> The future as a function of the water</h2>
+<section id="def-cost-to-go" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-cost-to-go"><span class="cx-no">Definition 19.2</span> Cost-to-go function</h3>
+<p>At a node of stage <span class="math inline">\(t\)</span> the <strong>cost-to-go</strong> <span class="math inline">\(Q_{t+1}(x)\)</span> is the least expected cost of all later stages, as a function of the state <span class="math inline">\(x\)</span> that the node hands on. After the last stage <span class="math inline">\(Q_{H+1} = 0\)</span>. A stage that receives the state <span class="math inline">\(x\)</span> in the realization <span class="math inline">\(\omega\)</span> has the least cost <span class="math inline">\(Q_{t,\omega}(x)\)</span> for itself and all later stages. It is the value of</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; q_\omega^\top y + Q_{t+1}(z) \\
+\text{s.t.}\ \ &amp; U_\omega z + W_\omega y \ge h_\omega - T_\omega x \\
+&amp; z \ge 0,\ y \ge 0
+\end{aligned}
+\tag{19.1}\label{eq-recursion}
+\]</span></p>
+<p>where <span class="math inline">\(z\)</span> is the state that the stage hands on. Then <span class="math inline">\(Q_t(x) = \sum_\omega p_\omega Q_{t,\omega}(x)\)</span>. The sum runs over the realizations that can follow the node, with their probabilities given its history. The whole problem has the value <span class="math inline">\(v^\star = Q_{1,\omega_1}(x_0)\)</span>.</p>
+</section>
+<div class="cx-say">
+<p><strong>Why the stages separate.</strong> Once a node has fixed its state, the stages after it share no constraint with the rest of the tree. They can be optimized on their own, and their expected cost depends on nothing but the state.</p>
+</div>
+<section id="ex-last" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-last"><span class="cx-no">Example 19.1</span> The last stage by hand</h3>
+<p>No later cost restrains stage 3, so it releases all the water it can. Its cost in dollars:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Kept after stage 2, MWh</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Dry season</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wet season</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mean, <span class="math inline">\(Q_3\)</span></td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">270</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">40</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><strong>Dry.</strong> Each of the first 5 MWh kept replaces energy at $100, and each of the next three replaces energy at $20.</li>
+<li><strong>Wet.</strong> The reservoir is full whatever was kept. The turbine gives 8 MWh, and 2 MWh at $20 are left to buy.</li>
+<li><strong>Mean.</strong> <span class="math inline">\(Q_3\)</span> falls by $50 per megawatt-hour up to 5 MWh, then by $10 up to 8 MWh. It is convex and piecewise linear.</li>
+</ol>
+</section>
+<section id="der-convex" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-convex">Why every cost-to-go is convex</h3>
+<p>Let every cost <span class="math inline">\(q_\omega\)</span> be nonnegative, and let every stage problem be feasible for every state it can receive.</p>
+<ol type="1">
+<li><span class="math inline">\(Q_{H,\omega}\)</span> is convex and piecewise linear <span class="cx-why">It is the value of a linear program whose right-hand side <span class="math inline">\(h_\omega - T_\omega x\)</span> changes linearly with the state: <a href="03-certificates.html#prop-value-function" class="cx-ref">Proposition 3.5</a>.</span></li>
+<li>So is the mean <span class="math inline">\(Q_H = \sum_\omega p_\omega Q_{H,\omega}\)</span> <span class="cx-why">A sum of finitely many such functions with positive weights.</span></li>
+<li>Stage <span class="math inline">\(H - 1\)</span> is again a linear program <span class="cx-why">A convex piecewise linear function is the maximum of finitely many affine ones, <span class="math inline">\(Q_H(z) = \max_i (\alpha_i + \beta_i^\top z)\)</span>. So minimize <span class="math inline">\(q_\omega^\top y + \theta\)</span> with one row <span class="math inline">\(\theta \ge \alpha_i + \beta_i^\top z\)</span> for each of them.</span></li>
+<li>Lines 1 to 3 hold for the stages <span class="math inline">\(H - 1, \dots, 2\)</span> in the same way <span class="cx-why">One stage after the other, from the last to the first.</span></li>
+<li><span class="math inline">\(-\sum_\omega p_\omega T_\omega^\top \pi_\omega\)</span> is a subgradient of <span class="math inline">\(Q_t\)</span> at <span class="math inline">\(x\)</span> <span class="cx-why">Here <span class="math inline">\(\pi_\omega\)</span> is an optimal dual of <span class="math inline">\(\eqref{eq-recursion}\)</span> at <span class="math inline">\(x\)</span>, written as this linear program. By <a href="06-cutting-planes.html#prop-dual-subgradient" class="cx-ref">Proposition 6.5</a> the vector <span class="math inline">\(-T_\omega^\top \pi_\omega\)</span> is a subgradient of <span class="math inline">\(Q_{t,\omega}\)</span>. The mean of subgradients is a subgradient of the mean.</span></li>
+</ol>
+</section>
+<section id="asm-stagewise-independence" class="level3 cx-thm" data-kind="assumption">
+<h3 class="anchored" data-anchor-id="asm-stagewise-independence"><span class="cx-no">Assumption 19.3</span> Stagewise independence</h3>
+<p>The realizations of stage <span class="math inline">\(t\)</span>, with their data and their probabilities <span class="math inline">\(p_\omega\)</span>, are the same after every history of the earlier stages.</p>
+<p>Then the recursion gives the same function <span class="math inline">\(Q_t\)</span> at all nodes of stage <span class="math inline">\(t - 1\)</span>.</p>
+</section>
+<figure class="cx-fig figure" id="fig-chain">
+<div class="cx-panels">
+<svg viewbox="0 0 320 206" role="img" aria-label="Seasons with memory. The tree with seven nodes. The node of stage 1 has a function Q 2, and each of the two nodes of stage 2 has a function Q 3 of its own.">
+<text class="tx ink b" x="8.0" y="16.0" text-anchor="start">Seasons with memory</text>
+<path class="ln thin soft" d="M42.1 107.3L137.9 70.7"></path>
+<path class="ln thin soft" d="M162.8 64.0L267.2 48.0"></path>
+<path class="ln thin soft" d="M162.8 68.0L267.2 84.0"></path>
+<path class="ln thin soft" d="M42.1 116.7L137.9 153.3"></path>
+<path class="ln thin soft" d="M162.8 156.0L267.2 140.0"></path>
+<path class="ln thin soft" d="M162.8 160.0L267.2 176.0"></path>
+<circle class="fl s1" cx="30.0" cy="112.0" r="11"></circle><circle class="ln thin s1" cx="30.0" cy="112.0" r="11"></circle>
+<circle class="fl s1" cx="150.0" cy="66.0" r="11"></circle><circle class="ln thin s1" cx="150.0" cy="66.0" r="11"></circle>
+<circle class="fl s1" cx="150.0" cy="158.0" r="11"></circle><circle class="ln thin s1" cx="150.0" cy="158.0" r="11"></circle>
+<circle class="fl s1" cx="280.0" cy="46.0" r="11"></circle><circle class="ln thin s1" cx="280.0" cy="46.0" r="11"></circle>
+<circle class="fl s1" cx="280.0" cy="86.0" r="11"></circle><circle class="ln thin s1" cx="280.0" cy="86.0" r="11"></circle>
+<circle class="fl s1" cx="280.0" cy="138.0" r="11"></circle><circle class="ln thin s1" cx="280.0" cy="138.0" r="11"></circle>
+<circle class="fl s1" cx="280.0" cy="178.0" r="11"></circle><circle class="ln thin s1" cx="280.0" cy="178.0" r="11"></circle>
+<rect class="fl cx" x="13.0" y="73.0" width="34" height="22" rx="5"></rect><text class="tx ink" x="30.0" y="89.0" text-anchor="middle">Q₂</text>
+<rect class="fl cx" x="133.0" y="28.0" width="34" height="22" rx="5"></rect><text class="tx ink" x="150.0" y="44.0" text-anchor="middle">Q₃</text>
+<rect class="fl cx" x="133.0" y="175.0" width="34" height="22" rx="5"></rect><text class="tx ink" x="150.0" y="191.0" text-anchor="middle">Q₃′</text>
+</svg>
+<svg viewbox="0 0 320 206" role="img" aria-label="Independent seasons. A chain of three nodes, one for each stage, with a dry and a wet branch between neighbors. There is one function Q 2 and one function Q 3.">
+<text class="tx ink b" x="8.0" y="16.0" text-anchor="start">Independent seasons</text>
+<path class="ln thin soft" d="M41.0 105.0Q90.0 66.0 139.0 105.0"></path>
+<path class="ln thin soft" d="M41.0 119.0Q90.0 158.0 139.0 119.0"></path>
+<text class="tx ink" x="90.0" y="78.0" text-anchor="middle">dry</text>
+<text class="tx ink" x="90.0" y="156.0" text-anchor="middle">wet</text>
+<path class="ln thin soft" d="M161.0 105.0Q215.0 66.0 269.0 105.0"></path>
+<path class="ln thin soft" d="M161.0 119.0Q215.0 158.0 269.0 119.0"></path>
+<text class="tx ink" x="215.0" y="78.0" text-anchor="middle">dry</text>
+<text class="tx ink" x="215.0" y="156.0" text-anchor="middle">wet</text>
+<circle class="fl s1" cx="30.0" cy="112.0" r="11"></circle><circle class="ln thin s1" cx="30.0" cy="112.0" r="11"></circle>
+<circle class="fl s1" cx="150.0" cy="112.0" r="11"></circle><circle class="ln thin s1" cx="150.0" cy="112.0" r="11"></circle>
+<circle class="fl s1" cx="280.0" cy="112.0" r="11"></circle><circle class="ln thin s1" cx="280.0" cy="112.0" r="11"></circle>
+<rect class="fl cx" x="13.0" y="73.0" width="34" height="22" rx="5"></rect><text class="tx ink" x="30.0" y="89.0" text-anchor="middle">Q₂</text>
+<rect class="fl cx" x="133.0" y="73.0" width="34" height="22" rx="5"></rect><text class="tx ink" x="150.0" y="89.0" text-anchor="middle">Q₃</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 19.2</b> Every label is a cost‑to‑go function that a method has to find. If the seasons have a memory, each node needs its own. If they are independent, the nodes of a stage share one, and the tree folds into a chain. For twelve months with three realizations this means 11 functions in place of 88,573.</figcaption>
+</figure>
+<div id="cell-stage" class="cx-py" data-title="One stage of the reservoir">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reservoir(t, kept, season, cuts):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cost with theta, cost now, water kept, worth of a MWh received."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># columns: release, kept, plant at 20 $, plant at 100 $, theta</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> [[<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],                          <span class="co"># demand</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>         [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>],                        <span class="co"># water at hand</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>         [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]]                        <span class="co"># size of the reservoir</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    A <span class="op">+=</span> [[<span class="dv">0</span>, worth, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>] <span class="cf">for</span> worth, _ <span class="kw">in</span> cuts]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> [<span class="dv">10</span>, <span class="op">-</span>kept <span class="op">-</span> season, <span class="op">-</span><span class="dv">9</span>] <span class="op">+</span> [height <span class="cf">for</span> _, height <span class="kw">in</span> cuts]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">100</span>, <span class="dv">1</span>], A, b, ub<span class="op">=</span>[<span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">5</span>, np.inf, np.inf])</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    left <span class="op">=</span> <span class="bu">min</span>(<span class="dv">9</span>, kept <span class="op">+</span> season) <span class="op">-</span> s.x[<span class="dv">0</span>]          <span class="co"># not released: it stays</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.cost, s.cost <span class="op">-</span> s.x[<span class="dv">4</span>], left, s.dual[<span class="dv">1</span>]</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> season, name <span class="kw">in</span> ((<span class="dv">0</span>, <span class="st">"dry"</span>), (<span class="dv">9</span>, <span class="st">"wet"</span>)):</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    cost, _, _, worth <span class="op">=</span> reservoir(<span class="dv">3</span>, <span class="dv">4</span>, season, cuts<span class="op">=</span>[])</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>cost<span class="sc">:.0f}</span><span class="ss"> $ if </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">, worth </span><span class="sc">{</span><span class="bu">abs</span>(worth)<span class="sc">:.0f}</span><span class="ss"> $/MWh"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>200 $ if dry, worth 100 $/MWh
+40 $ if wet, worth 0 $/MWh</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>Read the output.</strong> With 4 MWh kept after stage 2, the mean cost of stage 3 is $120, and one more megawatt-hour saves $50 on average. A point and a slope: this is a cut on <span class="math inline">\(Q_3\)</span>.</p>
+</div>
+</section>
+<section id="passes" class="level2 cx-seg" data-min="17" data-kind="work" data-short="Two passes">
+<h2 class="anchored" data-anchor-id="passes"><span class="cx-no">19.4</span> Forward, backward, forward</h2>
+<div class="cx-board">
+<p>Nobody knows <span class="math inline">\(Q_2\)</span> and <span class="math inline">\(Q_3\)</span> yet. Each stage replaces its cost-to-go by an estimate <span class="math inline">\(\theta\)</span>. At the start, nothing is known except <span class="math inline">\(\theta_2 \ge 0\)</span> and <span class="math inline">\(\theta_3 \ge 0\)</span>. The thermal energy of one stage costs:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">MWh</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">9</th>
+<th style="text-align: right;">10</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">$</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">600</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Three rows are three stages</h3>
+<dl>
+<dt>Forward, from the first row to the last</dt>
+<dd>
+Each row receives the water kept and the season. It minimizes its own cost plus its estimate <span class="math inline">\(\theta\)</span> and hands on the water that it keeps.
+</dd>
+<dt>Backward, from the last row to the first</dt>
+<dd>
+Each row solves its stage twice for the water that it received, once dry and once wet. It reports the mean cost, and the mean saving from one more megawatt-hour received.
+</dd>
+<dt>Recorder, at the board</dt>
+<dd>
+Flips a coin for each season, and writes down the water kept, the bound and every cut.
+</dd>
+</dl>
+</section>
+<section id="first-passes" class="level3 cx-discuss" data-clock="3 forward, 6 backward">
+<h3 class="anchored" data-anchor-id="first-passes">The first two passes</h3>
+<p>Row 1 starts with 9 MWh. Carry out the forward pass with the seasons that the coin shows. Then rows 3 and 2 answer for the water that they received. Which cut on <span class="math inline">\(\theta_3\)</span> reaches row 2, and which cut on <span class="math inline">\(\theta_2\)</span> reaches row 1?</p>
+</section>
+<section id="ex-first" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-first"><span class="cx-no">Example 19.2</span> The first forward and backward pass</h3>
+<p>Energies in megawatt-hours, costs in dollars. The coin has shown wet twice.</p>
+<ol type="1">
+<li><strong>Forward, stage 1.</strong> The estimate <span class="math inline">\(\theta_2\)</span> is zero, so water seems free: release 8, buy 2, keep 1. The value of this problem, 40, is the first lower bound.</li>
+<li><strong>Forward, stages 2 and 3.</strong> The reservoir is full again. Stage 2 also releases 8 and keeps 1, and stage 3 releases 8.</li>
+<li><strong>Backward, stage 3 for 1 MWh received.</strong> Dry costs 500, and one more megawatt-hour saves 100. Wet costs 40, and one more saves nothing. The means are 270 and 50, so <span class="math inline">\({\theta_3 \ge 270 - 50\,(E_2 - 1)} = 320 - 50 E_2\)</span>.</li>
+<li><strong>Backward, stage 2 for 1 MWh received.</strong> Dry: release 1 and keep 0, for <span class="math inline">\(500 + 320 = 820\)</span>. One more megawatt-hour saves 100. Wet: release 5 and keep 4, for <span class="math inline">\(100 + 120 = 220\)</span>. One more would be spilled. The means are 520 and 50, so <span class="math inline">\(\theta_2 \ge 570 - 50 E_1\)</span>.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>If the coin shows dry.</strong> Stage 2 has 1 MWh, releases it and hands on 0. Then stage 3 costs 600 or 40, on average 320, and the cut on <span class="math inline">\(\theta_3\)</span> is the same. So is the cut on <span class="math inline">\(\theta_2\)</span>, because stage 1 kept 1 MWh in any case.</p>
+</div>
+<div id="v-second" class="cx-vote" data-answer="A">
+<p>The new cut on <span class="math inline">\(\theta_2\)</span> credits $50 for every megawatt-hour that stage 1 keeps. So stage 1 now runs the $20 plant at its limit, releases 5 MWh and keeps 4. Then a dry season follows. What does stage 2, with its new cut on <span class="math inline">\(\theta_3\)</span>, do with its 4 MWh?</p>
+<ol type="1">
+<li>It releases all 4 MWh. Each saves $100 now and raises the estimate by $50.</li>
+<li>It keeps all 4 MWh. The reservoir is low, and the next season may be dry too.</li>
+<li>It releases 2 MWh and keeps 2 MWh, to be ready for both seasons.</li>
+<li>Its cut does not decide this. The best release depends on the next season.</li>
+</ol>
+<div class="cx-argue">
+<p>Follow one megawatt-hour. What does it replace if stage 2 releases it? What does it replace if stage 3 does, and with what chance?</p>
+</div>
+<div class="cx-answer">
+<p>It releases all 4 MWh. Without them, stage 2 would buy 10 MWh, the last five at $100. So each megawatt-hour released saves $100 for certain. Kept, it saves $100 only if the next season is dry too, or $50 on average, which is the slope of the cut. The low reservoir is emptied, but the full one is not: after a wet season, stage 2 has 9 MWh, releases 5 and keeps 4.</p>
+</div>
+</div>
+<section id="ex-second" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-second"><span class="cx-no">Example 19.3</span> The second forward pass</h3>
+<ol type="1">
+<li><p><strong>Stage 1.</strong> Release 5, buy 5, keep 4. The value is <span class="math inline">\(100 + 570 - 50 \cdot 4 = 470\)</span> dollars, the new lower bound.</p></li>
+<li><p><strong>Stage 2.</strong> Dry: release 4, keep 0. Wet: release 5, keep 4.</p></li>
+<li><p><strong>All paths.</strong> This tree has only four, so the expected cost of a policy can be computed and does not have to be estimated.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Path</th>
+<th style="text-align: right;">Chance</th>
+<th style="text-align: right;">First pass, $</th>
+<th style="text-align: right;">Second pass, $</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Dry, dry</td>
+<td style="text-align: right;">¼</td>
+<td style="text-align: right;">1,140</td>
+<td style="text-align: right;">900</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dry, wet</td>
+<td style="text-align: right;">¼</td>
+<td style="text-align: right;">580</td>
+<td style="text-align: right;">340</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wet, dry</td>
+<td style="text-align: right;">¼</td>
+<td style="text-align: right;">580</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wet, wet</td>
+<td style="text-align: right;">¼</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">240</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Expected cost</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">605</td>
+<td style="text-align: right;">470</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lower bound</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">470</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Result.</strong> The expected cost of the second policy equals the lower bound. No policy costs less than $470.</p></li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-cuts">
+<div class="cx-panels">
+<svg viewbox="0 0 320 248" role="img" aria-label="Expected cost of stage 3 against the water kept after stage 2. The true cost falls from 320 dollars at 0 megawatt-hours to 70 at 5, 40 at 8 and stays there. The cut 320 minus 50 times the water kept follows it up to 5 megawatt-hours and falls to zero at 6.4. The first pass was at 1 megawatt-hour, the second at 0 and 4.">
+<text class="tx ink b" x="44.0" y="16.0" text-anchor="start">Cost of stage 3, $</text>
+<rect class="bg" x="44" y="34" width="268" height="170"></rect>
+<g class="soft"><text class="tx" x="37" y="209.0" text-anchor="end">0</text><text class="tx" x="37" y="152.3" text-anchor="end">200</text><text class="tx" x="37" y="95.7" text-anchor="end">400</text><text class="tx" x="37" y="39.0" text-anchor="end">600</text><text class="tx" x="44.0" y="222" text-anchor="middle">0</text><text class="tx" x="73.8" y="222" text-anchor="middle">1</text><text class="tx" x="103.6" y="222" text-anchor="middle">2</text><text class="tx" x="133.3" y="222" text-anchor="middle">3</text><text class="tx" x="163.1" y="222" text-anchor="middle">4</text><text class="tx" x="192.9" y="222" text-anchor="middle">5</text><text class="tx" x="222.7" y="222" text-anchor="middle">6</text><text class="tx" x="252.4" y="222" text-anchor="middle">7</text><text class="tx" x="282.2" y="222" text-anchor="middle">8</text><text class="tx" x="315.0" y="222" text-anchor="end">9</text></g>
+<text class="tx ink" x="312.0" y="243.0" text-anchor="end">kept after stage 2, MWh</text>
+<path class="ln cx" style="stroke-width:8" d="M44.0 113.3L234.6 204.0L312.0 204.0"></path>
+<path class="ln ink" d="M44.0 113.3L192.9 184.2L282.2 192.7L312.0 192.7"></path>
+<circle class="dt ink" cx="73.8" cy="127.5" r="5.5"></circle>
+<circle class="dt ink ring" cx="44.0" cy="113.3" r="5"></circle>
+<circle class="dt ink ring" cx="163.1" cy="170.0" r="5"></circle>
+<text class="tx ink" x="84.8" y="123.5" text-anchor="start">first pass</text>
+<text class="tx ink" x="173.1" y="165.0" text-anchor="start">second pass</text>
+<text class="tx ink" x="282.2" y="183.7" text-anchor="middle">true</text>
+<text class="tx ink" x="195.9" y="201.7" text-anchor="end">cut</text>
+</svg>
+<svg viewbox="0 0 320 248" role="img" aria-label="Expected cost of stages 2 and 3 against the water kept after stage 1. The true cost falls from 570 dollars at 0 megawatt-hours to 320 at 5 and 220 at 9. The cut 570 minus 50 times the water kept follows it up to 5 megawatt-hours and falls to 120 at 9. The first pass was at 1 megawatt-hour, the second at 4.">
+<text class="tx ink b" x="44.0" y="16.0" text-anchor="start">Cost of stages 2 and 3, $</text>
+<rect class="bg" x="44" y="34" width="268" height="170"></rect>
+<g class="soft"><text class="tx" x="37" y="209.0" text-anchor="end">0</text><text class="tx" x="37" y="152.3" text-anchor="end">200</text><text class="tx" x="37" y="95.7" text-anchor="end">400</text><text class="tx" x="37" y="39.0" text-anchor="end">600</text><text class="tx" x="44.0" y="222" text-anchor="middle">0</text><text class="tx" x="73.8" y="222" text-anchor="middle">1</text><text class="tx" x="103.6" y="222" text-anchor="middle">2</text><text class="tx" x="133.3" y="222" text-anchor="middle">3</text><text class="tx" x="163.1" y="222" text-anchor="middle">4</text><text class="tx" x="192.9" y="222" text-anchor="middle">5</text><text class="tx" x="222.7" y="222" text-anchor="middle">6</text><text class="tx" x="252.4" y="222" text-anchor="middle">7</text><text class="tx" x="282.2" y="222" text-anchor="middle">8</text><text class="tx" x="315.0" y="222" text-anchor="end">9</text></g>
+<text class="tx ink" x="312.0" y="243.0" text-anchor="end">kept after stage 1, MWh</text>
+<path class="ln cx" style="stroke-width:8" d="M44.0 42.5L312.0 170.0"></path>
+<path class="ln ink" d="M44.0 42.5L192.9 113.3L312.0 141.7"></path>
+<circle class="dt ink" cx="73.8" cy="56.7" r="5.5"></circle>
+<circle class="dt ink ring" cx="163.1" cy="99.2" r="5"></circle>
+<text class="tx ink" x="84.8" y="52.7" text-anchor="start">first pass</text>
+<text class="tx ink" x="173.1" y="94.2" text-anchor="start">second pass</text>
+<text class="tx ink" x="284.2" y="125.6" text-anchor="middle">true</text>
+<text class="tx ink" x="256.3" y="169.2" text-anchor="end">cut</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 19.3</b> The two cost‑to‑go functions of the reservoir. The thin line is the true function, the wide line the cut of the first backward pass. The dots show the water kept in the first forward pass, the rings that in the second.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Why two passes are enough here.</strong> Both cuts are exact up to 5 MWh, and the best policy never keeps more than 4. In general, a cut is exact at its trial state if the later cuts are exact at the states that follow. This is why the forward pass supplies the trial states.</p>
+</div>
+</section>
+<section id="algorithm" class="level2 cx-seg" data-min="10" data-short="Algorithm, bounds">
+<h2 class="anchored" data-anchor-id="algorithm"><span class="cx-no">19.5</span> A certain bound and an estimated one</h2>
+<section id="alg-sddp" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-sddp"><span class="cx-no">Algorithm 19.4</span> Stochastic dual dynamic programming</h3>
+<p>Let <a href="#asm-stagewise-independence" class="cx-ref">Assumption 19.3</a> hold. Every stage <span class="math inline">\(t &lt; H\)</span> has an estimate <span class="math inline">\(\theta_{t+1} \ge 0\)</span> of its cost-to-go and a list of cuts, empty at the start. With the estimate in place of <span class="math inline">\(Q_{t+1}\)</span>, the stage problem <span class="math inline">\(\eqref{eq-recursion}\)</span> has the value <span class="math inline">\(\hat Q_{t,\omega}(x)\)</span>.</p>
+<ol type="1">
+<li><strong>Forward.</strong> Sample a path of realizations. Solve the stages <span class="math inline">\(1, \dots, H\)</span> in turn and hand on the trial states <span class="math inline">\(\hat x_1, \dots, \hat x_{H-1}\)</span>. The value of the first-stage problem is a lower bound on <span class="math inline">\(v^\star\)</span>.</li>
+<li><strong>Backward.</strong> For <span class="math inline">\(t = H, \dots, 2\)</span> solve stage <span class="math inline">\(t\)</span> at <span class="math inline">\(\hat x_{t-1}\)</span> for every realization <span class="math inline">\(\omega \in \Omega_t\)</span>, with optimal duals <span class="math inline">\(\pi_\omega\)</span>. Give stage <span class="math inline">\(t - 1\)</span> the average cut</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\theta_t \ge \sum_\omega p_\omega \big( &amp; \hat Q_{t,\omega}(\hat x_{t-1}) \\
+&amp; - \pi_\omega^\top T_\omega (x_{t-1} - \hat x_{t-1}) \big)
+\end{aligned}
+\]</span></p>
+<ol start="3" type="1">
+<li><strong>Estimate.</strong> After some passes, simulate the current policy on <span class="math inline">\(N\)</span> new, independent paths. The costs have the mean <span class="math inline">\(\bar C\)</span> and the standard deviation <span class="math inline">\(s_C\)</span>.</li>
+<li><strong>Stop</strong> if <span class="math inline">\(\bar C + 1.96\, s_C / \sqrt N\)</span> is close enough to the lower bound. Otherwise return to step 1.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>The name.</strong> Pereira and Pinto published the method in 1991 for the reservoirs of a hydropower system. It is dynamic programming without a grid of states: duals give the slopes, and the sampled paths choose the points.</p>
+</div>
+<section id="prop-sddp-bounds" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-sddp-bounds"><span class="cx-no">Proposition 19.5</span> Bounds of SDDP</h3>
+<p>Let <a href="#asm-stagewise-independence" class="cx-ref">Assumption 19.3</a> hold, with finitely many realizations of positive probability. Let every stage be a linear program with <span class="math inline">\(q_\omega \ge 0\)</span> that is feasible for every state it can receive.</p>
+<ol type="a">
+<li><p>Every cut on <span class="math inline">\(\theta_t\)</span> is at most <span class="math inline">\(Q_t(x)\)</span>, for every state <span class="math inline">\(x\)</span>. So it is valid at every node of stage <span class="math inline">\(t - 1\)</span>.</p></li>
+<li><p>The value of the first-stage problem is at most <span class="math inline">\(v^\star\)</span>, whichever paths were sampled. It never falls.</p></li>
+<li><p>With the cuts fixed, the forward decisions form a policy, and its expected cost <span class="math inline">\(C\)</span> is at least <span class="math inline">\(v^\star\)</span>. The mean <span class="math inline">\(\bar C\)</span> of <span class="math inline">\(N\)</span> independent sampled paths has expectation <span class="math inline">\(C\)</span>. In the limit of large <span class="math inline">\(N\)</span>, <span class="math inline">\({\bar C + 1.96\, s_C / \sqrt N \ge C}\)</span> holds with a probability of at least 97.5%.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-19.5" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-19.5">Proof of <a href="#prop-sddp-bounds" class="cx-ref">Proposition 19.5</a></h3>
+<ol type="1">
+<li><span class="math inline">\(\theta_t \ge 0\)</span> is valid for every <span class="math inline">\(t\)</span> <span class="cx-why">All costs and all operations are nonnegative, so no cost-to-go is below zero.</span></li>
+<li>If the cuts on <span class="math inline">\(\theta_{t+1}\)</span> are valid, then <span class="math inline">\(\hat Q_{t,\omega}(x) \le Q_{t,\omega}(x)\)</span> for all <span class="math inline">\(x\)</span> and <span class="math inline">\(\omega\)</span> <span class="cx-why">Both problems choose among the same decisions. One of them has a smaller or equal later cost. For <span class="math inline">\(t = H\)</span> there is no later cost, and both are the same.</span></li>
+<li><span class="math inline">\(\hat Q_{t,\omega}(\hat x) - \pi_\omega^\top T_\omega (x - \hat x) \le \hat Q_{t,\omega}(x)\)</span> for all <span class="math inline">\(x\)</span> <span class="cx-why"><a href="06-cutting-planes.html#prop-dual-subgradient" class="cx-ref">Proposition 6.5</a>: <span class="math inline">\(-T_\omega^\top \pi_\omega\)</span> is a subgradient at the trial state <span class="math inline">\(\hat x\)</span>.</span></li>
+<li>The average cut is at most <span class="math inline">\(\sum_\omega p_\omega Q_{t,\omega}(x) = Q_t(x)\)</span> <span class="cx-why">Lines 2 and 3, weighted. Independence is used here: at every node of stage <span class="math inline">\(t - 1\)</span> the sum has the same terms and weights. Starting from line 1, this gives (a), pass by pass and for <span class="math inline">\(t = H, \dots, 2\)</span>.</span></li>
+<li><span class="math inline">\(\hat Q_{1,\omega_1}(x_0) \le Q_{1,\omega_1}(x_0) = v^\star\)</span> <span class="cx-why">Line 2 for the first stage. Cuts are added and never removed, so the minimum cannot fall. This is (b).</span></li>
+<li><span class="math inline">\(C \ge v^\star\)</span> <span class="cx-why">The forward decisions satisfy all constraints and use only the history. The rest of (c) is the central limit theorem for <span class="math inline">\(N\)</span> independent costs with mean <span class="math inline">\(C\)</span>.</span></li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> The cost of sampled paths is not an upper bound. Two wet seasons cost $240, far below the optimum of $470. Only the expected cost of a policy is an upper bound, and a sample estimates it. The distance between the two bounds is an estimate, not a certificate.</p>
+</div>
+</section>
+<section id="value" class="level2 cx-seg" data-min="5" data-short="Water value">
+<h2 class="anchored" data-anchor-id="value"><span class="cx-no">19.6</span> What a megawatt-hour of water is worth</h2>
+<section id="def-water-value" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-water-value"><span class="cx-no">Definition 19.6</span> Water value</h3>
+<p>Let <span class="math inline">\(g\)</span> be a subgradient of the cost-to-go <span class="math inline">\(Q_{t+1}\)</span> at the water kept, <span class="math inline">\(E_t\)</span>. The <strong>water value</strong> is <span class="math inline">\(-g\)</span>, the negative of the slope. It is the expected saving in later cost from one more megawatt-hour kept, in dollars per megawatt-hour, or per cubic meter if the state is a volume.</p>
+<p>At a kink the water value is a range, from the saving of the next megawatt-hour to the saving lost with the last one.</p>
+</section>
+<section id="ex-price" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-price"><span class="cx-no">Example 19.4</span> The price of energy in stage 1</h3>
+<p>At the optimum, stage 1 releases 5 MWh, keeps 4 MWh and runs the $20 plant at its limit.</p>
+<ol type="1">
+<li><strong>Water value.</strong> With 4 MWh kept, <span class="math inline">\(Q_2\)</span> falls by $50 per megawatt-hour. This is the water value.</li>
+<li><strong>One more megawatt-hour of demand.</strong> The $20 plant cannot supply it, and further thermal energy costs $100. So the turbine supplies it, the reservoir keeps 3 MWh, and the later cost rises by $50.</li>
+<li><strong>Price.</strong> Energy in stage 1 is worth $50 per megawatt-hour, although the only plant that burns fuel in this stage costs $20.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-merit">
+<div class="cx-panels">
+<svg viewbox="0 0 320 248" role="img" aria-label="Merit order of stage 1 with water at zero cost: 8 megawatt-hours of water, then 5 from the plant at 20 dollars, then the plant at 100 dollars. The demand of 10 is met at 20 dollars.">
+<text class="tx ink b" x="44.0" y="16.0" text-anchor="start">Offers, $/MWh: water at 0</text>
+<rect class="bg" x="44" y="34" width="268" height="170"></rect>
+<g class="soft"><text class="tx" x="37" y="209.0" text-anchor="end">0</text><text class="tx" x="37" y="131.7" text-anchor="end">50</text><text class="tx" x="37" y="54.5" text-anchor="end">100</text><text class="tx" x="44.0" y="222" text-anchor="middle">0</text><text class="tx" x="133.3" y="222" text-anchor="middle">5</text><text class="tx" x="222.7" y="222" text-anchor="middle">10</text><text class="tx" x="312.0" y="222" text-anchor="end">15</text></g>
+<text class="tx ink" x="312.0" y="243.0" text-anchor="end">MWh offered in stage 1</text>
+<path class="ln thick s1" d="M45.5 204.0H185.4"></path>
+<text class="tx ink" x="115.5" y="195.0" text-anchor="middle">water</text>
+<rect class="fl s2" x="186.9" y="173.1" width="89.3" height="30.9"></rect>
+<path class="ln thick s2" d="M188.4 173.1H274.8"></path>
+<text class="tx ink" x="180.9" y="178.1" text-anchor="end">plant 1</text>
+<rect class="fl s3" x="276.3" y="49.5" width="35.7" height="154.5"></rect>
+<path class="ln thick s3" d="M277.8 49.5H310.5"></path>
+<text class="tx ink" x="270.3" y="54.5" text-anchor="end">plant 2</text>
+<path class="ln thin ink dash" d="M222.7 34.0V204.0"></path>
+<circle class="dt ink" cx="222.7" cy="173.1" r="5.5"></circle>
+<text class="tx ink" x="216.7" y="80.0" text-anchor="end">demand</text>
+</svg>
+<svg viewbox="0 0 320 248" role="img" aria-label="Merit order of stage 1 with water at its value: 5 megawatt-hours from the plant at 20 dollars, 4 of water at 25 dollars, 4 of water at 50 dollars, then the plant at 100 dollars. The demand of 10 is met at 50 dollars.">
+<text class="tx ink b" x="44.0" y="16.0" text-anchor="start">Offers, $/MWh: water at its value</text>
+<rect class="bg" x="44" y="34" width="268" height="170"></rect>
+<g class="soft"><text class="tx" x="37" y="209.0" text-anchor="end">0</text><text class="tx" x="37" y="131.7" text-anchor="end">50</text><text class="tx" x="37" y="54.5" text-anchor="end">100</text><text class="tx" x="44.0" y="222" text-anchor="middle">0</text><text class="tx" x="133.3" y="222" text-anchor="middle">5</text><text class="tx" x="222.7" y="222" text-anchor="middle">10</text><text class="tx" x="312.0" y="222" text-anchor="end">15</text></g>
+<text class="tx ink" x="312.0" y="243.0" text-anchor="end">MWh offered in stage 1</text>
+<rect class="fl s2" x="44.0" y="173.1" width="89.3" height="30.9"></rect>
+<path class="ln thick s2" d="M45.5 173.1H131.8"></path>
+<text class="tx ink" x="88.7" y="164.1" text-anchor="middle">plant 1</text>
+<rect class="fl s1" x="133.3" y="165.4" width="71.5" height="38.6"></rect>
+<path class="ln thick s1" d="M134.8 165.4H203.3"></path>
+<text class="tx ink" x="169.1" y="156.4" text-anchor="middle">water</text>
+<rect class="fl s1" x="204.8" y="126.7" width="71.5" height="77.3"></rect>
+<path class="ln thick s1" d="M206.3 126.7H274.8"></path>
+<text class="tx ink" x="253.0" y="117.7" text-anchor="middle">water</text>
+<rect class="fl s3" x="276.3" y="49.5" width="35.7" height="154.5"></rect>
+<path class="ln thick s3" d="M277.8 49.5H310.5"></path>
+<text class="tx ink" x="270.3" y="54.5" text-anchor="end">plant 2</text>
+<path class="ln thin ink dash" d="M222.7 34.0V204.0"></path>
+<circle class="dt ink" cx="222.7" cy="126.7" r="5.5"></circle>
+<text class="tx ink" x="216.7" y="80.0" text-anchor="end">demand</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 19.4</b> Offers in stage 1, sorted by cost. If the water is offered at zero, the turbine runs first and the price is $20, as in the first forward pass. If it is offered at its value, it comes after plant 1. The turbine then produces 4 MWh at $25 and one at $50, and the price is $50.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Water has no fuel cost, but it has an opportunity cost: what the same megawatt-hour would save later. An operator who offers it at $50 follows the plan with the least expected cost.</p>
+</div>
+</section>
+<section id="valley" class="level2 cx-seg" data-min="11" data-kind="work" data-short="Lab and laptop">
+<h2 class="anchored" data-anchor-id="valley"><span class="cx-no">19.7</span> Your own releases, then a valley</h2>
+<div class="lx-interactive cx-wide" data-learn="c2-19-sddp" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-reservoir"><b class="cx-no">Lab 19</b> Three stages of one reservoir</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Chance of a wet season</th><th scope="col">Best release in stage 1</th><th scope="col">Water value after stage 1</th><th scope="col">Least expected cost</th><th scope="col">Expected cost with water first</th></tr></thead>
+<tbody>
+<tr><td>10%</td><td>5 MWh</td><td>$90 per MWh</td><td>$798</td><td>$1,029</td></tr>
+<tr><td>50%</td><td>5 MWh</td><td>$50 per MWh</td><td>$470</td><td>$605</td></tr>
+<tr><td>70%</td><td>5 MWh</td><td>$30 per MWh</td><td>$354</td><td>$405</td></tr>
+<tr><td>90%</td><td>8 MWh</td><td>$10 per MWh</td><td>$213</td><td>$213</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can choose the releases yourself, run forward and backward passes, and change the chance of a wet season.</p>
+</div>
+</div>
+<div id="cell-passes" class="cx-py" data-title="Two sweeps over the four paths">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> defaultdict</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> forward(stage, start, path, cuts):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Lower bound, cost of this path, water kept after every stage."""</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    kept, runs <span class="op">=</span> [start], []</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t, season <span class="kw">in</span> <span class="bu">enumerate</span>(path, <span class="dv">1</span>):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        runs.append(stage(t, kept[<span class="op">-</span><span class="dv">1</span>], season, cuts[t <span class="op">+</span> <span class="dv">1</span>]))</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        kept.append(runs[<span class="op">-</span><span class="dv">1</span>][<span class="dv">2</span>])</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> runs[<span class="dv">0</span>][<span class="dv">0</span>], <span class="bu">sum</span>(run[<span class="dv">1</span>] <span class="cf">for</span> run <span class="kw">in</span> runs), kept</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> backward(stage, kept, seasons, cuts):</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""One new cut for every stage after the first, the last stage first."""</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(kept) <span class="op">-</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        runs <span class="op">=</span> [stage(t, kept[t <span class="op">-</span> <span class="dv">1</span>], s, cuts[t <span class="op">+</span> <span class="dv">1</span>]) <span class="cf">for</span> s <span class="kw">in</span> seasons]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        cost <span class="op">=</span> np.mean([run[<span class="dv">0</span>] <span class="cf">for</span> run <span class="kw">in</span> runs])</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        worth <span class="op">=</span> np.mean([run[<span class="dv">3</span>] <span class="cf">for</span> run <span class="kw">in</span> runs], axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        cuts[t].append((worth, cost <span class="op">+</span> np.dot(worth, kept[t <span class="op">-</span> <span class="dv">1</span>])))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>cuts <span class="op">=</span> defaultdict(<span class="bu">list</span>)                           <span class="co"># cuts[t]: on theta_t</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>paths <span class="op">=</span> [(<span class="dv">0</span>, a, b) <span class="cf">for</span> a <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">9</span>) <span class="cf">for</span> b <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">9</span>)]</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sweep <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">2</span>):</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> [forward(reservoir, <span class="dv">9</span>, path, cuts) <span class="cf">for</span> path <span class="kw">in</span> paths]</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> np.mean([cost <span class="cf">for</span> _, cost, _ <span class="kw">in</span> runs])</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>runs[<span class="dv">0</span>][<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> $ bound, </span><span class="sc">{</span>mean<span class="sc">:.0f}</span><span class="ss"> $ mean cost"</span>)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    backward(reservoir, runs[<span class="op">-</span><span class="dv">1</span>][<span class="dv">2</span>], (<span class="dv">0</span>, <span class="dv">9</span>), cuts)</span></code></pre></div>
+<pre class="cx-out"><code>40 $ bound, 605 $ mean cost
+470 $ bound, 470 $ mean cost</code></pre>
+</div>
+<div class="cx-board">
+<p><strong>A valley with two reservoirs.</strong> Twelve months, from October. One hm³ is a million cubic meters.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Reservoir</th>
+<th style="text-align: right;">Upper</th>
+<th style="text-align: right;">Lower</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Size, hm³</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Water at the start, hm³</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Turbine, hm³ a month</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">90</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Energy, GWh per hm³</td>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inflow, hm³ a month</td>
+<td style="text-align: right;">10 to 80</td>
+<td style="text-align: right;">0.3 times as much</td>
+</tr>
+</tbody>
+</table>
+<p>The lower turbine can use what the upper one releases in the same month. Water spilled above is lost. After the first month the river brings 0.4, 1 or 1.6 times this inflow, with equal chances. The demand is 80 GWh a month. Thermal plants supply 25 GWh at $20 per megawatt-hour, 35 GWh at $60 and the rest at $150. The numbers are invented.</p>
+</div>
+<div id="cell-valley" class="cx-py" data-title="Twelve months, two reservoirs, 50 passes">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>river <span class="op">=</span> [<span class="dv">25</span>, <span class="dv">20</span>, <span class="dv">14</span>, <span class="dv">10</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">48</span>, <span class="dv">80</span>, <span class="dv">66</span>, <span class="dv">34</span>, <span class="dv">22</span>, <span class="dv">21</span>]   <span class="co"># hm3, October first</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> valley(t, kept, season, cuts):</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The same for two reservoirs in a row; GWh, hm3, million dollars."""</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># columns: release (2), kept (2), plants at 20, 60, 150 $/MWh, theta</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    A <span class="op">=</span> [[<span class="fl">0.6</span>, <span class="fl">0.4</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],                      <span class="co"># demand</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>         [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>],                        <span class="co"># upper water</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>         [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>]]                        <span class="co"># lower water</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    A <span class="op">+=</span> [[<span class="dv">0</span>, <span class="dv">0</span>, <span class="op">*</span>worth, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>] <span class="cf">for</span> worth, _ <span class="kw">in</span> cuts]</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    water <span class="op">=</span> kept <span class="op">+</span> river[t <span class="op">-</span> <span class="dv">1</span>] <span class="op">*</span> season <span class="op">*</span> np.array([<span class="dv">1</span>, <span class="fl">0.3</span>])</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> lp([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">0.02</span>, <span class="fl">0.06</span>, <span class="fl">0.15</span>, <span class="dv">1</span>], A,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>           [<span class="dv">80</span>, <span class="op">*-</span>water] <span class="op">+</span> [height <span class="cf">for</span> _, height <span class="kw">in</span> cuts],</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>           ub<span class="op">=</span>[<span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">150</span>, <span class="dv">60</span>, <span class="dv">25</span>, <span class="dv">35</span>, np.inf, np.inf])</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    left <span class="op">=</span> np.minimum([<span class="dv">150</span>, <span class="dv">60</span>], water <span class="op">-</span> s.x[:<span class="dv">2</span>] <span class="op">+</span> [<span class="dv">0</span>, s.x[<span class="dv">0</span>]])</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s.cost, s.cost <span class="op">-</span> s.x[<span class="op">-</span><span class="dv">1</span>], left, s.dual[<span class="dv">1</span>:<span class="dv">3</span>]</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>flows, start, rng <span class="op">=</span> (<span class="fl">0.4</span>, <span class="dv">1</span>, <span class="fl">1.6</span>), np.array([<span class="dv">75</span>, <span class="dv">30</span>]), np.random.default_rng(<span class="dv">7</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>cuts, none, cost <span class="op">=</span> defaultdict(<span class="bu">list</span>), defaultdict(<span class="bu">list</span>), {}</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> sweep <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">50</span>):</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    bound, _, kept <span class="op">=</span> forward(valley, start, [<span class="dv">1</span>, <span class="op">*</span>rng.choice(flows, <span class="dv">11</span>)], cuts)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    backward(valley, kept, flows, cuts)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> [[<span class="dv">1</span>, <span class="op">*</span>rng.choice(flows, <span class="dv">11</span>)] <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>)]</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>bound<span class="sc">:.1f}</span><span class="ss"> M$ lower bound"</span>)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rule, name <span class="kw">in</span> ((cuts, <span class="st">"with the cuts"</span>), (none, <span class="st">"water first"</span>)):</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> cost[name] <span class="op">=</span> [forward(valley, start, year, rule)[<span class="dv">1</span>] <span class="cf">for</span> year <span class="kw">in</span> years]</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span>mean(c)<span class="sc">:.1f}</span><span class="ss"> +- </span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> np<span class="sc">.</span>std(c) <span class="op">/</span> <span class="dv">10</span><span class="sc">:.1f}</span><span class="ss"> M$ </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>16.4 M$ lower bound
+16.2 +- 0.6 M$ with the cuts
+20.6 +- 0.7 M$ water first</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>A mean below the bound.</strong> The expected cost is no less than the bound of 16.4 million dollars, so these 100 years happen to be cheaper than average. The interval, 15.6 to 16.8, contains the bound. In eight such draws, four means were below it, and “water first” cost 26% to 29% more.</p>
+</div>
+<p>One pass solves <span class="math inline">\(12 + 11 \cdot 3 = 45\)</span> linear programs, so 50 passes solve 2,250. The tree has 177,147 paths.</p>
+<div id="cell-years" class="cx-py cx-home" data-title="What the water is worth, and what a year costs">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>worth <span class="op">=</span> valley(<span class="dv">1</span>, start, <span class="dv">1</span>, cuts[<span class="dv">2</span>])[<span class="dv">3</span>]            <span class="co"># million $ per hm3</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="sc">{:,.0f}</span><span class="st"> $ for one more hm3 above"</span>.<span class="bu">format</span>(<span class="fl">1e6</span> <span class="op">*</span> worth[<span class="dv">0</span>]))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="sc">{:,.0f}</span><span class="st"> $ for one more hm3 below"</span>.<span class="bu">format</span>(<span class="fl">1e6</span> <span class="op">*</span> worth[<span class="dv">1</span>]))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>chart(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">101</span>), {name: <span class="bu">sorted</span>(cost[name], reverse<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">for</span> name <span class="kw">in</span> cost},</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Years, costliest first"</span>, ylabel<span class="op">=</span><span class="st">"Cost of a year, M$"</span>, ymin<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div>
+<pre class="cx-out"><code>60,000 $ for one more hm3 above
+24,000 $ for one more hm3 below</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100],"series":{"with the cuts":[24.2654,22.3301,22.2091,22.1688,22.0478,21.9672,21.8059,21.1205,21.0398,20.6366,20.5963,20.1931,19.427,19.427,19.2658,19.0642,18.9432,18.8626,18.8626,18.7819,18.7416,18.7013,18.5803,18.4997,18.3787,18.3787,18.2578,18.0965,17.8949,17.7336,17.5723,17.5474,17.4917,17.4917,17.3304,17.2498,17.1691,17.0885,16.9272,16.7643,16.7256,16.6853,16.6046,16.4434,16.4434,16.2821,15.931,15.8789,15.8377,15.716,15.6773,15.6622,15.5347,15.516,15.3626,15.1246,15.1112,14.9198,14.9112,14.8622,14.8155,14.7902,14.6693,14.6476,14.6016,14.508,14.4274,14.4061,14.3317,14.2814,14.239,14.2323,14.1451,14.036,13.9864,13.9461,13.7538,13.7302,13.7086,13.6422,13.621,13.579,13.4488,13.1262,13.0662,13.06,13.0011,12.9901,12.7594,12.7483,12.6248,12.5986,12.5495,12.2376,12.0605,12.051,11.9219,11.7512,11.5314,11.0137],"water first":[30.4024,27.844,27.5467,26.7803,26.7765,26.1515,26.1298,26.0648,25.9835,25.9013,25.837,25.213,25.1195,25.1166,24.9893,24.8734,24.2741,23.6651,23.6206,23.5406,23.5189,23.3766,23.2542,23.1048,23.08,22.9819,22.9605,22.9493,22.6939,22.6718,22.6653,22.6581,22.5774,22.556,22.532,22.508,22.3621,22.3586,22.0683,22.0395,22.0018,21.8213,21.4709,21.3768,21.2258,21.1112,21.0162,20.7486,20.7458,20.7064,20.6549,20.4286,20.3352,20.2594,20.2475,20.1739,19.9269,19.8242,19.7253,19.3445,19.2382,19.1362,19.0872,19.084,18.7048,18.6766,18.5698,18.3968,18.2738,18.2232,18.1048,18.0616,17.9909,17.8658,17.8226,17.8171,17.725,17.6859,17.4677,17.3722,17.2795,17.2219,17.0934,17.092,17.0414,16.565,16.4069,16.2213,16.0978,15.9301,15.9061,15.7451,15.5224,14.9787,14.9509,14.9192,14.1394,14.0018,13.9637,13.7634]},"xlabel":"Years, costliest first","ylabel":"Cost of a year, M$","ymin":0}</script>
+</div>
+<p>In October, one more hm³ in the upper reservoir passes through both turbines and produces <span class="math inline">\(0.6 + 0.4 = 1\)</span> GWh. It is worth $60,000, so it replaces energy at $60 per megawatt-hour. In the lower reservoir, only the lower turbine can use it. The most expensive of the 100 years costs 24 million dollars, 8 million more than the mean. The rule “water first” costs more in each of these years. The model ends after September and assigns no value to the water left then.</p>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">19.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student gives an AI assistant the data of the opening vote and asks: “Run SDDP.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>Without cuts, stage 1 releases 8 MWh, buys 2 MWh of thermal energy and keeps 1 MWh. The lower bound is $40.</li>
+<li>With 1 MWh kept, stage 3 costs $500 if dry and $40 if wet. The mean is $270 and the slope is −50, so <span class="math inline">\(\theta_3 \ge 320 - 50 E_2\)</span>.</li>
+<li>With the cuts of the backward pass, stage 1 releases 5 MWh, buys 5 MWh and keeps 4 MWh. The lower bound is $470, and this policy costs $470.</li>
+<li>The cut on <span class="math inline">\(\theta_3\)</span> was built after a wet season, where stage 2 kept 1 MWh. It is valid only there, and the dry node needs a cut of its own.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. The season before stage 3 does not depend on the season before stage 2. So the expected cost of stage 3 is one function of the water kept, whatever happened before, and one cut serves both nodes. A check shows it: for the same water kept, compute the expected cost of stage 3 from the dry node and from the wet node. Without this sharing, the number of cuts would grow like the tree.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Stochastic dual dynamic programming
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The state at the end of a stage, on a sampled path: here the water kept
+</dd>
+<dt>What comes back</dt>
+<dd>
+A cut on the expected later cost, shared by all nodes of the stage
+</dd>
+<dt>Bound</dt>
+<dd>
+Below, for certain: the first-stage problem, 40 and then 470. Above: the expected cost of the policy, 605 and then 470. It is exact here because the tree has four paths. In general a sample estimates it, with a confidence interval.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>Free water has a value: what it saves later. In the example it is $50 per megawatt-hour, so a plant at $20 runs before the turbine. Using the water first costs $605 instead of $470.</li>
+<li>If the stages are linear programs with finitely many realizations and the inflows are independent, each stage needs one convex piecewise linear cost-to-go. A cut computed at one node then serves all nodes of the stage.</li>
+<li>The first-stage problem gives a certain lower bound. The upper bound is a mean over sampled paths and has a sampling error, so the gap is an estimate.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 20.</strong> The best policy costs $470 on average and $900 when both seasons are dry. How would you write an objective that cares about that path?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-cut-seven" class="level3 cx-prob" data-kind="hand" data-min="20">
+<h3 class="anchored" data-anchor-id="p-cut-seven"><span class="cx-no">Exercise 19.1</span> Cuts from a poor guess</h3>
+<p>A backward pass may start from any states. A program makes one before the first forward pass and guesses that stages 1 and 2 both keep 7 MWh. So far only <span class="math inline">\(\theta_2 \ge 0\)</span> and <span class="math inline">\(\theta_3 \ge 0\)</span> are known.</p>
+<ol type="a">
+<li><p>Compute the cut on <span class="math inline">\(\theta_3\)</span> from 7 MWh kept after stage 2.</p></li>
+<li><p>With it, compute the cut on <span class="math inline">\(\theta_2\)</span> from 7 MWh kept after stage 1.</p></li>
+<li><p>Which lower bound does the first-stage problem now give, and how much does stage 1 release?</p></li>
+<li><p>The true cost-to-go at 7 MWh is <span class="math inline">\(Q_2(7) = 270\)</span>. Why does your cut claim less there? Is it valid? What will the next two passes change?</p></li>
+</ol>
+<div class="cx-check" data-answer="120" data-tol="0.5" data-unit="$">
+<p>The cut on <span class="math inline">\(\theta_3\)</span> at 0 MWh</p>
+</div>
+<div class="cx-check" data-answer="235" data-tol="0.5" data-unit="$">
+<p>The cut on <span class="math inline">\(\theta_2\)</span> at 0 MWh</p>
+</div>
+<div class="cx-check" data-answer="265" data-tol="0.5" data-unit="$">
+<p>Lower bound</p>
+</div>
+<div class="cx-hint">
+<p>In (b), compare the $20 that a megawatt-hour saves in stage 2 with the slope of the new cut.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Dry costs $60, and one more megawatt-hour saves $20. Wet costs $40 and saves nothing. The means are 50 and 10, so <span class="math inline">\(\theta_3 \ge 50 - 10\,(E_2 - 7) = 120 - 10 E_2\)</span>.</p></li>
+<li><p>By this cut, a megawatt-hour kept is worth only $10, so stage 2 releases what it can. Dry: release 7, keep 0, for <span class="math inline">\(60 + 120 = 180\)</span> dollars. One more megawatt-hour saves $20. Wet: release 8, keep 1, for <span class="math inline">\(40 + 110 = 150\)</span> dollars, and one more is spilled. The means are 165 and 10, so <span class="math inline">\(\theta_2 \ge 165 - 10\,(E_1 - 7) = 235 - 10 E_1\)</span>.</p></li>
+<li><p>Stage 1 releases 8 MWh and keeps 1: <span class="math inline">\(40 + 225 = 265\)</span> dollars.</p></li>
+<li><p>The cut on <span class="math inline">\(\theta_3\)</span> is exact from 5 to 8 MWh. Stage 2 uses it at 0 and at 1 MWh, where it claims 120 and 110 dollars, whereas the truth is 320 and 270. So the cut on <span class="math inline">\(\theta_2\)</span> claims 165 dollars at 7 MWh instead of 270. It is valid, because it lies below the truth. The next forward pass keeps 1 MWh after stage 1 and 0 or 1 MWh after stage 2. This is where the estimate is worst, and the backward pass repairs it there with the two cuts of <a href="#ex-first" class="cx-ref">Example 19.2</a>.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-battery" class="level3 cx-prob" data-kind="formulate" data-min="30">
+<h3 class="anchored" data-anchor-id="p-battery"><span class="cx-no">Exercise 19.2</span> A battery and two prices</h3>
+<p>A battery holds 2 MWh and charges or discharges at most 1 MWh an hour, without losses. It starts empty and has three hours. The price is $20 per megawatt-hour in hour 1. In hours 2 and 3 it is $20 or $80 with equal chance, independent of the hour before. The operator sees the price of an hour and then decides. Energy left after hour 3 is worth nothing.</p>
+<ol type="a">
+<li><p>Write the problem as a multistage stochastic linear program that minimizes cost. Name the state and the realizations. Where does the price enter? Which condition of <a href="#prop-sddp-bounds" class="cx-ref">Proposition 19.5</a> fails, and which bound on <span class="math inline">\(\theta_t\)</span> replaces zero?</p></li>
+<li><p>Compute the expected profit of the later hours with 0, 1 and 2 MWh stored, first after hour 2, then after hour 1.</p></li>
+<li><p>What is the first megawatt-hour stored in hour 1 worth? What does the battery do in hour 1, and what profit can it expect?</p></li>
+<li><p>Now suppose that the price of hour 3 equals the price of hour 2 with a chance of 0.7. Why is the energy stored no longer a sufficient state? A colleague adds the price to the state as a second variable. What goes wrong, and what works?</p></li>
+</ol>
+<div class="cx-check" data-answer="65" data-tol="0.1" data-unit="$">
+<p>Expected profit after hour 1 with 1 MWh stored</p>
+</div>
+<div class="cx-check" data-answer="45" data-tol="0.1" data-unit="$">
+<p>Expected profit of all three hours</p>
+</div>
+<div class="cx-hint">
+<p>In (b), go through both prices for each amount of energy stored, and take the best of charging, waiting and discharging.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>The stages are the hours. The state is the energy <span class="math inline">\(E_t\)</span> stored at the end of hour <span class="math inline">\(t\)</span>, with <span class="math inline">\(E_0 = 0\)</span>, and the operation is the charge <span class="math inline">\(P^{\mathrm{ch}}_t\)</span> and the discharge <span class="math inline">\(P^{\mathrm{dis}}_t\)</span>. The realization is the price <span class="math inline">\(\lambda_t\)</span>:</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; \mathrm{E} \Big[ \sum_{t=1}^{3} \lambda_t (P^{\mathrm{ch}}_t - P^{\mathrm{dis}}_t) \Big] \\
+\text{s.t.}\ \ &amp; E_t = E_{t-1} + P^{\mathrm{ch}}_t - P^{\mathrm{dis}}_t \\
+&amp; 0 \le E_t \le 2, \quad 0 \le P^{\mathrm{ch}}_t, P^{\mathrm{dis}}_t \le 1
+\end{aligned}
+\]</span></p>
+<p>in every hour, for every history. The price enters the cost <span class="math inline">\(q_\omega\)</span>, not the right-hand side. A sale has a negative cost, so <span class="math inline">\(q_\omega \ge 0\)</span> fails. No later hour earns more than $80, so <span class="math inline">\(\theta_2 \ge -160\)</span> and <span class="math inline">\(\theta_3 \ge -80\)</span> are valid bounds to start from.</p>
+<ol start="2" type="a">
+<li>After hour 2, one megawatt-hour can still be sold, at $50 on average: 0, 50 and 50 dollars. In hour 2:</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Stored after hour 1, MWh</th>
+<th style="text-align: left;">Price $20</th>
+<th style="text-align: left;">Price $80</th>
+<th style="text-align: right;">Mean, $</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">charge: <span class="math inline">\(-20 + 50 = 30\)</span></td>
+<td style="text-align: left;">wait: 0</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">wait: 50</td>
+<td style="text-align: left;">sell: <span class="math inline">\(80 + 0 = 80\)</span></td>
+<td style="text-align: right;">65</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">sell: <span class="math inline">\(20 + 50 = 70\)</span></td>
+<td style="text-align: left;">sell: <span class="math inline">\(80 + 50 = 130\)</span></td>
+<td style="text-align: right;">100</td>
+</tr>
+</tbody>
+</table>
+<ol start="3" type="a">
+<li><p>It is worth <span class="math inline">\(65 - 15 = 50\)</span> dollars. The battery charges 1 MWh for $20 and expects <span class="math inline">\(-20 + 65 = 45\)</span> dollars. It would do so at any price below $50.</p></li>
+<li><p>The expected price of hour 3 depends on the price of hour 2, so <a href="#asm-stagewise-independence" class="cx-ref">Assumption 19.3</a> fails and the value of the stored energy has two forms. As a state variable, the price would multiply the discharge in the objective. The cost of an hour is then not convex in the state, and cuts are not valid. What works is one cost-to-go for each price level, here two functions of the energy stored, each with the average over the prices that follow its level.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-paths" class="level3 cx-prob" data-kind="error" data-min="20">
+<h3 class="anchored" data-anchor-id="p-paths"><span class="cx-no">Exercise 19.3</span> An upper bound from sixteen paths</h3>
+<p>The best policy of the reservoir is simulated on 16 random paths. Three of them cost $900, four $340, four $400 and five $240. A colleague reports:</p>
+<ol type="1">
+<li>The mean cost of the 16 paths is $428.75.</li>
+<li>The policy can be carried out, so this mean is an upper bound on the optimal value.</li>
+<li>The lower bound of $470 is higher, so one of the cuts must be wrong.</li>
+</ol>
+<ol type="a">
+<li><p>Name the first wrong line and correct it.</p></li>
+<li><p>Compute the sample standard deviation and the upper end of the interval, <span class="math inline">\(\bar C + 1.96\, s_C / \sqrt{16}\)</span>. What can the colleague conclude?</p></li>
+<li><p>The cost of a path has a standard deviation of $254.75. How many paths give an interval of 470&nbsp;±&nbsp;4.70 dollars?</p></li>
+<li><p>How can the expected cost be found here without sampling, and why does this fail for 52 weeks?</p></li>
+</ol>
+<div class="cx-check" data-answer="547.4" data-tol="0.5" data-unit="$">
+<p>Upper end of the interval</p>
+</div>
+<div class="cx-check" data-answer="11287" data-tol="15">
+<p>Number of paths in (c)</p>
+</div>
+<div class="cx-hint">
+<p>In (b), divide the sum of the squared deviations by 15.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Line 2. The expected cost of the policy is an upper bound. The mean of 16 paths only estimates it and can lie on either side. Line 3 builds on this error.</p></li>
+<li><p>The squared deviations add up to 879,175, so <span class="math inline">\(s_C = \sqrt{879{,}175 / 15} = 242.1\)</span> dollars. The upper end is <span class="math inline">\(428.75 + 1.96 \cdot 242.1 / 4 = 547.4\)</span> dollars. With only 16 paths, the quantile 2.13 of Student’s t distribution is safer and gives about 558. Both lie above 470: the sample does not contradict the lower bound.</p></li>
+<li><p><span class="math inline">\(1.96 \cdot 254.75 / \sqrt N = 4.70\)</span> gives <span class="math inline">\(N = (1.96 \cdot 254.75 / 4.70)^2 \approx 11{,}286.1\)</span>, so 11,287 paths.</p></li>
+<li><p>The tree has four paths, and their weighted mean is exactly $470. For 52 weeks with three realizations there are <span class="math inline">\(2 \cdot 10^{24}\)</span> paths.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-memory" class="level3 cx-prob" data-kind="proof" data-min="35" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-memory"><span class="cx-no">Exercise 19.4</span> Seasons with memory</h3>
+<p>The season before stage 2 is dry or wet with equal chance. The season before stage 3 is the same with a chance of 0.7. The other data are unchanged.</p>
+<ol type="a">
+<li><p>Compute the cut on <span class="math inline">\(\theta_3\)</span> from 1 MWh kept after stage 2, once after a dry and once after a wet season.</p></li>
+<li><p>A program keeps only the cut of the dry node and uses it at both nodes. Show with 4 MWh kept that it is not valid after a wet season.</p></li>
+<li><p>Continue the program: compute its cut on <span class="math inline">\(\theta_2\)</span> from 1 MWh kept after stage 1, then its first “lower bound”. The best policy costs $510. What has happened?</p></li>
+<li><p>Which line of the proof of <a href="#prop-sddp-bounds" class="cx-ref">Proposition 19.5</a> fails? Give a repair with two functions for stage 3. Then give one for inflows <span class="math inline">\(a_t = \varphi\, a_{t-1} + \varepsilon_t\)</span> with independent <span class="math inline">\(\varepsilon_t\)</span>.</p></li>
+</ol>
+<div class="cx-check" data-answer="432" data-tol="0.5" data-unit="$">
+<p>The dry node’s cut on <span class="math inline">\(\theta_3\)</span> at 0 MWh</p>
+</div>
+<div class="cx-check" data-answer="542" data-tol="0.5" data-unit="$">
+<p>The false bound in (c)</p>
+</div>
+<div class="cx-hint">
+<p>In (c), the wet stage 2 has 9 MWh and uses the cut of the dry node to compare two choices: keep 4 or keep 1.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>With 1 MWh kept, a dry stage 3 costs $500 with a slope of −100, and a wet one costs $40 with a slope of 0. After a dry season the means are <span class="math inline">\(0.7 \cdot 500 + 0.3 \cdot 40 = 362\)</span> and −70, so <span class="math inline">\(\theta_3 \ge 432 - 70 E_2\)</span>. After a wet season they are <span class="math inline">\(0.3 \cdot 500 + 0.7 \cdot 40 = 178\)</span> and −30, so <span class="math inline">\(\theta_3 \ge 208 - 30 E_2\)</span>.</p></li>
+<li><p>With 4 MWh kept after a wet season, stage 3 costs <span class="math inline">\(0.3 \cdot 200 + 0.7 \cdot 40 = 88\)</span> dollars, but the cut of the dry node demands <span class="math inline">\(432 - 280 = 152\)</span>.</p></li>
+<li><p>Dry: release 1, keep 0, for <span class="math inline">\(500 + 432 = 932\)</span> dollars, with a slope of −100. Wet: release 5, keep 4, for <span class="math inline">\(100 + 152 = 252\)</span> dollars, with a slope of 0. Keeping 1 would cost <span class="math inline">\(40 + 362 = 402\)</span>. The means are 592 and −50, so <span class="math inline">\(\theta_2 \ge 642 - 50 E_1\)</span>. Stage 1 releases 5, keeps 4 and has the value <span class="math inline">\(100 + 442 = 542\)</span> dollars. This is not a lower bound: a policy that costs $510 exists. The cut of the wrong node has removed it.</p></li>
+<li><p>Line 4. The probabilities of stage 3 differ between the two nodes, so there is no common function <span class="math inline">\(Q_3\)</span> that the average could bound. <strong>Two functions.</strong> Keep one estimate of <span class="math inline">\(Q_3\)</span> for each kind of season before it. With more stages, each needs two functions, not one for every history. <strong>The inflow as a state.</strong> Hand on <span class="math inline">\(a_t\)</span> together with the water. The realization is then <span class="math inline">\(\varepsilon_t\)</span>, which is independent, and <span class="math inline">\(\varphi\, a_{t-1}\)</span> enters the right-hand side linearly. So the conditions of the proposition hold for the state with one more component. This component may have either sign, because the proof uses only the signs of costs and operations.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-inner" class="level3 cx-prob" data-kind="code" data-min="35">
+<h3 class="anchored" data-anchor-id="p-inner"><span class="cx-no">Exercise 19.5</span> An upper bound without sampling</h3>
+<p>For a convex function, a straight line between two points of its graph never lies below it. So an upper estimate of <span class="math inline">\(Q_t\)</span> at a few states gives one everywhere between them. Use the valley of the class cells.</p>
+<ol type="a">
+<li><p>Write a function that computes a stage of the valley with this estimate: the later cost is the least weighted mean of the values at the grid states, over all weights whose mean state is the water kept.</p></li>
+<li><p>Go backward from month 12 on a grid of 13 by 7 states. Which upper bound on the least expected cost do you get, and how close is the lower bound of the class cell?</p></li>
+<li><p>What does this bound prove, and for which policy? Why does it not replace sampling for a system with five reservoirs?</p></li>
+</ol>
+<div class="cx-check" data-answer="16.40" data-tol="0.02" data-unit="M$">
+<p>Upper bound</p>
+</div>
+<div class="cx-hint">
+<p>Weights <span class="math inline">\(\lambda_i \ge 0\)</span> with <span class="math inline">\(\sum_i \lambda_i = 1\)</span> take the place of <span class="math inline">\(\theta\)</span> and the cuts. Their mean state <span class="math inline">\(\sum_i \lambda_i z_i\)</span> is the water kept.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>and (b)</li>
+</ol>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.array([(a, b) <span class="cf">for</span> a <span class="kw">in</span> np.linspace(<span class="dv">0</span>, <span class="dv">150</span>, <span class="dv">13</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">for</span> b <span class="kw">in</span> np.linspace(<span class="dv">0</span>, <span class="dv">60</span>, <span class="dv">7</span>)])</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(grid)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">0.6</span>, <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="op">*</span>np.zeros(n)],            <span class="co"># demand</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>              [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="op">*-</span>grid[:, <span class="dv">0</span>]],               <span class="co"># upper water</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="op">*-</span>grid[:, <span class="dv">1</span>]],               <span class="co"># lower water</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="op">*</span>np.ones(n)]])                <span class="co"># sum of weights</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> above(t, kept, flow, later):</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cost of month t and of the later months, interpolated in `later`."""</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    water <span class="op">=</span> kept <span class="op">+</span> river[t <span class="op">-</span> <span class="dv">1</span>] <span class="op">*</span> flow <span class="op">*</span> np.array([<span class="dv">1</span>, <span class="fl">0.3</span>])</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> lp([<span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">0.02</span>, <span class="fl">0.06</span>, <span class="fl">0.15</span>, <span class="op">*</span>later], A, [<span class="dv">80</span>, <span class="op">*-</span>water, <span class="dv">1</span>],</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>              ub<span class="op">=</span>[<span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">25</span>, <span class="dv">35</span>] <span class="op">+</span> [np.inf] <span class="op">*</span> (n <span class="op">+</span> <span class="dv">1</span>), equal<span class="op">=</span>[<span class="dv">3</span>]).cost</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>later <span class="op">=</span> np.zeros(n)                                         <span class="co"># after month 12</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">12</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    later <span class="op">=</span> np.array([np.mean([above(t, state, flow, later)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>                               <span class="cf">for</span> flow <span class="kw">in</span> flows]) <span class="cf">for</span> state <span class="kw">in</span> grid])</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>above(<span class="dv">1</span>, start, <span class="dv">1</span>, later)<span class="sc">:.2f}</span><span class="ss"> M$ upper bound"</span>)</span></code></pre></div>
+<p>Each month from the last to the second is solved for 91 states and three flows, 3,003 linear programs in all. The upper bound is 16.40 million dollars, and the lower bound of the class cell is 16.38: a gap of 0.1%. Finer grids lower the upper bound further.</p>
+<ol start="3" type="a">
+<li>No sample enters either number, so the least expected cost of the model is proven to lie between them, and this gap is a certificate. The bound also holds for the policy that decides with the interpolated costs. It says nothing about the cost of the policy from the cuts, which still has to be simulated. A grid of ten levels for each of five reservoirs has <span class="math inline">\(10^5\)</span> states in every month, and each needs one linear program per flow. Philpott, de Matos and Finardi (2013) therefore use states that the forward passes have visited.</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>When does SDDP fail?</dt>
+<dd>
+<p>When its conditions do. If the inflows have a memory that is not part of the state, a shared cut can be wrong (<a href="#p-memory" class="cx-ref">Exercise 19.4</a>). Integer decisions can make the cost-to-go nonconvex, and cuts from duals then fail as in <a href="18-scenario-decomposition.html#prop-integer-recourse" class="cx-ref">Proposition 18.6</a>. The same holds if the state multiplies a decision, as when the energy of a cubic meter depends on the level of the reservoir.</p>
+</dd>
+<dt>Why not compute the cost-to-go on a grid of states?</dt>
+<dd>
+<p>With one or two reservoirs a grid works. Ten levels for each of 39 reservoirs give <span class="math inline">\(10^{39}\)</span> states. SDDP needs no grid, because a cut from one state says something about all states. The number of passes can still grow fast with the number of reservoirs.</p>
+</dd>
+<dt>When may the method stop?</dt>
+<dd>
+<p>An old rule stops when the lower bound lies inside the confidence interval. Shapiro (2011) objects: the larger the variance, the wider the interval and the sooner this rule stops. Compare the upper end of the interval with the lower bound, and check whether the bound is still rising.</p>
+</dd>
+<dt>What about the water left after the last stage?</dt>
+<dd>
+<p>In this model it is worth nothing, so the policy empties the reservoirs as far as the turbines allow. To avoid this, put cuts on <span class="math inline">\(\theta_{H+1}\)</span> that describe a later year, or compute more stages than you need and use only the first ones.</p>
+</dd>
+<dt>Is the lower bound valid for the real river?</dt>
+<dd>
+<p>It is valid for the model, with its finite list of inflows. If this list is a sample from a distribution, the optimal value of the model is too low on average, for the reason given in <a href="17-sampling.html#thm-saa-bias" class="cx-ref">Theorem 17.2</a>. The cost of the policy can be tested on inflows that the model does not contain.</p>
+</dd>
+<dt>Do the passes ever end with an optimal policy?</dt>
+<dd>
+Yes, under conditions. Shapiro (2011) proves it for independent sampled paths, finite optimal values and duals at extreme points: after finitely many passes the policy is optimal, with probability one. The theorem gives no useful number of passes.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>M. V. F. Pereira and L. M. V. G. Pinto, <a href="https://doi.org/10.1007/bf01582895">“Multi-stage stochastic optimization applied to energy planning,”</a> <em>Mathematical Programming</em>, vol.&nbsp;52, pp.&nbsp;359–375, 1991. The paper that introduced the method, with an application to a system of 39 reservoirs.</li>
+<li>A. Shapiro, <a href="https://doi.org/10.1016/j.ejor.2010.08.007">“Analysis of stochastic dual dynamic programming method,”</a> <em>European Journal of Operational Research</em>, vol.&nbsp;209, pp.&nbsp;63–72, 2011. Read Remark 1 on stopping rules, Proposition 3.1 on convergence, and page 63 on inflows with memory.</li>
+<li>A. Shapiro, D. Dentcheva and A. Ruszczyński, <a href="https://doi.org/10.1137/1.9780898718751"><em>Lectures on Stochastic Programming: Modeling and Theory</em></a>, SIAM, 2009. Section 3.1 covers policies, stagewise independence and the recursion, and Section 5.8 the number of scenarios that many stages need.</li>
+<li>A. B. Philpott, V. L. de Matos and E. C. Finardi, <a href="https://doi.org/10.1287/opre.2013.1175">“On solving multistage stochastic programs with coherent risk measures,”</a> <em>Operations Research</em>, vol.&nbsp;61, pp.&nbsp;957–970, 2013. The upper bound of <a href="#p-inner" class="cx-ref">Exercise 19.5</a>, and cuts for a policy that gives more weight to the expensive outcomes of the next stage.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/19.md"><pre tabindex="0">You are my study partner for session 19 of a university course on energy systems optimization: "Free water is not free".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="18-scenario-decomposition.html"><span>Session 18</span><b>The average of good plans is not a good plan</b></a><a class="nx" href="20-risk.html"><span>Session 20</span><b>What the average hides</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2019">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/19-sddp.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

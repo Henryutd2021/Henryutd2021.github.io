@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Winter demand will be 60 or 100 MW with equal chance. Is planning for the average, 80 MW, the best plan?">
+
+<title>Two-stage stochastic programs · Session 26 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Two-stage stochastic programs · Session 26">
+<meta property="og:description" content="Winter demand will be 60 or 100 MW with equal chance. Is planning for the average, 80 MW, the best plan?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/26-two-stage.html">
+<meta name="twitter:title" content="Two-stage stochastic programs · Session 26">
+<meta name="twitter:description" content="Winter demand will be 60 or 100 MW with equal chance. Is planning for the average, 80 MW, the best plan?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/26-two-stage.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Plan for the average year, regret it in most</h1>
+<p class="subtitle lead">Session 26 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 26 of Optimization and Economics of Energy Systems: Winter demand will be 60 or 100 MW with equal chance. Is planning for the average, 80 MW, the best plan?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/26-two-stage.html#learningresource", "name": "Plan for the average year, regret it in most", "description": "Winter demand will be 60 or 100 MW with equal chance. Is planning for the average, 80 MW, the best plan?", "learningResourceType": "Lecture", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["two-stage stochastic program", "recourse", "value of the stochastic solution", "expected value of perfect information", "scenario"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/26-two-stage.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-26" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 26</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>13</dd></div><div><dt>Module</dt><dd>Planning</dd></div><div><dt>Format</dt><dd>Lecture</dd></div><div><dt>In class</dt><dd>Graded check, 5 minutes</dd></div><div><dt>Due</dt><dd>Project planning model (Friday, 5&nbsp;p.m.)</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/26.py" download="energy-optimization-26.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate a two-stage stochastic program in extensive form.</li><li>Compute the recourse problem, the expected result of the mean-value plan and the wait-and-see value, and from them the value of the stochastic solution and of perfect information.</li><li>Explain why the plan for the mean scenario is in general not optimal.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../k05-probability-statistics.html">Probability and statistics</a>, 25 minutes</li></ul><p class="kw"><b>After class, optional</b> <a href="../../m08-stochastic-robust.html">Deciding before the uncertainty resolves: stochastic and robust optimization</a>, 45 minutes</p><p class="kw"><b>Key terms</b> two-stage stochastic program, recourse, value of the stochastic solution, expected value of perfect information, scenario</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:10"><a href="#stages"><b>Two stages</b><span>10 min</span></a></li><li style="--m:13"><a href="#program"><b>Extensive form</b><span>13 min</span></a></li><li style="--m:16"><a href="#values"><b>Three values</b><span>16 min</span></a></li><li class="work" style="--m:16"><a href="#ratio"><b>Lab and check</b><span>16 min</span></a></li><li class="work" style="--m:9"><a href="#code"><b>In code</b><span>9 min</span></a></li><li class="work" style="--m:4"><a href="#close"><b>Exit check</b><span>4 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 36 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">26.1</span> The average winter never comes</h2>
+<div id="v-average" class="cx-vote" data-answer="C">
+<p>Capacity for the coming winter costs $10 per megawatt if it is bought now. A megawatt that is missing in the winter is bought at short notice for $30. The winter will need 60 MW or 100 MW, each with chance ½. Is 80 MW the best plan?</p>
+<ol type="1">
+<li>Yes. Too much and too little cancel on average</li>
+<li>Yes. No other plan is as close to both demands</li>
+<li>No.&nbsp;A larger plan costs less on average</li>
+<li>No.&nbsp;A smaller plan costs less on average</li>
+</ol>
+<div class="cx-argue">
+<p>What does the plan of 80 MW cost in each of the two winters? Then buy one more megawatt. What does it cost, what does it save, and how often?</p>
+</div>
+<div class="cx-answer">
+<p>A larger plan is better. With 80 MW the mild winter costs $800 and the cold one $1,400, on average $1,100. One more megawatt costs $10 and saves $30 in the cold winter, or $15 on average. The same holds for every megawatt up to 100 MW, and that plan costs $1,000 in either winter. Too much and too little do not cancel, because they have different prices: a spare megawatt wastes $10, while a missing one costs $20 more than it would have cost in advance.</p>
+</div>
+</div>
+</section>
+<section id="stages" class="level2 cx-seg" data-min="10" data-short="Two stages">
+<h2 class="anchored" data-anchor-id="stages"><span class="cx-no">26.2</span> Decide before the winter, repair after it</h2>
+<div class="cx-board">
+<p><strong>Expectation.</strong> A quantity takes the value <span class="math inline">\(v_\omega\)</span> in <strong>scenario</strong> <span class="math inline">\(\omega\)</span>, which has probability <span class="math inline">\(p_\omega\)</span>. Its expectation weights the values by the probabilities:</p>
+<p><span class="math display">\[
+\mathrm{E}[v] = \sum_\omega p_\omega\, v_\omega, \qquad \sum_\omega p_\omega = 1.
+\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Winter</th>
+<th style="text-align: left;">Chance</th>
+<th style="text-align: right;">Demand, MW</th>
+<th style="text-align: right;">Missing with a plan of 80 MW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">mild</td>
+<td style="text-align: left;">½</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cold</td>
+<td style="text-align: left;">½</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">expectation</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+<p>At the expected demand, nothing is missing. In expectation, 10 MW is missing. The two numbers differ because the shortfall <span class="math inline">\(\max(D - 80,\ 0)\)</span> is not a linear function of the demand <span class="math inline">\(D\)</span>.</p>
+</div>
+<figure class="cx-fig figure" id="fig-tree">
+<svg viewbox="0 0 400 186" style="width:100%;max-width:492px" role="img" aria-label="A tree with one trunk and two branches. At the trunk the plan x is bought for 10 dollars per megawatt. The upper branch is the mild winter with chance one half, which needs 60 megawatts; the shortfall S1 is bought for 30 dollars per megawatt. The lower branch is the cold winter with chance one half, which needs 100 megawatts; the shortfall S2 is bought for 30 dollars per megawatt.">
+<text class="tx ink b" x="6" y="16">First stage</text>
+<text class="tx ink b" x="248" y="16">Second stage</text>
+<path class="ln ink" d="M30 104L226 58"></path>
+<path class="ln ink" d="M30 104L226 150"></path>
+<path class="fl solid cx" d="M22 96H38V112H22Z"></path>
+<path class="fl solid s2" d="M218 50H234V66H218Z"></path>
+<path class="fl solid s1" d="M218 142H234V158H218Z"></path>
+<text class="tx ink" x="6" y="137">buy x MW</text>
+<text class="tx ink" x="6" y="155">for $10</text>
+<text class="tx ink" x="130" y="62" text-anchor="middle">mild, chance ½</text>
+<text class="tx ink" x="130" y="159" text-anchor="middle">cold, chance ½</text>
+<text class="tx ink" x="248" y="54">60 MW is needed:</text>
+<text class="tx ink" x="248" y="72">buy S<tspan dy="4" font-size="11">1</tspan><tspan dy="-4"> MW for $30</tspan></text>
+<text class="tx ink" x="248" y="146">100 MW is needed:</text>
+<text class="tx ink" x="248" y="164">buy S<tspan dy="4" font-size="11">2</tspan><tspan dy="-4"> MW for $30</tspan></text>
+</svg>
+<figcaption><b class="cx-no">Figure 26.1</b> The scenario tree of the example. The plan is on the trunk, so it is the same whichever winter comes. The purchase at short notice is on the branches and has a separate value on each.</figcaption>
+</figure>
+<section id="def-two-stage" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-two-stage"><span class="cx-no">Definition 26.1</span> Two-stage stochastic program with recourse</h3>
+<p>There are finitely many scenarios <span class="math inline">\(\omega = 1, \dots, N\)</span>. Their probabilities <span class="math inline">\(p_\omega &gt; 0\)</span> are given and add up to 1. The <strong>first-stage decision</strong> <span class="math inline">\(x\)</span> is made before the scenario is known. The <strong>second-stage decision</strong> <span class="math inline">\(y_\omega\)</span>, also called the <strong>recourse</strong>, is made after scenario <span class="math inline">\(\omega\)</span> has been observed. Its least cost is</p>
+<p><span class="math display">\[
+\begin{aligned}
+Q_\omega(x) = \min_{y_\omega}\quad &amp; c_\omega^\top y_\omega \\
+\text{s.t.}\quad &amp; A y_\omega \ge b_\omega - B x \\
+&amp; y_\omega \ge 0
+\end{aligned}
+\tag{26.1}\label{eq-recourse}
+\]</span></p>
+<p>The <strong>two-stage stochastic program with recourse</strong> chooses one plan for all scenarios, from a set <span class="math inline">\(X\)</span> that is the same in each of them:</p>
+<p><span class="math display">\[
+\min_{x \in X}\quad F^\top x + \sum_\omega p_\omega\, Q_\omega(x)
+\tag{26.2}\label{eq-two-stage}
+\]</span></p>
+</section>
+<div class="cx-say">
+<p><strong>Where the chances come from.</strong> From a record (6 of the last 12 winters were cold), from a forecast, or from a judgment. The program takes them as data. <a href="#prop-critical-ratio" class="cx-ref">Proposition 26.4</a> shows how precisely they must be known in the example.</p>
+</div>
+</section>
+<section id="program" class="level2 cx-seg" data-min="13" data-short="Extensive form">
+<h2 class="anchored" data-anchor-id="program"><span class="cx-no">26.3</span> All winters in one linear program</h2>
+<section id="der-extensive" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-extensive">From minima inside a sum to one linear program</h3>
+<ol type="1">
+<li><span class="math inline">\(\displaystyle \min_{x \in X}\ \Bigl( F^\top x + \sum_\omega p_\omega \min_{y_\omega} c_\omega^\top y_\omega \Bigr)\)</span> <span class="cx-why">The program <span class="math inline">\(\eqref{eq-two-stage}\)</span> with <span class="math inline">\(\eqref{eq-recourse}\)</span> written out. Each inner minimum is taken over the recourse that the plan <span class="math inline">\(x\)</span> allows in scenario <span class="math inline">\(\omega\)</span>.</span></li>
+<li><span class="math inline">\(\displaystyle \min_{x \in X}\ \Bigl( F^\top x + \sum_\omega \min_{y_\omega}\, p_\omega\, c_\omega^\top y_\omega \Bigr)\)</span> <span class="cx-why">A factor <span class="math inline">\(p_\omega &gt; 0\)</span> may move inside a minimum. It scales the value but does not move the minimizer.</span></li>
+<li><span class="math inline">\(\displaystyle \min_{x \in X}\ \min_{y_1, \dots, y_N} \Bigl( F^\top x + \sum_\omega p_\omega\, c_\omega^\top y_\omega \Bigr)\)</span> <span class="cx-why">For a fixed plan, no constraint contains the recourse of two scenarios. Each term reaches its own minimum, so the sum does as well.</span></li>
+<li><span class="math inline">\(\displaystyle \min_{x,\, y_1, \dots, y_N} \Bigl( F^\top x + \sum_\omega p_\omega\, c_\omega^\top y_\omega \Bigr)\)</span> <span class="cx-why">Choosing the plan first and then the recourse gives the same least value as choosing all of them at once.</span></li>
+<li>The objective and all constraints <span class="math inline">\(A y_\omega \ge b_\omega - B x\)</span> are linear in <span class="math inline">\((x, y_1, \dots, y_N)\)</span>. <span class="cx-why">If <span class="math inline">\(X\)</span> is described by linear constraints, the result is a linear program. It is called the <strong>extensive form</strong>.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>The extensive form of the example</strong>, with winter 1 mild and winter 2 cold:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x,\,S_1,\,S_2}\quad &amp; 10x + \tfrac12 \cdot 30\,S_1 + \tfrac12 \cdot 30\,S_2 \\
+\text{s.t.}\quad &amp; S_1 \ge 60 - x \\
+&amp; S_2 \ge 100 - x \\
+&amp; x,\ S_1,\ S_2 \ge 0
+\end{aligned}
+\tag{26.3}\label{eq-example}
+\]</span></p>
+<p>A variable without a scenario index is decided before the winter is known. A variable with the index is decided afterward and has one copy for each winter.</p>
+</div>
+<figure class="cx-fig figure" id="fig-blocks">
+<svg viewbox="0 0 400 212" style="width:100%;max-width:492px" role="img" aria-label="The coefficients of the extensive form with three scenarios, drawn as blocks. The column of the plan x is filled in every row. The columns of the recourse y1, y2 and y3 are filled only in the row of their own scenario. All other places are empty.">
+<text class="tx ink b" x="100" y="16" text-anchor="middle">x</text>
+<text class="tx ink b" x="163" y="16" text-anchor="middle">y<tspan dy="4" font-size="11">1</tspan></text>
+<text class="tx ink b" x="239" y="16" text-anchor="middle">y<tspan dy="4" font-size="11">2</tspan></text>
+<text class="tx ink b" x="315" y="16" text-anchor="middle">y<tspan dy="4" font-size="11">3</tspan></text>
+<text class="tx soft" x="2" y="45">cost</text>
+<text class="tx ink" x="100" y="45" text-anchor="middle">F</text>
+<text class="tx ink" x="163" y="45" text-anchor="middle">p<tspan dy="4" font-size="11">1</tspan><tspan dy="-4">c</tspan><tspan dy="4" font-size="11">1</tspan></text>
+<text class="tx ink" x="239" y="45" text-anchor="middle">p<tspan dy="4" font-size="11">2</tspan><tspan dy="-4">c</tspan><tspan dy="4" font-size="11">2</tspan></text>
+<text class="tx ink" x="315" y="45" text-anchor="middle">p<tspan dy="4" font-size="11">3</tspan><tspan dy="-4">c</tspan><tspan dy="4" font-size="11">3</tspan></text>
+<path class="ln thin soft" d="M2 58H396"></path>
+<path class="fl cx" d="M78 68H122V110H78Z"></path>
+<path class="fl s1" d="M128 68H198V110H128Z"></path>
+<text class="tx ink" x="2" y="94">scenario 1</text>
+<text class="tx ink" x="100" y="94" text-anchor="middle">B</text>
+<text class="tx ink" x="163" y="94" text-anchor="middle">A</text>
+<text class="tx ink" x="360" y="94">≥ b<tspan dy="4" font-size="11">1</tspan></text>
+<path class="fl cx" d="M78 116H122V158H78Z"></path>
+<path class="fl s1" d="M204 116H274V158H204Z"></path>
+<text class="tx ink" x="2" y="142">scenario 2</text>
+<text class="tx ink" x="100" y="142" text-anchor="middle">B</text>
+<text class="tx ink" x="239" y="142" text-anchor="middle">A</text>
+<text class="tx ink" x="360" y="142">≥ b<tspan dy="4" font-size="11">2</tspan></text>
+<path class="fl cx" d="M78 164H122V206H78Z"></path>
+<path class="fl s1" d="M280 164H350V206H280Z"></path>
+<text class="tx ink" x="2" y="190">scenario 3</text>
+<text class="tx ink" x="100" y="190" text-anchor="middle">B</text>
+<text class="tx ink" x="315" y="190" text-anchor="middle">A</text>
+<text class="tx ink" x="360" y="190">≥ b<tspan dy="4" font-size="11">3</tspan></text>
+</svg>
+<figcaption><b class="cx-no">Figure 26.2</b> The extensive form with three scenarios. Each row of blocks is the operating problem of one scenario, and all other coefficients are zero. The column of the plan is the only link. For a fixed plan, the program separates into three.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>From session 25.</strong> Benders decomposition (<a href="25-benders.html#alg-benders" class="cx-ref">Algorithm 25.3</a>) uses this structure. The operator answers for each winter separately, and the planner weights the replies by the chances. At 80 MW they are $0 with a saving of $0, and $600 with a saving of $30: in expectation $300 and $15.</p>
+</div>
+</section>
+<section id="values" class="level2 cx-seg" data-min="16" data-short="Three values">
+<h2 class="anchored" data-anchor-id="values"><span class="cx-no">26.4</span> What planning is worth, and what knowing is worth</h2>
+<section id="def-rp-eev-ws" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-rp-eev-ws"><span class="cx-no">Definition 26.2</span> Recourse problem, expected result of the mean-value plan, wait-and-see value</h3>
+<p>Let <span class="math inline">\(C_\omega(x) = F^\top x + Q_\omega(x)\)</span> be the cost of the plan <span class="math inline">\(x\)</span> in scenario <span class="math inline">\(\omega\)</span>. The three values are expected costs, so less is better.</p>
+<ul>
+<li>The <strong>recourse problem</strong> is the two-stage program <span class="math inline">\(\eqref{eq-two-stage}\)</span>. One plan serves all scenarios: <span class="math display">\[\mathrm{RP} = \min_{x \in X}\ \sum_\omega p_\omega\, C_\omega(x)\]</span></li>
+<li>The <strong>mean-value problem</strong> replaces all uncertain data with their expectations. The <strong>expected result of the mean-value plan</strong> is the expected cost of its solution <span class="math inline">\(\bar x\)</span>: <span class="math display">\[\mathrm{EEV} = \sum_\omega p_\omega\, C_\omega(\bar x)\]</span></li>
+<li>The <strong>wait-and-see value</strong> is the expected cost if the plan could be chosen after the scenario is known: <span class="math display">\[\mathrm{WS} = \sum_\omega p_\omega\, \min_{x \in X} C_\omega(x)\]</span></li>
+</ul>
+<p>If the mean-value problem has several solutions, <span class="math inline">\(\mathrm{EEV}\)</span> depends on which one is used.</p>
+</section>
+<section id="ex-three" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-three"><span class="cx-no">Example 26.1</span> Three plans in two winters</h3>
+<p>A megawatt costs $10 in advance and $30 at short notice.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Plan, MW</th>
+<th style="text-align: right;">Mild winter, 60 MW</th>
+<th style="text-align: right;">Cold winter, 100 MW</th>
+<th style="text-align: right;">Expected cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">60</td>
+<td style="text-align: right;">$600</td>
+<td style="text-align: right;">$1,800</td>
+<td style="text-align: right;">$1,200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">80</td>
+<td style="text-align: right;">$800</td>
+<td style="text-align: right;">$1,400</td>
+<td style="text-align: right;">$1,100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">100</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><strong>Recourse problem.</strong> One more megawatt saves $30 in both winters below 60 MW, $15 on average up to 100 MW and nothing beyond. It costs $10. The best plan is 100 MW, and <span class="math inline">\(\mathrm{RP} = 1{,}000\)</span>.</li>
+<li><strong>Plan for the mean.</strong> For a demand of 80 MW, the best plan is <span class="math inline">\(\bar x = 80\)</span>, and the mean-value problem promises a cost of $800. In the two winters this plan costs $800 and $1,400, so <span class="math inline">\(\mathrm{EEV} = 1{,}100\)</span>.</li>
+<li><strong>Wait and see.</strong> A planner who knows the winter buys 60 MW for $600 or 100 MW for $1,000, so <span class="math inline">\(\mathrm{WS} = 800\)</span>.</li>
+<li><strong>Differences.</strong> Planning for both winters saves <span class="math inline">\(1{,}100 - 1{,}000 = 100\)</span> dollars. Knowing the winter would save another <span class="math inline">\(1{,}000 - 800 = 200\)</span> dollars.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Regret.</strong> The regret of a plan in a scenario is its cost there minus the least possible cost there. The plan for the average winter has a regret of $200 in the mild winter and $400 in the cold one. It is the best plan for neither.</p>
+</div>
+<section id="thm-vss-evpi" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-vss-evpi"><span class="cx-no">Theorem 26.3</span> Value of the stochastic solution and expected value of perfect information</h3>
+<p>Consider a two-stage program that minimizes cost over finitely many scenarios with <span class="math inline">\(p_\omega &gt; 0\)</span>. Let the set <span class="math inline">\(X\)</span> be the same in every scenario, let every plan in <span class="math inline">\(X\)</span> have a finite cost in every scenario, and let the minima in <a href="#def-rp-eev-ws" class="cx-ref">Definition 26.2</a> be attained. Then, for every solution <span class="math inline">\(\bar x \in X\)</span> of the mean-value problem,</p>
+<p><span class="math display">\[
+\mathrm{WS} \;\le\; \mathrm{RP} \;\le\; \mathrm{EEV}.
+\tag{26.4}\label{eq-order}
+\]</span></p>
+<p>Two differences are therefore never negative:</p>
+<ul>
+<li>the <strong>value of the stochastic solution</strong>, <span class="math inline">\(\mathrm{VSS} = \mathrm{EEV} - \mathrm{RP}\)</span>, and</li>
+<li>the <strong>expected value of perfect information</strong>, <span class="math inline">\(\mathrm{EVPI} = \mathrm{RP} - \mathrm{WS}\)</span>.</li>
+</ul>
+</section>
+<section id="proof-of-theorem-26.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-26.3">Proof of <a href="#thm-vss-evpi" class="cx-ref">Theorem 26.3</a></h3>
+<p>Let <span class="math inline">\(x^\star\)</span> be a solution of the recourse problem.</p>
+<ol type="1">
+<li><span class="math inline">\(\min_{x \in X} C_\omega(x) \le C_\omega(x^\star)\)</span> for every scenario <span class="math inline">\(\omega\)</span>. <span class="cx-why">The plan <span class="math inline">\(x^\star\)</span> belongs to <span class="math inline">\(X\)</span>, and the least cost in a scenario is at most the cost of any plan.</span></li>
+<li><span class="math inline">\(\mathrm{WS} \le \sum_\omega p_\omega C_\omega(x^\star) = \mathrm{RP}\)</span> <span class="cx-why">Multiply line 1 by <span class="math inline">\(p_\omega &gt; 0\)</span> and add over the scenarios.</span></li>
+<li><span class="math inline">\(\mathrm{RP} \le \sum_\omega p_\omega C_\omega(x)\)</span> for every plan <span class="math inline">\(x \in X\)</span>. <span class="cx-why"><span class="math inline">\(\mathrm{RP}\)</span> is the least expected cost among all plans in <span class="math inline">\(X\)</span>.</span></li>
+<li><span class="math inline">\(\mathrm{RP} \le \mathrm{EEV}\)</span> <span class="cx-why">Line 3 for <span class="math inline">\(x = \bar x\)</span>. How this plan was found does not matter, so the inequality holds for every solution of the mean-value problem.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>What the proof does not use.</strong> Neither linearity nor convexity appears in it. The order of the three values also holds when plants come only in whole units.</p>
+</div>
+<div id="v-forecast" class="cx-vote" data-answer="A">
+<p>A weather service sells a forecast that is always right. It costs $150 and arrives before the capacity is bought. The planner already has the best plan, 100 MW, which never runs short. Is the forecast worth its price?</p>
+<ol type="1">
+<li>Yes. It lowers the expected cost by $200</li>
+<li>Yes. It prevents a shortfall of $1,200</li>
+<li>No.&nbsp;The plan is safe in both winters already</li>
+<li>No.&nbsp;It is worth $100, less than it costs</li>
+</ol>
+<div class="cx-argue">
+<p>What would the planner buy after a forecast of a mild winter? What would it save, and how often?</p>
+</div>
+<div class="cx-answer">
+<p>Yes. After the forecast of a mild winter, the planner buys 60 MW instead of 100 and saves $400. That happens with chance ½, so the forecast is worth $200, the expected value of perfect information. The plan of 100 MW is safe, but its safety costs money in every mild winter. The $100 in the last option compares two plans that are both made without a forecast.</p>
+</div>
+</div>
+</section>
+<section id="ratio" class="level2 cx-seg" data-min="16" data-kind="work" data-short="Lab and check">
+<h2 class="anchored" data-anchor-id="ratio"><span class="cx-no">26.5</span> How likely must a cold winter be?</h2>
+<section id="task-predict" class="level3 cx-discuss" data-clock="1 alone, 5 with the lab">
+<h3 class="anchored" data-anchor-id="task-predict">Predict the best plan</h3>
+<p>The chance of a cold winter falls from 6 in 12 to 3 in 12. Write down the plan that you expect to be best. Then test it in <a href="#lab-plan" class="cx-ref">Lab 26</a>. For which records is 80 MW the best plan?</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c1-26-two-stage" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-plan"><b class="cx-no">Lab 26</b> One plan, twelve winters</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Cold winters in 12</th><th scope="col">Best plan</th><th scope="col">Wait-and-see value</th><th scope="col">Recourse problem</th><th scope="col">Plan for the mean</th><th scope="col">Value of the stochastic solution</th><th scope="col">Value of perfect information</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>60 MW</td><td>$700</td><td>$900</td><td>$925</td><td>$25</td><td>$200</td></tr>
+<tr><td>4</td><td>60 to 100 MW</td><td>$733</td><td>$1,000</td><td>$1,000</td><td>$0</td><td>$267</td></tr>
+<tr><td>6</td><td>100 MW</td><td>$800</td><td>$1,000</td><td>$1,100</td><td>$100</td><td>$200</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move the plan, change the record of winters and the price of a missing megawatt, and see all three values at once.</p>
+</div>
+</div>
+<section id="prop-critical-ratio" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-critical-ratio"><span class="cx-no">Proposition 26.4</span> Critical ratio of the capacity example</h3>
+<p>The demand is <span class="math inline">\(D_2\)</span> with chance <span class="math inline">\(p\)</span> and <span class="math inline">\(D_1 &lt; D_2\)</span> with chance <span class="math inline">\(1 - p\)</span>, where <span class="math inline">\(D_1 \ge 0\)</span> and <span class="math inline">\(0 &lt; p &lt; 1\)</span>. A megawatt costs <span class="math inline">\(F\)</span> in advance and <span class="math inline">\(V\)</span> if it is missing, with <span class="math inline">\(0 &lt; F &lt; V\)</span>. The plan with the least expected cost is</p>
+<ul>
+<li><span class="math inline">\(D_2\)</span> if <span class="math inline">\(p &gt; F / V\)</span>,</li>
+<li><span class="math inline">\(D_1\)</span> if <span class="math inline">\(p &lt; F / V\)</span>,</li>
+<li>any plan from <span class="math inline">\(D_1\)</span> to <span class="math inline">\(D_2\)</span> if <span class="math inline">\(p = F / V\)</span>.</li>
+</ul>
+<p>The quotient <span class="math inline">\(F / V\)</span> is the <strong>critical ratio</strong>. In the example it is <span class="math inline">\(10/30 = 1/3\)</span>.</p>
+</section>
+<section id="proof-of-proposition-26.4" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-26.4">Proof of <a href="#prop-critical-ratio" class="cx-ref">Proposition 26.4</a></h3>
+<p>The expected cost of the plan <span class="math inline">\(x\)</span> is <span class="math inline">\(C(x) = F x + V \bigl[(1-p) \max(D_1 - x, 0) + p \max(D_2 - x, 0)\bigr]\)</span>, a continuous function with kinks at <span class="math inline">\(D_1\)</span> and <span class="math inline">\(D_2\)</span>. Follow its slope.</p>
+<ol type="1">
+<li>For <span class="math inline">\(x &lt; D_1\)</span> the slope is <span class="math inline">\(F - V &lt; 0\)</span>. <span class="cx-why">One more megawatt costs <span class="math inline">\(F\)</span> and saves <span class="math inline">\(V\)</span> in either winter.</span></li>
+<li>For <span class="math inline">\(D_1 &lt; x &lt; D_2\)</span> the slope is <span class="math inline">\(F - pV\)</span>. <span class="cx-why">It saves <span class="math inline">\(V\)</span> only when the demand is <span class="math inline">\(D_2\)</span>, which has chance <span class="math inline">\(p\)</span>.</span></li>
+<li>For <span class="math inline">\(x &gt; D_2\)</span> the slope is <span class="math inline">\(F &gt; 0\)</span>. <span class="cx-why">No winter needs the megawatt.</span></li>
+<li>The minimum is attained at <span class="math inline">\(D_2\)</span>, at <span class="math inline">\(D_1\)</span> or on the whole segment between them. <span class="cx-why">The cost falls up to <span class="math inline">\(D_1\)</span> and rises beyond <span class="math inline">\(D_2\)</span>. In between, line 2 decides: it falls for <span class="math inline">\(p &gt; F/V\)</span>, rises for <span class="math inline">\(p &lt; F/V\)</span>, and is level for <span class="math inline">\(p = F/V\)</span>.</span></li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-slopes">
+<svg viewbox="0 0 400 284" style="width:100%;max-width:492px" role="img" aria-label="Expected cost of every plan for three chances of a cold winter. For chance one half, the cost falls up to 100 megawatts; for one third, it is level from 60 to 100 megawatts; for one quarter, it is lowest at 60 megawatts. Below 60 megawatts all three graphs fall with the same slope, and above 100 megawatts they are the same line.">
+<path class="ln thin ink" d="M54 14V238H392"></path>
+<path class="ln thin soft dash" d="M134 238V130"></path>
+<path class="ln thin soft dash" d="M294 238V184"></path>
+<path class="ln s1" d="M54 22L134 130L294 184L374 130"></path>
+<path class="ln s3" d="M54 76L134 184L294 184"></path>
+<path class="ln s2" d="M54 103L134 211L294 184"></path>
+<path class="ln thick s3" d="M134 184L294 184"></path>
+<circle class="dt s1" cx="294" cy="184" r="6"></circle>
+<circle class="dt s2" cx="134" cy="211" r="6"></circle>
+<text class="tx ink" x="222" y="147">chance ½</text>
+<text class="tx ink" x="143" y="177">chance ⅓</text>
+<text class="tx ink" x="150" y="229">chance ¼</text>
+<text class="tx soft" x="47" y="27" text-anchor="end">1,600</text>
+<text class="tx soft" x="47" y="81" text-anchor="end">1,400</text>
+<text class="tx soft" x="47" y="135" text-anchor="end">1,200</text>
+<text class="tx soft" x="47" y="189" text-anchor="end">1,000</text>
+<text class="tx soft" x="47" y="243" text-anchor="end">800</text>
+<text class="tx soft" x="54" y="256" text-anchor="middle">40</text>
+<text class="tx soft" x="134" y="256" text-anchor="middle">60</text>
+<text class="tx soft" x="214" y="256" text-anchor="middle">80</text>
+<text class="tx soft" x="294" y="256" text-anchor="middle">100</text>
+<text class="tx soft" x="374" y="256" text-anchor="middle">120</text>
+<text class="tx ink" x="392" y="278" text-anchor="end">plan x, MW</text>
+<text class="tx ink" x="78" y="20">expected cost, $</text>
+</svg>
+<figcaption><b class="cx-no">Figure 26.3</b> The expected cost of every plan in the example, for three chances of a cold winter. The chance determines the slope of the middle segment, and at ⅓ the best plan (dot) jumps from one demand to the other. It is enough to know which side of ⅓ the chance is on. The mean demand is best only in the tie.</figcaption>
+</figure>
+<div class="cx-say">
+<p><strong>More than two demands.</strong> One more megawatt pays as long as the chance that it will be missing exceeds <span class="math inline">\(F/V\)</span>. Many books call <span class="math inline">\(1 - F/V\)</span> the critical ratio, here <span class="math inline">\(2/3\)</span>: the chance of having enough. Both say the same thing.</p>
+</div>
+<section id="check" class="level3 cx-discuss" data-label="In-class check" data-clock="5 alone">
+<h3 class="anchored" data-anchor-id="check">One number changes</h3>
+<p>On paper, without aids. The instructor changes one number of <a href="#ex-three" class="cx-ref">Example 26.1</a>. Predict the best plan, then give the reason in two sentences. To practice, use <a href="#p-three" class="cx-ref">Exercise 26.1</a>.</p>
+</section>
+</section>
+<section id="code" class="level2 cx-seg" data-min="9" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">26.6</span> Three possible years for Meridian Island</h2>
+<div id="cell-toy" class="cx-py" data-title="One function gives all three values">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>demand, chance <span class="op">=</span> [<span class="dv">60</span>, <span class="dv">100</span>], [<span class="fl">0.5</span>, <span class="fl">0.5</span>]    <span class="co"># MW; mild and cold winter</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> program(demand, chance, plan<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Extensive form: least expected cost in $, and its plan in MW."""</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> cp.Variable(nonneg<span class="op">=</span><span class="va">True</span>)                    <span class="co"># one plan for all winters</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    short <span class="op">=</span> cp.Variable(<span class="bu">len</span>(demand), nonneg<span class="op">=</span><span class="va">True</span>)   <span class="co"># one shortfall per winter</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    rules <span class="op">=</span> [short <span class="op">&gt;=</span> np.array(demand) <span class="op">-</span> x]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> plan <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:                            <span class="co"># evaluate a given plan</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        rules.append(x <span class="op">==</span> plan)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> x <span class="op">+</span> <span class="dv">30</span> <span class="op">*</span> np.array(chance) <span class="op">@</span> short</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    problem <span class="op">=</span> cp.Problem(cp.Minimize(cost), rules)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    problem.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> problem.value, <span class="bu">float</span>(x.value)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>rp, best <span class="op">=</span> program(demand, chance)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>promise, average <span class="op">=</span> program([np.dot(chance, demand)], [<span class="dv">1</span>])</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>eev, _ <span class="op">=</span> program(demand, chance, plan<span class="op">=</span>average)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>ws <span class="op">=</span> <span class="bu">sum</span>(p <span class="op">*</span> program([d], [<span class="dv">1</span>])[<span class="dv">0</span>] <span class="cf">for</span> d, p <span class="kw">in</span> <span class="bu">zip</span>(demand, chance))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>rp<span class="sc">:,.0f}</span><span class="ss"> stochastic plan, </span><span class="sc">{</span>best<span class="sc">:.0f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>eev<span class="sc">:,.0f}</span><span class="ss"> plan for the mean, </span><span class="sc">{</span>average<span class="sc">:.0f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>promise<span class="sc">:,.0f}</span><span class="ss"> promised for that plan"</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"$</span><span class="sc">{</span>ws<span class="sc">:,.0f}</span><span class="ss"> with perfect information"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>$1,000 stochastic plan, 100 MW
+$1,100 plan for the mean, 80 MW
+$800 promised for that plan
+$800 with perfect information</code></pre>
+</div>
+<div class="cx-board">
+<p>Meridian Island chooses the capacities of its three plants for a year that is not known yet. Load and the running cost of Mid rise and fall together. The three years and their chances are assumptions.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Year</th>
+<th style="text-align: left;">Chance</th>
+<th style="text-align: right;">Load relative to 2025</th>
+<th style="text-align: right;">Running cost of Mid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">low</td>
+<td style="text-align: left;">¼</td>
+<td style="text-align: right;">90%</td>
+<td style="text-align: right;">$20/MWh</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">average</td>
+<td style="text-align: left;">½</td>
+<td style="text-align: right;">100%</td>
+<td style="text-align: right;">$40/MWh</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">high</td>
+<td style="text-align: left;">¼</td>
+<td style="text-align: right;">110%</td>
+<td style="text-align: right;">$60/MWh</td>
+</tr>
+</tbody>
+</table>
+<p>The mean of the three is the year of session 25. The plan for the mean is therefore the plan found there: 571 MW of Base, 196 MW of Mid and 220 MW of Peaker.</p>
+</div>
+<div id="cell-expand" class="cx-py" data-title="The island: one plan, an operation for every year">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> load</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>year <span class="op">=</span> np.sort(load(<span class="st">"island_2025"</span>)[<span class="st">"load"</span>])[::<span class="op">-</span><span class="dv">1</span>]    <span class="co"># MW, highest hour first</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>edges <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">24</span>, <span class="dv">120</span>, <span class="dv">360</span>, <span class="dv">720</span>, <span class="dv">1200</span>, <span class="dv">2000</span>, <span class="dv">3000</span>, <span class="dv">4000</span>, <span class="dv">5200</span>, <span class="dv">6400</span>, <span class="dv">7600</span>, <span class="dv">8760</span>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>hours <span class="op">=</span> np.diff(edges)                               <span class="co"># length of 12 blocks</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>block <span class="op">=</span> np.array([year[a:b].mean() <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(edges, edges[<span class="dv">1</span>:])])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>build <span class="op">=</span> np.array([<span class="dv">339</span>, <span class="dv">159</span>, <span class="dv">99</span>]) <span class="op">/</span> <span class="dv">1000</span>    <span class="co"># M$ per MW-yr: Base, Mid, Peaker</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> expand(years, plan<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Expected cost, plan, and cost in every year; in M$ a year and MW."""</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    K <span class="op">=</span> cp.Variable(<span class="dv">3</span>, nonneg<span class="op">=</span><span class="va">True</span>)                  <span class="co"># before the loop</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    expected, costs, rules <span class="op">=</span> <span class="dv">0</span>, [], []</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> chance, level, mid <span class="kw">in</span> years:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        P <span class="op">=</span> cp.Variable((<span class="dv">3</span>, <span class="dv">12</span>), nonneg<span class="op">=</span><span class="va">True</span>)        <span class="co"># MW, in this year</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        short <span class="op">=</span> cp.Variable(<span class="dv">12</span>, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        rules <span class="op">+=</span> [cp.<span class="bu">sum</span>(P, axis<span class="op">=</span><span class="dv">0</span>) <span class="op">+</span> short <span class="op">&gt;=</span> level <span class="op">*</span> block]</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        rules <span class="op">+=</span> [P[i] <span class="op">&lt;=</span> K[i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)]</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        run <span class="op">=</span> np.array([<span class="dv">10</span>, mid, <span class="dv">100</span>])               <span class="co"># $ per MWh</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        costs.append(build <span class="op">@</span> K <span class="op">+</span> hours <span class="op">@</span> (run <span class="op">@</span> P <span class="op">+</span> <span class="dv">10_000</span> <span class="op">*</span> short) <span class="op">/</span> <span class="fl">1e6</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        expected <span class="op">+=</span> chance <span class="op">*</span> costs[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> plan <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        rules.append(K <span class="op">==</span> plan)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    problem <span class="op">=</span> cp.Problem(cp.Minimize(expected), rules)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    problem.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> problem.value, K.value, np.array([c.value <span class="cf">for</span> c <span class="kw">in</span> costs])</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>mean_plan <span class="op">=</span> expand([(<span class="dv">1</span>, <span class="fl">1.0</span>, <span class="dv">40</span>)])[<span class="dv">1</span>]</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean_plan.<span class="bu">round</span>(), <span class="st">"MW, mean year"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>[571. 196. 220.] MW, mean year</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>One line.</strong> <code>K</code> is created before the loop, so all years share it. If it were created inside the loop, every year would get its own plan, and the program would return the wait-and-see value.</p>
+</div>
+<div id="cell-years" class="cx-py" data-title="Both plans in all three years">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># chance of the year, load against 2025, running cost of Mid in $/MWh</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> [(<span class="fl">0.25</span>, <span class="fl">0.9</span>, <span class="dv">20</span>), (<span class="fl">0.50</span>, <span class="fl">1.0</span>, <span class="dv">40</span>), (<span class="fl">0.25</span>, <span class="fl">1.1</span>, <span class="dv">60</span>)]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>rp, best, costs <span class="op">=</span> expand(years)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>eev, _, mean_costs <span class="op">=</span> expand(years, plan<span class="op">=</span>mean_plan)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>least <span class="op">=</span> np.array([expand([(<span class="dv">1</span>, level, mid)])[<span class="dv">0</span>] <span class="cf">for</span> _, level, mid <span class="kw">in</span> years])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>ws <span class="op">=</span> <span class="bu">sum</span>(p <span class="op">*</span> cost <span class="cf">for</span> (p, _, _), cost <span class="kw">in</span> <span class="bu">zip</span>(years, least))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(best.<span class="bu">round</span>(), <span class="st">"MW, all years"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"VSS  </span><span class="sc">{</span>eev <span class="op">-</span> rp<span class="sc">:4.1f}</span><span class="ss"> M$ a year"</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"EVPI </span><span class="sc">{</span>rp <span class="op">-</span> ws<span class="sc">:4.1f}</span><span class="ss"> M$ a year"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"mean   all    least  M$ a year"</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, a, b, c <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">"low"</span>, <span class="st">"average"</span>, <span class="st">"high"</span>], mean_costs, costs, least):</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>a<span class="sc">:.1f}</span><span class="ss">  </span><span class="sc">{</span>b<span class="sc">:.1f}</span><span class="ss">  </span><span class="sc">{</span>c<span class="sc">:.1f}</span><span class="ss">  </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>[596. 171. 270.] MW, all years
+VSS   9.9 M$ a year
+EVPI 25.3 M$ a year
+mean   all    least  M$ a year
+300.2  309.0  233.3  low
+323.9  329.4  323.9  average
+438.5  378.9  364.4  high</code></pre>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> The stochastic plan costs more than the plan for the mean in two of the three years. Was it the wrong choice? <a href="#p-verdict" class="cx-ref">Exercise 26.4</a> asks for your answer.</p>
+</div>
+<p>The plan for the mean is the best plan for the average year, but its regret in the other two years is 67 and 74 million dollars. It has 987 MW in total, exactly the highest block of the average year. The stochastic plan adds 50 MW of Peaker, the plant that is cheapest to build, and replaces 25 MW of Mid with Base. Its 1,037 MW is still 49 MW less than the highest block of the high year. One more megawatt of Peaker costs $99,000 a year and saves $9,900 per megawatt-hour in 24 hours of one year in four, $59,400 on average. The rule of <a href="#prop-critical-ratio" class="cx-ref">Proposition 26.4</a> applies to the island as well.</p>
+<div id="cell-which" class="cx-py cx-home" data-title="Which uncertainty matters?">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>chances <span class="op">=</span> (<span class="fl">0.25</span>, <span class="fl">0.50</span>, <span class="fl">0.25</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> {<span class="st">"cost of Mid"</span>: <span class="bu">zip</span>(chances, (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">60</span>)),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>         <span class="st">"load"</span>: <span class="bu">zip</span>(chances, (<span class="fl">0.9</span>, <span class="dv">1</span>, <span class="fl">1.1</span>), (<span class="dv">40</span>, <span class="dv">40</span>, <span class="dv">40</span>)),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>         <span class="st">"both"</span>: years}</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"VSS and EVPI (M$) if uncertain:"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, case <span class="kw">in</span> cases.items():</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    case <span class="op">=</span> <span class="bu">list</span>(case)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    rp <span class="op">=</span> expand(case)[<span class="dv">0</span>]</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    eev <span class="op">=</span> expand(case, plan<span class="op">=</span>mean_plan)[<span class="dv">0</span>]</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    ws <span class="op">=</span> <span class="bu">sum</span>(p <span class="op">*</span> expand([(<span class="dv">1</span>, level, mid)])[<span class="dv">0</span>] <span class="cf">for</span> p, level, mid <span class="kw">in</span> case)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    vss <span class="op">=</span> <span class="bu">max</span>(eev <span class="op">-</span> rp, <span class="dv">0</span>)            <span class="co"># never negative, up to rounding</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>vss<span class="sc">:.1f}</span><span class="ss"> and </span><span class="sc">{</span>rp <span class="op">-</span> ws<span class="sc">:4.1f}</span><span class="ss">  </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>VSS and EVPI (M$) if uncertain:
+0.0 and 14.3  cost of Mid
+9.9 and  9.8  load
+9.9 and 25.3  both</code></pre>
+</div>
+<p>An uncertain running cost alone does no harm to the plan for the mean. Between $20 and $60, Mid keeps its place in the merit order, so a given plan is operated in the same way in all three years. Its expected cost then equals its cost at the mean of $40, and the recourse problem and the mean-value problem choose the same plan. Knowing the cost in advance would still be worth $14.3 million a year, because each cost has its own best mix. Uncertain load is different. The cost of a plan is not linear in the load: a shortage in the high year costs more than the low year saves.</p>
+</section>
+<section id="close" class="level2 cx-seg" data-min="4" data-kind="work" data-short="Exit check">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">26.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="2">
+<p>A student asks an AI assistant: “Capacity bought in advance costs $10 per megawatt, and a shortfall costs $30 per megawatt. The demand is 60 or 100 MW with equal chance. Compare the plan for the mean demand with the stochastic plan.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>The mean demand is 80 MW. The plan for it is <span class="math inline">\(x = 80\)</span>, which costs $800 at that demand.</li>
+<li>So the expected cost of the plan <span class="math inline">\(x = 80\)</span> is $800.</li>
+<li>The stochastic plan is <span class="math inline">\(x = 100\)</span>, with an expected cost of $1,000.</li>
+<li>With perfect information the expected cost is <span class="math inline">\((600 + 1{,}000)/2 = 800\)</span> dollars, so the expected value of perfect information is $200.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 2. It mistakes the cost at the mean demand for the mean of the costs. The plan has to be evaluated in both winters: it costs $800 and $1,400, on average $1,100. As it stands, the answer makes the plan for the mean $200 cheaper than the stochastic plan. In fact it is $100 more expensive. The check that catches the mistake: evaluate every plan in every scenario before any average is taken.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+One plan for all scenarios. It may not depend on what is not yet known (<strong>nonanticipativity</strong>).
+</dd>
+<dt>Its price</dt>
+<dd>
+The expected value of perfect information, 200. Planning for both winters already saves 100 compared with the plan for the mean.
+</dd>
+<dt>Unit</dt>
+<dd>
+$
+</dd>
+<dt>What it tells you</dt>
+<dd>
+What knowing the future would be worth, and what ignoring the spread costs.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The plan that is best for the mean of the data is in general not the plan with the least expected cost, because the cost of a plan is not linear in the uncertain demand.</li>
+<li>A two-stage stochastic program is one linear program, the extensive form: one plan for all scenarios, a copy of the later decisions for each of them, and costs weighted by the probabilities.</li>
+<li>The wait-and-see value is at most the value of the recourse problem, and this is at most the expected result of the mean-value plan. The two gaps are the value of knowing the future and the value of planning for all scenarios.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 27.</strong> Nearly every model of this course has returned the word <em>optimal</em>. Which of the checks that you have used since session 1 would show that an optimal answer is still wrong?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-three" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-three"><span class="cx-no">Exercise 26.1</span> Three winters</h3>
+<p>The winter needs 60, 80 or 100 MW with chances 0.3, 0.3 and 0.4. A megawatt costs $10 in advance and $30 if it is missing.</p>
+<ol type="a">
+<li>Find the plan with the least expected cost and the value of the recourse problem.</li>
+<li>Find the plan for the mean demand and its expected result.</li>
+<li>Find the value of the stochastic solution and the expected value of perfect information.</li>
+</ol>
+<div class="cx-check" data-answer="1000" data-tol="1" data-unit="$">
+<p>Value of the recourse problem</p>
+</div>
+<div class="cx-check" data-answer="1036" data-tol="1" data-unit="$">
+<p>Expected result of the mean-value plan</p>
+</div>
+<div class="cx-check" data-answer="36" data-tol="0.5" data-unit="$">
+<p>Value of the stochastic solution</p>
+</div>
+<div class="cx-check" data-answer="180" data-tol="0.5" data-unit="$">
+<p>Expected value of perfect information</p>
+</div>
+<div class="cx-hint">
+<p>What is the chance that the 61st megawatt is missing? What is it for the 81st? Compare both with the critical ratio.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>A megawatt pays as long as the chance that it will be missing exceeds <span class="math inline">\(10/30\)</span>. Between 60 and 80 MW this chance is 0.7, between 80 and 100 MW it is 0.4, and beyond 100 MW it is 0. So the best plan is 100 MW. It never runs short, and <span class="math inline">\(\mathrm{RP} = 1{,}000\)</span>.</p></li>
+<li><p>The mean demand is <span class="math inline">\(0.3 \cdot 60 + 0.3 \cdot 80 + 0.4 \cdot 100 = 82\)</span> MW, so <span class="math inline">\(\bar x = 82\)</span>. The plan costs $820 in the first two winters and <span class="math inline">\(820 + 30 \cdot 18 = 1{,}360\)</span> dollars in the third. <span class="math inline">\(\mathrm{EEV} = 0.6 \cdot 820 + 0.4 \cdot 1{,}360 = 1{,}036\)</span>.</p></li>
+<li><p><span class="math inline">\(\mathrm{VSS} = 1{,}036 - 1{,}000 = 36\)</span> dollars. With perfect information each demand is bought in advance: <span class="math inline">\(\mathrm{WS} = 0.3 \cdot 600 + 0.3 \cdot 800 + 0.4 \cdot 1{,}000 = 820\)</span>, so <span class="math inline">\(\mathrm{EVPI} = 180\)</span> dollars.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-store" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-store"><span class="cx-no">Exercise 26.2</span> How large a store?</h3>
+<p>A campus needs 10 MWh every evening. It can buy the energy in the evening, or buy it at noon and keep it in a store without losses. The store costs $25 a day for each megawatt-hour of its size. On a sunny day energy costs $10/MWh at noon and $70/MWh in the evening. On a cloudy day the two prices are $60/MWh and $40/MWh. Each kind of day has chance ½. The size <span class="math inline">\(E\)</span> is chosen once. How much is stored is decided every day, when both prices are known.</p>
+<ol type="a">
+<li>Write the extensive form.</li>
+<li>Find the best size and the least expected cost of a day.</li>
+<li>Which size is best for the mean prices, and what is its expected result?</li>
+<li>Why does the model with the mean prices undervalue the store?</li>
+</ol>
+<div class="cx-check" data-answer="10" data-tol="0.05" data-unit="MWh">
+<p>Best size</p>
+</div>
+<div class="cx-check" data-answer="500" data-tol="1" data-unit="$ a day">
+<p>Least expected cost</p>
+</div>
+<div class="cx-check" data-answer="550" data-tol="1" data-unit="$ a day">
+<p>Expected result of the mean-value plan</p>
+</div>
+<div class="cx-hint">
+<p>What does one more megawatt-hour of size save on a sunny day? What does it save on a cloudy day, if no one is obliged to use it?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Let <span class="math inline">\(y_\omega\)</span> be the energy bought at noon and <span class="math inline">\(z_\omega\)</span> the energy bought in the evening, in MWh, with <span class="math inline">\(\omega = 1\)</span> for sunny and <span class="math inline">\(\omega = 2\)</span> for cloudy days:</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\min\quad &amp; 25E + \tfrac12\,(10y_1 + 70z_1) \\
+&amp; \phantom{25E} + \tfrac12\,(60y_2 + 40z_2) \\
+\text{s.t.}\quad &amp; y_\omega \le E, \qquad \omega = 1, 2 \\
+&amp; y_\omega + z_\omega \ge 10, \qquad \omega = 1, 2 \\
+&amp; E,\ y_\omega,\ z_\omega \ge 0
+\end{aligned}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>A stored megawatt-hour saves <span class="math inline">\(70 - 10 = 60\)</span> dollars on a sunny day. On a cloudy day it would lose $20, so the store stays empty. One more megawatt-hour of size saves <span class="math inline">\(\tfrac12 \cdot 60 = 30\)</span> dollars a day and costs $25. It pays off up to the need of 10 MWh. <span class="math inline">\(\mathrm{RP} = 250 + \tfrac12 \cdot 100 + \tfrac12 \cdot 400 = 500\)</span>.</p></li>
+<li><p>The mean prices are $35 at noon and $55 in the evening. A stored megawatt-hour saves $20, less than the $25 that its space costs, so the best size is 0. All energy is bought in the evening, and <span class="math inline">\(\mathrm{EEV} = 550\)</span>.</p></li>
+<li><p>The mean of the price differences, <span class="math inline">\((60 - 20)/2 = 20\)</span>, counts the cloudy day as a loss. The store does not have to run on that day. Its saving is the larger of the difference and zero, and the mean of that is $30. The mean prices hide the option to stay idle.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-copies" class="level3 cx-prob" data-kind="error" data-min="15">
+<h3 class="anchored" data-anchor-id="p-copies"><span class="cx-no">Exercise 26.3</span> One copy too many</h3>
+<p>A student writes the extensive form of <a href="#ex-three" class="cx-ref">Example 26.1</a>. The program reports an expected cost of $800.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)        <span class="co"># MW bought in advance</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>short <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)    <span class="co"># MW missing in the winter</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.array([<span class="fl">0.5</span>, <span class="fl">0.5</span>]) <span class="op">@</span> (<span class="dv">10</span> <span class="op">*</span> x <span class="op">+</span> <span class="dv">30</span> <span class="op">*</span> short)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>rules <span class="op">=</span> [short <span class="op">&gt;=</span> np.array([<span class="dv">60</span>, <span class="dv">100</span>]) <span class="op">-</span> x]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>cp.Problem(cp.Minimize(cost), rules).solve(solver<span class="op">=</span>cp.HIGHS)</span></code></pre></div>
+<ol type="a">
+<li>What is wrong, and which value of <a href="#def-rp-eev-ws" class="cx-ref">Definition 26.2</a> has the program computed?</li>
+<li>Which constraint repairs it, and what does the program report then?</li>
+<li>Write the new constraint as <span class="math inline">\(x_2 \le x_1 + \delta\)</span> and find the least expected cost for <span class="math inline">\(0 \le \delta \le 40\)</span>. What is the price of the constraint? How is it related to the expected value of perfect information?</li>
+</ol>
+<div class="cx-check" data-answer="1000" data-tol="1" data-unit="$">
+<p>Expected cost with the constraint</p>
+</div>
+<div class="cx-check" data-answer="5" data-tol="0.05" data-unit="$ per MW">
+<p>Price of the constraint</p>
+</div>
+<div class="cx-hint">
+<p>In (c) the cold winter keeps its 100 MW. What does the mild winter gain when its own plan may be one megawatt smaller?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The plan has one copy for each winter. The program buys 60 MW for the mild winter and 100 MW for the cold one, as if the winter were known in advance. It returns the wait-and-see value, $800. A first-stage variable may not carry a scenario index.</p></li>
+<li><p><code>x[0] == x[1]</code>. The program then reports $1,000 with 100 MW in both winters.</p></li>
+<li><p>The plan for the cold winter stays at 100 MW, and the plan for the mild one falls to <span class="math inline">\(100 - \delta\)</span>. The expected cost is <span class="math inline">\(\tfrac12 \cdot 10\,(100 - \delta) + \tfrac12 \cdot 1{,}000 = 1{,}000 - 5\delta\)</span>. The price is $5 per megawatt, and it holds up to <span class="math inline">\(\delta = 40\)</span>, where the plans are 60 and 100 MW. Over these 40 MW it adds up to <span class="math inline">\(5 \cdot 40 = 200\)</span> dollars, the expected value of perfect information. This constraint is the first line of today’s ledger, written out.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-verdict" class="level3 cx-prob" data-kind="explain" data-min="15">
+<h3 class="anchored" data-anchor-id="p-verdict"><span class="cx-no">Exercise 26.4</span> Judge a plan before the year is over</h3>
+<p>The two plans for the island cost, in million dollars a year:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Year</th>
+<th style="text-align: left;">Chance</th>
+<th style="text-align: right;">Plan for the mean</th>
+<th style="text-align: right;">Stochastic plan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">low</td>
+<td style="text-align: left;">¼</td>
+<td style="text-align: right;">300.2</td>
+<td style="text-align: right;">309.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">average</td>
+<td style="text-align: left;">½</td>
+<td style="text-align: right;">323.9</td>
+<td style="text-align: right;">329.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">high</td>
+<td style="text-align: left;">¼</td>
+<td style="text-align: right;">438.5</td>
+<td style="text-align: right;">378.9</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li>How much less does the stochastic plan cost in expectation?</li>
+<li>Perhaps the high year is rarer than assumed. Let its chance be <span class="math inline">\(q\)</span>, and let the average year stay twice as likely as the low one. For which <span class="math inline">\(q\)</span> do both plans have the same expected cost?</li>
+<li>After a low year a newspaper writes that the planners have wasted $8.8 million. Answer in three sentences.</li>
+</ol>
+<div class="cx-check" data-answer="9.9" data-tol="0.2" data-unit="M$ a year">
+<p>Difference of the expected costs</p>
+</div>
+<div class="cx-check" data-answer="10" data-tol="0.5" data-unit="%">
+<p>Chance at which the plans tie</p>
+</div>
+<div class="cx-hint">
+<p>First find what the stochastic plan costs more, on average, in a year that is not high.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The expected costs are 346.6 and 336.7 million dollars, a difference of 9.9.</p></li>
+<li><p>In a year that is not high the stochastic plan costs <span class="math inline">\((8.8 + 2 \cdot 5.5)/3 = 6.6\)</span> million dollars more; in a high year it costs 59.6 less. The plans tie when <span class="math inline">\(59.6\,q = 6.6\,(1 - q)\)</span>, so <span class="math inline">\(q = 6.6/66.2 = 0.10\)</span>. The assumed chance of ¼ may be wrong by a wide margin without changing which of the two plans is better.</p></li>
+<li><p>For example: “The plan had to be chosen before anyone knew what the year would bring. It costs about 6.6 million dollars more in most years and saves about 60 million in a high one, as insurance does. It is the better choice as long as a high year comes more often than once in ten years.”</p></li>
+</ol>
+</div>
+</section>
+<section id="p-promise" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-promise"><span class="cx-no">Exercise 26.5</span> What the average promises</h3>
+<p>Let <span class="math inline">\(\mathrm{EV}\)</span> be the optimal value of the mean-value problem, the cost that the model of the average scenario promises. Let <span class="math inline">\(X\)</span> be convex, and let all problems below have a solution.</p>
+<ol type="a">
+<li>Let <span class="math inline">\(v(b)\)</span> be the least value of <span class="math inline">\(F^\top x + c^\top y\)</span> subject to <span class="math inline">\(A y \ge b - B x\)</span>, <span class="math inline">\(x \in X\)</span> and <span class="math inline">\(y \ge 0\)</span>. Show that <span class="math inline">\(v\)</span> is a convex function of <span class="math inline">\(b\)</span>.</li>
+<li>Only the right-hand sides <span class="math inline">\(b_\omega\)</span> are uncertain. Show that <span class="math inline">\(\mathrm{EV} \le \mathrm{WS}\)</span>. What is the order of the four values then?</li>
+<li>Only the costs <span class="math inline">\(c_\omega\)</span> are uncertain. Show that <span class="math inline">\(\mathrm{EV} \ge \mathrm{WS}\)</span>.</li>
+<li>Use the last cell of this session and <span class="math inline">\(\mathrm{EV} = 323.9\)</span> million dollars. Find <span class="math inline">\(\mathrm{WS}\)</span> for the island if only the running cost of Mid is uncertain, and compare with (c).</li>
+</ol>
+<div class="cx-check" data-answer="309.5" data-tol="0.2" data-unit="M$ a year">
+<p>Wait-and-see value in (d)</p>
+</div>
+<div class="cx-hint">
+<p>In (a), take a solution for <span class="math inline">\(b'\)</span> and one for <span class="math inline">\(b''\)</span>. For which right-hand side is their weighted average feasible?</p>
+</div>
+<div class="cx-hint">
+<p>In (c), fix one feasible pair <span class="math inline">\((x, y)\)</span>. How does its cost depend on <span class="math inline">\(c\)</span>?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Let <span class="math inline">\((x', y')\)</span> solve the problem for <span class="math inline">\(b'\)</span> and <span class="math inline">\((x'', y'')\)</span> the problem for <span class="math inline">\(b''\)</span>, and let <span class="math inline">\(0 \le \alpha \le 1\)</span>. The pair <span class="math inline">\(\alpha\,(x', y') + (1 - \alpha)\,(x'', y'')\)</span> satisfies the constraints for <span class="math inline">\(\alpha b' + (1 - \alpha) b''\)</span>, because they are linear and <span class="math inline">\(X\)</span> is convex. It costs <span class="math inline">\(\alpha\, v(b') + (1 - \alpha)\, v(b'')\)</span>. The least cost for this right-hand side is no larger.</p></li>
+<li><p>The same argument with the weights <span class="math inline">\(p_\omega\)</span> and the solutions of all scenarios gives <span class="math inline">\(v\bigl(\sum_\omega p_\omega b_\omega\bigr) \le \sum_\omega p_\omega\, v(b_\omega)\)</span>, which is <span class="math inline">\(\mathrm{EV} \le \mathrm{WS}\)</span>. With <a href="#thm-vss-evpi" class="cx-ref">Theorem 26.3</a>, <span class="math inline">\(\mathrm{EV} \le \mathrm{WS} \le \mathrm{RP} \le \mathrm{EEV}\)</span>. The model of the average scenario promises a cost that no plan can beat on average, and that usually none reaches. In <a href="#ex-three" class="cx-ref">Example 26.1</a> it promises $800, and its plan costs $1,100.</p></li>
+<li><p>All scenarios now have the same feasible pairs <span class="math inline">\((x, y)\)</span>. The cost of a fixed pair is linear in <span class="math inline">\(c\)</span>, so at the mean cost it equals the mean of its costs. In every scenario, the pair costs at least the least cost of that scenario. Its cost at the mean is therefore at least <span class="math inline">\(\mathrm{WS}\)</span>. This holds for every pair, including the best one at the mean cost, whose cost is <span class="math inline">\(\mathrm{EV}\)</span>.</p></li>
+<li><p>The value of the stochastic solution is zero, so <span class="math inline">\(\mathrm{RP} = \mathrm{EEV}\)</span>. For every plan the expected cost equals the cost at the mean, so <span class="math inline">\(\mathrm{RP} = \mathrm{EV} = 323.9\)</span>. Then <span class="math inline">\(\mathrm{WS} = 323.9 - 14.3 = 309.6\)</span> million dollars (309.5 without rounding), which is below <span class="math inline">\(\mathrm{EV}\)</span>.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>What changes if the model maximizes a profit?</dt>
+<dd>
+<p>The inequalities reverse: <span class="math inline">\(\mathrm{WS} \ge \mathrm{RP} \ge \mathrm{EEV}\)</span>. The two differences become <span class="math inline">\(\mathrm{VSS} = \mathrm{RP} - \mathrm{EEV}\)</span> and <span class="math inline">\(\mathrm{EVPI} = \mathrm{WS} - \mathrm{RP}\)</span>, so that both are again nonnegative. A negative result means that a sign or a plan has been mixed up.</p>
+</dd>
+<dt>Is the expected value of perfect information what a real forecast is worth?</dt>
+<dd>
+<p>It is an upper limit. A real forecast is sometimes wrong, and a plan that relies on it is then wrong as well. In the example, an offer above $200 can be refused without asking how good the forecast is.</p>
+</dd>
+<dt>When is the plan for the mean good enough?</dt>
+<dd>
+<p>When the expected cost of every plan equals its cost at the mean of the data. This holds for a cost that enters linearly and does not change the operation, such as the running cost of Mid between $20 and $60. The last cell shows that the value of the stochastic solution is then zero.</p>
+</dd>
+<dt>Why is $800 both the promise of the mean-value problem and the wait-and-see value?</dt>
+<dd>
+<p>Because the least cost of a winter is $10 times its demand, a linear function. On the island the two values differ, 323.9 and 311.3 million dollars a year. If only loads or only costs are uncertain, <a href="#p-promise" class="cx-ref">Exercise 26.5</a> shows which of the two is larger. If both are, as on the island, either can be the larger one.</p>
+</dd>
+<dt>What if the owner cannot afford a bad winter?</dt>
+<dd>
+<p>Then the expected cost is the wrong objective. If the chance of a cold winter is ¼, the plan of 60 MW has the least expected cost, $900, but it costs $1,800 in a cold winter. The plan of 100 MW always costs $1,000. Measures of risk and robust optimization make such preferences part of the model. The course <a href="../large-scale-optimization/index.html">Large-Scale Optimization for Energy Systems</a> treats both.</p>
+</dd>
+<dt>When does the method fail?</dt>
+<dd>
+When the chances are wrong. The theorem compares plans under the chances of the model, and nature need not follow them. If a cold winter in fact has chance ¼, the stochastic plan of 100 MW costs $1,000, while the plan for the assumed mean, 80 MW, costs only $950.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>J. R. Birge and F. Louveaux, <a href="https://doi.org/10.1007/978-1-4614-0237-4"><em>Introduction to Stochastic Programming</em></a>, 2nd ed., Springer, 2011. Chapter 1, “Introduction and Examples,” builds two-stage programs from small cases. Chapter 4, “The Value of Information and the Stochastic Solution,” treats the two differences of this session in full.</li>
+<li>G. B. Dantzig, <a href="https://doi.org/10.1287/mnsc.1.3-4.197">“Linear programming under uncertainty,”</a> <em>Management Science</em>, vol.&nbsp;1, no. 3–4, pp.&nbsp;197–206, 1955. An early paper on activities that are divided into two or more stages, the first of which is fixed before the demand is known.</li>
+<li>A. Madansky, <a href="https://doi.org/10.1287/mnsc.6.2.197">“Inequalities for stochastic linear programming problems,”</a> <em>Management Science</em>, vol.&nbsp;6, no. 2, pp.&nbsp;197–204, 1960. Compares the plan for the expected right-hand side with the plan of least expected cost and with a plan made after the observation.</li>
+<li>JuMP documentation, <a href="https://jump.dev/JuMP.jl/stable/tutorials/applications/two_stage_stochastic/">“Two-stage stochastic programs.”</a> A worked program in Julia for a seller who bakes before the demand is known. It draws 100 scenarios at random and then adds a measure of risk.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/26.md"><pre tabindex="0">You are my study partner for session 26 of a university course on energy systems optimization: "Plan for the average year, regret it in most".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="25-benders.html"><span>Session 25</span><b>Planner and operator pass notes</b></a><a class="nx" href="27-audit-day.html"><span>Session 27</span><b>Audit day</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2026">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/26-two-stage.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

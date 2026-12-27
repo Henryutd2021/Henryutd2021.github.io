@@ -92,6 +92,21 @@ body.quarto-dark #quarto-header .navbar { background: var(--foot-bg) !important;
 .navbar .nav-link.active { font-weight: 600; color: var(--ink) !important; text-decoration: underline; text-decoration-color: var(--brand);
   text-decoration-thickness: 2px; text-underline-offset: .55em; }
 .navbar .quarto-color-scheme-toggle .bi, .navbar .bi { color: var(--muted); }
+/* search results: a title of two lines stays beside its icon (Quarto lets it wrap below the icon) */
+.aa-DetachedOverlay .aa-Item .search-result-title-container { flex-wrap: nowrap; }
+.aa-DetachedOverlay .aa-Item .search-result-title-container .bi { flex-shrink: 0; }
+/* the selected result has the colours of every selected state (Quarto writes white on orange at night, 2.6:1); the words that
+   match are underlined, and in the other results they also have a grey ground (Quarto: dark grey on grey by day, 2.4:1) */
+body .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item :is(.search-result-title-container, .search-result-section, .search-result-text, .search-result-text-container),
+body .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item.search-result-more { color: var(--sel-fg); }
+body .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item mark.search-match { color: var(--sel-fg); background: none; box-shadow: inset 0 -2px currentColor; }
+body .aa-DetachedOverlay li.aa-Item[aria-selected=false] .search-item mark.search-match { color: var(--ink); background: var(--line); box-shadow: inset 0 -2px var(--brand); }
+
+/* the copy button of a code block shows its icon while the pointer or a finger is on the block: the button keeps its size meanwhile */
+.code-copy-button { min-width: 28px; min-height: 28px; }
+
+/* the semester courses and their terms of use are a personal project: their footer names no university */
+body:is(.page-course, .page-rights) .foot-univ { display: none; }
 
 /* ---------- common components ---------- */
 .label, .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }

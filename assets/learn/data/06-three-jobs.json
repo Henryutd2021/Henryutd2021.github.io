@@ -3,7 +3,7 @@
     "lesson": "06-three-jobs",
     "title": "Lesson 6 data: nine technologies, their key numbers and the three jobs",
     "built": "2026-11-02",
-    "license": "Numbers from EIA and FERC are U.S. government works in the public domain; PJM numbers are quoted from a public PJM document; this file CC BY 4.0",
+    "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). Numbers from EIA and FERC are U.S. government works in the public domain; PJM numbers are quoted from a public PJM document.",
     "about": "cf: annual capacity factor of U.S. utility-scale generators in 2025 (EIA, final): average output as a share of rated capacity, not the share of hours a plant runs. firm: the ELCC class rating PJM applies to a technology class in its 2028/2029 Base Residual Auction, the share of a resource's MW that PJM counts toward its adequacy requirement; one market and one auction, not a universal technology value, and an individual plant's accredited capacity can differ (PJM Manual 21B). A firm share is a planning rating, not output guaranteed in any particular hour. jobs: the lesson's reference sort, 'yes' (does this job well), 'partly' (depends on the plant, the place or the rules; either answer is accepted) or 'no'. For firm capacity the sort reads the class ratings: 'yes' at 60% or more, 'no' only for solar's 7% (fixed) and 10% (tracking), 'partly' in between or where ratings differ by place or plant; this cutoff is the lesson's teaching choice, not PJM's. Neutral wording: each reason states the evidence, not a preference."
   },
   "sources": {

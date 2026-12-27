@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="The peak of either region may come in high, but not both. Is there one worst case to plan for, whatever you build?">
+
+<title>Column-and-constraint generation · Session 22 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Column-and-constraint generation · Session 22">
+<meta property="og:description" content="The peak of either region may come in high, but not both. Is there one worst case to plan for, whatever you build?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/22-adaptive-robust.html">
+<meta name="twitter:title" content="Column-and-constraint generation · Session 22">
+<meta name="twitter:description" content="The peak of either region may come in high, but not both. Is there one worst case to plan for, whatever you build?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/22-adaptive-robust.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The worst case moves when you build</h1>
+<p class="subtitle lead">Session 22 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 22 of Large-Scale Optimization for Energy Systems: The peak of either region may come in high, but not both. Is there one worst case to plan for, whatever you build?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/22-adaptive-robust.html#learningresource", "name": "The worst case moves when you build", "description": "The peak of either region may come in high, but not both. Is there one worst case to plan for, whatever you build?", "learningResourceType": "Game", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["adaptive robust optimization", "column-and-constraint generation", "max-min problem", "recourse", "worst-case scenario"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/22-adaptive-robust.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-22" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 22</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>11</dd></div><div><dt>Module</dt><dd>Decisions under uncertainty</dd></div><div><dt>Format</dt><dd>Game</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/22.py" download="large-scale-optimization-22.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate a two-stage robust problem and explain why a static model is conservative.</li><li>Carry out column-and-constraint generation by hand, tracking lower and upper bounds.</li><li>Reformulate the inner max-min problem as a mixed-integer linear program by dualizing the recourse problem, and state the conditions.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../a09-hazards.html">How do heat waves, droughts, wildfires and cold snaps break energy systems, and how do planners prepare?</a>, 25 minutes</li><li><a href="21-robust-counterparts.html#thm-budget-counterpart">Theorem 21.2</a> and <a href="07-benders.html#alg-benders">Algorithm 7.3</a>, 15 minutes</li></ul><p class="kw"><b>Key terms</b> adaptive robust optimization, column-and-constraint generation, max-min problem, recourse, worst-case scenario</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li class="work" style="--m:18"><a href="#game"><b>The game</b><span>18 min</span></a></li><li style="--m:10"><a href="#model"><b>The model</b><span>10 min</span></a></li><li style="--m:15"><a href="#method"><b>The method</b><span>15 min</span></a></li><li style="--m:13"><a href="#adversary"><b>The adversary</b><span>13 min</span></a></li><li class="work" style="--m:7"><a href="#code"><b>In code</b><span>7 min</span></a></li><li class="work" style="--m:6"><a href="#close"><b>Closing</b><span>6 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 37 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">22.1</span> Which case do you plan for?</h2>
+<div id="v-case" class="cx-vote" data-answer="D">
+<p>Two regions prepare for tomorrow’s peak: 50 MW in region 1 and 40 MW in region 2. Either peak may come in higher, by 40 MW in region 1 or by 30 MW in region 2, but not both. A tie-line carries up to 10 MW either way. The capacity in each region must be fixed today. For which case do you plan?</p>
+<ol type="1">
+<li>For region 1 high, because its rise is the larger one.</li>
+<li>For no rise at all, because this is the usual case.</li>
+<li>For both high, because then nothing can go wrong.</li>
+<li>For no single case, because the worst one depends on the plan.</li>
+</ol>
+<div class="cx-argue">
+<p>Suppose you build exactly what region 1 high calls for, 90 MW in region 1 and 40 MW in region 2. What happens if region 2 comes in high?</p>
+</div>
+<div class="cx-answer">
+<p>For no single case. With nothing built, region 1 high is the worst case: 130 MW are missing, against 120 MW for region 2 high. With 90 and 40 MW built, region 1 high does no harm, and region 2 high is now the worst case. Region 1 then has 40 MW to spare, but only 10 MW of it can cross the tie-line, so 20 MW are missing. The first answer treats the worst case as a property of the demand, but it belongs to the plan. The third answer is safe but pays for a case that cannot occur.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>From session 21.</strong> There, all decisions were made in advance, and every row was protected against its own worst case. Here the tie-line is operated after the peaks are known. This reaction makes a difference, and it makes the worst case harder to find.</p>
+</div>
+</section>
+<section id="game" class="level2 cx-seg" data-min="18" data-kind="work" data-short="The game">
+<h2 class="anchored" data-anchor-id="game"><span class="cx-no">22.2</span> A planner against an adversary</h2>
+<div class="cx-board">
+<p>A plan is a pair of capacities, <span class="math inline">\(x_1\)</span> MW in region 1 and <span class="math inline">\(x_2\)</span> MW in region 2. Capacity costs $11 per megawatt in region 1 and $10 in region 2. Every missing megawatt costs $30.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Case</th>
+<th style="text-align: right;">Region 1 needs</th>
+<th style="text-align: right;">Region 2 needs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No rise</td>
+<td style="text-align: right;">50 MW</td>
+<td style="text-align: right;">40 MW</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Region 1 high</td>
+<td style="text-align: right;">90 MW</td>
+<td style="text-align: right;">40 MW</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Region 2 high</td>
+<td style="text-align: right;">50 MW</td>
+<td style="text-align: right;">70 MW</td>
+</tr>
+</tbody>
+</table>
+<p>A region can receive at most 10 MW, and both together cannot use more than is built. So in a case with demands <span class="math inline">\(d_1\)</span> and <span class="math inline">\(d_2\)</span>, the missing load is the largest of four numbers:</p>
+<p><span class="math display">\[
+0, \quad d_1 - x_1 - 10, \quad d_2 - x_2 - 10, \quad d_1 + d_2 - x_1 - x_2
+\tag{22.1}\label{eq-missing}
+\]</span></p>
+</div>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Groups of five</h3>
+<dl>
+<dt>Planners, two students</dt>
+<dd>
+Choose <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span>. You want a low total cost: the capacity, and the missing megawatts in the case that is played.
+</dd>
+<dt>Adversary, two students</dt>
+<dd>
+Choose the case. You want a high total cost. Only the three cases of the table are allowed.
+</dd>
+<dt>Auditor, one student</dt>
+<dd>
+Compute the missing load with <span class="math inline">\(\eqref{eq-missing}\)</span> and keep the record. <a href="#lab-game" class="cx-ref">Lab 22</a> checks your numbers.
+</dd>
+</dl>
+</section>
+<div class="cx-say">
+<p><strong>Any number of players.</strong> Two are enough: a planner and an adversary who audit each other. In a group of six, two students audit. Several groups can play the same rounds side by side and compare their records.</p>
+</div>
+<div class="cx-board">
+<p><strong>Three rounds.</strong> What changes is who has to move first.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Round</th>
+<th style="text-align: left;">First</th>
+<th style="text-align: left;">Then</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">The planners show a plan.</td>
+<td style="text-align: left;">The adversary plays a case.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">The adversary names one case.</td>
+<td style="text-align: left;">The planners build the cheapest plan for it.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">The adversary names two cases.</td>
+<td style="text-align: left;">The planners build one cheapest plan for both.</td>
+</tr>
+</tbody>
+</table>
+<p>After rounds 2 and 3 the adversary looks at the plan again and may play any case. The auditor records two costs for these rounds: the cost in the named cases, and the cost in the case that is finally played.</p>
+</div>
+<section id="play" class="level3 cx-discuss" data-clock="2 rules, 10 play, 4 together">
+<h3 class="anchored" data-anchor-id="play">Play all three rounds</h3>
+<p>In round 1 the planners may improve their plan once. Then write your lowest cost from round 1 and both costs from rounds 2 and 3 on the board. Which of these numbers can no plan in the room beat?</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-22-adaptive-robust" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-game"><b class="cx-no">Lab 22</b> Plans, cases and two bounds</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Cases on the list</th><th scope="col">Cheapest plan for them, MW</th><th scope="col">Lower bound</th><th scope="col">Worst case of this plan</th><th scope="col">Upper bound</th></tr></thead>
+<tbody>
+<tr><td>none</td><td>0, 0</td><td>$0</td><td>region 1 high, 130 MW missing</td><td>$3,900</td></tr>
+<tr><td>region 1 high</td><td>80, 50</td><td>$1,380</td><td>region 2 high, 10 MW missing</td><td>$1,680</td></tr>
+<tr><td>region 1 high, region 2 high</td><td>80, 60</td><td>$1,480</td><td>no case does harm</td><td>$1,480</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you enter plans of your own, play the adversary, and change the limit of the tie-line.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Playing alone.</strong> Enter a plan, and the lab plays its worst case. Then switch sides: name a case, put it on the list, and let the lab build the cheapest plan for it. Which case would you play now?</p>
+</div>
+<div class="cx-board">
+<p><strong>What the record shows</strong></p>
+<ul>
+<li><strong>Round 1: costs that can be reached.</strong> Whatever happens, a plan costs no more than in its worst case. The lowest such cost in the room is an upper bound on the best one.</li>
+<li><strong>Round 2: a cost that nobody can beat.</strong> Every plan must also survive region 1 high, and the cheapest plan for this case, (80, 50), costs $1,380. The adversary then plays region 2 high, and the cost is $1,680.</li>
+<li><strong>Round 3: both.</strong> The cheapest plan for the two cases is (80, 60) for $1,480. No case does it any harm.</li>
+</ul>
+</div>
+<div class="cx-say">
+<p><strong>Who moves second.</strong> If the adversary had to commit first, no case would cost more than $1,380. Because it can wait for the plan, the planners can promise no less than $1,480. The difference of $100 is the price of building before the case is known.</p>
+</div>
+</section>
+<section id="model" class="level2 cx-seg" data-min="10" data-short="The model">
+<h2 class="anchored" data-anchor-id="model"><span class="cx-no">22.3</span> A model in which the operation reacts</h2>
+<section id="def-two-stage-robust" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-two-stage-robust"><span class="cx-no">Definition 22.1</span> Two-stage robust problem</h3>
+<p>A plan <span class="math inline">\(x \in X\)</span> is chosen first. Then one case <span class="math inline">\(\zeta\)</span> from a set <span class="math inline">\(\mathcal{Z}\)</span>, a finite list or a polytope, becomes known, and an operation <span class="math inline">\(y\)</span> is chosen for it. The <strong>two-stage robust problem</strong> is</p>
+<p><span class="math display">\[
+\min_{x \in X}\ c^\top x + \max_{\zeta \in \mathcal{Z}}\ Q(x, \zeta)
+\tag{22.2}\label{eq-two-stage}
+\]</span></p>
+<p>The operation is the <strong>recourse</strong>, and <span class="math inline">\(Q(x, \zeta)\)</span> is the cost of the cheapest one:</p>
+<p><span class="math display">\[
+\begin{aligned}
+Q(x, \zeta) = \min_{y \ge 0}\ &amp; q^\top y \\
+\text{s.t.}\ \ &amp; W y \ge h + H\zeta - T x
+\end{aligned}
+\]</span></p>
+<p>Here <span class="math inline">\(q \ge 0\)</span>, and <span class="math inline">\(Q(x, \zeta) = \infty\)</span> where no operation is feasible. A <strong>worst case</strong> of the plan <span class="math inline">\(x\)</span> is a case with the largest recourse cost. The recourse is <strong>relatively complete</strong> if every plan in <span class="math inline">\(X\)</span> can be operated in every case.</p>
+</section>
+<div class="cx-say">
+<p><strong>Names.</strong> Robust optimization with recourse is also called adaptive or adjustable, because the later decisions adjust to the case. Ben-Tal, Goryashko, Guslitzer and Nemirovski introduced it in 2004.</p>
+</div>
+<div class="cx-board">
+<p><strong>The game in this notation.</strong> <span class="math inline">\(\zeta_i = 1\)</span> means that region <span class="math inline">\(i\)</span> is high, so <span class="math inline">\(\mathcal{Z} = \{(0, 0), (1, 0), (0, 1)\}\)</span>. The operation consists of the flows <span class="math inline">\(f_{12}\)</span>, <span class="math inline">\(f_{21}\)</span> on the tie-line and the missing loads <span class="math inline">\(S_1\)</span>, <span class="math inline">\(S_2\)</span>. Its cost <span class="math inline">\(Q(x, \zeta)\)</span> is the value of</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; 30 S_1 + 30 S_2 \\
+\text{s.t.}\ \ &amp; S_1 + f_{21} - f_{12} \ge 50 + 40\zeta_1 - x_1 \\
+&amp; S_2 + f_{12} - f_{21} \ge 40 + 30\zeta_2 - x_2 \\
+&amp; {-f_{12}} \ge -10 \\
+&amp; {-f_{21}} \ge -10 \\
+&amp; f_{12}, f_{21}, S_1, S_2 \ge 0
+\end{aligned}
+\tag{22.3}\label{eq-regions}
+\]</span></p>
+<p>Any amount of load may be missing, so the recourse is relatively complete.</p>
+</div>
+<section id="der-static" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-static">What the plan costs if nothing can react</h3>
+<ol type="1">
+<li><span class="math inline">\(\min_{x, y}\ c^\top x + q^\top y\)</span> s.t. <span class="math inline">\(T x + W y \ge h + H\zeta\)</span> for every <span class="math inline">\(\zeta \in \mathcal{Z}\)</span> <span class="cx-why">The operation is fixed together with the plan, so one <span class="math inline">\(y\)</span> has to serve every case.</span></li>
+<li>Row <span class="math inline">\(j\)</span> alone: <span class="math inline">\((T x + W y)_j \ge h_j + \max_{\zeta \in \mathcal{Z}} (H\zeta)_j\)</span> <span class="cx-why">A row that holds for every case holds for its own worst case, as with every robust constraint (<a href="21-robust-counterparts.html#def-robust-constraint" class="cx-ref">Definition 21.1</a>).</span></li>
+<li>In the game: 90 MW in region 1 and 70 MW in region 2, at the same time <span class="cx-why">The first row is worst at <span class="math inline">\(\zeta = (1, 0)\)</span>, the second at <span class="math inline">\((0, 1)\)</span>. The fact that the two never occur together is lost.</span></li>
+<li>The best plan is then <span class="math inline">\((80, 80)\)</span> for $1,680, against $1,480 <span class="cx-why">A flow of 10 MW that is fixed in advance helps one region, whereas a flow that reacts helps region 1 in one case and region 2 in the other.</span></li>
+<li>A model without recourse never costs less than <span class="math inline">\(\eqref{eq-two-stage}\)</span> <span class="cx-why">An operation that is feasible in every case is feasible in each of them, so <span class="math inline">\(Q(x, \zeta) \le q^\top y\)</span> for every <span class="math inline">\(\zeta\)</span>.</span></li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-flows">
+<div class="cx-panels">
+<svg viewbox="0 0 330 216" role="img" aria-label="Region 1 is high and needs 90 megawatts. It uses its own 80 and receives 10 from region 2, which has built 60 and needs 40. In region 2, 10 megawatts stand idle.">
+<text class="tx ink b" x="10" y="16">Region 1 high</text>
+<path class="ln soft thin" d="M4 172H98M194 172H288"></path>
+<path class="fl solid cx" d="M10 172.0V72.0H48V172.0Z"></path><path class="ln ink thin" d="M10 172V72.0H48V172"></path><text class="tx ink" x="29" y="65" text-anchor="middle">80</text>
+<path class="fl solid cx" d="M54 172.0V72.0H92V172.0Z"></path><path class="fl solid s1" d="M54 72.0V59.5H92V72.0Z"></path><path class="ln ink thin" d="M54 172V59.5H92V172"></path><text class="tx ink" x="73" y="52.5" text-anchor="middle">90</text>
+<path class="fl solid cx" d="M200 172.0V122.0H238V172.0Z"></path><path class="fl solid s1" d="M200 122.0V109.5H238V122.0Z"></path><path class="ln ink thin" d="M200 172V97.0H238V172"></path><text class="tx ink" x="219" y="90" text-anchor="middle">60</text>
+<path class="fl solid cx" d="M244 172.0V122.0H282V172.0Z"></path><path class="ln ink thin" d="M244 172V122.0H282V172"></path><text class="tx ink" x="263" y="115" text-anchor="middle">40</text>
+<path class="ln s1 thick" d="M184 150H117"></path><path class="hd s1" d="M106 150L119 143.5V156.5Z"></path>
+<text class="tx ink" x="146" y="140" text-anchor="middle">10 MW</text>
+<text class="tx soft" x="29" y="189" text-anchor="middle">built</text>
+<text class="tx soft" x="73" y="189" text-anchor="middle">needs</text>
+<text class="tx soft" x="219" y="189" text-anchor="middle">built</text>
+<text class="tx soft" x="263" y="189" text-anchor="middle">needs</text>
+<text class="tx ink" x="51" y="209" text-anchor="middle">Region 1</text><text class="tx ink" x="241" y="209" text-anchor="middle">Region 2</text>
+</svg>
+<svg viewbox="0 0 330 216" role="img" aria-label="Region 2 is high and needs 70 megawatts. It uses its own 60 and receives 10 from region 1, which has built 80 and needs 50. In region 1, 20 megawatts stand idle.">
+<text class="tx ink b" x="10" y="16">Region 2 high</text>
+<path class="ln soft thin" d="M4 172H98M194 172H288"></path>
+<path class="fl solid cx" d="M10 172.0V109.5H48V172.0Z"></path><path class="fl solid s1" d="M10 109.5V97.0H48V109.5Z"></path><path class="ln ink thin" d="M10 172V72.0H48V172"></path><text class="tx ink" x="29" y="65" text-anchor="middle">80</text>
+<path class="fl solid cx" d="M54 172.0V109.5H92V172.0Z"></path><path class="ln ink thin" d="M54 172V109.5H92V172"></path><text class="tx ink" x="73" y="102.5" text-anchor="middle">50</text>
+<path class="fl solid cx" d="M200 172.0V97.0H238V172.0Z"></path><path class="ln ink thin" d="M200 172V97.0H238V172"></path><text class="tx ink" x="219" y="90" text-anchor="middle">60</text>
+<path class="fl solid cx" d="M244 172.0V97.0H282V172.0Z"></path><path class="fl solid s1" d="M244 97.0V84.5H282V97.0Z"></path><path class="ln ink thin" d="M244 172V84.5H282V172"></path><text class="tx ink" x="263" y="77.5" text-anchor="middle">70</text>
+<path class="ln s1 thick" d="M108 150H175"></path><path class="hd s1" d="M186 150L173 143.5V156.5Z"></path>
+<text class="tx ink" x="146" y="140" text-anchor="middle">10 MW</text>
+<text class="tx soft" x="29" y="189" text-anchor="middle">built</text>
+<text class="tx soft" x="73" y="189" text-anchor="middle">needs</text>
+<text class="tx soft" x="219" y="189" text-anchor="middle">built</text>
+<text class="tx soft" x="263" y="189" text-anchor="middle">needs</text>
+<text class="tx ink" x="51" y="209" text-anchor="middle">Region 1</text><text class="tx ink" x="241" y="209" text-anchor="middle">Region 2</text>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 22.1</b> One plan, (80, 60) MW, and two operations. In each case the tie-line brings 10 MW to the region that is high. The empty part of a bar is idle capacity. A total of 140 MW is enough, because the two regions never need the tie-line in the same case.</figcaption>
+</figure>
+<div class="cx-board">
+<p><strong>What the reaction is worth</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rises allowed</th>
+<th style="text-align: right;">Cost without recourse</th>
+<th style="text-align: right;">With recourse</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">None</td>
+<td style="text-align: right;">$940</td>
+<td style="text-align: right;">$940</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One of the two</td>
+<td style="text-align: right;">$1,680</td>
+<td style="text-align: right;">$1,480</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Both together</td>
+<td style="text-align: right;">$1,680</td>
+<td style="text-align: right;">$1,680</td>
+</tr>
+</tbody>
+</table>
+<p>The reaction saves money only in the second row. If both regions may be high together, that case is the worst one for every plan, and its operation can be fixed in advance. If at most one is high, the two cases call for opposite flows, and one megawatt of tie-line replaces a megawatt in both regions.</p>
+</div>
+<div class="cx-say">
+<p><strong>When it is worth nothing.</strong> If every row has uncertain numbers of its own, which vary independently of those in other rows, both models have the same optimal value. Ben-Tal and coauthors prove this for compact convex sets and bounded operations.</p>
+</div>
+</section>
+<section id="method" class="level2 cx-seg" data-min="15" data-short="The method">
+<h2 class="anchored" data-anchor-id="method"><span class="cx-no">22.4</span> A list of cases that grows</h2>
+<div class="cx-board">
+<p><strong>The master problem.</strong> It plans for the cases on a list, <span class="math inline">\(\zeta^1, \dots, \zeta^m\)</span>, as in round 3 of the game. Every case gets its own copy <span class="math inline">\(y^l\)</span> of the operation:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x,\, \theta,\, y}\quad &amp; c^\top x + \theta \\
+\text{s.t.}\quad &amp; \theta \ge q^\top y^l \\
+&amp; T x + W y^l \ge h + H\zeta^l \\
+&amp; y^l \ge 0 \qquad (l = 1, \dots, m) \\
+&amp; x \in X,\ \ \theta \ge 0
+\end{aligned}
+\tag{22.4}\label{eq-master}
+\]</span></p>
+<p>The variable <span class="math inline">\(\theta\)</span> is the cost of the operation in the worst case on the list.</p>
+</div>
+<section id="alg-ccg" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-ccg"><span class="cx-no">Algorithm 22.2</span> Column-and-constraint generation</h3>
+<ol type="1">
+<li><strong>Start</strong> with a list of cases, which may be empty, and with the upper bound <span class="math inline">\(\infty\)</span>. Choose a tolerance <span class="math inline">\(\varepsilon \ge 0\)</span>.</li>
+<li><strong>Master.</strong> Solve <span class="math inline">\(\eqref{eq-master}\)</span> for the list. If it is infeasible, stop: no plan can be operated in all these cases. Otherwise its value is the lower bound, and its solution contains the plan <span class="math inline">\(x^k\)</span>.</li>
+<li><strong>Adversary.</strong> Find a worst case <span class="math inline">\(\zeta^k\)</span> of the plan <span class="math inline">\(x^k\)</span>. If <span class="math inline">\(c^\top x^k + Q(x^k, \zeta^k)\)</span> is below the upper bound, it becomes the upper bound, and <span class="math inline">\(x^k\)</span> the best plan.</li>
+<li><strong>Stop</strong> if the bounds differ by at most <span class="math inline">\(\varepsilon\)</span>.</li>
+<li><strong>Columns and constraints.</strong> Add <span class="math inline">\(\zeta^k\)</span> to the list. The master receives the variables and the rows of one more copy of the operation. Return to step 2.</li>
+</ol>
+</section>
+<section id="prop-ccg-bounds" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-ccg-bounds"><span class="cx-no">Proposition 22.3</span> Bounds of column-and-constraint generation</h3>
+<p>Let <span class="math inline">\(v^\star\)</span> be the optimal value of <span class="math inline">\(\eqref{eq-two-stage}\)</span>, and let every feasible master problem have an optimal solution, for example because <span class="math inline">\(X\)</span> is compact.</p>
+<ol type="a">
+<li><p>The lower bound is at most <span class="math inline">\(v^\star\)</span> and never falls.</p></li>
+<li><p>The upper bound is at least <span class="math inline">\(v^\star\)</span> and never rises.</p></li>
+<li><p>If <span class="math inline">\(\zeta^k\)</span> is already on the list, the two bounds are equal. So if the adversary always answers with one of <span class="math inline">\(N\)</span> cases, the algorithm with <span class="math inline">\(\varepsilon = 0\)</span> stops after at most <span class="math inline">\(N + 1\)</span> iterations, with an optimal plan or with a proof that no plan can be operated in every case.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-22.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-22.3">Proof of <a href="#prop-ccg-bounds" class="cx-ref">Proposition 22.3</a></h3>
+<p>Compare the master for the list with the master for all cases of <span class="math inline">\(\mathcal{Z}\)</span>.</p>
+<ol type="1">
+<li>With every case of <span class="math inline">\(\mathcal{Z}\)</span> on the list, the master is problem <span class="math inline">\(\eqref{eq-two-stage}\)</span> <span class="cx-why">For a given plan each copy can be the cheapest operation of its case. The smallest possible <span class="math inline">\(\theta\)</span> is then the largest of the costs <span class="math inline">\(Q(x, \zeta)\)</span>.</span></li>
+<li>The master for some of the cases has a value of at most <span class="math inline">\(v^\star\)</span> <span class="cx-why">It has fewer constraints. The list only grows, so its value never falls. This is (a).</span></li>
+<li><span class="math inline">\(c^\top x^k + Q(x^k, \zeta^k) \ge v^\star\)</span> <span class="cx-why">Problem <span class="math inline">\(\eqref{eq-two-stage}\)</span> minimizes over all plans, and <span class="math inline">\(x^k\)</span> is one of them. The upper bound is the lowest of these costs so far. This is (b).</span></li>
+<li>If <span class="math inline">\(\zeta^k\)</span> is on the list, the lower bound is at least <span class="math inline">\(c^\top x^k + Q(x^k, \zeta^k)\)</span> <span class="cx-why">The master contains an operation for this case and pays for it, so <span class="math inline">\(\theta \ge Q(x^k, \zeta^k)\)</span>. With line 3 no gap is left.</span></li>
+<li>An iteration that does not end the algorithm adds a new case <span class="cx-why">By line 4 a repeated case ends it. There are at most <span class="math inline">\(N\)</span> new cases, and one more iteration to stop. An infeasible master proves that no plan can be operated in all the cases on its list.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>If a plan cannot be operated.</strong> The proof allows <span class="math inline">\(Q = \infty\)</span>. The case in which <span class="math inline">\(x^k\)</span> fails goes on the list like any other, and every later plan can be operated in it. Relatively complete recourse is needed later, for the adversary’s program.</p>
+</div>
+<section id="ex-rounds" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-rounds"><span class="cx-no">Example 22.1</span> The game, iteration by iteration</h3>
+<p>The list is empty at the start. Building one more megawatt in both regions costs $21 and serves at least one missing megawatt, which would cost $30. So the master leaves no load unserved in the cases on its list.</p>
+<ol type="1">
+<li><strong>Iteration 1.</strong> The master builds nothing, and the lower bound is 0. Region 1 high leaves 130 MW unserved, region 2 high 120 MW. The worst case is <span class="math inline">\(\zeta^1 = (1, 0)\)</span>, and the upper bound is <span class="math inline">\(30 \cdot 130 = 3{,}900\)</span> dollars.</li>
+<li><strong>Iteration 2.</strong> The master plans for the demands (90, 40). Region 1 can receive 10 MW and builds <span class="math inline">\(x_1 = 80\)</span>. The cheaper region 2 builds the rest, <span class="math inline">\(x_2 = 50\)</span>. The lower bound is <span class="math inline">\(880 + 500 = 1{,}380\)</span>. The adversary answers with <span class="math inline">\(\zeta^2 = (0, 1)\)</span>: <span class="math inline">\(70 - 50 - 10 = 10\)</span> MW are missing. The upper bound falls to <span class="math inline">\(1{,}380 + 300 = 1{,}680\)</span>.</li>
+<li><strong>Iteration 3.</strong> With both cases on the list <span class="math inline">\(x_1 \ge 80\)</span> and <span class="math inline">\(x_2 \ge 60\)</span>. The plan <span class="math inline">\((80, 60)\)</span> costs <span class="math inline">\(880 + 600 = 1{,}480\)</span> and serves every case in full. Both bounds are $1,480, and the plan is optimal.</li>
+</ol>
+</section>
+<section id="stop-early" class="level3 cx-discuss" data-clock="1 alone, 1 in pairs">
+<h3 class="anchored" data-anchor-id="stop-early">Stop after iteration 2?</h3>
+<p>The bounds are $1,380 and $1,680, and the utility wants to build (80, 50) now. What can you promise about the cost of this plan? What is the most that a better plan could save?</p>
+</section>
+<div class="cx-board">
+<p><strong>What the two bounds promise.</strong> The plan (80, 50) costs at most $1,680, whichever region comes in high. No plan can promise less than $1,380, so a better one saves at most $300. Iteration 3 shows the true saving, $200.</p>
+</div>
+<div class="cx-say">
+<p><strong>A copy instead of a cut.</strong> Benders decomposition would return one inequality for <span class="math inline">\(\theta\)</span>, which is certain to be exact only at the plan <span class="math inline">\(x^k\)</span> (<a href="07-benders.html#thm-benders-cuts" class="cx-ref">Theorem 7.2</a>). A copy of the operation prices the case exactly for every plan. The loop usually needs far fewer iterations, but its master grows faster.</p>
+</div>
+</section>
+<section id="adversary" class="level2 cx-seg" data-min="13" data-short="The adversary">
+<h2 class="anchored" data-anchor-id="adversary"><span class="cx-no">22.5</span> The adversary’s problem as one program</h2>
+<div class="cx-board">
+<p><strong>From two cases to many.</strong> In the game the adversary compares two cases by hand. In a grid where 5 of 40 loads come in high, there are 658,008 cases, and each needs its own linear program in every iteration. A real study needs one program that searches all of them for a fixed plan <span class="math inline">\(x\)</span>:</p>
+<p><span class="math display">\[
+\max_{\zeta \in \mathcal{Z}}\ \min_{y \ge 0}\ \{\, q^\top y :\ W y \ge h + H\zeta - T x \,\}
+\]</span></p>
+<p>No solver accepts a maximum over a minimum as it stands. Two facts help: only the extreme points of <span class="math inline">\(\mathcal{Z}\)</span> matter, and duality turns the minimum into a maximum.</p>
+</div>
+<div id="v-half" class="cx-vote" data-answer="B">
+<p>Until now one region was fully high, or none was. Now the rise may also be split, for example with half of each: 70 MW in region 1 and 55 MW in region 2. Every <span class="math inline">\(\zeta \ge 0\)</span> with <span class="math inline">\(\zeta_1 + \zeta_2 \le 1\)</span> is allowed. What happens to $1,480, the lowest cost that can be promised?</p>
+<ol type="1">
+<li>It rises, because infinitely many cases are allowed.</li>
+<li>It stays the same, because no mixture is worse than both of its ends.</li>
+<li>It falls, because the mixtures are milder than the ends.</li>
+<li>It is unknown, because the cases can no longer be listed.</li>
+</ol>
+<div class="cx-argue">
+<p>You know an operation for each end. How would you serve a case halfway between them, and what would it cost?</p>
+</div>
+<div class="cx-answer">
+<p>It stays at $1,480. For a case halfway between two others, use half of each operation: half of each flow and half of each missing load. This serves the mixed demand and costs the average of the two costs. So a mixture never costs more than the worse of its ends. The third answer forgets that the ends are still allowed. More cases can never lower the cost of the worst one.</p>
+</div>
+</div>
+<section id="lem-extreme-case" class="level3 cx-thm" data-kind="lemma">
+<h3 class="anchored" data-anchor-id="lem-extreme-case"><span class="cx-no">Lemma 22.4</span> A worst case at an extreme point</h3>
+<p>Let <span class="math inline">\(\mathcal{Z}\)</span> be a polytope, and let the plan <span class="math inline">\(x\)</span> have a feasible operation in every case. Let the cases change only the right-hand side of the operation, as in <a href="#def-two-stage-robust" class="cx-ref">Definition 22.1</a>. Then <span class="math inline">\(Q(x, \cdot)\)</span> is convex on <span class="math inline">\(\mathcal{Z}\)</span>, and some extreme point of <span class="math inline">\(\mathcal{Z}\)</span> is a worst case of <span class="math inline">\(x\)</span>.</p>
+</section>
+<section id="proof-of-lemma-22.4" class="level3 cx-derive cx-proof cx-home">
+<h3 class="anchored" data-anchor-id="proof-of-lemma-22.4">Proof of <a href="#lem-extreme-case" class="cx-ref">Lemma 22.4</a></h3>
+<p>Let <span class="math inline">\(y^1\)</span> and <span class="math inline">\(y^2\)</span> be cheapest operations in the cases <span class="math inline">\(\zeta^1\)</span> and <span class="math inline">\(\zeta^2\)</span>. Take the weights <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(1 - \alpha\)</span> with <span class="math inline">\(0 \le \alpha \le 1\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(\alpha y^1 + (1 - \alpha) y^2\)</span> is a feasible operation in the case <span class="math inline">\(\alpha \zeta^1 + (1 - \alpha) \zeta^2\)</span> <span class="cx-why">Take the average of the rows <span class="math inline">\(W y^l \ge h + H\zeta^l - T x\)</span>. Both sides are linear in <span class="math inline">\(y\)</span> and <span class="math inline">\(\zeta\)</span>.</span></li>
+<li><span class="math inline">\(Q\big(x, \alpha \zeta^1 + (1 - \alpha) \zeta^2\big) \le \alpha\, Q(x, \zeta^1) + (1 - \alpha)\, Q(x, \zeta^2)\)</span> <span class="cx-why">The right side is the cost of the mixed operation, and the cheapest one costs no more. So <span class="math inline">\(Q(x, \cdot)\)</span> is convex.</span></li>
+<li>No case in <span class="math inline">\(\mathcal{Z}\)</span> costs more than the most expensive extreme point <span class="cx-why">Every case is an average of extreme points. By line 2 its cost is at most the same average of their costs.</span></li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-edge">
+<svg viewbox="0 0 560 240" role="img" aria-label="Cost of the missing load for three plans when the rise moves from region 1 to region 2. For the plan of 60 and 60 megawatts it falls from 600 dollars to 0. For the plan of 80 and 40 megawatts it falls from 300 to 150 dollars in the middle and then rises to 600. For the plan of 80 and 60 megawatts it is zero everywhere. All three curves are convex.">
+<path class="ln soft thin" d="M64 196H524M64 113H524M64 30H524"></path>
+<path class="ln cx thick" d="M64 30L217.3 140.7L524 196"></path><path class="ln s1 thick" d="M64 113L294 154.5L524 30"></path><path class="ln ink thick dash" d="M64 196H524"></path>
+<circle class="dt cx" cx="64" cy="30" r="6"></circle><circle class="dt s1" cx="524" cy="30" r="6"></circle>
+<g class="ink"><text class="tx" x="126" y="64">(60, 60) MW</text><text class="tx" x="446" y="64" text-anchor="end">(80, 40) MW</text><text class="tx" x="120" y="189">(80, 60) MW</text>
+<text class="tx" x="64" y="216" text-anchor="middle">Region 1 high</text><text class="tx" x="294" y="216" text-anchor="middle">half of each</text><text class="tx" x="556" y="216" text-anchor="end">Region 2 high</text></g>
+<g class="soft"><text class="tx" x="54" y="201" text-anchor="end">0</text><text class="tx" x="54" y="118" text-anchor="end">300</text><text class="tx" x="54" y="35" text-anchor="end">600</text><text class="tx" x="64" y="16" text-anchor="middle">$, missing load</text>
+<text class="tx" x="64" y="234" text-anchor="middle">(1, 0)</text><text class="tx" x="294" y="234" text-anchor="middle">(½, ½)</text><text class="tx" x="524" y="234" text-anchor="middle">(0, 1)</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 22.2</b> The cost of the missing load while the rise moves from region 1 to region 2. Each curve belongs to one plan and is convex, so its largest value lies at an end. The first two plans build the same 120 MW, and their worst cases lie at opposite ends.</figcaption>
+</figure>
+<section id="prop-max-min-milp" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-max-min-milp"><span class="cx-no">Proposition 22.5</span> The max-min subproblem as a mixed-integer linear program</h3>
+<p>Let the plan <span class="math inline">\(x\)</span> have a feasible operation in every case of a polytope <span class="math inline">\(\mathcal{Z}\)</span> whose extreme points are binary vectors. For each of them let the dual of the operation have an optimal solution <span class="math inline">\(\pi\)</span> with <span class="math inline">\(\pi_j \le M_j\)</span> in every row <span class="math inline">\(j\)</span> that contains an uncertain number. Then <span class="math inline">\(\max_{\zeta \in \mathcal{Z}} Q(x, \zeta)\)</span> is the optimal value of</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; \textstyle (h - T x)^\top \pi + \sum_{j, i} H_{ji}\, w_{ji} \\
+\text{s.t.}\quad &amp; W^\top \pi \le q,\ \ \pi \ge 0 \\
+&amp; 0 \le w_{ji} \le M_j \zeta_i \\
+&amp; \pi_j - M_j (1 - \zeta_i) \le w_{ji} \le \pi_j \\
+&amp; \zeta \in \mathcal{Z},\ \ \zeta_i \in \{0, 1\}
+\end{aligned}
+\tag{22.5}\label{eq-adversary}
+\]</span></p>
+<p>with one variable <span class="math inline">\(w_{ji}\)</span> for every <span class="math inline">\(H_{ji} \ne 0\)</span>. The <span class="math inline">\(\zeta\)</span> of an optimal solution is a worst case of <span class="math inline">\(x\)</span>.</p>
+</section>
+<section id="proof-of-proposition-22.5" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-22.5">Proof of <a href="#prop-max-min-milp" class="cx-ref">Proposition 22.5</a></h3>
+<ol type="1">
+<li>Only the binary vectors in <span class="math inline">\(\mathcal{Z}\)</span> have to be compared <span class="cx-why">By <a href="#lem-extreme-case" class="cx-ref">Lemma 22.4</a> an extreme point is a worst case, and the extreme points are binary.</span></li>
+<li><span class="math inline">\(Q(x, \zeta) = \max_\pi\, \{ (h + H\zeta - T x)^\top \pi :\ W^\top \pi \le q,\ \pi \ge 0 \}\)</span> <span class="cx-why">The operation is a linear program with an optimal solution, so its dual has the same value (<a href="02-duality.html#thm-strong-duality" class="cx-ref">Theorem 2.5</a>).</span></li>
+<li>The maximum over <span class="math inline">\(\zeta\)</span> and the maximum over <span class="math inline">\(\pi\)</span> are one maximum over both <span class="cx-why">Two successive maxima can be merged. A maximum and a minimum cannot.</span></li>
+<li><span class="math inline">\((H\zeta)^\top \pi = \sum_{j, i} H_{ji}\, \zeta_i \pi_j\)</span> is the only term that is not linear <span class="cx-why">It contains products of a binary and a continuous variable.</span></li>
+<li>For binary <span class="math inline">\(\zeta_i\)</span> and <span class="math inline">\(0 \le \pi_j \le M_j\)</span> the rows with <span class="math inline">\(M_j\)</span> force <span class="math inline">\(w_{ji} = \zeta_i \pi_j\)</span> <span class="cx-why">This is the exact linearization of <a href="09-tight-formulations.html#prop-binary-product" class="cx-ref">Proposition 9.6</a>. The bound loses nothing, because some optimal <span class="math inline">\(\pi\)</span> satisfies it.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Other sets.</strong> If the extreme points are not binary, products of continuous variables remain, and the problem is a bilinear program that is not convex. The KKT conditions of the operation, with each complementarity written with a binary and big-M (<a href="09-tight-formulations.html#def-complementarity-big-m" class="cx-ref">Definition 9.2</a>), make it linear again, but with many more binaries.</p>
+</div>
+<div class="cx-board">
+<p><strong>The program for the game.</strong> <span class="math inline">\(\pi_1\)</span> and <span class="math inline">\(\pi_2\)</span> are the prices of the two balances in <span class="math inline">\(\eqref{eq-regions}\)</span>, <span class="math inline">\(\pi_3\)</span> and <span class="math inline">\(\pi_4\)</span> those of the tie-line limits:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; (50 - x_1)\pi_1 + (40 - x_2)\pi_2 \\
+&amp; - 10\pi_3 - 10\pi_4 + 40w_1 + 30w_2 \\
+\text{s.t.}\quad &amp; \pi_2 - \pi_1 \le \pi_3,\ \ \pi_1 - \pi_2 \le \pi_4 \\
+&amp; \pi_1 \le 30,\ \ \pi_2 \le 30 \\
+&amp; w_i \le \pi_i,\ \ w_i \le 30\zeta_i \\
+&amp; \zeta_1 + \zeta_2 \le 1,\ \ \zeta_i \in \{0, 1\} \\
+&amp; \pi, w \ge 0
+\end{aligned}
+\]</span></p>
+<p>No balance has a price above the $30 of a missing megawatt, so <span class="math inline">\(M = 30\)</span> is valid. The rises are positive and push <span class="math inline">\(w_i\)</span> up, so its lower bounds are not needed. At <span class="math inline">\(x = (80, 50)\)</span> the optimum is <span class="math inline">\(\zeta = (0, 1)\)</span>, <span class="math inline">\({\pi = (0, 30, 30, 0)}\)</span>, <span class="math inline">\({w = (0, 30)}\)</span>, with a value of <span class="math inline">\(-300 - 300 + 900 = 300\)</span> dollars.</p>
+</div>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> A bound <span class="math inline">\(M\)</span> that is too small. With 20 in place of 30 the program reports $200 for the plan (80, 50), and $1,580 would be recorded as its upper bound. An adversary that is stopped early errs in the same way: in that case use the solver’s bound, not its best case.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="7" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">22.6</span> Planner and adversary in code</h2>
+<div id="cell-planner" class="cx-py" data-title="The planner: one copy of the operation for each known case">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> types <span class="im">import</span> SimpleNamespace</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> scipy.sparse <span class="im">as</span> sp</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> planner(p, known):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cheapest plan for the known cases, and its cost: a lower bound."""</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    k, n <span class="op">=</span> <span class="bu">len</span>(known), <span class="bu">len</span>(known) <span class="op">*</span> <span class="bu">len</span>(p.q)       <span class="co"># columns: x, theta, copies</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> sp.bmat([[sp.vstack([p.T] <span class="op">*</span> k), <span class="va">None</span>, sp.block_diag([p.W] <span class="op">*</span> k)],</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                    [<span class="va">None</span>, np.ones((k, <span class="dv">1</span>)), <span class="op">-</span>sp.kron(sp.eye(k), p.q[<span class="va">None</span>])]])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    need <span class="op">=</span> np.r_[np.concatenate([p.h <span class="op">+</span> p.H <span class="op">@</span> z <span class="cf">for</span> z <span class="kw">in</span> known]), np.zeros(k)]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(np.r_[p.c, <span class="dv">1</span>, np.zeros(n)], rows, need)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r.x[:<span class="bu">len</span>(p.c)], r.cost</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>game <span class="op">=</span> SimpleNamespace(                   <span class="co"># operation: two flows, two shortfalls</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>np.array([<span class="dv">11</span>, <span class="dv">10</span>]), q<span class="op">=</span>np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">30</span>]), T<span class="op">=</span>sp.eye(<span class="dv">4</span>, <span class="dv">2</span>),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    W<span class="op">=</span>sp.csr_matrix([[<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>                     [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>]]),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    h<span class="op">=</span>np.array([<span class="dv">50</span>, <span class="dv">40</span>, <span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">10</span>]), H<span class="op">=</span>np.eye(<span class="dv">4</span>, <span class="dv">2</span>) <span class="op">*</span> [<span class="dv">40</span>, <span class="dv">30</span>])</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> known <span class="kw">in</span> ([[<span class="dv">1</span>, <span class="dv">0</span>]], [[<span class="dv">0</span>, <span class="dv">1</span>]], [[<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">1</span>]]):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    x, low <span class="op">=</span> planner(game, known)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    harm <span class="op">=</span> [lp(game.q, game.W, game.h <span class="op">+</span> game.H <span class="op">@</span> z <span class="op">-</span> game.T <span class="op">@</span> x).cost</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> z <span class="kw">in</span> ([<span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">1</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">1</span>])]     <span class="co"># the adversary tries all</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>low<span class="sc">:,.0f}</span><span class="ss"> $ for </span><span class="sc">{</span>x[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> + </span><span class="sc">{</span>x[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss"> MW, in the worst case"</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>game<span class="sc">.</span>c <span class="op">@</span> x <span class="op">+</span> <span class="bu">max</span>(harm)<span class="sc">:,.0f}</span><span class="ss"> $, known cases </span><span class="sc">{</span>known<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>1,380 $ for 80 + 50 MW, in the worst case 1,680 $, known cases [[1, 0]]
+1,240 $ for 40 + 80 MW, in the worst case 2,440 $, known cases [[0, 1]]
+1,480 $ for 80 + 60 MW, in the worst case 1,480 $, known cases [[1, 0], [0, 1]]</code></pre>
+</div>
+<div id="cell-adversary" class="cx-py" data-title="The adversary: one mixed-integer program for all cases">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> adversary(p, x, budget):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Worst case of plan x with at most `budget` rises, its cost, and duals."""</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    W, H <span class="op">=</span> sp.csc_matrix(p.W), sp.coo_matrix(p.H)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    shed <span class="op">=</span> np.diff(W.indptr) <span class="op">==</span> <span class="dv">1</span>                  <span class="co"># columns that only shed load</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    M <span class="op">=</span> (W[:, shed] <span class="op">@</span> p.q[shed])[H.row]            <span class="co"># their cost caps the duals</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (M <span class="op">&gt;</span> <span class="dv">0</span>).<span class="bu">all</span>()            <span class="co"># rises only in rows where load can be shed</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    n, k, K <span class="op">=</span> <span class="bu">len</span>(p.h), H.nnz, H.shape[<span class="dv">1</span>]          <span class="co"># duals pi, products w, zeta</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    pick <span class="op">=</span> sp.csr_matrix((np.ones(k), (<span class="bu">range</span>(k), H.row)), shape<span class="op">=</span>(k, n))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> sp.csr_matrix((M, (<span class="bu">range</span>(k), H.col)), shape<span class="op">=</span>(k, K))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> sp.bmat([[<span class="op">-</span>W.T, <span class="va">None</span>, <span class="va">None</span>],            <span class="co"># W'pi &lt;= q</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                    [pick, <span class="op">-</span>sp.eye(k), <span class="va">None</span>],      <span class="co"># w &lt;= pi</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>                    [<span class="va">None</span>, <span class="op">-</span>sp.eye(k), top],       <span class="co"># w &lt;= M zeta</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>                    [<span class="va">None</span>, <span class="va">None</span>, <span class="op">-</span>np.ones((<span class="dv">1</span>, K))]])           <span class="co"># the budget</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    gain <span class="op">=</span> np.r_[p.h <span class="op">-</span> p.T <span class="op">@</span> x, H.data, np.zeros(K)]           <span class="co"># to be maximized</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> lp(<span class="op">-</span>gain, rows, np.r_[<span class="op">-</span>p.q, np.zeros(<span class="dv">2</span> <span class="op">*</span> k), <span class="op">-</span>budget],</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>           ub<span class="op">=</span>np.r_[np.full(n <span class="op">+</span> k, np.inf), np.ones(K)],</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>           integer<span class="op">=</span><span class="bu">range</span>(n <span class="op">+</span> k, n <span class="op">+</span> k <span class="op">+</span> K))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">round</span>(r.x[n <span class="op">+</span> k:]) <span class="op">+</span> <span class="fl">0.0</span>, <span class="bu">abs</span>(r.bound), np.<span class="bu">abs</span>(r.x[:n])</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x <span class="kw">in</span> ([<span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">80</span>, <span class="dv">50</span>], [<span class="dv">80</span>, <span class="dv">60</span>]):</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    z, harm, pi <span class="op">=</span> adversary(game, np.array(x), <span class="dv">1</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>harm<span class="sc">:,.0f}</span><span class="ss"> $ of harm to the plan </span><span class="sc">{</span>x<span class="sc">}</span><span class="ss">"</span> <span class="op">+</span> (harm <span class="op">&gt;</span> <span class="fl">1e-6</span>) <span class="op">*</span> (</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f" in the case </span><span class="sc">{</span>z<span class="sc">}</span><span class="ss">, prices </span><span class="sc">{</span>pi[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> and </span><span class="sc">{</span>pi[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss"> $/MW"</span>))</span></code></pre></div>
+<pre class="cx-out"><code>3,900 $ of harm to the plan [0, 0] in the case [1. 0.], prices 30 and 30 $/MW
+300 $ of harm to the plan [80, 50] in the case [0. 1.], prices 0 and 30 $/MW
+0 $ of harm to the plan [80, 60]</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>One program, both decisions.</strong> For the plan (80, 50) the price of the balance is $30 in region 2 and zero in region 1: one more megawatt would help only where load is missing. The solver found the case and its prices together.</p>
+</div>
+<p>The next two cells apply these functions to three regions of Meridia. Four representative weeks stand for a year. In each of them the load of each region may come in 30% above the forecast. That makes twelve possible rises, and at most two of them occur in a year. Meridia is fictional. The hourly shapes of its load, wind and sunshine are real, from Form EIA-930 for 2025.</p>
+<div id="cell-meridia" class="cx-py cx-home" data-title="Two rises out of twelve: the worst case moves through the year">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> mini, whole</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">4</span>, step<span class="op">=</span><span class="dv">6</span>)               <span class="co"># GW, GWh, million $</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>R, n <span class="op">=</span> <span class="bu">len</span>(m.regions), <span class="bu">len</span>(m.blocks[<span class="dv">0</span>].h)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> SimpleNamespace(</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    c<span class="op">=</span>m.cx, q<span class="op">=</span>np.concatenate([b.q <span class="cf">for</span> b <span class="kw">in</span> m.blocks]),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    T<span class="op">=</span>sp.vstack([b.T <span class="cf">for</span> b <span class="kw">in</span> m.blocks]),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    W<span class="op">=</span>sp.block_diag([b.W <span class="cf">for</span> b <span class="kw">in</span> m.blocks]),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    h<span class="op">=</span>np.concatenate([b.h <span class="cf">for</span> b <span class="kw">in</span> m.blocks]), H<span class="op">=</span>np.zeros((<span class="dv">4</span> <span class="op">*</span> n, <span class="dv">4</span> <span class="op">*</span> R)))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span> <span class="op">*</span> R):                             <span class="co"># rise j: a week, a region</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> <span class="bu">slice</span>(j <span class="op">//</span> R <span class="op">*</span> n <span class="op">+</span> j <span class="op">%</span> R, (j <span class="op">//</span> R <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> n, <span class="bu">len</span>(m.row_names))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    grid.H[rows, j] <span class="op">=</span> <span class="fl">0.3</span> <span class="op">*</span> grid.h[rows]</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>week <span class="op">=</span> [<span class="st">"July"</span>, <span class="st">"January"</span>, <span class="st">"April"</span>, <span class="st">"October"</span>]</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>known, best <span class="op">=</span> [np.zeros(<span class="dv">4</span> <span class="op">*</span> R)], np.inf            <span class="co"># start without any rise</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    x, low <span class="op">=</span> planner(grid, known)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    z, harm, _ <span class="op">=</span> adversary(grid, x, <span class="dv">2</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> grid.c <span class="op">@</span> x <span class="op">+</span> harm <span class="op">&lt;</span> best:                   <span class="co"># the best plan so far</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        best, robust <span class="op">=</span> grid.c <span class="op">@</span> x <span class="op">+</span> harm, x</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> best <span class="op">-</span> low <span class="op">&lt;</span> <span class="fl">1e-4</span> <span class="op">*</span> best:</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    known.append(z)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>low<span class="sc">:,.0f}</span><span class="ss"> to </span><span class="sc">{</span>best<span class="sc">:,.0f}</span><span class="ss"> M$, worst case:"</span>, <span class="st">" and "</span>.join(</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"</span><span class="sc">{</span>m<span class="sc">.</span>regions[j <span class="op">%</span> R]<span class="sc">}</span><span class="ss"> in </span><span class="sc">{</span>week[j <span class="op">//</span> R]<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> j <span class="kw">in</span> np.flatnonzero(z)))</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>best<span class="sc">:,.0f}</span><span class="ss"> M$: the bounds meet, with </span><span class="sc">{</span><span class="bu">len</span>(known)<span class="sc">}</span><span class="ss"> of 79 cases listed"</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>static, cost <span class="op">=</span> planner(grid, [np.ones(<span class="dv">4</span> <span class="op">*</span> R)])     <span class="co"># as if all rose together</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>cost<span class="sc">:,.0f}</span><span class="ss"> M$ without recourse"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>9,336 to 41,804 M$, worst case: Capital in July and Coast in July
+10,659 to 11,766 M$, worst case: Capital in January and Coast in January
+10,754 to 11,400 M$, worst case: Capital in July and Plains in July
+10,754 to 10,818 M$, worst case: Capital in July and Capital in January
+10,805 M$: the bounds meet, with 5 of 79 cases listed
+12,197 M$ without recourse</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>The worst case travels.</strong> Each new plan sends it to another region or another season. Protection costs about $1,470 million a year more than a plan for the forecast. Without recourse it would cost about $2,860 million more, because every balance is then covered against its own rise, as if all twelve occurred together.</p>
+</div>
+<p>The last cell goes outside the set. It assumes that every rise has a probability of 1/6, independently of the others, so 32% of all years have more than two. It adds a third plan, the stochastic one, which has the lowest average cost. All three plans are operated at least cost, once the case is known.</p>
+<div id="cell-outside" class="cx-py cx-home" data-title="Three plans inside and outside the set">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> product</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>sets <span class="op">=</span> <span class="bu">list</span>(product((<span class="dv">0</span>, <span class="dv">1</span>), repeat<span class="op">=</span>R))             <span class="co"># who is high in one week</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>chance <span class="op">=</span> [(<span class="dv">1</span> <span class="op">/</span> <span class="dv">6</span>) <span class="op">**</span> <span class="bu">sum</span>(s) <span class="op">*</span> (<span class="dv">5</span> <span class="op">/</span> <span class="dv">6</span>) <span class="op">**</span> (R <span class="op">-</span> <span class="bu">sum</span>(s)) <span class="cf">for</span> s <span class="kw">in</span> sets]</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>need <span class="op">=</span> [[b.h <span class="op">+</span> grid.H[w <span class="op">*</span> n:(w <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> n, w <span class="op">*</span> R:(w <span class="op">+</span> <span class="dv">1</span>) <span class="op">*</span> R] <span class="op">@</span> s <span class="cf">for</span> s <span class="kw">in</span> sets]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> w, b <span class="kw">in</span> <span class="bu">enumerate</span>(m.blocks)]</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>mean <span class="op">=</span> [SimpleNamespace(q<span class="op">=</span>p <span class="op">*</span> b.q, W<span class="op">=</span>b.W, T<span class="op">=</span>b.T, h<span class="op">=</span>h)      <span class="co"># 32 weighted weeks</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> b, hs <span class="kw">in</span> <span class="bu">zip</span>(m.blocks, need) <span class="cf">for</span> p, h <span class="kw">in</span> <span class="bu">zip</span>(chance, hs)]</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>average <span class="op">=</span> lp(<span class="op">*</span>whole(SimpleNamespace(cx<span class="op">=</span>m.cx, ux<span class="op">=</span>m.ux, blocks<span class="op">=</span>mean)))</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>plans <span class="op">=</span> {<span class="st">"Robust"</span>: robust, <span class="st">"Without recourse"</span>: static,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>         <span class="st">"Stochastic"</span>: average.x[:<span class="bu">len</span>(x)]}</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>worst <span class="op">=</span> {}</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, plan <span class="kw">in</span> plans.items():</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    cost <span class="op">=</span> [[lp(b.q, b.W, h <span class="op">-</span> b.T <span class="op">@</span> plan).cost <span class="cf">for</span> h <span class="kw">in</span> hs]</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> b, hs <span class="kw">in</span> <span class="bu">zip</span>(m.blocks, need)]</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    top, expected <span class="op">=</span> np.zeros(<span class="dv">4</span> <span class="op">*</span> R <span class="op">+</span> <span class="dv">1</span>), <span class="dv">0</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> year <span class="kw">in</span> product(<span class="bu">range</span>(<span class="dv">8</span>), repeat<span class="op">=</span><span class="dv">4</span>):       <span class="co"># one set for each week</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        total <span class="op">=</span> m.cx <span class="op">@</span> plan <span class="op">+</span> <span class="bu">sum</span>(cost[w][i] <span class="cf">for</span> w, i <span class="kw">in</span> <span class="bu">enumerate</span>(year))</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        rises <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">sum</span>(sets[i]) <span class="cf">for</span> i <span class="kw">in</span> year)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        top[rises] <span class="op">=</span> <span class="bu">max</span>(top[rises], total)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        expected <span class="op">+=</span> total <span class="op">*</span> np.prod([chance[i] <span class="cf">for</span> i <span class="kw">in</span> year])</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    worst[name] <span class="op">=</span> top[:<span class="dv">7</span>] <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>expected<span class="sc">:,.0f}</span><span class="ss"> M$ on average, </span><span class="sc">{</span>top[<span class="dv">2</span>]<span class="sc">:,.0f}</span><span class="ss"> with two rises,"</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>top[<span class="dv">3</span>]<span class="sc">:,.0f}</span><span class="ss"> with three: </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>chart(<span class="bu">range</span>(<span class="dv">7</span>), worst, xlabel<span class="op">=</span><span class="st">"Rises in the year"</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>      ylabel<span class="op">=</span><span class="st">"Cost of the worst such year, billion $"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>10,592 M$ on average, 10,805 with two rises, 12,315 with three: Robust
+10,822 M$ on average, 11,066 with two rises, 11,262 with three: Without recourse
+10,396 M$ on average, 12,245 with two rises, 14,193 with three: Stochastic</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0,1,2,3,4,5,6],"series":{"Robust":[10.2657,10.543,10.8054,12.3148,12.5772,12.8546,13.5043],"Without recourse":[10.5567,10.8323,11.0657,11.2623,11.4547,11.6324,11.7782],"Stochastic":[9.96164,10.239,12.2445,14.1935,14.4579,16.4764,17.1271]},"xlabel":"Rises in the year","ylabel":"Cost of the worst such year, billion $"}</script>
+</div>
+<div class="cx-say">
+<p><strong>Each plan wins by its own measure.</strong> The stochastic plan is the cheapest on average, by $196 million. The robust plan is the cheapest in the worst year with two rises. But a third rise lies outside its set and costs it about $1,510 million more, and the plan without recourse is then the best of the three.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">22.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student asks an AI assistant: “Capacity costs $11 per megawatt in region 1 and $10 in region 2. A missing megawatt costs $30. A tie-line carries 10 MW. The demands are 50 and 40 MW. Either may rise, by 40 MW in region 1 or by 30 MW in region 2, but not both. Plan for the worst case.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>With no capacity the worst case is the rise in region 1, with demands of 90 and 40 MW and a cost of $3,900.</li>
+<li>The cheapest plan against this case is 80 MW in region 1 and 50 MW in region 2, for $1,380. The tie-line carries 10 MW into region 1.</li>
+<li>With this plan the demands of 90 and 40 MW are served in full.</li>
+<li>The rise in region 1 is the larger one, so it is the worst case, and (80, 50) for $1,380 is the robust plan.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. The worst case is treated as a property of the set, but it depends on the plan. Against (80, 50) the worst case is the rise in region 2, with demands of 50 and 70 MW. It leaves 10 MW unserved and costs $300. So $1,380 is only a lower bound, and the plan costs up to $1,680. With both cases on the list the plan is (80, 60), and both bounds are $1,480. The check that catches the error: ask the adversary again after every new plan.</p>
+</div>
+</div>
+<div class="cx-board">
+<p><strong>When a set with decisions that react is the right description of what is not known</strong></p>
+<ul>
+<li><strong>It needs</strong> a set of cases and a model of what can still be decided once the case is known. It needs no probabilities.</li>
+<li><strong>It fits</strong> when capacity is fixed before the case and operation follows it, and when the plan must hold in every case of the set.</li>
+<li><strong>It does not fit</strong> when the case becomes known step by step, because the model lets the operation see all of it at once, or when a rare failure with a known probability is acceptable (session 23).</li>
+<li><strong>It guarantees</strong> the cost in every case of the set, provided that the operation reacts as modeled. For a case outside the set it guarantees nothing.</li>
+</ul>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Column-and-constraint generation
+</dd>
+<dt>What is sent out</dt>
+<dd>
+A plan
+</dd>
+<dt>What comes back</dt>
+<dd>
+Its worst case, with a copy of the operation
+</dd>
+<dt>Bound</dt>
+<dd>
+Below, the master for the cases found so far: $0, $1,380, $1,480. Above, the best plan in its own worst case: $3,900, $1,680, $1,480.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>The worst case belongs to a plan. With nothing built it is the rise in region 1, and against (80, 50) it is the rise in region 2. A plan for the worst case of yesterday’s plan need not survive its own.</li>
+<li>The master knows only some cases, so its value is a lower bound. A plan priced in its worst case gives an upper bound. When the adversary names a case that is already on the list, the bounds are equal.</li>
+<li>For a continuous linear operation some extreme point of the set is a worst case. If the extreme points are binary and the duals have finite bounds, the adversary’s problem is a mixed-integer linear program.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 23.</strong> A robust plan covers every case in the set, however unlikely. If a constraint may fail in 2% of the hours, how much less must be held ready?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-tie" class="level3 cx-prob" data-kind="hand" data-min="20">
+<h3 class="anchored" data-anchor-id="p-tie"><span class="cx-no">Exercise 22.1</span> A shorter and a longer tie-line</h3>
+<p>Take the game of this session with a different tie-line limit <span class="math inline">\(L\)</span>. All other numbers stay the same.</p>
+<ol type="a">
+<li><p>Let <span class="math inline">\(L = 5\)</span> MW. Run the algorithm from an empty list until the bounds meet.</p></li>
+<li><p>Let <span class="math inline">\(L = 20\)</span> MW. How many cases does the list need now?</p></li>
+<li><p>From what limit upward is one case on the list enough?</p></li>
+<li><p>At <span class="math inline">\(L = 10\)</span> MW, how much does one more megawatt of tie-line save? How much would it save if its flow had to be fixed in advance?</p></li>
+</ol>
+<div class="cx-check" data-answer="1985" data-tol="1" data-unit="$">
+<p>Upper bound after iteration 2 in part (a)</p>
+</div>
+<div class="cx-check" data-answer="1585" data-tol="1" data-unit="$">
+<p>Lowest cost in part (a)</p>
+</div>
+<div class="cx-check" data-answer="15" data-tol="0.1" data-unit="MW">
+<p>Limit in part (c)</p>
+</div>
+<div class="cx-check" data-answer="21" data-tol="0.1" data-unit="$">
+<p>Saving with recourse in part (d)</p>
+</div>
+<div class="cx-hint">
+<p>Region 1 high requires <span class="math inline">\(x_1 \ge 90 - L\)</span> and <span class="math inline">\(x_1 + x_2 \ge 130\)</span>. What does region 2 high require?</p>
+</div>
+<div class="cx-hint">
+<p>For part (c) write down the plan that answers region 1 high as a function of <span class="math inline">\(L\)</span>, and let region 2 come in high.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Iteration 1 is unchanged: bounds 0 and $3,900, region 1 high. In iteration 2 the master builds <span class="math inline">\((85, 45)\)</span> for <span class="math inline">\(935 + 450 = 1{,}385\)</span> dollars. With region 2 high, <span class="math inline">\(70 - 45 - 5 = 20\)</span> MW are missing, so the upper bound is <span class="math inline">\(1{,}385 + 600 = 1{,}985\)</span>. In iteration 3 both cases are on the list, and <span class="math inline">\((85, 65)\)</span> costs <span class="math inline">\(935 + 650 = 1{,}585\)</span> dollars. No case does it any harm, and the bounds meet.</p></li>
+<li><p>One. The plan for region 1 high is <span class="math inline">\((70, 60)\)</span> for <span class="math inline">\(770 + 600 = 1{,}370\)</span> dollars. With region 2 high, region 1 has 20 MW to spare, the tie-line can carry all of it, and region 2 needs only 10. No load is missing, so the bounds meet in iteration 2.</p></li>
+<li><p>The plan for region 1 high is <span class="math inline">\((90 - L,\ 40 + L)\)</span>. With region 2 high, region 2 can use its own <span class="math inline">\(40 + L\)</span> and at most <span class="math inline">\(L\)</span> from region 1. This covers 70 MW if <span class="math inline">\(L \ge 15\)</span>. The total of 130 MW is enough for a demand of 120.</p></li>
+<li><p>For <span class="math inline">\(L \le 15\)</span> the best plan is <span class="math inline">\((90 - L,\ 70 - L)\)</span>, so one more megawatt saves <span class="math inline">\(11 + 10 = 21\)</span> dollars. With a fixed flow the plan is <span class="math inline">\((90 - L,\ 70 + L)\)</span>, and one more megawatt saves $1. It moves a megawatt to the cheaper region but replaces none.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-outage" class="level3 cx-prob" data-kind="formulate" data-min="25">
+<h3 class="anchored" data-anchor-id="p-outage"><span class="cx-no">Exercise 22.2</span> An adversary that takes out a unit</h3>
+<p>A region needs 100 MW for one hour. The plan <span class="math inline">\(x\)</span> has three units with 60, 50 and 40 MW and running costs of 10, 20 and 50 dollars per megawatt-hour. A megawatt-hour that is not served costs $100. The adversary takes out at most one unit.</p>
+<ol type="a">
+<li><p>Write the operation for a case <span class="math inline">\(\zeta\)</span>, where <span class="math inline">\(\zeta_i = 1\)</span> means that unit <span class="math inline">\(i\)</span> is out. Write its dual.</p></li>
+<li><p>Which products appear in the adversary’s problem? Give a valid bound for each dual variable in them, and write the mixed-integer linear program.</p></li>
+<li><p>Find the worst case. Give a solution of your program with the same value.</p></li>
+<li><p>Unit 2 is to be enlarged, and the other two stay as they are. From what size upward is the loss of unit 2 the worst case?</p></li>
+</ol>
+<div class="cx-check" data-answer="90" data-tol="0.1" data-unit="$/MWh">
+<p>Smallest bound for the dual variable of unit 1 that is always valid</p>
+</div>
+<div class="cx-check" data-answer="4000" data-tol="1" data-unit="$">
+<p>Cost of the operation in the worst case</p>
+</div>
+<div class="cx-check" data-answer="80" data-tol="0.1" data-unit="MW">
+<p>Size of unit 2 in part (d)</p>
+</div>
+<div class="cx-hint">
+<p>The limit of a unit is <span class="math inline">\(P_i \le x_i (1 - \zeta_i)\)</span>. For a fixed plan its right-hand side is affine in <span class="math inline">\(\zeta\)</span>, and <a href="#prop-max-min-milp" class="cx-ref">Proposition 22.5</a> uses nothing else.</p>
+</div>
+<div class="cx-hint">
+<p>If the balance has the price <span class="math inline">\(\pi_0\)</span>, a unit with the running cost <span class="math inline">\(c_i\)</span> earns <span class="math inline">\(\pi_0 - c_i\)</span> on each megawatt, or nothing.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>Minimize <span class="math inline">\(10P_1 + 20P_2 + 50P_3 + 100S\)</span> subject to <span class="math inline">\(P_1 + P_2 + P_3 + S \ge 100\)</span>, <span class="math inline">\(-P_i \ge -x_i(1 - \zeta_i)\)</span> and <span class="math inline">\(P, S \ge 0\)</span>. The dual, with <span class="math inline">\(\pi_0\)</span> for the balance and <span class="math inline">\(\pi_i\)</span> for the limits, is</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\max\quad &amp; \textstyle 100\pi_0 - \sum_i x_i (1 - \zeta_i)\, \pi_i \\
+\text{s.t.}\quad &amp; \pi_0 - \pi_i \le c_i \quad (i = 1, 2, 3) \\
+&amp; \pi_0 \le 100,\ \ \pi \ge 0
+\end{aligned}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>The products are <span class="math inline">\(\zeta_i \pi_i\)</span>. For a given <span class="math inline">\(\pi_0\)</span> the choice <span class="math inline">\(\pi_i = \max(0, \pi_0 - c_i)\)</span> is optimal, and <span class="math inline">\(\pi_0 \le 100\)</span>. So <span class="math inline">\(M_i = 100 - c_i\)</span> is valid: 90, 80 and 50. A smaller bound would exclude the prices of an hour with missing load. With <span class="math inline">\(w_i\)</span> for <span class="math inline">\(\zeta_i \pi_i\)</span> the program maximizes <span class="math inline">\(100\pi_0 - \sum_i x_i \pi_i + \sum_i x_i w_i\)</span> subject to the dual rows, <span class="math inline">\(w_i \le \pi_i\)</span>, <span class="math inline">\(w_i \le M_i \zeta_i\)</span>, <span class="math inline">\(\sum_i \zeta_i \le 1\)</span> and <span class="math inline">\(\zeta_i \in \{0, 1\}\)</span>.</p></li>
+<li><p>Without unit 1 the hour costs <span class="math inline">\(50 \cdot 20 + 40 \cdot 50 + 10 \cdot 100 = 4{,}000\)</span> dollars, without unit 2 <span class="math inline">\(600 + 2{,}000 = 2{,}600\)</span>, and without unit 3 <span class="math inline">\(600 + 800 = 1{,}400\)</span>. The worst case is <span class="math inline">\(\zeta = (1, 0, 0)\)</span>. In the program <span class="math inline">\(\pi_0 = 100\)</span>, <span class="math inline">\(\pi = (90, 80, 50)\)</span> and <span class="math inline">\(w = (90, 0, 0)\)</span> give <span class="math inline">\(10{,}000 - 11{,}400 + 5{,}400 = 4{,}000\)</span>.</p></li>
+<li><p>From <span class="math inline">\(x_2 = 60\)</span> on, no load is missing without unit 1, and the hour costs <span class="math inline">\(20x_2 + 50(100 - x_2) = 5{,}000 - 30x_2\)</span> dollars. The loss of unit 2 costs $2,600 at any size. The two are equal at <span class="math inline">\(x_2 = 80\)</span> MW, and beyond this size the loss of unit 2 is the worst case. The new capacity has moved the worst case to itself.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-three" class="level3 cx-prob" data-kind="code" data-min="25">
+<h3 class="anchored" data-anchor-id="p-three"><span class="cx-no">Exercise 22.3</span> Three regions in a row</h3>
+<p>A third region joins the game. It needs 30 MW, its peak may come in 20 MW higher, and capacity there costs $12 per megawatt. A second tie-line of 10 MW connects it with region 2. At most <span class="math inline">\(\Gamma\)</span> of the three regions come in high.</p>
+<ol type="a">
+<li><p>Write the data of this game in the form of <code>game</code> in the first cell.</p></li>
+<li><p>Combine <code>planner</code> and <code>adversary</code> in a loop that starts with the case without a rise. Find the lowest cost for <span class="math inline">\(\Gamma = 0\)</span>, 1, 2 and 3.</p></li>
+<li><p>Compare with the cost without recourse. For which <span class="math inline">\(\Gamma\)</span> is the reaction worth the most, and for which is it worth nothing?</p></li>
+</ol>
+<div class="cx-check" data-answer="1860" data-tol="1" data-unit="$">
+<p>Lowest cost for <span class="math inline">\(\Gamma = 1\)</span></p>
+</div>
+<div class="cx-check" data-answer="2060" data-tol="1" data-unit="$">
+<p>Lowest cost for <span class="math inline">\(\Gamma = 2\)</span></p>
+</div>
+<div class="cx-check" data-answer="2260" data-tol="1" data-unit="$">
+<p>Lowest cost for <span class="math inline">\(\Gamma = 3\)</span></p>
+</div>
+<div class="cx-hint">
+<p>There are three balances and four flow limits, so <span class="math inline">\(W\)</span> has seven rows. Its columns are the four flows and the three missing loads.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> np.zeros((<span class="dv">7</span>, <span class="dv">7</span>))                               <span class="co"># 3 balances, 4 limits</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> l, (a, b) <span class="kw">in</span> <span class="bu">enumerate</span>([(<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">2</span>)]):      <span class="co"># the two tie-lines</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    W[[a, b], <span class="dv">2</span> <span class="op">*</span> l] <span class="op">=</span> <span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>                       <span class="co"># flow from a to b</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    W[[a, b], <span class="dv">2</span> <span class="op">*</span> l <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>                   <span class="co"># and back</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>W[<span class="dv">3</span>:, :<span class="dv">4</span>], W[:<span class="dv">3</span>, <span class="dv">4</span>:] <span class="op">=</span> <span class="op">-</span>np.eye(<span class="dv">4</span>), np.eye(<span class="dv">3</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>three <span class="op">=</span> SimpleNamespace(c<span class="op">=</span>np.array([<span class="dv">11</span>, <span class="dv">10</span>, <span class="dv">12</span>]), T<span class="op">=</span>sp.eye(<span class="dv">7</span>, <span class="dv">3</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    q<span class="op">=</span>np.array([<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">30</span>]), W<span class="op">=</span>sp.csr_matrix(W),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    h<span class="op">=</span>np.array([<span class="dv">50</span>, <span class="dv">40</span>, <span class="dv">30</span>, <span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">10</span>, <span class="op">-</span><span class="dv">10</span>]),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    H<span class="op">=</span>np.eye(<span class="dv">7</span>, <span class="dv">3</span>) <span class="op">*</span> [<span class="dv">40</span>, <span class="dv">30</span>, <span class="dv">20</span>])</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> budget <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    known, low, best <span class="op">=</span> [np.zeros(<span class="dv">3</span>)], <span class="dv">0</span>, np.inf</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> best <span class="op">-</span> low <span class="op">&gt;</span> <span class="fl">1e-6</span>:</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        x, low <span class="op">=</span> planner(three, known)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        z, harm, _ <span class="op">=</span> adversary(three, x, budget)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        best <span class="op">=</span> <span class="bu">min</span>(best, three.c <span class="op">@</span> x <span class="op">+</span> harm)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        known.append(z)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(budget, x.<span class="bu">round</span>(<span class="dv">1</span>), <span class="bu">round</span>(best, <span class="dv">1</span>))</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(planner(three, [np.ones(<span class="dv">3</span>)]))                <span class="co"># without recourse</span></span></code></pre></div>
+<p>The plans are (40, 60, 20) for $1,280, (80, 50, 40) for $1,860, (80, 70, 40) for $2,060 and (80, 90, 40) for $2,260. Without recourse every balance has to cover its own rise as soon as <span class="math inline">\(\Gamma \ge 1\)</span>, and the plan costs $2,260. So the reaction is worth $400 for <span class="math inline">\(\Gamma = 1\)</span>, $200 for <span class="math inline">\(\Gamma = 2\)</span> and nothing for <span class="math inline">\(\Gamma = 0\)</span> and <span class="math inline">\(\Gamma = 3\)</span>. If all three regions may be high together, one case is the worst for every plan, as in the last row of the table in section 22.3.</p>
+</div>
+</section>
+<section id="p-shared" class="level3 cx-prob" data-kind="error" data-min="15">
+<h3 class="anchored" data-anchor-id="p-shared"><span class="cx-no">Exercise 22.4</span> One operation for all cases</h3>
+<p>A student codes the master with one vector <span class="math inline">\(y\)</span> for the whole list: <span class="math inline">\(\theta \ge q^\top y\)</span>, and <span class="math inline">\(T x + W y \ge h + H\zeta^l\)</span> for every case <span class="math inline">\(\zeta^l\)</span> on it. The adversary is coded correctly. For the game the loop prints</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Iteration</th>
+<th style="text-align: left;">Plan</th>
+<th style="text-align: right;">Lower bound</th>
+<th style="text-align: right;">Upper bound</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">(0,&nbsp;0)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3,900</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">(80,&nbsp;50)</td>
+<td style="text-align: right;">1,380</td>
+<td style="text-align: right;">1,680</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">(80,&nbsp;80)</td>
+<td style="text-align: right;">1,680</td>
+<td style="text-align: right;">1,680</td>
+</tr>
+</tbody>
+</table>
+<p>and reports that $1,680 is the lowest cost that can be promised.</p>
+<ol type="a">
+<li><p>Which problem does this master solve in iteration 3?</p></li>
+<li><p>Which of the two bounds is wrong? Which line of the proof of <a href="#prop-ccg-bounds" class="cx-ref">Proposition 22.3</a> fails?</p></li>
+<li><p>For a tie-line of 12 MW the same program ends with a lower bound of $1,678 and an upper bound of $1,558. What do these two numbers prove, even if nobody knows the correct cost?</p></li>
+</ol>
+<div class="cx-check" data-answer="1438" data-tol="1" data-unit="$">
+<p>Lowest cost with a tie-line of 12 MW</p>
+</div>
+<div class="cx-hint">
+<p>In the first two iterations the list has at most one case, and the program is right. What does the shared <span class="math inline">\(y\)</span> contain in the third?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The problem without recourse. One flow and one set of missing loads must serve both cases, so the master plans for 90 and 70 MW at the same time.</p></li>
+<li><p>The lower bound. A shared operation adds the constraints <span class="math inline">\(y^1 = y^2\)</span> to the master, so it has more constraints than problem <span class="math inline">\(\eqref{eq-two-stage}\)</span> in some places and fewer in others. Lines 1 and 2 of the proof fail, and $1,680 bounds nothing: the plan (80, 60) costs $1,480. The upper bound is correct, because the adversary prices each plan correctly. That the two numbers agree here is an accident of the data.</p></li>
+<li><p>They prove that the program is wrong. A lower bound cannot be above an upper bound. With a copy <span class="math inline">\(y^l\)</span> for every case the plan is (78, 58) for $1,438. Every loop of this kind should stop with an error message when its bounds cross.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-cuts" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-cuts"><span class="cx-no">Exercise 22.5</span> Copies against cuts</h3>
+<p>A loop with cuts tells its master less. For the answer <span class="math inline">\(\zeta^k\)</span> to the plan <span class="math inline">\(x^k\)</span> it takes an optimal dual solution <span class="math inline">\(\pi^k\)</span> of the operation and adds one inequality in place of a copy, as in Benders decomposition:</p>
+<p><span class="math display">\[
+\theta \ \ge\ (h + H\zeta^k - T x)^\top \pi^k
+\]</span></p>
+<p>The recourse is relatively complete.</p>
+<ol type="a">
+<li><p>Show that for the same list of cases the value of the master <span class="math inline">\(\eqref{eq-master}\)</span> is at least as high as that of the master with cuts.</p></li>
+<li><p>Run the loop with cuts on the game, from the plan (0, 0) and <span class="math inline">\(\theta \ge 0\)</span>. Which case comes back a second time?</p></li>
+<li><p>The set <span class="math inline">\(\mathcal{Z}\)</span> has <span class="math inline">\(N\)</span> extreme points, and the feasible set of the dual has <span class="math inline">\(D\)</span>. All answers <span class="math inline">\(\zeta^k\)</span> and <span class="math inline">\(\pi^k\)</span> are extreme points. Bound the number of iterations of both loops, in general and for the game.</p></li>
+</ol>
+<div class="cx-check" data-answer="1300" data-tol="1" data-unit="$">
+<p>Lower bound in iteration 2 of the loop with cuts</p>
+</div>
+<div class="cx-check" data-answer="4" data-tol="0.1">
+<p>Iterations of the loop with cuts on the game</p>
+</div>
+<div class="cx-hint">
+<p>For (a), take any point of the master with copies and apply weak duality to each copy.</p>
+</div>
+<div class="cx-hint">
+<p>For (b), the four numbers in <span class="math inline">\(\eqref{eq-missing}\)</span> correspond to the four extreme points of the dual: <span class="math inline">\((0, 0, 0, 0)\)</span>, <span class="math inline">\((30, 0, 0, 30)\)</span>, <span class="math inline">\((0, 30, 30, 0)\)</span> and <span class="math inline">\((30, 30, 0, 0)\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Let <span class="math inline">\(x\)</span>, <span class="math inline">\(\theta\)</span> and the copies <span class="math inline">\(y^l\)</span> satisfy <span class="math inline">\(\eqref{eq-master}\)</span>. Each <span class="math inline">\(\pi^l\)</span> is feasible for the dual, so by weak duality <span class="math inline">\(\theta \ge q^\top y^l \ge (h + H\zeta^l - T x)^\top \pi^l\)</span>. The pair <span class="math inline">\((x, \theta)\)</span> therefore satisfies every cut. The master with cuts minimizes the same objective over a set that contains all these pairs, so its value is at most as large.</p></li>
+<li><p><strong>Iteration 1.</strong> Bounds 0 and 3,900, region 1 high, <span class="math inline">\(\pi^1 = (30, 30, 0, 0)\)</span>. The cut is <span class="math inline">\(\theta \ge 3{,}900 - 30x_1 - 30x_2\)</span>. <strong>Iteration 2.</strong> According to this cut a megawatt saves $30 in either region, so the master builds where it is cheap: (0, 130), lower bound 1,300. Region 1 high leaves 80 MW unserved, because only 10 MW can cross, and the upper bound is <span class="math inline">\(1{,}300 + 2{,}400 = 3{,}700\)</span>. This is the case that comes back, now with <span class="math inline">\(\pi^2 = (30, 0, 0, 30)\)</span> and the cut <span class="math inline">\(\theta \ge 2{,}400 - 30x_1\)</span>. <strong>Iteration 3.</strong> (80, 50), bounds 1,380 and 1,680, region 2 high, cut <span class="math inline">\(\theta \ge 1{,}800 - 30x_2\)</span>. <strong>Iteration 4.</strong> (80, 60), both bounds 1,480. The first cut did not mention the tie-line. A copy of the operation would have contained it.</p></li>
+<li><p>With copies a repeated case ends the loop, so there are at most <span class="math inline">\(N + 1\)</span> iterations, 4 for the game. With cuts the same case can come back with another <span class="math inline">\(\pi\)</span>, but a repeated pair <span class="math inline">\((\zeta, \pi)\)</span> ends the loop: its cut is in the master and gives <span class="math inline">\(\theta^k \ge Q(x^k, \zeta^k)\)</span>. So there are at most <span class="math inline">\(ND + 1\)</span> iterations, 13 for the game with <span class="math inline">\(N = 3\)</span> and <span class="math inline">\(D = 4\)</span>.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>The weather does not look at my plan. Why should the adversary?</dt>
+<dd>
+<p>It does not have to. The cost in the worst case holds for every case in the set, so it also holds for the one that occurs. An adversary who has seen the plan is a short way to say “in every case”. If you know how likely the cases are, a risk measure can use this knowledge (session 20).</p>
+</dd>
+<dt>Is the robust plan the cheapest one on average?</dt>
+<dd>
+<p>Rarely. Suppose that each rise in the game has a probability of 5%. The plan (40, 50) then costs $1,045 on average, and no plan costs less. The robust plan costs $1,480 in every case. On the other hand, (40, 50) can cost $2,140. The robust cost is a promise and should not be read as an expected cost.</p>
+</dd>
+<dt>Why not put all cases into one model from the start?</dt>
+<dd>
+<p>For a short list that is the best way: the master with every extreme point on its list is one linear program. With 5 of 40 loads high it would need 658,008 copies of the operation. The loop adds a copy only when some plan needs it: in the Meridia example, for 5 cases out of 79.</p>
+</dd>
+<dt>What if the case becomes known hour by hour?</dt>
+<dd>
+<p>Then the model is too optimistic. Its operation reacts to the whole case at once, including hours that have not come yet. A model with several stages allows each decision to use only what is known by then. A simple way to respect this is a rule fixed in advance, such as the linear response of session 23.</p>
+</dd>
+<dt>What if the operation contains on-off decisions?</dt>
+<dd>
+<p>The master and both bounds stay valid. The adversary’s program does not: an operation with binaries has no strong duality, and its cost is not convex in the case, so the worst case can lie inside the set. Such problems need other methods, which this course does not cover.</p>
+</dd>
+<dt>When does the method fail?</dt>
+<dd>
+A case outside the set can cost any amount. If the adversary is stopped early, or if a bound <span class="math inline">\(M\)</span> is too small, the number called an upper bound may not be one. And if the running costs <span class="math inline">\(q\)</span> depend on the case as well, the recourse cost is no longer convex in it, and the extreme points are not enough.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>B. Zeng and L. Zhao, <a href="https://doi.org/10.1016/j.orl.2013.05.003">“Solving two-stage robust optimization problems using a column-and-constraint generation method,”</a> <em>Operations Research Letters</em>, vol.&nbsp;41, no. 5, pp.&nbsp;457–461, 2013. An earlier version by Zeng is a <a href="https://optimization-online.org/wp-content/uploads/2011/06/3065.pdf">free preprint</a>. Its Section 3, where the method is called the primal cut algorithm, gives the algorithm and the number of iterations. In Section 4 the loop needs 5 iterations on average for 70 sites and 70 customers, and a loop with cuts needs 143.</li>
+<li>D. Bertsimas, E. Litvinov, X. A. Sun, J. Zhao and T. Zheng, <a href="https://doi.org/10.1109/tpwrs.2012.2205021">“Adaptive robust optimization for the security constrained unit commitment problem,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;28, no. 1, pp.&nbsp;52–63, 2013. The same structure in a real grid: units are committed a day ahead, the adversary chooses the load from a budget set, and the dispatch reacts. Section III presents the model, and Section V tests it on an ISO New England system with 312 units.</li>
+<li>A. Ben-Tal, A. Goryashko, E. Guslitzer and A. Nemirovski, <a href="https://doi.org/10.1007/s10107-003-0454-y">“Adjustable robust solutions of uncertain linear programs,”</a> <em>Mathematical Programming</em>, vol.&nbsp;99, no. 2, pp.&nbsp;351–376, 2004. Section 2 defines the model and proves when the reaction is worth nothing (Theorem 2.1). Section 3 restricts the reaction to affine functions of the uncertain numbers, the rule of session 23.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/22.md"><pre tabindex="0">You are my study partner for session 22 of a university course on energy systems optimization: "The worst case moves when you build".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="21-robust-counterparts.html"><span>Session 21</span><b>Safe against one failure, not against all</b></a><a class="nx" href="23-chance-constraints.html"><span>Session 23</span><b>Reserve needs do not add up</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2022">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/22-adaptive-robust.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

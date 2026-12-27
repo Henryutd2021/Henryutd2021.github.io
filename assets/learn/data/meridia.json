@@ -20,7 +20,7 @@
   "date": "2026-11-07",
   "status": "Illustrative: Meridia is fictional. Its card (people, primary energy and shares, imports, Ridge County) is the course's own; its costs come from EIA's 2026 assumptions and NREL's battery costs (2025 dollars), its hourly shapes from SPP's 2025 grid (EIA-930) and its CO2 factors from the IPCC; everything else is set for teaching.",
   "source": "Built top-down for the course from the Meridia card and the public sources listed in `sources`, by the method in `about.method`; the time slices follow the rules in `timeSlices`.",
-  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain, and NOAA's 1991-2020 climate normals are listed as CC0 in NOAA's catalog record."
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain, and NOAA's 1991-2020 climate normals are listed as CC0 in NOAA's catalog record."
  },
  "dollarYear": 2025,
  "units": {

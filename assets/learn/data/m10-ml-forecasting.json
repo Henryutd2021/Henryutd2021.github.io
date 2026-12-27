@@ -5,7 +5,7 @@
   "date": "2026-11-05",
   "status": "Real hourly shapes (SPP 2025, EIA-930) with illustrative settings; the forecasts are the lesson's own demonstration models.",
   "source": "Prepared by hand for lesson M10; the hourly data are the course's cleaned SPP 2025 shapes.",
-  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
  },
  "peakMW": 54411,
  "peakSource": "SPP's 2025 peak hourly demand as reported to EIA-930 (assets/learn/data/04-forecasts.json, spp_peak_demand_mw; accessed 2 Nov 2026)",

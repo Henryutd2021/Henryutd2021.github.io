@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Holding a plant ready burns no fuel. Is the fair price of reserve always zero?">
+
+<title>Operating reserves · Session 20 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Operating reserves · Session 20">
+<meta property="og:description" content="Holding a plant ready burns no fuel. Is the fair price of reserve always zero?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/energy-optimization/20-reserves.html">
+<meta name="twitter:title" content="Operating reserves · Session 20">
+<meta name="twitter:description" content="Holding a plant ready burns no fuel. Is the fair price of reserve always zero?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/energy-optimization/20-reserves.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c1 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The price of standing ready</h1>
+<p class="subtitle lead">Session 20 of Optimization and Economics of Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 20 of Optimization and Economics of Energy Systems: Holding a plant ready burns no fuel. Is the fair price of reserve always zero?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/20-reserves.html#learningresource", "name": "The price of standing ready", "description": "Holding a plant ready burns no fuel. Is the fair price of reserve always zero?", "learningResourceType": "Game", "educationalLevel": "Advanced undergraduate and first-year graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["operating reserve", "co-optimization", "opportunity cost", "reserve price", "contingency"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/energy-optimization/20-reserves.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/energy-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c1-20" data-ledger="price ledger">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Optimization and Economics of Energy Systems</a></li><li aria-current="page">Session 20</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>10</dd></div><div><dt>Module</dt><dd>Time and on-off decisions</dd></div><div><dt>Format</dt><dd>Game</dd></div><div><dt>Due</dt><dd>Problem set 4, Project operating model (Friday, 5&nbsp;p.m.)</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/energy-optimization/code/20.py" download="energy-optimization-20.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Formulate the co-optimization of energy and reserve as a linear program.</li><li>Derive the reserve price as the opportunity cost of the unit that backs down, and state the conditions.</li><li>Explain the link between reserve for the loss of a plant and N‑1 security for the loss of a line.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../03-balancing.html">How does the grid stay balanced every second?</a>, 15 minutes</li><li><a href="../../04-forecasts.html">Forecasts and surprises: how do you plan for weather you can’t see yet?</a>, 15 minutes</li></ul><p class="kw"><b>Key terms</b> operating reserve, co-optimization, opportunity cost, reserve price, contingency</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:6"><a href="#open"><b>Opening vote</b><span>6 min</span></a></li><li style="--m:10"><a href="#model"><b>The model</b><span>10 min</span></a></li><li class="work" style="--m:20"><a href="#market"><b>The market</b><span>20 min</span></a></li><li style="--m:10"><a href="#example"><b>By hand</b><span>10 min</span></a></li><li style="--m:12"><a href="#reason"><b>The reason</b><span>12 min</span></a></li><li class="work" style="--m:9"><a href="#code"><b>In code</b><span>9 min</span></a></li><li class="work" style="--m:8"><a href="#close"><b>Close</b><span>8 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 43 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="6" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">20.1</span> Twenty megawatts held back</h2>
+<div id="v-ready" class="cx-vote" data-answer="C">
+<p>Plant G1 produces 100 MW at a running cost of $20/MWh, and the energy price is $50/MWh. For one hour, the operator asks it to keep 20 of these megawatts unused, ready for an emergency. This burns no fuel. What is the least that G1 must be paid for each megawatt held ready so that it does not lose money?</p>
+<ol type="1">
+<li>Nothing</li>
+<li>$20</li>
+<li>$30</li>
+<li>$50</li>
+</ol>
+<div class="cx-argue">
+<p>Write down what one of these megawatts would earn in that hour if it produced energy, and what that would cost.</p>
+</div>
+<div class="cx-answer">
+<p>$30. A megawatt that stands ready gives up $50 of revenue but saves $20 of running cost. The margin of $30 that it loses is its <strong>opportunity cost</strong>: what the best alternative use of the megawatt would have earned. The answer “nothing” counts only what is spent. At a price of zero, G1 would rather sell its energy, and no reserve would be left.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>From session 19.</strong> Unit A ran at 30 MW and could have added 70 MW at once. It had room to spare, so its readiness cost nothing. G1 is at full output. This difference decides what readiness is worth.</p>
+</div>
+</section>
+<section id="model" class="level2 cx-seg" data-min="10" data-short="The model">
+<h2 class="anchored" data-anchor-id="model"><span class="cx-no">20.2</span> Energy and reserve in one problem</h2>
+<div class="cx-board">
+<p><strong>Why capacity stands ready.</strong> Output must match the load at every moment, and two things can upset the plan within minutes:</p>
+<ul>
+<li>A plant or a line fails. Such a sudden loss is called a <strong>contingency</strong>.</li>
+<li>The wind or the load departs from its forecast.</li>
+</ul>
+<p>Most plants that are off need longer than a few minutes to start. The running plants therefore keep some of their capacity free.</p>
+</div>
+<section id="def-reserve" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-reserve"><span class="cx-no">Definition 20.1</span> Operating reserve and co-optimization</h3>
+<p><strong>Operating reserve</strong> is capacity that is kept free and can deliver within a stated time, here ten minutes. The <strong>reserve requirement</strong> <span class="math inline">\(R^{\mathrm{req}}\)</span> is the least amount that all plants together must hold. <strong>Co-optimization</strong> chooses the output <span class="math inline">\(P_i\)</span> and the reserve <span class="math inline">\(R_i\)</span> of every plant in one problem:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{P,\,R\,\ge\,0}\quad &amp; \sum_i c_i P_i \\
+\text{s.t.}\quad &amp; \sum_i P_i \ge D &amp;&amp; [\lambda] \\
+&amp; \sum_i R_i \ge R^{\mathrm{req}} &amp;&amp; [\mu^{\mathrm R}] \\
+&amp; P_i + R_i \le \overline P_i &amp;&amp; [\overline\mu_i] \\
+&amp; R_i \le \overline R_i &amp;&amp; [\overline\nu_i]
+\end{aligned}
+\tag{20.1}\label{eq-coopt}
+\]</span></p>
+<p>The <strong>ramp limit</strong> <span class="math inline">\(\overline R_i\)</span> is what plant <span class="math inline">\(i\)</span> can add in ten minutes. The multiplier <span class="math inline">\(\mu^{\mathrm R}\)</span> is the <strong>reserve price</strong>, in dollars per megawatt held for one hour ($/MW). The set of running plants is given, their minimum outputs are zero, and holding reserve has no cost of its own.</p>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> With two separate limits, <span class="math inline">\(P_i \le \overline P_i\)</span> and <span class="math inline">\(R_i \le \overline R_i\)</span>, a full plant could sell its last megawatts a second time as reserve. Output and reserve share the same capacity.</p>
+</div>
+<div class="cx-board">
+<p><strong>How much is enough?</strong> If plant <span class="math inline">\(k\)</span> fails, the others must be able to replace its output:</p>
+<p><span class="math display">\[
+\sum_{i \ne k} R_i \;\ge\; P_k \qquad \text{for every plant } k
+\]</span></p>
+<p>A requirement as large as the largest plant, <span class="math inline">\(R^{\mathrm{req}} = \max_k \overline P_k\)</span>, ensures this. The plants other than <span class="math inline">\(k\)</span> then hold at least <span class="math inline">\(\overline P_k - R_k\)</span>, and plant <span class="math inline">\(k\)</span> produces at most <span class="math inline">\(\overline P_k - R_k\)</span>. The North American standard <a href="#reading">BAL-002-3</a> has the same form: contingency reserve must cover the most severe single contingency, the largest loss that one event can cause.</p>
+</div>
+</section>
+<section id="market" class="level2 cx-seg" data-min="20" data-kind="work" data-short="The market">
+<h2 class="anchored" data-anchor-id="market"><span class="cx-no">20.3</span> Eight owners, two products</h2>
+<div class="cx-board">
+<p><strong>The second market round.</strong> One hour on Meridian Island with a load of 525 MW. As in <a href="14-markets.html#rounds">session 14</a>, each unit of Base has its own owner. An owner now offers two products: energy in $/MWh and reserve in $/MW.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Block</th>
+<th style="text-align: right;">Size, MW</th>
+<th style="text-align: right;">Running cost, $/MWh</th>
+<th style="text-align: right;">Can hold ready, MW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Base, 8 units</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">20 in each unit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mid</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">60</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Peaker</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0: it needs more than ten minutes</td>
+</tr>
+</tbody>
+</table>
+<p>Holding reserve costs nothing. The operator minimizes the sum of all accepted offers, for energy and for reserve, under the constraints of <span class="math inline">\(\eqref{eq-coopt}\)</span>. Every accepted megawatt is paid the price of its product. Mid and Peaker offer at cost, which is 0 for reserve. Peaker is slow by assumption: many real peakers start within ten minutes and sell reserve while they are off.</p>
+</div>
+<section id="roles" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="roles">Who does what</h3>
+<dl>
+<dt>Owners, eight teams</dt>
+<dd>
+Your unit costs $10/MWh to run. It can produce up to 50 MW and can hold up to 20 of them ready. Write two offers on a slip, one for energy and one for reserve, and show them to no one. Aim for the highest profit.
+</dd>
+<dt>Operator, one student</dt>
+<dd>
+Set the requirement, type the offers into <a href="#lab-ready" class="cx-ref">Lab 20</a> and clear the market. If a unit has no team, leave its fields blank: a simulated owner takes it over.
+</dd>
+<dt>Load, one or two students</dt>
+<dd>
+After each clearing, write on the board both prices and what the load pays.
+</dd>
+</dl>
+</section>
+<div class="cx-board">
+<p><strong>Three rounds.</strong></p>
+<ol type="1">
+<li><strong>A calm day.</strong> The operator requires 50 MW of reserve, the size of one unit.</li>
+<li><strong>A windy day, the same offers.</strong> The wind may fall 60 MW below its forecast, so 110 MW is required.</li>
+<li><strong>The windy day, new offers.</strong> This round is cleared twice.</li>
+</ol>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c1-20-reserves" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-ready"><b class="cx-no">Lab 20</b> Eight units, two products</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Reserve required</th><th scope="col">Reserve ask of each Base unit</th><th scope="col">Energy price</th><th scope="col">Reserve price</th><th scope="col">Load pays</th></tr></thead>
+<tbody>
+<tr><td>50 MW</td><td>$30</td><td>$40/MWh</td><td>$0</td><td>$21,000</td></tr>
+<tr><td>110 MW</td><td>$30</td><td>$40/MWh</td><td>$60</td><td>$27,600</td></tr>
+<tr><td>110 MW</td><td>$0</td><td>$40/MWh</td><td>$30</td><td>$24,300</td></tr>
+<tr><td>210 MW</td><td>$0</td><td>$100/MWh</td><td>$90</td><td>$71,400</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can move the requirement, type offers for one unit or for all eight, and see which units back down and what each of them earns.</p>
+</div>
+</div>
+<div class="cx-say">
+<p><strong>Playing alone.</strong> Type offers for unit 1 only. Simulated owners run the other units and offer energy at cost. For reserve they first ask $30, the margin they may have to give up. After each clearing in which Base holds reserve, they halve this ask.</p>
+</div>
+<div id="v-ask" class="cx-vote" data-answer="D">
+<p>In round 2 some units of Base back down. Each megawatt that they hold ready gives up a margin of <span class="math inline">\(40 - 10 = 30\)</span> dollars on energy. What should your unit ask for each megawatt of reserve in round 3?</p>
+<ol type="1">
+<li>$30, the margin it gives up</li>
+<li>$40, the energy price</li>
+<li>A little less than the last reserve price</li>
+<li>Nothing, the cost of holding it</li>
+</ol>
+<div class="cx-argue">
+<p>Suppose that all the others ask 30. Compare your unit’s profit when it asks 0, 29 and 31. Who counts the lost margin if you do not?</p>
+</div>
+<div class="cx-answer">
+<p>Nothing. As long as another unit holds the last megawatt, the ask decides only whether the unit is chosen. If it is chosen, it is paid the reserve price, whatever it asked. Its profit is $2,100 in all with an ask of 0 or 29, and $1,500 with an ask of 31. The operator’s program already counts the lost margin, because it must replace every megawatt-hour from Base at 10 with one from Mid at 40. An owner who asks for this $30 counts it a second time.</p>
+</div>
+</div>
+<section id="debrief" class="level3 cx-discuss" data-clock="1 in pairs, 2 together">
+<h3 class="anchored" data-anchor-id="debrief">Why does the reserve price stop at 30?</h3>
+<p>Owners who compete push their asks toward zero, yet the reserve price stays near $30. Which unit holds the last megawatt, and what does this cost the system? Then compare a unit that holds reserve with one that only produces: which earns more?</p>
+</section>
+<div class="cx-board">
+<p><strong>The lost margin remains.</strong> Mid already holds its 60 MW, so a unit of Base holds the last megawatt: Base produces one megawatt-hour less at $10 and Mid one more at $40, which costs the system $30 whatever the owners ask. When they ask nothing, this cost alone is the reserve price. A unit that holds 20 MW then earns <span class="math inline">\(30 \cdot 30 + 20 \cdot 30 = 1{,}500\)</span> dollars, as much as one that only produces, <span class="math inline">\(50 \cdot 30 = 1{,}500\)</span>.</p>
+</div>
+</section>
+<section id="example" class="level2 cx-seg" data-min="10" data-short="By hand">
+<h2 class="anchored" data-anchor-id="example"><span class="cx-no">20.4</span> Two plants by hand</h2>
+<section id="ex-dispatch" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-dispatch"><span class="cx-no">Example 20.1</span> Serve 150 MW and hold 40 MW ready</h3>
+<p>G1 costs $20/MWh, has a capacity of 100 MW and can add up to 50 MW in ten minutes. G2 costs $50/MWh, has a capacity of 100 MW and can add up to 20 MW. Both are running. The load is 150 MW, and 40 MW of reserve is required.</p>
+<ol type="1">
+<li><strong>Without reserve.</strong> G1 produces 100 MW and G2 produces 50 MW, for <span class="math inline">\(100 \cdot 20 + 50 \cdot 50 = 4{,}500\)</span> dollars.</li>
+<li><strong>Room to spare.</strong> G2 has 50 MW of room and can add 20 of them in ten minutes. It holds these 20 MW as reserve and gives up nothing.</li>
+<li><strong>Back down.</strong> The other 20 MW must be held by G1, which is at full output. G1 backs down to 80 MW, and G2 goes up to 70 MW. The cost is <span class="math inline">\(80 \cdot 20 + 70 \cdot 50 = 5{,}100\)</span> dollars.</li>
+<li><strong>Energy price.</strong> For a load of 151 MW, G2 produces one more megawatt-hour. The cost is $5,150, so <span class="math inline">\(\lambda = 50\)</span> dollars per megawatt-hour.</li>
+<li><strong>Reserve price.</strong> For a requirement of 41 MW, G1 holds 21 MW and produces 79 MW, and G2 produces 71 MW. The cost is $5,130, so <span class="math inline">\(\mu^{\mathrm R} = 50 - 20 = 30\)</span> dollars per megawatt.</li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>The reserve price at other requirements</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Reserve required</th>
+<th style="text-align: left;">The next megawatt is held by</th>
+<th style="text-align: right;">Reserve price, $/MW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">below 20 MW</td>
+<td style="text-align: left;">G2, which has room to spare</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">20 to 50 MW</td>
+<td style="text-align: left;">G1, which backs down while G2 produces more</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">above 50 MW</td>
+<td style="text-align: left;">no plant: 150 and 50 MW use all the capacity</td>
+<td style="text-align: right;">no schedule</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cx-say">
+<p><strong>Range.</strong> Each price holds between the ends of its row (<a href="08-shadow-prices.html#def-range" class="cx-ref">Definition 8.3</a>). At exactly 20 MW, one megawatt more costs $30 but one megawatt less saves nothing, so the price is not unique there.</p>
+</div>
+<section id="ex-settle" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-settle"><span class="cx-no">Example 20.2</span> Who is paid, and who loses?</h3>
+<p>The schedule of <a href="#ex-dispatch" class="cx-ref">Example 20.1</a> at the prices <span class="math inline">\(\lambda = 50\)</span> and <span class="math inline">\(\mu^{\mathrm R} = 30\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">G1</th>
+<th style="text-align: right;">G2</th>
+<th style="text-align: right;">Sum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Energy, MWh, and reserve, MW</td>
+<td style="text-align: right;">80 and 20</td>
+<td style="text-align: right;">70 and 20</td>
+<td style="text-align: right;">150 and 40</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Paid for energy, $</td>
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">3,500</td>
+<td style="text-align: right;">7,500</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Paid for reserve, $</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">1,200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Running cost, $</td>
+<td style="text-align: right;">1,600</td>
+<td style="text-align: right;">3,500</td>
+<td style="text-align: right;">5,100</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Profit, $</td>
+<td style="text-align: right;">3,000</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">3,600</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li><strong>Both are paid.</strong> Every megawatt held ready earns the same price, whoever holds it.</li>
+<li><strong>G1 is held back and loses nothing.</strong> It gives up <span class="math inline">\(20 \cdot (50 - 20) = 600\)</span> dollars of margin on energy and is paid <span class="math inline">\(20 \cdot 30 = 600\)</span> dollars for reserve. Its profit is $3,000, the same as without the requirement.</li>
+<li><strong>G2 gives up nothing and is paid too.</strong> The price comes from the last megawatt, which only G1 can hold. If G2 could add one more megawatt in ten minutes, the system would save $30: its ramp limit has the price <span class="math inline">\(\overline\nu_2 = 30\)</span>.</li>
+<li><strong>The load pays.</strong> It pays $8,700 instead of $7,500, and production costs $600 more.</li>
+</ol>
+</section>
+</section>
+<section id="reason" class="level2 cx-seg" data-min="12" data-short="The reason">
+<h2 class="anchored" data-anchor-id="reason"><span class="cx-no">20.5</span> One capacity, two prices</h2>
+<section id="prop-reserve-price" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-reserve-price"><span class="cx-no">Proposition 20.2</span> Reserve price as an opportunity cost</h3>
+<p>Take an optimal solution of <span class="math inline">\(\eqref{eq-coopt}\)</span> and its multipliers. In this problem holding reserve has no cost of its own, and the requirement must be met in full: there is no price for missing reserve.</p>
+<ol type="a">
+<li><p>If some plant has capacity to spare, <span class="math inline">\(P_i + R_i &lt; \overline P_i\)</span>, and holds less than its ramp limit, then <span class="math inline">\(\mu^{\mathrm R} = 0\)</span>.</p></li>
+<li><p>If plant <span class="math inline">\(k\)</span> produces and holds some reserve, but less than its ramp limit, <span class="math inline">\(P_k &gt; 0\)</span> and <span class="math inline">\(0 &lt; R_k &lt; \overline R_k\)</span>, then <span class="math inline">\(\mu^{\mathrm R} = \lambda - c_k\)</span>.</p></li>
+<li><p>At the prices <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu^{\mathrm R}\)</span>, the output and the reserve of every plant maximize its own profit <span class="math inline">\((\lambda - c_i)\,P_i + \mu^{\mathrm R} R_i\)</span> within its own limits.</p></li>
+</ol>
+</section>
+<section id="proof-of-proposition-20.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-20.2">Proof of <a href="#prop-reserve-price" class="cx-ref">Proposition 20.2</a></h3>
+<p>All multipliers are nonnegative. The limits <span class="math inline">\(P_i \ge 0\)</span> and <span class="math inline">\(R_i \ge 0\)</span> get no multipliers of their own.</p>
+<ol type="1">
+<li><span class="math inline">\(\begin{aligned}[t] L = {}&amp; \textstyle\sum_i c_i P_i + \lambda\bigl(D - \sum_i P_i\bigr) \\ &amp; \textstyle{} + \mu^{\mathrm R}\bigl(R^{\mathrm{req}} - \sum_i R_i\bigr) \\ &amp; \textstyle{} + \sum_i \overline\nu_i\,(R_i - \overline R_i) \\ &amp; \textstyle{} + \sum_i \overline\mu_i\,(P_i + R_i - \overline P_i) \end{aligned}\)</span> <span class="cx-why">Every constraint is written as an expression that is at most zero and is multiplied by its price. The last row links the two products.</span></li>
+<li><span class="math inline">\(c_i - \lambda + \overline\mu_i \ge 0\)</span>, with equality if <span class="math inline">\(P_i &gt; 0\)</span> <span class="cx-why">The derivative of <span class="math inline">\(L\)</span> with respect to <span class="math inline">\(P_i\)</span>. An output of zero can only rise. A positive output can move in both directions, so its derivative is zero.</span></li>
+<li><span class="math inline">\(\overline\mu_i + \overline\nu_i - \mu^{\mathrm R} \ge 0\)</span>, with equality if <span class="math inline">\(R_i &gt; 0\)</span> <span class="cx-why">The derivative with respect to <span class="math inline">\(R_i\)</span>. Reserve uses the same capacity as output, so the same <span class="math inline">\(\overline\mu_i\)</span> appears in both lines.</span></li>
+<li>A plant with room below both limits has <span class="math inline">\(\overline\mu_i = \overline\nu_i = 0\)</span>, so <span class="math inline">\(\mu^{\mathrm R} = 0\)</span>. <span class="cx-why">Complementary slackness, then line 3: <span class="math inline">\(\mu^{\mathrm R} \le 0\)</span>, and no multiplier is negative. This is (a).</span></li>
+<li>For plant <span class="math inline">\(k\)</span>: <span class="math inline">\(\mu^{\mathrm R} = \overline\mu_k = \lambda - c_k\)</span> <span class="cx-why">Its ramp limit is not active, so <span class="math inline">\(\overline\nu_k = 0\)</span>. Lines 3 and 2 hold with equality because <span class="math inline">\(R_k &gt; 0\)</span> and <span class="math inline">\(P_k &gt; 0\)</span>. This is (b).</span></li>
+<li>Lines 2 and 3, together with complementary slackness for its two limits, are the KKT conditions of plant <span class="math inline">\(i\)</span> alone. <span class="cx-why">Its own problem is a linear program that maximizes the profit in (c), so these conditions prove optimality (<a href="12-kkt.html#thm-kkt" class="cx-ref">Theorem 12.3</a>). As in <a href="14-markets.html#thm-competitive-equilibrium" class="cx-ref">Theorem 14.3</a>, the other plants enter only through the two prices. This is (c).</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> A megawatt of capacity earns <span class="math inline">\(\lambda - c_k\)</span> with energy or <span class="math inline">\(\mu^{\mathrm R}\)</span> with reserve. As long as a plant does both and its ramp limit does not bind, the two are equal. The best alternative use of the capacity sets its price.</p>
+</div>
+<figure class="cx-fig figure" id="fig-choice">
+<svg viewbox="0 0 408 256" style="width:100%;max-width:540px;margin:0 auto" role="img" aria-label="What G1 can do with 100 megawatts of capacity: energy from 0 to 100 on the horizontal axis, reserve from 0 to 50 on the vertical axis. The region ends at a sloping edge from 100 and 0 to 50 and 50. At a reserve price of 30 every point of this edge, including the schedule at 80 and 20, earns 3,000 dollars. A dashed line for a reserve price of 20 touches the region only at 100 and 0, one for a price of 40 only at 50 and 50.">
+<path class="fl cx" d="M46 214H346L196 24H46Z"></path><path class="ln soft thin" d="M46 214H404M46 214V10"></path>
+<path class="ln ink thin dash" d="M346 214L246 24M196 24L396 214"></path><path class="ln cx thick" d="M346 214L196 24"></path>
+<circle class="dt cx" cx="346" cy="214" r="5"></circle><circle class="dt cx" cx="196" cy="24" r="5"></circle><circle class="dt ink" cx="286" cy="138" r="6"></circle>
+<text class="tx ink" x="272" y="143" text-anchor="end">the schedule, 80 and 20</text><text class="tx ink" x="186" y="46" text-anchor="end">50 and 50</text><text class="tx ink" x="320" y="205" text-anchor="end">100 and 0</text>
+<text class="tx ink" x="254" y="28">reserve price 20</text><text class="tx ink" x="340" y="128">reserve</text><text class="tx ink" x="340" y="145">price 40</text>
+<g class="soft"><text class="tx" x="46" y="232" text-anchor="middle">0</text><text class="tx" x="346" y="232" text-anchor="middle">100</text><text class="tx" x="404" y="250" text-anchor="end">Energy, MW</text><text class="tx" x="38" y="219" text-anchor="end">0</text><text class="tx" x="38" y="29" text-anchor="end">50</text><text class="tx" x="54" y="14">Reserve, MW</text></g>
+</svg>
+<figcaption><b class="cx-no">Figure 20.1</b> G1's choices at an energy price of 50. At a reserve price of 30, every point of the thick edge earns $3,000. At 20, G1 would sell only energy; at 40, it would hold 50 MW ready.</figcaption>
+</figure>
+<div class="cx-board">
+<p><strong>Offers for reserve.</strong> Let unit <span class="math inline">\(k\)</span> of the market ask <span class="math inline">\(r_k\)</span> for each megawatt it holds, and let it hold the last one. The objective gains the term <span class="math inline">\(r_k R_k\)</span>, and line 5 becomes</p>
+<p><span class="math display">\[
+\mu^{\mathrm R} = r_k + (\lambda - c_k)
+\]</span></p>
+<p>The program adds the lost margin to every ask. When all owners ask 30, the reserve price is <span class="math inline">\(30 + 30 = 60\)</span>. When all ask nothing, it is 30, and a unit earns the same whether or not it holds reserve.</p>
+</div>
+<div class="cx-board">
+<p><strong>One principle for lines and plants.</strong> An N‑1 secure system survives the loss of any one element.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Loss of a line (<a href="10-locational-prices.html#def-n-1" class="cx-ref">Definition 10.4</a>)</th>
+<th style="text-align: left;">Loss of a plant</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">What is kept free</td>
+<td style="text-align: left;">capacity on the other lines</td>
+<td style="text-align: left;">capacity at the other plants</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Condition</td>
+<td style="text-align: left;">after the loss no line is above its limit</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{i \ne k} R_i \ge P_k\)</span> for every plant <span class="math inline">\(k\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">In normal operation</td>
+<td style="text-align: left;">it is not used</td>
+<td style="text-align: left;">it is not used</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What it costs</td>
+<td style="text-align: left;">cheap plants produce less, expensive plants more</td>
+<td style="text-align: left;">cheap plants produce less, expensive plants more</td>
+</tr>
+</tbody>
+</table>
+<p>The price of both kinds of security comes from the dispatch that they displace.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="9" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">20.6</span> A day with reserve</h2>
+<div id="cell-example" class="cx-py" data-title="Both prices, checked with one more megawatt">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cooptimize(cost, size, quick, demand, need):</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Least-cost output and reserve: rows are plants, columns are hours."""</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    shape <span class="op">=</span> <span class="bu">len</span>(cost), <span class="bu">len</span>(demand)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    P, R <span class="op">=</span> cp.Variable(shape, nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable(shape, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    serve <span class="op">=</span> cp.<span class="bu">sum</span>(P, axis<span class="op">=</span><span class="dv">0</span>) <span class="op">&gt;=</span> demand                   <span class="co"># MW in each hour</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    ready <span class="op">=</span> cp.<span class="bu">sum</span>(R, axis<span class="op">=</span><span class="dv">0</span>) <span class="op">&gt;=</span> need</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    limits <span class="op">=</span> [P <span class="op">+</span> R <span class="op">&lt;=</span> np.vstack(size), R <span class="op">&lt;=</span> np.vstack(quick)]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    plan <span class="op">=</span> cp.Problem(cp.Minimize(cp.<span class="bu">sum</span>(cost <span class="op">@</span> P)), [serve, ready, <span class="op">*</span>limits])</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    plan.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> plan.value, P.value, R.value, serve.dual_value, ready.dual_value</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>two <span class="op">=</span> np.array([<span class="dv">20</span>, <span class="dv">50</span>]), np.array([<span class="dv">100</span>, <span class="dv">100</span>]), np.array([<span class="dv">50</span>, <span class="dv">20</span>])   <span class="co"># G1, G2</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>cost, P, R, energy, reserve <span class="op">=</span> cooptimize(<span class="op">*</span>two, [<span class="dv">150</span>], [<span class="dv">40</span>])</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"cost </span><span class="sc">{</span>cost<span class="sc">:,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"prices </span><span class="sc">{</span>energy[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> $/MWh and </span><span class="sc">{</span>reserve[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> $/MW"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, p, r <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">"G1"</span>, <span class="st">"G2"</span>], P[:, <span class="dv">0</span>], R[:, <span class="dv">0</span>]):</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss"> makes </span><span class="sc">{</span>p<span class="sc">:.0f}</span><span class="ss"> MW, holds </span><span class="sc">{</span>r<span class="sc">:.0f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, demand, need <span class="kw">in</span> (<span class="st">"load"</span>, <span class="dv">151</span>, <span class="dv">40</span>), (<span class="st">"reserve"</span>, <span class="dv">150</span>, <span class="dv">41</span>):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    more <span class="op">=</span> cooptimize(<span class="op">*</span>two, [demand], [need])[<span class="dv">0</span>] <span class="op">-</span> cost</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"one more MW of </span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>more<span class="sc">:+.0f}</span><span class="ss"> $"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>cost 5,100 $
+prices 50 $/MWh and 30 $/MW
+G1 makes 80 MW, holds 20 MW
+G2 makes 70 MW, holds 20 MW
+one more MW of load: +50 $
+one more MW of reserve: +30 $</code></pre>
+</div>
+<div id="cell-day" class="cx-py" data-title="Who holds the last megawatt, hour by hour">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart, load</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>names, quick <span class="op">=</span> [<span class="st">"Base"</span>, <span class="st">"Mid"</span>, <span class="st">"Peaker"</span>], np.array([<span class="dv">160</span>, <span class="dv">60</span>, <span class="dv">0</span>])     <span class="co"># MW</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>island <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">40</span>, <span class="dv">100</span>]), np.array([<span class="dv">400</span>, <span class="dv">300</span>, <span class="dv">200</span>]), quick</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>day <span class="op">=</span> {k: v[<span class="dv">215</span><span class="op">*</span><span class="dv">24</span>:<span class="dv">216</span><span class="op">*</span><span class="dv">24</span>] <span class="cf">for</span> k, v <span class="kw">in</span> load(<span class="st">"island_2025"</span>).items()}  <span class="co"># 4 Aug</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>wind <span class="op">=</span> <span class="dv">400</span> <span class="op">*</span> day[<span class="st">"wind"</span>]                              <span class="co"># MW from 400 MW built</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>net, need <span class="op">=</span> day[<span class="st">"load"</span>] <span class="op">-</span> wind, <span class="dv">50</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> wind       <span class="co"># 50 MW unit, wind error</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>cost, P, R, energy, reserve <span class="op">=</span> cooptimize(<span class="op">*</span>island, net, need)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>part <span class="op">=</span> (R <span class="op">&gt;</span> <span class="fl">1e-6</span>) <span class="op">&amp;</span> (R <span class="op">&lt;</span> np.vstack(quick) <span class="op">-</span> <span class="fl">1e-6</span>)     <span class="co"># holds some, not all</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>last <span class="op">=</span> part.argmax(axis<span class="op">=</span><span class="dv">0</span>)                            <span class="co"># holds the last megawatt</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>margin <span class="op">=</span> energy <span class="op">-</span> island[<span class="dv">0</span>][last]                     <span class="co"># gives this up, $/MWh</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> price <span class="kw">in</span> np.unique(reserve.<span class="bu">round</span>(<span class="dv">2</span>)):</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> np.flatnonzero(reserve.<span class="bu">round</span>(<span class="dv">2</span>) <span class="op">==</span> price)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>price<span class="sc">:2.0f}</span><span class="ss"> $/MW, </span><span class="sc">{</span><span class="bu">len</span>(h)<span class="sc">}</span><span class="ss"> h: </span><span class="sc">{</span>names[last[h[<span class="dv">0</span>]]]<span class="sc">}</span><span class="ss"> "</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"gives up </span><span class="sc">{</span>margin[h[<span class="dv">0</span>]]<span class="sc">:.0f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code> 0 $/MW, 5 h: Mid gives up 0
+30 $/MW, 7 h: Base gives up 30
+60 $/MW, 7 h: Mid gives up 60
+90 $/MW, 5 h: Base gives up 90</code></pre>
+</div>
+<div id="cell-lift" class="cx-py" data-title="What the requirement does to the energy price">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>free <span class="op">=</span> cooptimize(<span class="op">*</span>island, net, <span class="dv">0</span> <span class="op">*</span> need)             <span class="co"># no reserve required</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"cost of the day     </span><span class="sc">{</span>cost <span class="op">-</span> free[<span class="dv">0</span>]<span class="sc">:+9,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"payment for energy  </span><span class="sc">{</span>(energy <span class="op">-</span> free[<span class="dv">3</span>]) <span class="op">@</span> day[<span class="st">'load'</span>]<span class="sc">:+9,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"payment for reserve </span><span class="sc">{</span>reserve <span class="op">@</span> need<span class="sc">:+9,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>chart(np.arange(<span class="dv">24</span>), {<span class="st">"Reserve price"</span>: reserve,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Energy price without reserve"</span>: free[<span class="dv">3</span>],</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Energy price"</span>: energy},</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      kind<span class="op">=</span><span class="st">"step"</span>, xlabel<span class="op">=</span><span class="st">"Hour"</span>, ylabel<span class="op">=</span><span class="st">"$/MW, $/MWh"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>cost of the day       +39,797 $
+payment for energy   +133,440 $
+payment for reserve   +68,525 $</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"step","x":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"series":{"Reserve price":[30,30,30,30,0,0,0,0,0,60,60,60,60,60,60,60,90,90,90,90,90,30,30,30],"Energy price without reserve":[40,40,40,40,40,40,40,40,40,40,100,100,100,100,100,100,100,100,100,40,40,40,40,40],"Energy price":[40,40,40,40,40,40,40,40,40,100,100,100,100,100,100,100,100,100,100,100,100,40,40,40]},"xlabel":"Hour","ylabel":"$/MW, $/MWh"}</script>
+</div>
+<div class="cx-say">
+<p><strong>Reading the result.</strong> One rule explains all four prices. In hours 9, 19 and 20 the requirement alone makes Peaker run and raises the energy price from 40 to 100. This price is paid on the whole load, so the payments rise far more than the cost.</p>
+</div>
+<div id="cell-short" class="cx-py cx-home" data-title="A price for missing reserve">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scarce(demand, need<span class="op">=</span><span class="dv">40</span>, penalty<span class="op">=</span><span class="dv">200</span>):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Both prices when a missing megawatt of reserve costs `penalty` $."""</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    cost, size, quick <span class="op">=</span> two</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    P, R <span class="op">=</span> cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>), cp.Variable(<span class="dv">2</span>, nonneg<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    missing <span class="op">=</span> cp.Variable(nonneg<span class="op">=</span><span class="va">True</span>)                   <span class="co"># MW</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    serve, ready <span class="op">=</span> cp.<span class="bu">sum</span>(P) <span class="op">&gt;=</span> demand, cp.<span class="bu">sum</span>(R) <span class="op">+</span> missing <span class="op">&gt;=</span> need</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    plan <span class="op">=</span> cp.Problem(cp.Minimize(cost <span class="op">@</span> P <span class="op">+</span> penalty <span class="op">*</span> missing),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>                      [serve, ready, P <span class="op">+</span> R <span class="op">&lt;=</span> size, R <span class="op">&lt;=</span> quick])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    plan.solve(solver<span class="op">=</span>cp.HIGHS)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> serve.dual_value, ready.dual_value</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>demands <span class="op">=</span> np.arange(<span class="dv">141</span>, <span class="dv">200</span>, <span class="dv">2</span>)        <span class="co"># MW, the middle of steps of 2 MW</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>e, r <span class="op">=</span> np.array([scarce(d) <span class="cf">for</span> d <span class="kw">in</span> demands]).T       <span class="co"># $/MWh and $/MW</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> (<span class="dv">159</span>, <span class="dv">161</span>, <span class="dv">181</span>):</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> <span class="bu">list</span>(demands).index(d)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>d<span class="sc">}</span><span class="ss"> MW: energy </span><span class="sc">{</span>e[i]<span class="sc">:.0f}</span><span class="ss">, reserve </span><span class="sc">{</span>r[i]<span class="sc">:.0f}</span><span class="ss">"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>chart(demands <span class="op">-</span> <span class="dv">1</span>, {<span class="st">"Reserve price"</span>: r, <span class="st">"Energy price"</span>: e},</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>      kind<span class="op">=</span><span class="st">"step"</span>, xlabel<span class="op">=</span><span class="st">"Load, MW"</span>, ylabel<span class="op">=</span><span class="st">"$/MW, $/MWh"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>159 MW: energy 50, reserve 30
+161 MW: energy 220, reserve 200
+181 MW: energy 250, reserve 200</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"step","x":[140,142,144,146,148,150,152,154,156,158,160,162,164,166,168,170,172,174,176,178,180,182,184,186,188,190,192,194,196,198],"series":{"Reserve price":[30,30,30,30,30,30,30,30,30,30,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200],"Energy price":[50,50,50,50,50,50,50,50,50,50,220,220,220,220,220,220,220,220,220,220,250,250,250,250,250,250,250,250,250,250]},"xlabel":"Load, MW","ylabel":"$/MW, $/MWh"}</script>
+</div>
+<div class="cx-say">
+<p><strong>When reserve is short.</strong> From 160 to 180 MW of load, one more megawatt-hour comes out of G1’s reserve and costs <span class="math inline">\(20 + 200 = 220\)</span> dollars. Above 180 MW it comes out of G2’s reserve and costs <span class="math inline">\(50 + 200 = 250\)</span> dollars. U.S. market operators commonly let the price rise with the size of the shortage (<a href="https://www.ferc.gov/sites/default/files/2024-01/24_Energy-Markets-Primer_0117_DIGITAL_0.pdf"><em>Energy Primer</em></a>, December 2023, page 72).</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="8" data-kind="work" data-short="Close">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">20.7</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student asks an AI assistant for the dispatch and both prices of <a href="#ex-dispatch" class="cx-ref">Example 20.1</a>. The answer contains one wrong line.</p>
+<ol type="1">
+<li>Without the requirement G1 produces 100 MW and G2 produces 50 MW. The cost is $4,500.</li>
+<li>G2 can hold at most 20 MW, so G1 holds the other 20 MW and backs down to 80 MW. G2 produces 70 MW, and the cost is $5,100.</li>
+<li>The energy price is $50/MWh, the running cost of G2.</li>
+<li>Reserve burns no fuel, so its price is zero. The additional $600 is recovered through the energy price.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. It overlooks an opportunity cost. One more megawatt of reserve moves a megawatt-hour from G1 at 20 to G2 at 50, so the reserve price is $30. At this price G1 is paid <span class="math inline">\(20 \cdot 30 = 600\)</span> dollars, exactly the margin that it gives up. The energy price is 50 with and without the requirement, so it recovers nothing. To catch the error, solve again with a requirement of 41 MW: the cost rises by $30.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Constraint</dt>
+<dd>
+The reserve requirement: the plants together hold at least 40 MW ready
+</dd>
+<dt>Its price</dt>
+<dd>
+<span class="math inline">\(\mu^{\mathrm R} = 50 - 20 = 30\)</span>, the energy price minus the running cost of the plant that backs down
+</dd>
+<dt>Unit</dt>
+<dd>
+$/MW, held for one hour
+</dd>
+<dt>What it tells you</dt>
+<dd>
+The opportunity cost of holding one more megawatt ready. It is zero while the requirement is below 20 MW.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>Operating reserve is capacity kept free for the loss of a plant or an error in the forecast. Output and reserve share the capacity of each plant, so they have to be chosen in one problem.</li>
+<li>The reserve price is zero while a plant with room to spare can hold the next megawatt. Beyond that it is the energy price minus the running cost of the plant that backs down.</li>
+<li>At the two prices no plant prefers another use of its capacity. A plant that is held back loses nothing, and an owner who asks for the lost margin counts it twice.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 21.</strong> Since session 4 the plants have been given. If you could choose how many megawatts of each plant to build, which prices would pay for them?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-low" class="level3 cx-prob" data-kind="hand" data-min="12">
+<h3 class="anchored" data-anchor-id="p-low"><span class="cx-no">Exercise 20.1</span> Reserve at a low load</h3>
+<p>Suppose that the load in <a href="#ex-dispatch" class="cx-ref">Example 20.1</a> falls to 90 MW. Both plants stay on.</p>
+<ol type="a">
+<li><p>Find the least cost and both prices for a requirement of 15 MW.</p></li>
+<li><p>Do the same for 35 MW. By how much do the cost and the load’s payment rise from (a) to (b)?</p></li>
+</ol>
+<div class="cx-check" data-answer="50" data-tol="0.01" data-unit="$/MWh">
+<p>Energy price in (b)</p>
+</div>
+<div class="cx-check" data-answer="150" data-tol="0.5" data-unit="$">
+<p>Increase in cost</p>
+</div>
+<div class="cx-check" data-answer="3750" data-tol="1" data-unit="$">
+<p>Increase in payment</p>
+</div>
+<div class="cx-hint">
+<p>G2 can hold 20 MW while it produces nothing. How much can G1 still produce in (b)?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>G1 produces 90 MW for $1,800. G2 produces nothing and has room for all 15 MW, so <span class="math inline">\(\mu^{\mathrm R} = 0\)</span>. One more megawatt of load costs $20, so <span class="math inline">\(\lambda = 20\)</span>. The load pays $1,800.</p></li>
+<li><p>G2 holds 20 MW, and G1 has to hold 15 MW. It produces at most 85 MW, and G2 produces the other 5 MW. The cost is <span class="math inline">\(85 \cdot 20 + 5 \cdot 50 = 1{,}950\)</span> dollars, $150 more. One more megawatt of load comes from G2, so <span class="math inline">\(\lambda = 50\)</span>. One more megawatt of reserve moves a megawatt-hour from G1 to G2, so <span class="math inline">\(\mu^{\mathrm R} = 30\)</span>. The load pays <span class="math inline">\(90 \cdot 50 + 35 \cdot 30 = 5{,}550\)</span> dollars, $3,750 more. The requirement has made G2 the marginal plant, and its cost is now the price of all 90 MWh. G1 receives most of the difference.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-slow" class="level3 cx-prob" data-kind="formulate" data-min="20">
+<h3 class="anchored" data-anchor-id="p-slow"><span class="cx-no">Exercise 20.2</span> A second, slower product</h3>
+<p>The operator now buys two products. Fast reserve must be ready within ten minutes and slow reserve within thirty. At least 40 MW of fast reserve is required, and at least 65 MW of both together, because a fast megawatt also serves the slower purpose. In thirty minutes G1 can add 80 MW and G2 50 MW, fast and slow reserve together. The load is 130 MW, and all other data are as in <a href="#ex-dispatch" class="cx-ref">Example 20.1</a>.</p>
+<ol type="a">
+<li><p>Write the linear program.</p></li>
+<li><p>Find the least cost and the price of one megawatt of each product.</p></li>
+<li><p>Show that a megawatt of fast reserve is never cheaper than one of slow reserve.</p></li>
+</ol>
+<div class="cx-check" data-answer="4100" data-tol="1" data-unit="$">
+<p>Least cost</p>
+</div>
+<div class="cx-check" data-answer="30" data-tol="0.01" data-unit="$/MW">
+<p>Price of fast reserve</p>
+</div>
+<div class="cx-check" data-answer="0" data-tol="0.01" data-unit="$/MW">
+<p>Price of slow reserve</p>
+</div>
+<div class="cx-hint">
+<p>Let <span class="math inline">\(F_i\)</span> and <span class="math inline">\(S_i\)</span> be the fast and the slow reserve of plant <span class="math inline">\(i\)</span>. In which constraints does each of them appear?</p>
+</div>
+<div class="cx-hint">
+<p>For (c), a price is what one more megawatt of a product is worth to the operator. How many requirements does a fast megawatt serve?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li>With the ten-minute limits <span class="math inline">\(\overline F_i\)</span> of 50 and 20 MW, the thirty-minute limits <span class="math inline">\(\overline T_i\)</span> of 80 and 50 MW, and the prices <span class="math inline">\(\mu^{\mathrm F}\)</span> and <span class="math inline">\(\mu^{\mathrm S}\)</span> of the two requirements:</li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{P,\,F,\,S\,\ge\,0}\quad &amp; \sum_i c_i P_i \\
+\text{s.t.}\quad &amp; \sum_i P_i \ge 130 \\
+&amp; \sum_i F_i \ge 40 \\
+&amp; \sum_i (F_i + S_i) \ge 65 \\
+&amp; P_i + F_i + S_i \le \overline P_i \\
+&amp; F_i \le \overline F_i \\
+&amp; F_i + S_i \le \overline T_i
+\end{aligned}
+\]</span></p>
+<ol start="2" type="a">
+<li><p>G2 holds 20 MW of fast reserve, so G1 holds the other 20 MW and produces 80 MW. G2 produces 50 MW and has 30 MW of room left. It can hold 25 of them as slow reserve, because <span class="math inline">\(20 + 25 = 45\)</span> is below its limit of 50. The cost is <span class="math inline">\(80 \cdot 20 + 50 \cdot 50 = 4{,}100\)</span> dollars. For 41 MW of fast reserve G1 has to back down further, so this additional megawatt costs $30. For 66 MW of both together, G2 has room, so <span class="math inline">\(\mu^{\mathrm S} = 0\)</span>. The prices are 30 for fast and 0 for slow reserve.</p></li>
+<li><p>A fast megawatt counts in both requirements and is worth <span class="math inline">\(\mu^{\mathrm F} + \mu^{\mathrm S}\)</span>. A slow one counts only in the second and is worth <span class="math inline">\(\mu^{\mathrm S}\)</span>. Since <span class="math inline">\(\mu^{\mathrm F} \ge 0\)</span>, the fast megawatt is never worth less.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-twice" class="level3 cx-prob" data-kind="error" data-min="12">
+<h3 class="anchored" data-anchor-id="p-twice"><span class="cx-no">Exercise 20.3</span> Reserve for free</h3>
+<p>A student replaces <code>P + R &lt;= np.vstack(size)</code> in the first cell with <code>P &lt;= np.vstack(size)</code> and concludes: “The 40 MW cost nothing. The plants have enough reserve already.” What cost and what reserve price does this model report for the example? At least how many megawatts does it promise from G1? If the operator calls all 40 MW, at most how many can arrive?</p>
+<div class="cx-check" data-answer="4500" data-tol="1" data-unit="$">
+<p>Reported cost</p>
+</div>
+<div class="cx-check" data-answer="120" data-tol="0.1" data-unit="MW">
+<p>Promised by G1, at least</p>
+</div>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="MW">
+<p>Reserve that arrives, at most</p>
+</div>
+<div class="cx-hint">
+<p>In this model, no constraint contains both output and reserve. Which dispatch is then optimal?</p>
+</div>
+<div class="cx-sol">
+<p>The two products no longer compete, so the model returns the dispatch without reserve: G1 produces 100 MW and G2 50 MW, for $4,500, and the reserve price is zero. G2 can hold only 20 MW, so the model assigns at least 20 MW to G1, which is full: 120 MW from a plant of 100 MW. When the reserve is called, G2 adds at most its 20 MW and G1 adds nothing. A requirement that changes neither the cost nor the dispatch deserves a second look. Adding up what each plant has promised, <span class="math inline">\(P_i + R_i\)</span>, reveals the error at once.</p>
+</div>
+</section>
+<section id="p-battery" class="level3 cx-prob" data-kind="code" data-min="20">
+<h3 class="anchored" data-anchor-id="p-battery"><span class="cx-no">Exercise 20.4</span> A battery that stands ready</h3>
+<p>On 4 August a battery on the island is fully charged and stays idle. It can hold 50 MW ready in every hour, at no cost. How much does it save on this day? Compare the saving with 50 times the sum of the 24 reserve prices, once at the prices of the second cell and once at the prices that result with the battery. Explain the order of the three numbers.</p>
+<div class="cx-check" data-answer="35071" data-tol="5" data-unit="$">
+<p>Saving of the battery</p>
+</div>
+<div class="cx-check" data-answer="54000" data-tol="5" data-unit="$">
+<p>50 MW at the prices without it</p>
+</div>
+<div class="cx-check" data-answer="30000" data-tol="5" data-unit="$">
+<p>50 MW at the prices with it</p>
+</div>
+<div class="cx-hint">
+<p>The plants now need to hold 50 MW less in every hour. Run <code>cooptimize</code> with <code>need - 50</code>.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>after <span class="op">=</span> cooptimize(<span class="op">*</span>island, net, need <span class="op">-</span> <span class="dv">50</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"saving </span><span class="sc">{</span>cost <span class="op">-</span> after[<span class="dv">0</span>]<span class="sc">:,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"at the old prices </span><span class="sc">{</span><span class="dv">50</span> <span class="op">*</span> reserve<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,.0f}</span><span class="ss"> $, "</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"at the new ones </span><span class="sc">{</span><span class="dv">50</span> <span class="op">*</span> after[<span class="dv">4</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,.0f}</span><span class="ss"> $"</span>)</span></code></pre></div>
+<p>The battery saves $35,071. The least cost is a convex function of the requirement, and the reserve price is its slope. The old prices are the slopes at the old requirement, the steepest ones, and promise $54,000. The new prices are the slopes at the smaller requirement and give $30,000. The saving lies between the two. A price is the value of the next megawatt, but fifty megawatts change the price: the reserve price is zero in 14 hours with the battery and in 5 without it.</p>
+</div>
+</section>
+<section id="p-ask" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="grad">
+<h3 class="anchored" data-anchor-id="p-ask"><span class="cx-no">Exercise 20.5</span> What should an owner ask?</h3>
+<p>A plant has running cost <span class="math inline">\(c\)</span>, and holding reserve costs it nothing. Its owner offers energy at the price <span class="math inline">\(b\)</span> and reserve at the price <span class="math inline">\(r\)</span>. The operator co-optimizes with these offers in place of the costs. The owner is a price-taker for both products (<a href="14-markets.html#def-price-taker" class="cx-ref">Definition 14.2</a>).</p>
+<ol type="a">
+<li><p>Prove that the offers <span class="math inline">\(b = c\)</span> and <span class="math inline">\(r = 0\)</span> earn at least as much as any others, whatever the two prices turn out to be.</p></li>
+<li><p>Now reserve is bought in a separate auction, before the energy market. The energy price will be $50 or $10/MWh, each with probability 1/2, and <span class="math inline">\(c = 20\)</span>. What does a megawatt sold as reserve cost the owner on average? What should the owner ask?</p></li>
+</ol>
+<div class="cx-check" data-answer="15" data-tol="0.01" data-unit="$/MW">
+<p>Best ask for reserve in (b)</p>
+</div>
+<div class="cx-hint">
+<p>For (a), an offer has one effect: it selects an output and a reserve within the plant’s limits. Which part of <a href="#prop-reserve-price" class="cx-ref">Proposition 20.2</a> says how good this selection is when the offers equal the costs?</p>
+</div>
+<div class="cx-hint">
+<p>For (b), the megawatt would not produce at a price of 10.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Take any prices <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(\mu^{\mathrm R}\)</span> that do not depend on the offers. Whatever the owner offers, the operator assigns some output <span class="math inline">\(P\)</span> and reserve <span class="math inline">\(R\)</span> within the plant’s limits, and the profit is <span class="math inline">\((\lambda - c)P + \mu^{\mathrm R}R\)</span>. It is at most the largest value <span class="math inline">\(M\)</span> of this expression over the limits. If the offers equal the costs, the KKT conditions of the operator’s problem contain lines 2 and 3 of the proof of <a href="#prop-reserve-price" class="cx-ref">Proposition 20.2</a> for this plant, without any change. No offer of another plant enters these two lines, whatever the others ask for energy or reserve. By line 6 the assignment of this plant then reaches <span class="math inline">\(M\)</span>, as in part (c). So the other offers do not have to equal costs.</p></li>
+<li><p>A megawatt sold as reserve cannot sell energy later. At a price of 50 it loses a margin of $30. At a price of 10 it loses nothing, because it would not run anyway. The average is $15, the cost of holding it in this market. By <a href="14-markets.html#prop-offer-at-cost" class="cx-ref">Proposition 14.4</a> a price-taker offers this cost, 15. The average price of 30 minus the running cost gives only 10, because it counts a loss of $10 that the owner would avoid. In a separate auction the owner must forecast the lost margin and ask for it. Co-optimization computes it after all offers are in.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Is a plant paid twice for the same megawatt?</dt>
+<dd>
+<p>No.&nbsp;The constraint <span class="math inline">\(P_i + R_i \le \overline P_i\)</span> lets each megawatt be sold as energy or as reserve. The reserve price pays for one hour of readiness. If the reserve is called, the megawatt produces, and the owner sells this energy in a separate transaction, which the model leaves out.</p>
+</dd>
+<dt>When is the reserve price not the margin that a plant gives up?</dt>
+<dd>
+<p>When a condition of the proposition fails. If holding reserve has a cost of its own, for example because the plant runs less efficiently, this cost is added. If reserve is missing, its shortage price takes over. If a plant has to be started only to hold reserve, no price pays for the start, as in session 19. Its owner then needs a make-whole payment.</p>
+</dd>
+<dt>Why not dispatch energy first and buy reserve afterward?</dt>
+<dd>
+<p>In the example, the energy dispatch uses all 100 MW of G1. Only the 20 MW of G2 is left for reserve, and the rest has to be found by undoing the first result. If reserve is bought first, the energy price is not yet known, and owners have to guess what they give up. A single problem avoids both difficulties.</p>
+</dd>
+<dt>Is 40 MW enough if G1 fails?</dt>
+<dd>
+<p>No.&nbsp;G1 produces 80 MW, and G2 holds 20 MW ready, so 60 MW of load would be lost. The requirement of the example is small so that every step can be checked by hand. To cover G1 is not possible here: G2 can add only 20 MW in ten minutes, so G1 could produce at most 20 MW, and G2 cannot produce the other 130. In the market of this session, with units of 50 MW as in session 14, a requirement of 50 MW covers the loss of any one of them.</p>
+</dd>
+<dt>Can a wind farm, a battery or a plant that is off hold reserve?</dt>
+<dd>
+Yes, if it can deliver within ten minutes. What it gives up determines the price at which it does so. A wind farm must first produce less than the wind allows, so it gives up almost the whole energy price. A charged battery that is idle in this hour gives up nothing. A gas turbine that can start within ten minutes gives up nothing either while it is off, and many real ones sell reserve that way. Peaker, in this market, is slower by assumption.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>D. S. Kirschen and G. Strbac, <em>Fundamentals of Power System Economics</em>, 3rd ed., Wiley, 2026. Section 7.5.2 treats the co-optimization of energy and reserve and the operating reserve demand curve. In the second edition (2018) this is chapter 6.</li>
+<li>F. D. Galiana, F. Bouffard, J. M. Arroyo and J. F. Restrepo, “<a href="https://doi.org/10.1109/JPROC.2005.857492">Scheduling and pricing of coupled energy and primary, secondary, and tertiary reserves</a>,” <em>Proceedings of the IEEE</em>, vol.&nbsp;93, no. 11, pp.&nbsp;1970–1983, 2005. The authors compare markets that clear energy and reserve one after the other with a market that clears them together, and derive the prices from the conditions of N‑1 security.</li>
+<li>W. W. Hogan, “<a href="https://doi.org/10.5547/2160-5890.2.2.4">Electricity scarcity pricing through operating reserves</a>,” <em>Economics of Energy &amp; Environmental Policy</em>, vol.&nbsp;2, no. 2, 2013. Why a price for missing reserve should enter the energy price, and how a demand curve for reserve does it: the last code cell with a curve in place of one number.</li>
+<li>North American Electric Reliability Corporation, <a href="https://www.nerc.com/globalassets/standards/reliability-standards/bal/bal-002-3.pdf"><em>BAL-002-3: Disturbance Control Standard, Contingency Reserve for Recovery from a Balancing Contingency Event</em></a>, 2018. Requirement R2 ties the reserve to the most severe single contingency.</li>
+<li>Electric Reliability Council of Texas, <a href="https://www.ercot.com/files/docs/2025/12/07/10-Real-Time-Co-optimization-Update-REVISED.pdf"><em>Real-Time Co-optimization Update</em></a>, December 2025. A grid operator reports on the first days in which it chose energy and reserve together, every five minutes.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/energy-optimization/pack/20.md"><pre tabindex="0">You are my study partner for session 20 of a university course on energy systems optimization: "The price of standing ready".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="19-unit-commitment.html"><span>Session 19</span><b>When the price does not cover the start</b></a><a class="nx" href="21-capacity-expansion.html"><span>Session 21</span><b>Build until nobody earns extra</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Optimization%20and%20Economics%20of%20Energy%20Systems%2C%20session%2020">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/energy-optimization/20-reserves.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

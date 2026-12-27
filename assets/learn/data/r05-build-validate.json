@@ -5,7 +5,7 @@
     "date": "2026-11-07",
     "status": "Illustrative: Meridian Town, its plants, costs and battery are fictional, and the benchmark day is made up; three days follow real SPP 2025 hourly shapes (EIA-930).",
     "source": "Illustrative teaching dataset for research studio R5; the precomputed results are solved with HiGHS.",
-    "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
+    "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
   },
   "version": "r5 v2 (3 Nov 2026)",
   "task": [

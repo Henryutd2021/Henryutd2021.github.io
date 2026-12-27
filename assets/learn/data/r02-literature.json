@@ -3,7 +3,7 @@
   "title": "Research studio R2: finding out what is already known (the studio's own text)",
   "note": "The one-line summaries are the course's own words, written from each paper's abstract on 3 November 2026 (first-pass coding); no abstract is quoted. Paper metadata and counts are in r02-literature-openalex.json (OpenAlex snapshot of the same date). The three-pass worked example reads the open preprint of Hilbers, Brayshaw and Gandy (arXiv 2210.08351, October 2022); check the published version for changes.",
   "as_of": "2026-11-03",
-  "license": "CC BY 4.0"
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html)."
  },
  "question": "How do [[capacity-expansion|capacity-expansion]] models stand in for a whole year with a few [[representative-period|representative periods]], and what happens to storage and to [[extreme-period|extreme periods]] when they do?",
  "coding_rule": "Tick a cell only when the abstract says so. “not stated” means the abstract does not say: it is not the same as no, and a second pass can change it.",

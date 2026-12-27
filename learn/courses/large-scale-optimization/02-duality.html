@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Is the best lower bound that a Lagrangian can give always equal to the optimal cost?">
+
+<title>Lagrangian duality · Session 2 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Lagrangian duality · Session 2">
+<meta property="og:description" content="Is the best lower bound that a Lagrangian can give always equal to the optimal cost?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/02-duality.html">
+<meta name="twitter:title" content="Lagrangian duality · Session 2">
+<meta name="twitter:description" content="Is the best lower bound that a Lagrangian can give always equal to the optimal cost?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/02-duality.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">The best bound a price can give</h1>
+<p class="subtitle lead">Session 2 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 2 of Large-Scale Optimization for Energy Systems: Is the best lower bound that a Lagrangian can give always equal to the optimal cost?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/02-duality.html#learningresource", "name": "The best bound a price can give", "description": "Is the best lower bound that a Lagrangian can give always equal to the optimal cost?", "learningResourceType": "Lecture", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["Lagrangian", "dual function", "weak duality", "Slater's condition", "saddle point"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/02-duality.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-02" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 2</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>1</dd></div><div><dt>Module</dt><dd>Structure and solvers</dd></div><div><dt>Format</dt><dd>Lecture</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/02.py" download="large-scale-optimization-02.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Derive the Lagrangian dual function and prove that it is concave and a lower bound.</li><li>State Slater’s condition and strong duality, and derive the KKT conditions from strong duality.</li><li>Compute and maximize the dual function of a small quadratic program.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="../../m01-dispatch-to-lmp.html">From dispatch to locational prices: the linear program behind the market</a>, 40 minutes</li></ul><p class="kw"><b>Key terms</b> Lagrangian, dual function, weak duality, Slater’s condition, saddle point</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:7"><a href="#open"><b>Opening vote</b><span>7 min</span></a></li><li style="--m:12"><a href="#dual"><b>The dual function</b><span>12 min</span></a></li><li style="--m:10"><a href="#bounds"><b>Weak duality</b><span>10 min</span></a></li><li class="work" style="--m:14"><a href="#raise"><b>Raise the bound</b><span>14 min</span></a></li><li style="--m:11"><a href="#strong"><b>Strong duality</b><span>11 min</span></a></li><li style="--m:10"><a href="#kkt"><b>KKT, saddle point</b><span>10 min</span></a></li><li class="work" style="--m:7"><a href="#code"><b>In code</b><span>7 min</span></a></li><li class="work" style="--m:4"><a href="#close"><b>Before you leave</b><span>4 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 32 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">2.1</span> An answer that serves too little</h2>
+<div id="v-answer" class="cx-vote" data-answer="C">
+<p>Two areas must together serve 400 MW for one hour at the least total cost. Each area is offered $12 per megawatt-hour and chooses the output that earns it the most. The two answers add up to 300 MW and cost $1,800. What is the strongest conclusion about the least cost of serving 400 MW?</p>
+<ol type="1">
+<li>None, because these outputs do not serve the load</li>
+<li>It is at least $1,800</li>
+<li>It is at least $3,000</li>
+<li>It is exactly $3,000</li>
+</ol>
+<div class="cx-argue">
+<p>For 300 MWh the areas are paid $3,600, so they earn $1,800, and no other outputs earn more at this price. What would a plan that serves 400 MW be paid, and what is the most it can earn?</p>
+</div>
+<div class="cx-answer">
+<p>It is at least $3,000. A plan that serves 400 MW would be paid <span class="math inline">\(12 \cdot 400 = 4{,}800\)</span> dollars. It cannot earn more than $1,800, so it costs at least $3,000. The answers serve too little, yet they prove a bound on the cost of every plan that serves enough. “At least $1,800” is true but weaker. “Exactly $3,000” claims more than the argument proves: no plan has to attain a bound, and in the next part’s example none does.</p>
+</div>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> The argument uses one property of the answers: at this price nothing earns more. Does it need smooth costs, convex costs, or a plant that can run at every output?</p>
+<div class="cx-answer">
+<p>None of the three. The argument compares profits at one price and asks nothing else of a plant. Without convex costs the bound still holds, but the best bound can stay below the least cost, as in <a href="#ex-block" class="cx-ref">Example 2.2</a>.</p>
+</div>
+</div>
+</section>
+<section id="dual" class="level2 cx-seg" data-min="12" data-short="The dual function">
+<h2 class="anchored" data-anchor-id="dual"><span class="cx-no">2.2</span> A price in place of the balance</h2>
+<div class="cx-board">
+<p>Area 1 serves <span class="math inline">\(p_1\)</span> megawatts at a cost of <span class="math inline">\(0.1p_1^2\)</span> dollars, and area 2 serves <span class="math inline">\(p_2\)</span> at <span class="math inline">\(0.025p_2^2\)</span>. This is the dispatch problem with quadratic costs from the first course, with new numbers.</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{p_1, p_2}\quad &amp; 0.1p_1^2 + 0.025p_2^2 \\
+\text{s.t.}\quad &amp; p_1 + p_2 \ge 400 \\
+&amp; p_1, p_2 \ge 0
+\end{aligned}
+\tag{2.1}\label{eq-areas}
+\]</span></p>
+<p>The balance is the only constraint that involves both areas, so it is a complicating constraint in the sense of <a href="01-draw-the-matrix.html#def-complicating" class="cx-ref">Definition 1.2</a>. Take it out, charge a price for its violation, and each area can decide alone.</p>
+</div>
+<section id="def-dual-function" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-dual-function"><span class="cx-no">Definition 2.1</span> Lagrangian and dual function</h3>
+<p>Let <span class="math inline">\(X \subseteq \mathbb{R}^n\)</span> be nonempty, and let all functions be real-valued on <span class="math inline">\(X\)</span>. The problem</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min_{x \in X}\quad &amp; f(x) \\
+\text{s.t.}\quad &amp; g_i(x) \le 0 \quad \text{for all } i \\
+&amp; h_j(x) = 0 \quad \text{for all } j
+\end{aligned}
+\tag{2.2}\label{eq-problem}
+\]</span></p>
+<p>has the optimal value <span class="math inline">\(f^\star\)</span>, the infimum of <span class="math inline">\(f\)</span> over its feasible points (<span class="math inline">\(+\infty\)</span> if there are none). Its <strong>Lagrangian</strong> adds each constraint to the cost, weighted by a multiplier, and its <strong>dual function</strong> is the infimum of the Lagrangian over <span class="math inline">\(X\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+L(x, \mu, \lambda) &amp;= f(x) + \sum_i \mu_i\, g_i(x) + \sum_j \lambda_j\, h_j(x) \\
+g(\mu, \lambda) &amp;= \inf_{x \in X} L(x, \mu, \lambda) \quad \text{(possibly } {-\infty}\text{)}
+\end{aligned}
+\tag{2.3}\label{eq-dual}
+\]</span></p>
+<p>The <strong>dual problem</strong> maximizes <span class="math inline">\(g(\mu, \lambda)\)</span> subject to <span class="math inline">\(\mu \ge 0\)</span>. Its optimal value <span class="math inline">\(g^\star\)</span>, a supremum, is the best bound.</p>
+</section>
+<div class="cx-say">
+<p><strong>Notation.</strong> The set <span class="math inline">\(X\)</span> holds the constraints that get no price, such as limits or an on-off rule. With an index, <span class="math inline">\(g_i\)</span> is a constraint; without one, <span class="math inline">\(g\)</span> is the dual function. The balance is an inequality, so its price <span class="math inline">\(\lambda\)</span> is nonnegative.</p>
+</div>
+<section id="ex-areas" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-areas"><span class="cx-no">Example 2.1</span> The dual function of the two areas</h3>
+<p>Take problem <span class="math inline">\(\eqref{eq-areas}\)</span>, with the balance written as <span class="math inline">\(400 - p_1 - p_2 \le 0\)</span> and priced at <span class="math inline">\(\lambda \ge 0\)</span> dollars per megawatt-hour. The set <span class="math inline">\(X\)</span> is <span class="math inline">\(p_1, p_2 \ge 0\)</span>.</p>
+<ol type="1">
+<li><strong>Lagrangian.</strong> <span class="math inline">\(0.1p_1^2 + 0.025p_2^2 + \lambda(400 - p_1 - p_2) = 400\lambda + (0.1p_1^2 - \lambda p_1) + (0.025p_2^2 - \lambda p_2)\)</span>. No term contains both outputs.</li>
+<li><strong>Answers.</strong> Each bracket is convex and is least where its derivative vanishes: <span class="math inline">\(0.2p_1 = \lambda\)</span> and <span class="math inline">\(0.05p_2 = \lambda\)</span>, so <span class="math inline">\({p_1 = 5\lambda}\)</span> and <span class="math inline">\({p_2 = 20\lambda}\)</span>.</li>
+<li><strong>Dual function.</strong> At these answers the brackets are <span class="math inline">\(-2.5\lambda^2\)</span> and <span class="math inline">\(-10\lambda^2\)</span>, so <span class="math inline">\(g(\lambda) = 400\lambda - 12.5\lambda^2\)</span>.</li>
+<li><strong>Values.</strong> <span class="math inline">\(g(12) = 3{,}000\)</span> is the bound from the vote, and <span class="math inline">\(g(8) = g(24) = 2{,}400\)</span>.</li>
+<li><strong>Maximum.</strong> <span class="math inline">\(g\)</span> is a parabola that opens downward. It is highest where <span class="math inline">\(g'(\lambda) = 400 - 25\lambda = 0\)</span>, that is, at <span class="math inline">\(\lambda^\star = 16\)</span>, with <span class="math inline">\(g(16) = 3{,}200\)</span>.</li>
+<li><strong>Comparison.</strong> At <span class="math inline">\(\lambda^\star\)</span> the answers are 80 and 320 MW. They serve the load and cost <span class="math inline">\(640 + 2{,}560 = 3{,}200\)</span> dollars, which equals the bound. No plan costs less than a bound, so this plan is optimal.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> The slope <span class="math inline">\(g'(\lambda) = 400 - 25\lambda\)</span> is the load that the answers leave unserved. The bound rises with the price as long as energy is missing, and falls as soon as there is too much.</p>
+</div>
+</section>
+<section id="bounds" class="level2 cx-seg" data-min="10" data-short="Weak duality">
+<h2 class="anchored" data-anchor-id="bounds"><span class="cx-no">2.3</span> Every price proves a bound</h2>
+<section id="thm-weak-duality" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-weak-duality"><span class="cx-no">Theorem 2.2</span> Weak duality</h3>
+<p>Let <span class="math inline">\(\mu \ge 0\)</span>, let <span class="math inline">\(\lambda\)</span> be arbitrary, and let <span class="math inline">\(x\)</span> be a feasible point of problem <span class="math inline">\(\eqref{eq-problem}\)</span>. Then <span class="math inline">\(g(\mu, \lambda) \le f(x)\)</span>. Consequently <span class="math inline">\(g^\star \le f^\star\)</span>. No assumption on <span class="math inline">\(X\)</span> or on the functions is needed.</p>
+<p>If both values are finite, their difference <span class="math inline">\(f^\star - g^\star \ge 0\)</span> is the <strong>duality gap</strong>.</p>
+</section>
+<section id="proof-of-theorem-2.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-2.2">Proof of <a href="#thm-weak-duality" class="cx-ref">Theorem 2.2</a></h3>
+<p>Let <span class="math inline">\(x\)</span> be feasible and <span class="math inline">\(\mu \ge 0\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(L(x, \mu, \lambda) \le f(x)\)</span> <span class="cx-why">Every <span class="math inline">\(\mu_i\, g_i(x)\)</span> is at most zero, because <span class="math inline">\(\mu_i \ge 0\)</span> and <span class="math inline">\(g_i(x) \le 0\)</span>. Every <span class="math inline">\(\lambda_j\, h_j(x)\)</span> is zero.</span></li>
+<li><span class="math inline">\(g(\mu, \lambda) \le L(x, \mu, \lambda)\)</span> <span class="cx-why">The infimum over <span class="math inline">\(X\)</span> is at most the value at any one point of <span class="math inline">\(X\)</span>, and <span class="math inline">\(x\)</span> is such a point.</span></li>
+<li><span class="math inline">\(g(\mu, \lambda) \le f(x)\)</span>, and <span class="math inline">\(g^\star \le f^\star\)</span> <span class="cx-why">Lines 1 and 2 give the first inequality. Its left side does not contain <span class="math inline">\(x\)</span> and its right side does not contain the multipliers, so the supremum on the left is at most the infimum on the right.</span></li>
+</ol>
+</section>
+<section id="prop-dual-concave" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-dual-concave"><span class="cx-no">Proposition 2.3</span> The dual function is concave</h3>
+<p>For every problem <span class="math inline">\(\eqref{eq-problem}\)</span>, convex or not, <span class="math inline">\(g\)</span> is a concave function of <span class="math inline">\((\mu, \lambda)\)</span>, with <span class="math inline">\(-\infty\)</span> allowed as a value. The dual problem therefore maximizes a concave function over a convex set, and every local maximum with a finite value is global.</p>
+</section>
+<section id="proof-of-proposition-2.3" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-2.3">Proof of <a href="#prop-dual-concave" class="cx-ref">Proposition 2.3</a></h3>
+<p>Write <span class="math inline">\(\nu = (\mu, \lambda)\)</span> and let <span class="math inline">\(\nu_\theta = \theta\nu_1 + (1 - \theta)\nu_2\)</span> with <span class="math inline">\(0 &lt; \theta &lt; 1\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(L(x, \nu_\theta) = \theta L(x, \nu_1) + (1 - \theta) L(x, \nu_2)\)</span> for every <span class="math inline">\(x \in X\)</span> <span class="cx-why">For a fixed <span class="math inline">\(x\)</span> the Lagrangian is affine in the multipliers. The numbers <span class="math inline">\(g_i(x)\)</span> and <span class="math inline">\(h_j(x)\)</span> are its coefficients.</span></li>
+<li><span class="math inline">\(L(x, \nu_\theta) \ge \theta g(\nu_1) + (1 - \theta) g(\nu_2)\)</span> <span class="cx-why">Each value of the Lagrangian is at least its infimum over <span class="math inline">\(X\)</span> at the same multipliers.</span></li>
+<li><span class="math inline">\(g(\nu_\theta) \ge \theta g(\nu_1) + (1 - \theta) g(\nu_2)\)</span> <span class="cx-why">The right side of line 2 does not contain <span class="math inline">\(x\)</span>. It is a lower bound of <span class="math inline">\(L(x, \nu_\theta)\)</span> on <span class="math inline">\(X\)</span>, and the infimum is the greatest one. If a value on the right is <span class="math inline">\(-\infty\)</span>, there is nothing to prove.</span></li>
+</ol>
+</section>
+</section>
+<section id="raise" class="level2 cx-seg" data-min="14" data-kind="work" data-short="Raise the bound">
+<h2 class="anchored" data-anchor-id="raise"><span class="cx-no">2.4</span> Raise the bound</h2>
+<div class="cx-board">
+<p>Let <span class="math inline">\(v(s)\)</span> be the least cost of serving exactly <span class="math inline">\(s\)</span> megawatts; for the two areas it is <span class="math inline">\(0.02s^2\)</span>. Among the plans that serve <span class="math inline">\(s\)</span> megawatts, the least value of the Lagrangian is</p>
+<p><span class="math display">\[
+v(s) + \lambda\,(400 - s),
+\tag{2.4}\label{eq-curve}
+\]</span></p>
+<p>the cost plus the price of the missing energy. The lowest point of this curve is <span class="math inline">\(g(\lambda)\)</span>. At <span class="math inline">\(s = 400\)</span> the price drops out: whatever the price, the curve passes through the optimal plan, and its lowest point cannot lie above it.</p>
+</div>
+<div id="v-block" class="cx-vote" data-answer="B">
+<p>Area 2 is now a single plant that runs at 400 MW, at a cost of $4,000, or not at all. Running it alone is the cheapest way to serve the load. You may set any price on the balance. What is the best lower bound that a price can prove?</p>
+<ol type="1">
+<li>Exactly $4,000, the optimal cost, as before</li>
+<li>Less than $4,000, whatever the price</li>
+<li>More than $4,000, if the price is high enough</li>
+<li>No bound, because the plant is on or off</li>
+</ol>
+<div class="cx-argue">
+<p>Commit to an answer, then test it in <a href="#lab-curve" class="cx-ref">Lab 2</a>. If a price proved $4,000, which plan would have to be a best answer at that price?</p>
+</div>
+<div class="cx-answer">
+<p>Less than $4,000. A bound of $4,000 needs a price at which the optimal plan is a best answer: area 1 idle, the plant running. There is no such price. At every positive price area 1 runs too, and at a price of zero the plant does not. The best bound is $3,750, at $10. A bound above $4,000 would contradict weak duality, which holds for every set <span class="math inline">\(X\)</span>, on-off decisions included.</p>
+</div>
+</div>
+<div class="lx-interactive cx-wide" data-learn="c2-02-duality" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-curve"><b class="cx-no">Lab 2</b> The lowest point of the Lagrangian</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Area 2 runs at</th><th scope="col">Price</th><th scope="col">Load that the answers serve</th><th scope="col">Bound</th><th scope="col">Optimal cost</th></tr></thead>
+<tbody>
+<tr><td>any output</td><td>$12/MWh</td><td>300 MW</td><td>$3,000</td><td>$3,200</td></tr>
+<tr><td>any output</td><td>$16/MWh</td><td>400 MW</td><td>$3,200</td><td>$3,200</td></tr>
+<tr><td>0 or 400 MW</td><td>$10/MWh</td><td>50 or 450 MW</td><td>$3,750</td><td>$4,000</td></tr>
+<tr><td>0 or 350 MW</td><td>$10/MWh</td><td>400 MW</td><td>$3,312.50</td><td>$3,312.50</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can tilt the curve with the price, find its lowest point, and trace the dual function.</p>
+</div>
+</div>
+</section>
+<section id="strong" class="level2 cx-seg" data-min="11" data-short="Strong duality">
+<h2 class="anchored" data-anchor-id="strong"><span class="cx-no">2.5</span> When the best bound is the optimum</h2>
+<section id="ex-block" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-block"><span class="cx-no">Example 2.2</span> The dual function with a plant in one block</h3>
+<p>Area 1 is as in <a href="#ex-areas" class="cx-ref">Example 2.1</a>. Area 2 runs at 400 MW or not at all, so <span class="math inline">\(X\)</span> is <span class="math inline">\(p_1 \ge 0\)</span> and <span class="math inline">\(p_2 \in \{0, 400\}\)</span>.</p>
+<ol type="1">
+<li><strong>Optimal cost.</strong> The plant alone serves the load for <span class="math inline">\(0.025 \cdot 400^2 = 4{,}000\)</span> dollars, and area 1 alone for $16,000. So <span class="math inline">\(f^\star = 4{,}000\)</span>.</li>
+<li><strong>Answers.</strong> Area 1 produces <span class="math inline">\(5\lambda\)</span>. The plant earns <span class="math inline">\(400\lambda - 4{,}000\)</span> when it runs, so it runs above $10, stays off below that price, and is indifferent at $10.</li>
+<li><strong>Dual function.</strong> <span class="math inline">\(g(\lambda) = 400\lambda - 2.5\lambda^2\)</span> for <span class="math inline">\(\lambda \le 10\)</span>, and <span class="math inline">\(g(\lambda) = 4{,}000 - 2.5\lambda^2\)</span> for <span class="math inline">\(\lambda \ge 10\)</span>.</li>
+<li><strong>Best bound.</strong> The first branch rises and the second falls, so <span class="math inline">\(g^\star = g(10) = 3{,}750\)</span>. The duality gap is $250.</li>
+<li><strong>Reason.</strong> At $10 the best answers serve 50 or 450 MW, never 400. The optimal plan keeps area 1 idle, although 50 MW would earn it <span class="math inline">\(500 - 250 = 250\)</span> dollars. This forgone profit is the gap: no price <strong>supports</strong> the optimal plan, that is, makes it a best answer.</li>
+</ol>
+</section>
+<figure class="cx-fig figure" id="fig-best-price">
+<div class="cx-panels">
+<svg viewbox="0 0 320 300" style="width:100%" role="img" aria-label="Area 2 at any output, price 16 dollars. The Lagrangian against the load served has one valley. Its lowest point is the optimal plan, at 400 megawatts and 3,200 dollars.">
+<rect class="bg" x="52" y="16" width="250" height="240"></rect>
+<path class="ln soft thin dash" d="M237.2 16V256"></path>
+<path class="ln ink" d="M98.3 16.0L103.4 29.0L108.5 41.4L113.6 53.4L118.7 64.9L123.8 75.9L128.9 86.5L133.9 96.5L139.0 106.1L144.1 115.2L149.2 123.8L154.3 131.9L159.4 139.6L164.5 146.7L169.6 153.4L174.7 159.6L179.8 165.2L184.9 170.5L190.0 175.2L195.1 179.4L200.1 183.2L205.2 186.5L210.3 189.3L215.4 191.6L220.5 193.4L225.6 194.8L230.7 195.6L235.8 196.0L240.9 195.9L246.0 195.3L251.1 194.2L256.2 192.6L261.3 190.6L266.4 188.1L271.4 185.0L276.5 181.5L281.6 177.6L286.7 173.1L291.8 168.2L296.9 162.7L302.0 156.8"></path>
+<path class="ln cx" d="M52 196H302"></path>
+<circle class="dt ink" cx="237.2" cy="196" r="6"></circle>
+<g class="ink"><text class="tx" x="180" y="38" text-anchor="middle">any output</text><text class="tx" x="180" y="56" text-anchor="middle">price $16</text>
+<text class="tx" x="237" y="217" text-anchor="middle">optimal plan</text><text class="tx" x="302" y="295" text-anchor="end">Load served, MW</text></g>
+<g class="soft"><text class="tx" x="44" y="221" text-anchor="end">3,000</text><text class="tx" x="44" y="121" text-anchor="end">4,000</text><text class="tx" x="44" y="21" text-anchor="end">5,000</text>
+<text class="tx" x="52" y="274" text-anchor="middle">0</text><text class="tx" x="144.6" y="274" text-anchor="middle">200</text><text class="tx" x="237.2" y="274" text-anchor="middle">400</text></g>
+</svg>
+<svg viewbox="320 0 320 300" style="width:100%" role="img" aria-label="Area 2 at 0 or 400 megawatts, price 10 dollars. The Lagrangian has two valleys, at 50 and 450 megawatts, both at 3,750 dollars. The optimal plan lies between them, at 400 megawatts and 4,000 dollars.">
+<rect class="bg" x="372" y="16" width="250" height="240"></rect>
+<path class="ln soft thin dash" d="M557.2 16V256"></path>
+<path class="ln ink" d="M372.0 116.0L375.1 122.3L378.2 127.7L381.4 132.1L384.5 135.7L387.6 138.3L390.7 140.1L393.8 140.9L397.0 140.8L400.1 139.9L403.2 138.0L406.3 135.2L409.5 131.5L412.6 126.8L415.7 121.3L418.8 114.9L421.9 107.5L425.1 99.3L428.2 90.1L431.3 80.0L434.4 69.0L437.5 57.1L440.7 44.3L443.8 30.6L446.9 16.0"></path>
+<path class="ln ink" d="M557.2 116.0L560.4 122.5L563.7 128.0L566.9 132.6L570.1 136.2L573.4 138.8L576.6 140.4L579.9 141.0L583.1 140.6L586.4 139.3L589.6 137.0L592.8 133.7L596.1 129.4L599.3 124.2L602.6 118.0L605.8 110.8L609.0 102.6L612.3 93.4L615.5 83.2L618.8 72.1L622.0 60.0"></path>
+<path class="ln cx" d="M372 141H622"></path>
+<path class="ln warn thick" d="M557.2 121V141"></path>
+<circle class="dt cx" cx="395.1" cy="141" r="5"></circle><circle class="dt cx" cx="580.3" cy="141" r="5"></circle>
+<circle class="dt ink" cx="557.2" cy="116" r="6"></circle>
+<g class="ink"><text class="tx" x="502" y="38" text-anchor="middle">0 or 400 MW</text><text class="tx" x="502" y="56" text-anchor="middle">price $10</text>
+<text class="tx" x="547" y="111" text-anchor="end">optimal plan</text><text class="tx" x="549" y="134" text-anchor="end">$250</text><text class="tx" x="488" y="160" text-anchor="middle">best bound</text>
+<text class="tx" x="622" y="295" text-anchor="end">Load served, MW</text></g>
+<g class="soft"><text class="tx" x="364" y="221" text-anchor="end">3,000</text><text class="tx" x="364" y="121" text-anchor="end">4,000</text><text class="tx" x="364" y="21" text-anchor="end">5,000</text>
+<text class="tx" x="372" y="274" text-anchor="middle">0</text><text class="tx" x="464.6" y="274" text-anchor="middle">200</text><text class="tx" x="557.2" y="274" text-anchor="middle">400</text></g>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 2.1</b> The Lagrangian in dollars at the best price, against the load served. When every output is allowed, the lowest point is the optimal plan. With only 0 or 400 MW, there are two lowest points, one on either side of the load, $250 below the optimal plan.</figcaption>
+</figure>
+<section id="def-slater" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-slater"><span class="cx-no">Definition 2.4</span> Slater’s condition</h3>
+<p>Let problem <span class="math inline">\(\eqref{eq-problem}\)</span> be convex: <span class="math inline">\(X\)</span> is a convex set, <span class="math inline">\(f\)</span> and all <span class="math inline">\(g_i\)</span> are convex on <span class="math inline">\(X\)</span>, and all <span class="math inline">\(h_j\)</span> are affine. <strong>Slater’s condition</strong> holds if some feasible point lies in the relative interior of <span class="math inline">\(X\)</span> (its interior within the smallest affine set that contains it) and satisfies <span class="math inline">\(g_i(x) &lt; 0\)</span> for every <span class="math inline">\(g_i\)</span> that is not affine.</p>
+<p>For problem <span class="math inline">\(\eqref{eq-areas}\)</span> the point <span class="math inline">\((200, 200)\)</span> will do. For a linear program with <span class="math inline">\({X = \mathbb{R}^n}\)</span> every constraint is affine, and any feasible point will do.</p>
+</section>
+<section id="thm-strong-duality" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-strong-duality"><span class="cx-no">Theorem 2.5</span> Strong duality under Slater’s condition</h3>
+<p>Let problem <span class="math inline">\(\eqref{eq-problem}\)</span> be convex with a finite optimal value <span class="math inline">\(f^\star\)</span>, and let Slater’s condition hold. Then there are multipliers <span class="math inline">\(\mu^\star \ge 0\)</span> and <span class="math inline">\(\lambda^\star\)</span> with</p>
+<p><span class="math display">\[
+g(\mu^\star, \lambda^\star) = g^\star = f^\star.
+\]</span></p>
+<p>The best bound equals the optimal cost, and some multiplier attains it. The theorem is stated here without proof; see section 5.3.2 of the book by Boyd and Vandenberghe in the <a href="#reading">readings</a>.</p>
+</section>
+<div class="cx-say">
+<p><strong>Why convexity helps.</strong> At the best price the answer may jump across the load, as in <a href="#ex-block" class="cx-ref">Example 2.2</a>. In a convex problem every mixture of two best answers is a best answer, and one mixture serves exactly the load. On and off cannot be mixed.</p>
+</div>
+</section>
+<section id="kkt" class="level2 cx-seg" data-min="10" data-short="KKT, saddle point">
+<h2 class="anchored" data-anchor-id="kkt"><span class="cx-no">2.6</span> What equal values imply</h2>
+<section id="thm-kkt-from-duality" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-kkt-from-duality"><span class="cx-no">Theorem 2.6</span> KKT conditions from strong duality</h3>
+<p>Let <span class="math inline">\(x^\star\)</span> be optimal for problem <span class="math inline">\(\eqref{eq-problem}\)</span> and <span class="math inline">\((\mu^\star, \lambda^\star)\)</span> optimal for its dual problem, with <span class="math inline">\({f(x^\star) = g(\mu^\star, \lambda^\star)}\)</span>. Then <span class="math inline">\(x^\star\)</span> minimizes <span class="math inline">\(L(x, \mu^\star, \lambda^\star)\)</span> over <span class="math inline">\(X\)</span>, and <span class="math inline">\(\mu_i^\star\, g_i(x^\star) = 0\)</span> for every <span class="math inline">\(i\)</span>.</p>
+<p>If, in addition, <span class="math inline">\(x^\star\)</span> is an interior point of <span class="math inline">\(X\)</span> and all functions are differentiable there, then <span class="math inline">\(x^\star\)</span> and <span class="math inline">\((\mu^\star, \lambda^\star)\)</span> satisfy the KKT conditions. The problem need not be convex.</p>
+</section>
+<section id="proof-of-theorem-2.6" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-theorem-2.6">Proof of <a href="#thm-kkt-from-duality" class="cx-ref">Theorem 2.6</a></h3>
+<p>Follow the value <span class="math inline">\(f(x^\star)\)</span> through a chain that returns to it.</p>
+<ol type="1">
+<li><span class="math inline">\(f(x^\star) = g(\mu^\star, \lambda^\star) \le L(x^\star, \mu^\star, \lambda^\star)\)</span> <span class="cx-why">The equality is the assumption. The dual function is an infimum over <span class="math inline">\(X\)</span>, and <span class="math inline">\(x^\star \in X\)</span>.</span></li>
+<li><span class="math inline">\(L(x^\star, \mu^\star, \lambda^\star) = f(x^\star) + \sum_i \mu_i^\star\, g_i(x^\star) \le f(x^\star)\)</span> <span class="cx-why">The point <span class="math inline">\(x^\star\)</span> is feasible: every <span class="math inline">\(h_j(x^\star)\)</span> is zero, and every product is at most zero.</span></li>
+<li>Both inequalities hold with equality <span class="cx-why">The chain begins and ends with <span class="math inline">\(f(x^\star)\)</span>.</span></li>
+<li><span class="math inline">\(\mu_i^\star\, g_i(x^\star) = 0\)</span> for every <span class="math inline">\(i\)</span> <span class="cx-why">By line 2 the sum is zero, and none of its terms is positive. This is complementary slackness.</span></li>
+<li><span class="math inline">\(x^\star\)</span> minimizes <span class="math inline">\(L(x, \mu^\star, \lambda^\star)\)</span> over <span class="math inline">\(X\)</span> <span class="cx-why">By line 1 the infimum is attained at <span class="math inline">\(x^\star\)</span>.</span></li>
+<li><span class="math inline">\(\nabla f(x^\star) + \sum_i \mu_i^\star \nabla g_i(x^\star) + \sum_j \lambda_j^\star \nabla h_j(x^\star) = 0\)</span> <span class="cx-why">At an interior minimum the gradient vanishes. This is stationarity, and primal and dual feasibility were assumed.</span></li>
+</ol>
+</section>
+<div class="cx-board">
+<p><strong>At the boundary of <span class="math inline">\(X\)</span>.</strong> If <span class="math inline">\(X\)</span> is the set of all <span class="math inline">\(x \ge 0\)</span> and <span class="math inline">\(x_j^\star = 0\)</span>, the point <span class="math inline">\(x^\star\)</span> is not interior. Then the derivative of the Lagrangian with respect to <span class="math inline">\(x_j\)</span> is at least zero there, and it need not be zero: <span class="math inline">\(x_j^\star\)</span> cannot fall, so only an increase has to be unprofitable. For the variables with <span class="math inline">\(x_j^\star &gt; 0\)</span> it is zero as before. A third area at $20 per megawatt-hour would stay at zero in <a href="#ex-areas" class="cx-ref">Example 2.1</a>: at the price of $16 its derivative is <span class="math inline">\(20 - 16 = 4\)</span>.</p>
+</div>
+<div class="cx-say">
+<p><strong>Sensitivity.</strong> Under the conditions of <a href="#thm-strong-duality" class="cx-ref">Theorem 2.5</a> a unique optimal price is the rate at which the least cost changes with the load: here <span class="math inline">\(v'(400) = 0.04 \cdot 400 = 16\)</span> dollars per megawatt-hour. If several prices are optimal, <span class="math inline">\(v\)</span> has no derivative there.</p>
+</div>
+<section id="prop-saddle-point" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-saddle-point"><span class="cx-no">Proposition 2.7</span> Saddle point</h3>
+<p>Let <span class="math inline">\(x^\star \in X\)</span> and <span class="math inline">\(\mu^\star \ge 0\)</span>. The point <span class="math inline">\((x^\star, \mu^\star, \lambda^\star)\)</span> is a <strong>saddle point</strong> of the Lagrangian if</p>
+<p><span class="math display">\[
+L(x^\star, \mu, \lambda) \le L(x^\star, \mu^\star, \lambda^\star) \le L(x, \mu^\star, \lambda^\star)
+\tag{2.5}\label{eq-saddle}
+\]</span></p>
+<p>for all <span class="math inline">\(x \in X\)</span>, all <span class="math inline">\(\mu \ge 0\)</span> and all <span class="math inline">\(\lambda\)</span>. This holds if and only if <span class="math inline">\(x^\star\)</span> is optimal for problem <span class="math inline">\(\eqref{eq-problem}\)</span>, <span class="math inline">\((\mu^\star, \lambda^\star)\)</span> is optimal for the dual problem, and <span class="math inline">\(g^\star = f^\star\)</span>.</p>
+</section>
+<section id="proof-of-proposition-2.7" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-2.7">Proof of <a href="#prop-saddle-point" class="cx-ref">Proposition 2.7</a></h3>
+<p>Treat the two inequalities of <span class="math inline">\(\eqref{eq-saddle}\)</span> one at a time.</p>
+<ol type="1">
+<li>The left one holds if and only if <span class="math inline">\(x^\star\)</span> is feasible and <span class="math inline">\(L(x^\star, \mu^\star, \lambda^\star) = f(x^\star)\)</span> <span class="cx-why">At a feasible point the largest value of <span class="math inline">\(L(x^\star, \mu, \lambda)\)</span> is <span class="math inline">\(f(x^\star)\)</span>, reached at <span class="math inline">\(\mu = 0\)</span>. At an infeasible point there is no largest value, because the multiplier of a violated constraint can grow without bound.</span></li>
+<li>The right one holds if and only if <span class="math inline">\(L(x^\star, \mu^\star, \lambda^\star) = g(\mu^\star, \lambda^\star)\)</span> <span class="cx-why">This is the definition of the dual function, with the infimum attained at <span class="math inline">\(x^\star\)</span>.</span></li>
+<li>Both hold if and only if <span class="math inline">\(x^\star\)</span> is feasible and <span class="math inline">\(f(x^\star) = g(\mu^\star, \lambda^\star)\)</span> <span class="cx-why">For a feasible <span class="math inline">\(x^\star\)</span> the middle value lies between <span class="math inline">\(g(\mu^\star, \lambda^\star)\)</span> and <span class="math inline">\(f(x^\star)\)</span>, by the proof of <a href="#thm-weak-duality" class="cx-ref">Theorem 2.2</a>. If these two agree, it equals both.</span></li>
+<li>This is optimality of both points together with <span class="math inline">\(g^\star = f^\star\)</span> <span class="cx-why">By weak duality <span class="math inline">\(g(\mu^\star, \lambda^\star) \le g^\star \le f^\star \le f(x^\star)\)</span>. The ends agree if and only if all four do.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Two players.</strong> The areas choose <span class="math inline">\(x\)</span> to make the Lagrangian small, and a price setter chooses the multipliers to make it large. At a saddle point neither gains by moving alone. Later methods in this course search for such a point.</p>
+</div>
+</section>
+<section id="code" class="level2 cx-seg" data-min="7" data-kind="work" data-short="In code">
+<h2 class="anchored" data-anchor-id="code"><span class="cx-no">2.7</span> The dual function in code</h2>
+<div id="cell-primal" class="cx-py" data-title="Solve the primal problem and read the dual">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> qp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> <span class="dv">400</span>                           <span class="co"># MW, for one hour</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> [<span class="fl">0.1</span>, <span class="fl">0.025</span>]                       <span class="co"># area i costs a[i]*p**2, $</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># qp minimizes c'p + sum of d*p**2 / 2, so d is twice a</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> qp([<span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">2</span><span class="op">*</span>a[<span class="dv">0</span>], <span class="dv">2</span><span class="op">*</span>a[<span class="dv">1</span>]], [[<span class="dv">1</span>, <span class="dv">1</span>]], [demand])</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">.</span>x[<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> and </span><span class="sc">{</span>s<span class="sc">.</span>x[<span class="dv">1</span>]<span class="sc">:.0f}</span><span class="ss"> MW, cost </span><span class="sc">{</span>s<span class="sc">.</span>cost<span class="sc">:,.0f}</span><span class="ss"> $"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">.</span>dual[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss"> $ for one more MWh (the dual)"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>80 and 320 MW, cost 3,200 $
+16.00 $ for one more MWh (the dual)</code></pre>
+</div>
+<div class="cx-say trap">
+<p><strong>Signs in software.</strong> <code>qp</code> takes the balance as <span class="math inline">\(\ge\)</span> and returns a multiplier <span class="math inline">\(\ge 0\)</span>. If you write it in CVXPY as the equation <code>p[0] + p[1] == 400</code>, the dual value is <span class="math inline">\(-16\)</span>, because CVXPY adds <span class="math inline">\(\lambda(p_1 + p_2 - 400)\)</span> to the cost.</p>
+</div>
+<div id="cell-dual" class="cx-py" data-title="Maximize the dual function, with and without convexity">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> minimize_scalar</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dual(price, block<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Cost of the best answers plus the price of what is missing."""</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    p1, p2 <span class="op">=</span> price<span class="op">/</span>(<span class="dv">2</span><span class="op">*</span>a[<span class="dv">0</span>]), price<span class="op">/</span>(<span class="dv">2</span><span class="op">*</span>a[<span class="dv">1</span>])</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> block:                          <span class="co"># area 2: the whole block or nothing</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        p2 <span class="op">=</span> block <span class="cf">if</span> price<span class="op">*</span>block <span class="op">&gt;</span> a[<span class="dv">1</span>]<span class="op">*</span>block<span class="op">**</span><span class="dv">2</span> <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a[<span class="dv">0</span>]<span class="op">*</span>p1<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> a[<span class="dv">1</span>]<span class="op">*</span>p2<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> price<span class="op">*</span>(demand <span class="op">-</span> p1 <span class="op">-</span> p2)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>plant <span class="op">=</span> <span class="dv">400</span>                            <span class="co"># MW, or nothing</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>on_off <span class="op">=</span> <span class="bu">min</span>(a[<span class="dv">0</span>]<span class="op">*</span><span class="bu">max</span>(demand <span class="op">-</span> p, <span class="dv">0</span>)<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> a[<span class="dv">1</span>]<span class="op">*</span>p<span class="op">**</span><span class="dv">2</span> <span class="cf">for</span> p <span class="kw">in</span> (<span class="dv">0</span>, plant))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"area 2      bound $   cost $  $/MWh"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, block, cost <span class="kw">in</span> [(<span class="st">"any output"</span>, <span class="dv">0</span>, s.cost),</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                          (<span class="ss">f"0 or </span><span class="sc">{</span>plant<span class="sc">}</span><span class="ss"> MW"</span>, plant, on_off)]:</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># at 2*a[0]*demand area 1 alone serves the load: no higher price helps</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> minimize_scalar(<span class="kw">lambda</span> y: <span class="op">-</span>dual(y, block), method<span class="op">=</span><span class="st">"bounded"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>                          bounds<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">2</span><span class="op">*</span>a[<span class="dv">0</span>]<span class="op">*</span>demand))</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:12}{</span><span class="op">-</span>top<span class="sc">.</span>fun<span class="sc">:7,.1f}{</span>cost<span class="sc">:9,.1f}{</span>top<span class="sc">.</span>x<span class="sc">:7.2f}</span><span class="ss">"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>area 2      bound $   cost $  $/MWh
+any output  3,200.0  3,200.0  16.00
+0 or 400 MW 3,750.0  4,000.0  10.00</code></pre>
+</div>
+<div id="cell-cap" class="cx-py cx-home" data-title="One price on the carbon cap of Meridia">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp, mini, whole</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Meridia is fictional; its hourly shapes are EIA-930 data of 2025</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>cap <span class="op">=</span> <span class="fl">2.0</span>                              <span class="co"># million tonnes of CO2 a year</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>size <span class="op">=</span> <span class="bu">dict</span>(regions<span class="op">=</span><span class="dv">2</span>, weeks<span class="op">=</span><span class="dv">1</span>, step<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> priced(tax, options):</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The dual function of the cap: tax CO2, then subtract tax*cap."""</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    taxed <span class="op">=</span> whole(mini(<span class="op">**</span>size, co2_price<span class="op">=</span>tax))</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> lp(<span class="op">*</span>taxed, <span class="op">**</span>options).cost <span class="op">-</span> tax<span class="op">*</span>cap</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>plants <span class="op">=</span> <span class="bu">range</span>(<span class="bu">len</span>(mini(<span class="op">**</span>size).cx))   <span class="co"># columns that build something, GW</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>cases <span class="op">=</span> {<span class="st">"any size"</span>: {}, <span class="st">"whole GW"</span>: <span class="bu">dict</span>(integer<span class="op">=</span>plants, mip_rel_gap<span class="op">=</span><span class="dv">0</span>)}</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>taxes, curves, costs <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">161</span>, <span class="dv">10</span>), {}, {}</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"plants   bound M$  cost M$     $/t"</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, options <span class="kw">in</span> cases.items():</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    costs[name] <span class="op">=</span> lp(<span class="op">*</span>whole(mini(<span class="op">**</span>size), cap<span class="op">=</span>cap), <span class="op">**</span>options).cost</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    top <span class="op">=</span> minimize_scalar(<span class="kw">lambda</span> t: <span class="op">-</span>priced(t, options), bounds<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">400</span>),</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                          method<span class="op">=</span><span class="st">"bounded"</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:9}{</span><span class="op">-</span>top<span class="sc">.</span>fun<span class="sc">:8,.1f}{</span>costs[name]<span class="sc">:9,.1f}{</span>top<span class="sc">.</span>x<span class="sc">:8.2f}</span><span class="ss">"</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    curves[name] <span class="op">=</span> [priced(t, options) <span class="cf">for</span> t <span class="kw">in</span> taxes]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>chart(taxes, curves, xlabel<span class="op">=</span><span class="st">"price of CO2, $/t"</span>, ylabel<span class="op">=</span><span class="st">"dual function, M$"</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>      refs<span class="op">=</span>[(cost, <span class="st">"optimal cost, "</span> <span class="op">+</span> n) <span class="cf">for</span> n, cost <span class="kw">in</span> costs.items()])</span></code></pre></div>
+<pre class="cx-out"><code>plants   bound M$  cost M$     $/t
+any size  5,058.2  5,058.2  133.04
+whole GW  5,127.1  5,175.6  119.50</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0,10,20,30,40,50,60,70,80,90,100,110,120,130,140,150,160],"series":{"any size":[4942.3,4962.66,4981.12,4997.54,5012.65,5027.07,5037.9,5041.45,5045,5048.47,5050.93,5053.21,5055.37,5057.53,5054.71,5049.71,5044.72],"whole GW":[4987.96,5000.87,5013.77,5026.67,5039.58,5052.48,5065.38,5077.45,5089.25,5100.87,5110.18,5119.49,5126.69,5119.13,5111.56,5104,5096.43]},"xlabel":"price of CO2, $/t","ylabel":"dual function, M$","refs":[[5058.18,"optimal cost, any size"],[5175.62,"optimal cost, whole GW"]]}</script>
+</div>
+<div class="cx-say">
+<p><strong>Interpretation.</strong> Here a tax replaces the cap. At the best tax the answers of both models jump across the cap. Plans of any size can be mixed until they meet the cap. Plans in whole gigawatts cannot, so a gap of $48.5 million remains.</p>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="4" data-kind="work" data-short="Before you leave">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">2.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="4">
+<p>A student asks an AI assistant: “Two areas with costs <span class="math inline">\(0.1p_1^2\)</span> and <span class="math inline">\(0.025p_2^2\)</span> serve 400 MW together. Compute the dual function and read it at <span class="math inline">\(\lambda = 8\)</span>.” The answer contains one wrong line.</p>
+<ol type="1">
+<li>At a price <span class="math inline">\(\lambda\)</span> area 1 chooses <span class="math inline">\({p_1 = 5\lambda}\)</span> and area 2 chooses <span class="math inline">\({p_2 = 20\lambda}\)</span>.</li>
+<li>The dual function is <span class="math inline">\({g(\lambda) = 400\lambda - 12.5\lambda^2}\)</span>.</li>
+<li>Its maximum is at <span class="math inline">\(\lambda = 16\)</span>, where the areas produce 80 and 320 MW, and the bound and the cost are both $3,200.</li>
+<li>At <span class="math inline">\(\lambda = 8\)</span> the dual function is 2,400. This is the cost of the plan that the areas choose at that price.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 4. The number is right, but its interpretation is wrong. At $8 the areas produce 40 and 160 MW. This costs $800 and serves only 200 MW. The dual function adds the price of the missing 200 MW: <span class="math inline">\(800 + 8 \cdot 200 = 2{,}400\)</span>. It says that no feasible plan costs less than $2,400, and nothing more. Add up the outputs before you read a cost.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+Lagrangian duality
+</dd>
+<dt>What is sent out</dt>
+<dd>
+A price <span class="math inline">\(\lambda\)</span> on the balance
+</dd>
+<dt>What comes back</dt>
+<dd>
+The best answer of each area, here <span class="math inline">\(5\lambda\)</span> and <span class="math inline">\(20\lambda\)</span> MW
+</dd>
+<dt>Bound</dt>
+<dd>
+<span class="math inline">\(g(\lambda) = 400\lambda - 12.5\lambda^2\)</span> is a lower bound for every <span class="math inline">\(\lambda \ge 0\)</span>. The best one, $3,200 at <span class="math inline">\(\lambda = 16\)</span>, equals the optimal cost, because the problem is convex and Slater’s condition holds.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>For any problem, every multiplier of the right sign proves a lower bound on the optimal cost, and the bound is a concave function of the multipliers.</li>
+<li>For a convex problem with a finite optimal value, Slater’s condition makes the best bound equal to the optimal cost. With on-off decisions a gap can remain, because no price has to support the optimal plan.</li>
+<li>If both values are attained and equal, the optimal points form a saddle point of the Lagrangian, and at an interior point of <span class="math inline">\(X\)</span>, for differentiable functions, the KKT conditions follow.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 3.</strong> A price proved a bound on the cost of a feasible problem. What could multipliers prove about a problem that has no feasible point at all?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-feeders" class="level3 cx-prob" data-kind="hand" data-min="10">
+<h3 class="anchored" data-anchor-id="p-feeders"><span class="cx-no">Exercise 2.1</span> Two feeders</h3>
+<p>Two parallel feeders bring at least 3 MW to a town. At flows of <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> megawatts their losses are <span class="math inline">\(x_1^2 + 2x_2^2\)</span> kilowatts. Price the constraint <span class="math inline">\(3 - x_1 - x_2 \le 0\)</span> at <span class="math inline">\(\mu \ge 0\)</span>, compute the dual function of the losses and maximize it. Then find the best flows.</p>
+<div class="cx-check" data-answer="4" data-tol="0.05" data-unit="kW/MW">
+<p>Best multiplier</p>
+</div>
+<div class="cx-check" data-answer="6" data-tol="0.05" data-unit="kW">
+<p>Best bound</p>
+</div>
+<div class="cx-check" data-answer="2" data-tol="0.05" data-unit="MW">
+<p>Flow on feeder 1</p>
+</div>
+<div class="cx-hint">
+<p>The Lagrangian splits into one term for each feeder. Minimize each term for a given <span class="math inline">\(\mu\)</span>, and let <span class="math inline">\(X\)</span> be the whole plane.</p>
+</div>
+<div class="cx-sol">
+<p>The Lagrangian is <span class="math inline">\(3\mu + (x_1^2 - \mu x_1) + (2x_2^2 - \mu x_2)\)</span>. Its minimum is at <span class="math inline">\(x_1 = \mu/2\)</span> and <span class="math inline">\(x_2 = \mu/4\)</span>, so <span class="math inline">\(g(\mu) = 3\mu - \mu^2/4 - \mu^2/8 = 3\mu - \tfrac38\mu^2\)</span>. The derivative <span class="math inline">\(3 - \tfrac34\mu\)</span> vanishes at <span class="math inline">\(\mu^\star = 4\)</span>, with <span class="math inline">\(g(4) = 6\)</span> kW. The answers at this price are <span class="math inline">\(x = (2, 1)\)</span>. They carry 3 MW and lose <span class="math inline">\(4 + 2 = 6\)</span> kW, which equals the bound, so they are optimal. One more megawatt would add losses at a rate of 4 kW per megawatt on either feeder.</p>
+</div>
+</section>
+<section id="p-lp" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-lp"><span class="cx-no">Exercise 2.2</span> A linear program and its two duals</h3>
+<p>A buyer needs at least 100 MWh. One supplier offers up to 60 MWh at $20 per megawatt-hour, and another offers any amount at $35. Keep the limits <span class="math inline">\({0 \le x_1 \le 60}\)</span> and <span class="math inline">\({x_2 \ge 0}\)</span> in <span class="math inline">\(X\)</span>, and price only the demand.</p>
+<ol type="a">
+<li><p>Compute the dual function for every <span class="math inline">\({\lambda \ge 0}\)</span>. Where is it <span class="math inline">\(-\infty\)</span>?</p></li>
+<li><p>Find the best bound.</p></li>
+<li><p>Write the maximization of <span class="math inline">\(g\)</span> as a linear program, and compare it with the dual linear program you know from the first course.</p></li>
+</ol>
+<div class="cx-check" data-answer="2400" data-tol="1" data-unit="$">
+<p>Dual function at a price of $30</p>
+</div>
+<div class="cx-check" data-answer="2600" data-tol="1" data-unit="$">
+<p>Best bound</p>
+</div>
+<div class="cx-hint">
+<p>Collect the terms of each supplier: <span class="math inline">\((20 - \lambda)x_1\)</span> and <span class="math inline">\((35 - \lambda)x_2\)</span>. The sign of the bracket decides the supplier’s answer.</p>
+</div>
+<div class="cx-hint">
+<p>For (c), let <span class="math inline">\(\mu \ge 0\)</span> stand for supplier 1’s profit on each megawatt-hour, so that <span class="math inline">\(\mu \ge \lambda - 20\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The Lagrangian is <span class="math inline">\(100\lambda + (20 - \lambda)x_1 + (35 - \lambda)x_2\)</span>. Supplier 1 answers 0 below $20 and 60 above it. Supplier 2 answers 0 up to $35; above that price its term has no lower bound. So <span class="math inline">\(g(\lambda) = 100\lambda\)</span> for <span class="math inline">\(\lambda \le 20\)</span>, <span class="math inline">\(g(\lambda) = 40\lambda + 1{,}200\)</span> for <span class="math inline">\(20 \le \lambda \le 35\)</span>, and <span class="math inline">\(g(\lambda) = -\infty\)</span> for <span class="math inline">\(\lambda &gt; 35\)</span>. At $30 this gives 2,400.</p></li>
+<li><p><span class="math inline">\(g\)</span> rises up to <span class="math inline">\(\lambda = 35\)</span>, so the best bound is $2,600. It equals the optimal cost <span class="math inline">\(20 \cdot 60 + 35 \cdot 40 = 2{,}600\)</span>, as it must for a feasible linear program with a finite optimal value.</p></li>
+<li><p>For <span class="math inline">\(\lambda \le 35\)</span> the dual function is <span class="math inline">\(100\lambda - 60\max(0, \lambda - 20)\)</span>. Maximizing it is the same as the linear program of maximizing <span class="math inline">\(100\lambda - 60\mu\)</span> subject to <span class="math inline">\(\lambda - \mu \le 20\)</span>, <span class="math inline">\(\lambda \le 35\)</span> and <span class="math inline">\(\lambda, \mu \ge 0\)</span>. This is the dual linear program in which the limit of 60 MWh also has a multiplier. The constraint <span class="math inline">\(\lambda \le 35\)</span> in the dual program describes the prices at which <span class="math inline">\(g\)</span> is finite.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-stopped" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-stopped"><span class="cx-no">Exercise 2.3</span> A bound above the optimal cost</h3>
+<p>A program evaluates the dual function of <a href="#ex-areas" class="cx-ref">Example 2.1</a> at <span class="math inline">\(\lambda = 15\)</span>. It minimizes the Lagrangian with an iterative method, which stops early at <span class="math inline">\(p = (65, 320)\)</span>. The program reports that no plan costs less than $3,207.50.</p>
+<ol type="a">
+<li><p>Recompute the number, and name a plan that refutes the claim.</p></li>
+<li><p>Find the mistake and the correct bound at this price.</p></li>
+<li><p>In which direction does an early stop always err? What could the program report instead?</p></li>
+</ol>
+<div class="cx-check" data-answer="3187.5" data-tol="0.6" data-unit="$">
+<p>Correct bound at a price of $15</p>
+</div>
+<div class="cx-hint">
+<p>Which of the two inequalities in the proof of <a href="#thm-weak-duality" class="cx-ref">Theorem 2.2</a> still holds when the inner problem is not solved?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The arithmetic is right: <span class="math inline">\(422.50 + 2{,}560 + 15 \cdot 15 = 3{,}207.50\)</span>. The plan <span class="math inline">\((80, 320)\)</span> serves the load for $3,200, so the claim is false.</p></li>
+<li><p>The point <span class="math inline">\((65, 320)\)</span> does not minimize the Lagrangian. The best answers at $15 are <span class="math inline">\((75, 300)\)</span>, and <span class="math inline">\(g(15) = 6{,}000 - 2{,}812.50 = 3{,}187.50\)</span>.</p></li>
+<li><p>The value of the Lagrangian at any point of <span class="math inline">\(X\)</span> is at least the infimum. An unfinished minimization therefore gives a number that is too high, on the wrong side for a lower bound. The program should report a proven lower bound of the inner minimum: here the closed form, in general the bound that the inner solver has proven, for example the best bound of a branch-and-bound search. The dual function is then underestimated, and the bound remains valid.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-block" class="level3 cx-prob" data-kind="code" data-min="25">
+<h3 class="anchored" data-anchor-id="p-block"><span class="cx-no">Exercise 2.4</span> Which blocks leave a gap?</h3>
+<p>Area 2 runs at <span class="math inline">\(B\)</span> megawatts or not at all, for <span class="math inline">\(0.025B^2\)</span> dollars, with <span class="math inline">\(0 &lt; B \le 400\)</span>. Area 1 is as before.</p>
+<ol type="a">
+<li><p>Write a function that returns the optimal cost and the best bound for a given <span class="math inline">\(B\)</span>. Plot the gap for <span class="math inline">\(B = 100, 110, \dots, 400\)</span>.</p></li>
+<li><p>The gap opens at a certain block size. Derive this size by hand, by asking which price could support the optimal plan.</p></li>
+</ol>
+<div class="cx-check" data-answer="355.6" data-tol="1" data-unit="MW">
+<p>Largest block without a gap</p>
+</div>
+<div class="cx-hint">
+<p>In the optimal plan the plant runs and area 1 serves the rest. At which price does area 1 choose this output on its own?</p>
+</div>
+<div class="cx-hint">
+<p>At that price the plant must be willing to run. Compare the price with its average cost.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>With the plant on, the cost is <span class="math inline">\(0.1(400 - B)^2 + 0.025B^2\)</span>, always less than the $16,000 of area 1 alone. The best bound is the maximum of <span class="math inline">\(g(\lambda) = 400\lambda - 2.5\lambda^2 - \max(0, B\lambda - 0.025B^2)\)</span>. The function <code>dual</code> of the second cell computes it for any block. The gap is zero for small blocks and reaches $250 at 400 MW.</p></li>
+<li><p>Area 1 chooses <span class="math inline">\(400 - B\)</span> only at <span class="math inline">\(\lambda = 0.2(400 - B)\)</span>. At this price the plant is willing to run if the price covers its average cost: <span class="math inline">\(0.2(400 - B) \ge 0.025B\)</span>, that is, <span class="math inline">\(B \le 80/0.225 = 355.6\)</span> MW. Up to this size the price supports the optimal plan, so the gap is zero even though a decision is on or off. For larger blocks no price does, and the gap is <span class="math inline">\(0.1(400 - 1.125B)^2\)</span>. In <a href="#lab-curve" class="cx-ref">Lab 2</a> a block of 350 MW lies on one side of the limit and a block of 400 MW on the other.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-line" class="level3 cx-prob" data-kind="proof" data-min="25" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-line"><span class="cx-no">Exercise 2.5</span> A line that is switched off</h3>
+<p>A town needs 100 MW. A local plant serves it at $40 per megawatt-hour, and a line can bring power at $20. With <span class="math inline">\(f\)</span> megawatts on the line, one hour costs <span class="math inline">\(4{,}000 - 20f\)</span> dollars. To cover both directions of flow, a modeler writes the line’s limit <span class="math inline">\(F\)</span> as <span class="math inline">\(f^2 \le F^2\)</span>. Treat <span class="math inline">\(f\)</span> as any real number.</p>
+<ol type="a">
+<li><p>For <span class="math inline">\(F &gt; 0\)</span>, find the dual function, the best bound and the multiplier that attains it.</p></li>
+<li><p>The line is switched off, <span class="math inline">\(F = 0\)</span>. Show that the best bound still equals the optimal cost, that no multiplier attains it, and that the KKT conditions have no solution. Which assumption of <a href="#thm-strong-duality" class="cx-ref">Theorem 2.5</a> fails?</p></li>
+<li><p>Write the limit as <span class="math inline">\(-F \le f \le F\)</span> instead. Show that some multipliers attain the best bound at <span class="math inline">\({F = 0}\)</span>, and interpret one of them.</p></li>
+</ol>
+<div class="cx-check" data-answer="1" data-tol="0.01">
+<p>Multiplier of <span class="math inline">\(f^2 \le F^2\)</span> for <span class="math inline">\(F = 10\)</span></p>
+</div>
+<div class="cx-hint">
+<p>For <span class="math inline">\(\mu &gt; 0\)</span> the Lagrangian <span class="math inline">\(4{,}000 - 20f + \mu(f^2 - F^2)\)</span> is a parabola in <span class="math inline">\(f\)</span>. What is its infimum for <span class="math inline">\(\mu = 0\)</span>?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>For <span class="math inline">\(\mu = 0\)</span> the infimum is <span class="math inline">\(-\infty\)</span>. For <span class="math inline">\(\mu &gt; 0\)</span> the minimum is at <span class="math inline">\(f = 10/\mu\)</span>, so <span class="math inline">\(g(\mu) = 4{,}000 - 100/\mu - \mu F^2\)</span>. The derivative <span class="math inline">\(100/\mu^2 - F^2\)</span> vanishes at <span class="math inline">\(\mu^\star = 10/F\)</span>, where <span class="math inline">\(g(\mu^\star) = 4{,}000 - 20F\)</span>. This is the optimal cost, attained at <span class="math inline">\(f = F\)</span>. For <span class="math inline">\(F = 10\)</span> the multiplier is 1.</p></li>
+<li><p>Only <span class="math inline">\(f = 0\)</span> is feasible, so <span class="math inline">\(f^\star = 4{,}000\)</span>. Now <span class="math inline">\(g(\mu) = 4{,}000 - 100/\mu\)</span> rises toward 4,000 as <span class="math inline">\(\mu\)</span> grows and never reaches it. Stationarity requires <span class="math inline">\(-20 + 2\mu f = 0\)</span> at <span class="math inline">\(f = 0\)</span>, which no <span class="math inline">\(\mu\)</span> satisfies. Slater’s condition fails: the constraint <span class="math inline">\(f^2 \le 0\)</span> is not affine, and no point satisfies it strictly.</p></li>
+<li><p>The limits <span class="math inline">\(f - F \le 0\)</span> and <span class="math inline">\(-f - F \le 0\)</span> are affine, so any feasible point will do for Slater’s condition. With multipliers <span class="math inline">\(\mu_1, \mu_2 \ge 0\)</span> the Lagrangian is <span class="math inline">\(4{,}000 + (\mu_1 - \mu_2 - 20)f - F(\mu_1 + \mu_2)\)</span>. Its infimum is finite only for <span class="math inline">\(\mu_1 - \mu_2 = 20\)</span>, and then <span class="math inline">\(g = 4{,}000 - F(\mu_1 + \mu_2)\)</span>. At <span class="math inline">\(F = 0\)</span> every such pair attains the best bound, for example <span class="math inline">\((20, 0)\)</span>: the first megawatt of the line saves $20 an hour. The squared form describes the same limit, but its multiplier <span class="math inline">\(10/F\)</span> grows without bound as the line closes. Write limits as affine constraints where you can.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Why an infimum and not a minimum?</dt>
+<dd>
+<p>The Lagrangian may approach its least value without reaching it, or have no least value at all. In <a href="#p-lp" class="cx-ref">Exercise 2.2</a> the dual function is <span class="math inline">\(-\infty\)</span> at every price above $35, because the second supplier would then sell without limit. Such a price proves nothing, and the constraints of a dual linear program exclude it.</p>
+</dd>
+<dt>Which constraints get a price, and which stay in <span class="math inline">\(X\)</span>?</dt>
+<dd>
+<p>Every choice gives valid bounds. Price the constraints that couple otherwise independent parts, and keep in <span class="math inline">\(X\)</span> what each part can handle alone. The more constraints stay in <span class="math inline">\(X\)</span>, the better the best bound can be, and usually the harder the inner minimization. The choice is a compromise between the two.</p>
+</dd>
+<dt>Do the areas return the optimal plan at the best price?</dt>
+<dd>
+<p>If the gap is zero, an optimal plan is always among the best answers. <a href="#thm-kkt-from-duality" class="cx-ref">Theorem 2.6</a> says so in general, and <a href="01-draw-the-matrix.html#prop-pricing-coupling" class="cx-ref">Proposition 1.3</a> for linear programs. It is the only best answer if the Lagrangian has a single minimizer, as in <a href="#ex-areas" class="cx-ref">Example 2.1</a>. Otherwise a best answer can serve too little or too much.</p>
+</dd>
+<dt>Is the answer at any other price useless?</dt>
+<dd>
+<p>No.&nbsp;It is an optimal plan for the load that it serves: at $12 the areas serve 300 MW for $1,800, and no plan serves as much for less. Everett pointed this out in 1963, for arbitrary functions and sets. With the plant of <a href="#ex-block" class="cx-ref">Example 2.2</a>, the loads between 50 and 450 MW are the ones that no price reaches.</p>
+</dd>
+<dt>When does the best bound stay below the optimal cost?</dt>
+<dd>
+<p>Never if a price supports the optimal plan and this plan serves exactly the load. Otherwise it can, but need not: in <a href="#p-line" class="cx-ref">Exercise 2.5</a> no multiplier supports the plan, yet the values agree. Whole-number decisions can cause a gap, but a block of 350 MW leaves none. A convex problem without Slater’s condition can have one too: see Exercise 5.21 of Boyd and Vandenberghe.</p>
+</dd>
+<dt>What is a bound good for when a gap remains?</dt>
+<dd>
+It certifies a plan without knowledge of the optimum. In <a href="#ex-block" class="cx-ref">Example 2.2</a> a plan that costs $4,000 and a bound of $3,750 prove that the plan costs at most 6.7% more than the best one. The methods of this course stop when such a difference is small enough.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, Cambridge University Press, 2004. Chapter 5 is the standard text on this session. Section 5.2.3 states Slater’s condition in the form used here. Section 5.3.2 proves strong duality for a point at which every inequality is strict; the notes of the chapter name a source for the general form. Saddle points are in 5.4, the KKT conditions in 5.5.3, sensitivity in 5.6. Free online from the authors.</li>
+<li>H. Everett, <a href="https://doi.org/10.1287/opre.11.3.399">“Generalized Lagrange multiplier method for solving problems of optimum allocation of resources,”</a> <em>Operations Research</em>, vol.&nbsp;11, no. 3, pp.&nbsp;399–417, 1963. Multipliers for arbitrary functions on arbitrary sets: every solution found with them is a true one, and for some problems none is found.</li>
+<li>M. Slater, <a href="https://doi.org/10.1007/978-3-0348-0439-4_14">“Lagrange multipliers revisited,”</a> in <em>Traces and Emergence of Nonlinear Programming</em>, G. Giorgi and T. H. Kjeldsen, eds., Springer Basel, 2014, pp.&nbsp;293–306. A reprint of the discussion paper of 1950 that introduced the condition and dispensed with derivatives.</li>
+<li>A. M. Geoffrion, <a href="https://doi.org/10.1137/1013001">“Duality in nonlinear programming: A simplified applications-oriented development,”</a> <em>SIAM Review</em>, vol.&nbsp;13, no. 1, pp.&nbsp;1–37, 1971. Builds the theory on the optimal cost as a function of the right-hand side, the function <span class="math inline">\(v\)</span> of this session.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/02.md"><pre tabindex="0">You are my study partner for session 2 of a university course on energy systems optimization: "The best bound a price can give".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="01-draw-the-matrix.html"><span>Session 1</span><b>Draw the matrix first</b></a><a class="nx" href="03-certificates.html"><span>Session 3</span><b>Proof that no plan exists</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%202">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/02-duality.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

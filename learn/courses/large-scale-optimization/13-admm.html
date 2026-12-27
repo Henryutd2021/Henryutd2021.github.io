@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<script>(function () {
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try { window[name].getItem("_"); return; } catch (e) { }   // storage works: leave it as it is
+    var data = Object.create(null);
+    var mem = {
+      getItem: function (k) { k = String(k); return k in data ? data[k] : null; },
+      setItem: function (k, v) { data[String(k)] = String(v); },
+      removeItem: function (k) { delete data[String(k)]; },
+      clear: function () { data = Object.create(null); },
+      key: function (i) { var keys = Object.keys(data); return i >= 0 && i < keys.length ? keys[i] : null; }
+    };
+    Object.defineProperty(mem, "length", { get: function () { return Object.keys(data).length; } });
+    Object.defineProperty(mem, "inMemory", { value: true });
+    try { Object.defineProperty(window, name, { configurable: true, enumerable: true, get: function () { return mem; } }); } catch (e) { }
+  });
+})();</script>
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Two areas answer a price. The coordinator raises it when supply is short and lowers it when supply is long. Does this always settle?">
+
+<title>Augmented Lagrangians and ADMM · Session 13 – Honglin Li</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-811e6bd9e773a616202653ea0dae8ad9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-d8b70056fc91fc69091c157c44908c52.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'self'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha384-cxs0Bj979VdNByRZzAJ2KJWG8vH/kG7fwWZAIZW3Tmsw0rAuP/pu3I3LitFWEs18" crossorigin="anonymous">
+<meta name="theme-color" content="#ffffff">
+<script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js" type="text/javascript" integrity="sha384-IgpmJyK7IVIVd18E1Ubslp9a1s6/6VBt9aJFbpzNIJPPMaxwEV7OxR/xY0hHbSck" crossorigin="anonymous"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../assets/base.css">
+<link rel="stylesheet" href="../../../assets/home.css">
+<link rel="stylesheet" href="../../../assets/pubs.css">
+<link rel="stylesheet" href="../../../assets/pages.css">
+<link rel="stylesheet" href="../../../assets/map.css">
+<link rel="stylesheet" href="../../../assets/explainers.css">
+<link rel="stylesheet" href="../../../assets/learn/learn.css">
+<link rel="stylesheet" href="../../../assets/learn/courses/course.css">
+<meta property="og:title" content="Augmented Lagrangians and ADMM · Session 13">
+<meta property="og:description" content="Two areas answer a price. The coordinator raises it when supply is short and lowers it when supply is long. Does this always settle?">
+<meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta property="og:site_name" content="Honglin Li">
+<meta property="og:url" content="https://henryutd2021.github.io/learn/courses/large-scale-optimization/13-admm.html">
+<meta name="twitter:title" content="Augmented Lagrangians and ADMM · Session 13">
+<meta name="twitter:description" content="Two areas answer a price. The coordinator raises it when supply is short and lowers it when supply is long. Does this always settle?">
+<meta name="twitter:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://henryutd2021.github.io/learn/courses/large-scale-optimization/13-admm.html">
+</head>
+
+<body class="nav-fixed page-learn page-course course-c2 quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-xl " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Honglin Li</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../software-data.html"> 
+<span class="menu-text">Software</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../teaching.html"> 
+<span class="menu-text">Teaching</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../learn/index.html" aria-current="true"> 
+<span class="menu-text">Learn</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../field-notes.html"> 
+<span class="menu-text">Notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../journeys.html"> 
+<span class="menu-text">Journeys</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://scholar.google.com/citations?user=O1BZdHQAAAAJ&amp;hl=en"> <i class="bi bi-mortarboard-fill" role="img" aria-label="Google Scholar">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/Henryutd2021"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/honglin-li-998b18221/"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> 
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> 
+    </nav>
+</header>
+
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+
+
+    
+
+<main class="content column-page" id="quarto-document-content" tabindex="-1">
+
+<noscript><style>@media (max-width: 1199.98px) { #quarto-header { position: relative; } #quarto-header .navbar-toggler { display: none; } #quarto-header #navbarCollapse { display: block !important; } } #quarto-header .quarto-navbar-tools { display: none; }</style></noscript>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">When raising the price is not enough</h1>
+<p class="subtitle lead">Session 13 of Large-Scale Optimization for Energy Systems</p>
+</div>
+
+<div>
+  <div class="description">
+    Session 13 of Large-Scale Optimization for Energy Systems: Two areas answer a price. The coordinator raises it when supply is short and lowers it when supply is long. Does this always settle?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/13-admm.html#learningresource", "name": "When raising the price is not enough", "description": "Two areas answer a price. The coordinator raises it when supply is short and lowers it when supply is long. Does this always settle?", "learningResourceType": "Role play", "educationalLevel": "Graduate", "timeRequired": "PT75M", "inLanguage": "en", "isAccessibleForFree": true, "teaches": ["augmented Lagrangian", "ADMM", "dual ascent", "primal and dual residuals", "consensus"], "license": "https://henryutd2021.github.io/copyright.html", "copyrightNotice": "© 2026 Honglin Li. All rights reserved.", "copyrightYear": 2026, "copyrightHolder": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "author": {"@type": "Person", "name": "Honglin Li", "url": "https://henryutd2021.github.io/"}, "url": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/13-admm.html", "isPartOf": {"@id": "https://henryutd2021.github.io/learn/courses/large-scale-optimization/#course"}}</script>
+<div class="cx-head" data-lesson-id="c2-13" data-ledger="exchange table">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Learn</a></li><li><a href="../index.html">Courses</a></li><li><a href="index.html">Large-Scale Optimization for Energy Systems</a></li><li aria-current="page">Session 13</li></ol></nav>
+<div class="cx-meta"><dl class="cx-facts"><div><dt>Week</dt><dd>7</dd></div><div><dt>Module</dt><dd>Decomposition by prices</dd></div><div><dt>Format</dt><dd>Role play</dd></div></dl>
+<div class="cx-actions"><button type="button" class="cx-btn main" data-cx="present" hidden="">Classroom mode</button><button type="button" class="cx-btn" data-cx="print" hidden="">Print handout</button><a class="cx-btn" href="../../../assets/learn/courses/large-scale-optimization/code/13.py" download="large-scale-optimization-13.py">Download code</a></div></div>
+<div class="cx-prep">
+<section><h2 class="anchored">Learning objectives</h2><ol><li>Derive dual ascent and its step limit for a strongly convex problem.</li><li>Derive the ADMM updates from the augmented Lagrangian and compute primal and dual residuals.</li><li>Compute a valid lower bound from the current multiplier and an upper bound from a repaired feasible point.</li><li>State the conditions under which ADMM converges and where it is only a heuristic.</li></ol></section>
+<section><h2 class="anchored">Before class</h2><ul><li><a href="11-lagrangian-relaxation.html#alg-subgradient-method">Algorithm 11.4</a> with <a href="11-lagrangian-relaxation.html#ex-steps">Example 11.2</a>, 20 minutes</li></ul><p class="kw"><b>Key terms</b> augmented Lagrangian, ADMM, dual ascent, primal and dual residuals, consensus</p></section>
+</div>
+<nav class="cx-plan" aria-label="Class plan, 75 minutes"><ol><li class="work" style="--m:5"><a href="#open"><b>Opening vote</b><span>5 min</span></a></li><li class="work" style="--m:17"><a href="#exchange"><b>Role play</b><span>17 min</span></a></li><li style="--m:12"><a href="#step"><b>The step limit</b><span>12 min</span></a></li><li style="--m:13"><a href="#penalty"><b>The penalty</b><span>13 min</span></a></li><li style="--m:8"><a href="#bounds"><b>Both bounds</b><span>8 min</span></a></li><li class="work" style="--m:7"><a href="#choose"><b>Choose the penalty</b><span>7 min</span></a></li><li style="--m:8"><a href="#beyond"><b>More blocks</b><span>8 min</span></a></li><li class="work" style="--m:5"><a href="#close"><b>Closing</b><span>5 min</span></a></li></ol>
+<p class="cx-plan-key"><span class="work">In-class activity: 34 min</span><span>Lecture and worked examples</span><span class="after">After class: <a href="#practice">Exercises</a>, <a href="#questions">Questions</a>, <a href="#reading">Readings</a></span></p></nav>
+</div>
+
+<section id="open" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Opening vote">
+<h2 class="anchored" data-anchor-id="open"><span class="cx-no">13.1</span> A price that follows the shortage</h2>
+<div class="cx-board">
+<p>Two areas serve 400 MW together for one hour, at costs of <span class="math inline">\(0.1p_1^2\)</span> and <span class="math inline">\(0.025p_2^2\)</span> dollars. <a href="02-duality.html#ex-areas" class="cx-ref">Example 2.1</a> found the best plan: 80 and 320 MW for $3,200, at a price of $16. Now nobody knows both costs. A coordinator announces a price <span class="math inline">\(\lambda\)</span>, and each area answers with the output that earns it the most:</p>
+<p><span class="math display">\[
+p_1 = 5\lambda, \qquad p_2 = 20\lambda \qquad (\lambda \ge 0).
+\]</span></p>
+<p>At a negative price, both produce nothing. The coordinator starts at $0. After every round, the price rises by $0.10 for each missing megawatt and falls by $0.10 for each surplus megawatt.</p>
+</div>
+<div id="v-settle" class="cx-vote" data-answer="D">
+<p>What happens to the price?</p>
+<ol type="1">
+<li>It climbs to $16 and stays there.</li>
+<li>It swings around $16, less in every round, and settles.</li>
+<li>It never settles. No other step would help, because the areas answer too strongly.</li>
+<li>It never settles. With a smaller step per megawatt it would.</li>
+</ol>
+<div class="cx-argue">
+<p>Suppose the price is $1 too high. How large is the surplus, and where does the next price land?</p>
+</div>
+<div class="cx-answer">
+<p>It never settles. At $17 the areas produce 425 MW, a surplus of 25, and the price falls by $2.50. An error of $1 has become an error of $1.50 on the other side. From $0 the prices are 40, −20, 20, 10, 25 and 2.50 dollars.</p>
+<p>The areas are not the cause. With $0.04 per megawatt, the first correction is <span class="math inline">\(0.04 \cdot 400 = 16\)</span> dollars, and at that price nothing is missing.</p>
+</div>
+</div>
+<div class="cx-say ask">
+<p><strong>Discussion.</strong> The step that needs only one round, 0.04, is one divided by 25, the response of the areas in megawatts per dollar. Does a coordinator know this number? What happens when the areas change overnight?</p>
+<div class="cx-answer">
+<p>No.&nbsp;It can be estimated from the answers to earlier prices, but it may be different tomorrow. With yesterday’s step, the price then settles slowly or never: in <a href="#p-step" class="cx-ref">Exercise 13.2</a> one new area is enough.</p>
+</div>
+</div>
+</section>
+<section id="exchange" class="level2 cx-seg" data-min="17" data-kind="work" data-short="Role play">
+<h2 class="anchored" data-anchor-id="exchange"><span class="cx-no">13.2</span> Three runs of one exchange</h2>
+<p>Form groups of four, one seat each. In a group of three, the coordinator is also the auditor. In a group of five, two people keep the log. If you are reading alone, play the four seats on paper and compare with the log.</p>
+<section id="seats" class="level3 cx-roles">
+<h3 class="anchored" data-anchor-id="seats">Four seats</h3>
+<dl>
+<dt>Area 1</dt>
+<dd>
+Your output costs <span class="math inline">\(0.1p_1^2\)</span> dollars. You answer a price with <span class="math inline">\(5\lambda\)</span> megawatts and earn <span class="math inline">\(2.5\lambda^2\)</span> dollars. At a negative price you produce and earn nothing. In run 3 you are also charged <span class="math inline">\(0.025r^2\)</span> dollars for the <span class="math inline">\(r\)</span> megawatts that are missing after your answer. You then answer <span class="math inline">\(4\lambda + 0.2\,(400 - p_2)\)</span>, using area 2’s last output.
+</dd>
+<dt>Area 2</dt>
+<dd>
+Your output costs <span class="math inline">\(0.025p_2^2\)</span> dollars. You answer <span class="math inline">\(20\lambda\)</span> and earn <span class="math inline">\(10\lambda^2\)</span>, and nothing at a negative price. In run 3 you answer <span class="math inline">\(10\lambda + 0.5\,(400 - p_1)\)</span>, using area 1’s new output.
+</dd>
+<dt>Coordinator</dt>
+<dd>
+You know the load but neither cost. You announce prices and keep the log.
+</dd>
+<dt>Auditor</dt>
+<dd>
+You know the load too. You may ask an area what it earns at a price, and what an output that you name would cost.
+</dd>
+</dl>
+</section>
+<section id="settle" class="level3 cx-discuss" data-clock="3 read, 4 run 1, 3 run 2, 7 run 3">
+<h3 class="anchored" data-anchor-id="settle">Settle the price</h3>
+<ol type="1">
+<li><strong>Run 1.</strong> Start at $0. The price moves by $0.10 for each missing megawatt. Play five rounds.</li>
+<li><strong>Run 2.</strong> The coordinator chooses a different step. Come within 10 MW of the load in at most four rounds.</li>
+<li><strong>Run 3.</strong> Start at $0 with both outputs at zero. Area 1 answers, then area 2. The price moves by $0.05 for each megawatt still missing. This is one <strong>sweep</strong>; play four. After the first and the fourth sweep, the auditor announces a cost that no plan can beat, and the cost of a plan that serves the load.</li>
+</ol>
+<p>Which run would you trust with areas that you do not know?</p>
+</section>
+<div class="cx-board">
+<p>The log of run 3, in megawatts and dollars. The auditor’s two columns are filled in for sweeps 2 and 3 as well:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sweep</th>
+<th style="text-align: right;">Area 1</th>
+<th style="text-align: right;">Area 2</th>
+<th style="text-align: right;">Missing</th>
+<th style="text-align: right;">New price</th>
+<th style="text-align: right;">No plan costs less than</th>
+<th style="text-align: right;">A plan for 400 MW costs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2,400.0</td>
+<td style="text-align: right;">3,555.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">240</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">3,000.0</td>
+<td style="text-align: right;">3,250.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">280</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">3,150.0</td>
+<td style="text-align: right;">3,209.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">3,187.5</td>
+<td style="text-align: right;">3,202.2</td>
+</tr>
+</tbody>
+</table>
+<p>At $8 a plan for 400 MW is paid $3,200, and the areas can earn at most <span class="math inline">\(2.5 \cdot 8^2 + 10 \cdot 8^2 = 800\)</span> dollars. So every plan costs at least $2,400. For the last column, both outputs are scaled by one factor so that they add up to 400 MW.</p>
+</div>
+</section>
+<section id="step" class="level2 cx-seg" data-min="12" data-short="The step limit">
+<h2 class="anchored" data-anchor-id="step"><span class="cx-no">13.3</span> The step has a limit</h2>
+<div class="cx-board">
+<p>Blocks <span class="math inline">\(i\)</span> decide on <span class="math inline">\(x_i\)</span> and share a system of equations:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; \sum_i f_i(x_i) \\
+\text{s.t.}\ \ &amp; \sum_i A_i x_i = b \\
+&amp; x_i \in X_i \ \ \text{for all } i
+\end{aligned}
+\tag{13.1}\label{eq-blocks}
+\]</span></p>
+<p>The <strong>residual</strong> <span class="math inline">\(r = b - \sum_i A_i x_i\)</span> is what a point leaves missing; session 11 wrote <span class="math inline">\(s\)</span> for it. The Lagrangian is <span class="math inline">\(\sum_i f_i(x_i) + \lambda^\top r\)</span>.</p>
+<p>For the areas <span class="math inline">\(x_i = p_i \ge 0\)</span>, <span class="math inline">\(A_i = 1\)</span> and <span class="math inline">\(b = 400\)</span>. The balance is an equation here, so its price may have either sign.</p>
+</div>
+<section id="alg-dual-ascent" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-dual-ascent"><span class="cx-no">Algorithm 13.1</span> Dual ascent</h3>
+<ol type="1">
+<li><strong>Start</strong> with prices <span class="math inline">\(\lambda^0\)</span>, a step <span class="math inline">\(\alpha &gt; 0\)</span> and a tolerance <span class="math inline">\(\varepsilon &gt; 0\)</span>.</li>
+<li><strong>Answers.</strong> Every block returns a minimizer <span class="math inline">\(x_i^k\)</span> of <span class="math inline">\(f_i(x_i) - (\lambda^k)^\top A_i x_i\)</span> over <span class="math inline">\(X_i\)</span>.</li>
+<li><strong>Bound.</strong> With the residual <span class="math inline">\(r^k\)</span> of these answers, <span class="math inline">\(g(\lambda^k) = \sum_i f_i(x_i^k) + (\lambda^k)^\top r^k\)</span> is a lower bound. Keep the highest.</li>
+<li><strong>Stop</strong> if a feasible point is known that costs at most <span class="math inline">\(\varepsilon\)</span> more than the best bound.</li>
+<li><strong>Price.</strong> Set <span class="math inline">\(\lambda^{k+1} = \lambda^k + \alpha\, r^k\)</span> and return to step 2.</li>
+</ol>
+</section>
+<section id="der-error" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-error">What a round does to the error</h3>
+<p>For the two areas at a price <span class="math inline">\(\lambda \ge 0\)</span>:</p>
+<ol type="1">
+<li><span class="math inline">\(r = 400 - 25\lambda = g'(\lambda)\)</span> <span class="cx-why">The answers add up to <span class="math inline">\(5\lambda + 20\lambda\)</span>, and the dual function of <a href="02-duality.html#ex-areas" class="cx-ref">Example 2.1</a> is <span class="math inline">\(400\lambda - 12.5\lambda^2\)</span>. The price moves along its slope, so dual ascent is gradient ascent on <span class="math inline">\(g\)</span>.</span></li>
+<li><span class="math inline">\(\lambda^{k+1} - 16 = (1 - 25\alpha)\,(\lambda^k - 16)\)</span> <span class="cx-why">By line 1 the residual is <span class="math inline">\(25\,(16 - \lambda^k)\)</span>. Insert it into step 5 and subtract 16.</span></li>
+<li>For <span class="math inline">\(0 &lt; \alpha &lt; 0.08\)</span> the price converges to $16 <span class="cx-why">Then <span class="math inline">\(\lvert 1 - 25\alpha \rvert &lt; 1\)</span>. Below 0.04 the error keeps its sign. Above 0.04 it changes sign in every round but still shrinks.</span></li>
+<li>For <span class="math inline">\(\alpha \ge 0.08\)</span> no error shrinks <span class="cx-why">The factor is at most −1. At 0.08 the price swings between 0 and 32 dollars. At 0.1 an error grows by half in every round, until the price is negative and both areas produce nothing.</span></li>
+</ol>
+</section>
+<section id="prop-step-limit" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-step-limit"><span class="cx-no">Proposition 13.2</span> Step limit of dual ascent</h3>
+<p>Let <span class="math inline">\(\eqref{eq-blocks}\)</span> be feasible, and let every <span class="math inline">\(X_i\)</span> be closed and convex. Let every <span class="math inline">\(f_i\)</span> be continuous on <span class="math inline">\(X_i\)</span> and <strong>strongly convex</strong> with a modulus <span class="math inline">\(m_i &gt; 0\)</span>: the function <span class="math inline">\(f_i(x_i) - \tfrac{m_i}{2} \lVert x_i \rVert^2\)</span> is convex. Let some price <span class="math inline">\(\lambda^\star\)</span> satisfy <span class="math inline">\(g(\lambda^\star) = f^\star\)</span>, as under the conditions of <a href="02-duality.html#thm-strong-duality" class="cx-ref">Theorem 2.5</a>. Set</p>
+<p><span class="math display">\[
+L = \sum_i \frac{\lVert A_i \rVert_2^2}{m_i}
+\]</span></p>
+<p>with spectral norms. For every constant step <span class="math inline">\(0 &lt; \alpha &lt; 2/L\)</span> and every start, the answers of dual ascent converge to the optimal point <span class="math inline">\(x^\star\)</span> of <span class="math inline">\(\eqref{eq-blocks}\)</span>, which is unique, and the prices converge to a maximizer of <span class="math inline">\(g\)</span>.</p>
+</section>
+<section id="proof-of-proposition-13.2" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-13.2">Proof of <a href="#prop-step-limit" class="cx-ref">Proposition 13.2</a></h3>
+<p>The distance from the prices to <span class="math inline">\(\lambda^\star\)</span> falls in every round. Write <span class="math inline">\(d_i = x_i^k - x_i^\star\)</span>.</p>
+<ol type="1">
+<li><span class="math inline">\(x_i^\star\)</span> is the answer of block <span class="math inline">\(i\)</span> at the price <span class="math inline">\(\lambda^\star\)</span> <span class="cx-why">The optimal point minimizes the Lagrangian at <span class="math inline">\(\lambda^\star\)</span>, by <a href="02-duality.html#thm-kkt-from-duality" class="cx-ref">Theorem 2.6</a>, and the Lagrangian separates by block.</span></li>
+<li><span class="math inline">\((\lambda^k - \lambda^\star)^\top A_i d_i \ge m_i \lVert d_i \rVert^2\)</span> <span class="cx-why">A strongly convex function exceeds its minimum by at least <span class="math inline">\(\tfrac{m_i}{2} \lVert d_i \rVert^2\)</span> at the distance <span class="math inline">\(\lVert d_i \rVert\)</span>. Write this for the answers at both prices, and add.</span></li>
+<li><span class="math inline">\(r^k = -\sum_i A_i d_i\)</span>, and <span class="math inline">\(\lVert r^k \rVert^2 \le L \sum_i m_i \lVert d_i \rVert^2\)</span> <span class="cx-why">The optimal point leaves nothing missing. The inequality is the Cauchy-Schwarz inequality, applied to the products of <span class="math inline">\(\lVert A_i \rVert_2 / \sqrt{m_i}\)</span> and <span class="math inline">\(\sqrt{m_i}\, \lVert d_i \rVert\)</span>.</span></li>
+<li><span class="math inline">\(\lVert \lambda^{k+1} - \lambda^\star \rVert^2 \le \lVert \lambda^k - \lambda^\star \rVert^2 - \alpha\,(2 - \alpha L) \sum_i m_i \lVert d_i \rVert^2\)</span> <span class="cx-why">Expand the square of <span class="math inline">\(\lambda^k - \lambda^\star + \alpha\, r^k\)</span>. Line 2 bounds the cross term and line 3 the last one.</span></li>
+<li><span class="math inline">\(x^k \to x^\star\)</span> <span class="cx-why">For <span class="math inline">\(0 &lt; \alpha &lt; 2/L\)</span> the factor is positive. A distance cannot fall below zero, so the sums of all rounds have a finite total, and their terms tend to zero.</span></li>
+<li><span class="math inline">\(\lambda^k\)</span> converges to a maximizer of <span class="math inline">\(g\)</span> <span class="cx-why">The prices stay bounded, so some of them approach a limit <span class="math inline">\(\bar\lambda\)</span>. Answers depend continuously on the price, by line 2 applied to two prices, so <span class="math inline">\(x^\star\)</span> is the answer at <span class="math inline">\(\bar\lambda\)</span>, and <span class="math inline">\(g(\bar\lambda) = f^\star\)</span>. Now line 4 holds with <span class="math inline">\(\bar\lambda\)</span> in place of <span class="math inline">\(\lambda^\star\)</span>: the distance to <span class="math inline">\(\bar\lambda\)</span> never grows, and it becomes arbitrarily small.</span></li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Response.</strong> <span class="math inline">\(L\)</span> bounds how strongly the answers react to a price. The areas have <span class="math inline">\(m_1 = 0.2\)</span> and <span class="math inline">\(m_2 = 0.05\)</span>, so <span class="math inline">\(L = 5 + 20 = 25\)</span> MW per dollar, and the limit <span class="math inline">\(2/L = 0.08\)</span> is exact. In general it is sufficient, not necessary.</p>
+</div>
+<div class="cx-board">
+<p><strong>Linear costs</strong> have <span class="math inline">\(m_i = 0\)</span>. Let the areas offer 300 MW each, at $10 and at $30 per megawatt-hour. The answers are now 0 or 300 MW, and the residual is 400, 100 or −200 MW. With <span class="math inline">\(\alpha = 0.04\)</span>, the price runs through the values</p>
+<p><span class="math display">\[
+16,\ 20,\ 24,\ 28,\ 32,\ 24,\ 28,\ 32,\ 24,\ \dots
+\]</span></p>
+<p>The residual never becomes small, so no constant step brings the price to rest. In <a href="11-lagrangian-relaxation.html#alg-subgradient-method" class="cx-ref">Algorithm 11.4</a> the steps had to shrink. Another way is to keep the step and change the question that the areas answer.</p>
+</div>
+</section>
+<section id="penalty" class="level2 cx-seg" data-min="13" data-short="The penalty">
+<h2 class="anchored" data-anchor-id="penalty"><span class="cx-no">13.4</span> Charge for what is still missing</h2>
+<section id="def-augmented-lagrangian" class="level3 cx-thm" data-kind="definition">
+<h3 class="anchored" data-anchor-id="def-augmented-lagrangian"><span class="cx-no">Definition 13.3</span> Augmented Lagrangian</h3>
+<p>The <strong>augmented Lagrangian</strong> of <span class="math inline">\(\eqref{eq-blocks}\)</span> with the <strong>penalty</strong> <span class="math inline">\(\rho &gt; 0\)</span> is</p>
+<p><span class="math display">\[
+\begin{aligned}
+L_\rho( &amp; x, \lambda) = \sum_i f_i(x_i) \\
+&amp; + \lambda^\top r + \frac{\rho}{2} \lVert r \rVert^2 ,
+\end{aligned}
+\tag{13.2}\label{eq-augmented}
+\]</span></p>
+<p>where <span class="math inline">\(r = b - \sum_i A_i x_i\)</span>. It is the Lagrangian of <span class="math inline">\(\eqref{eq-blocks}\)</span> with <span class="math inline">\(\tfrac{\rho}{2} \lVert r \rVert^2\)</span> added to the cost. This term is zero at every feasible point, so the optimal points and the optimal value <span class="math inline">\(f^\star\)</span> do not change.</p>
+</section>
+<div class="cx-board">
+<p>Two methods use it, both with the price step <span class="math inline">\(\lambda^{k+1} = \lambda^k + \rho\, r^{k+1}\)</span>.</p>
+<p><strong>Method of multipliers</strong> (Hestenes; Powell; late 1960s). Minimize <span class="math inline">\(L_\rho\)</span> over all blocks together. This also works for linear costs. But <span class="math inline">\(\lVert r \rVert^2\)</span> contains the product <span class="math inline">\(p_1 p_2\)</span>, so the areas can no longer decide separately.</p>
+<p><strong>Alternating directions</strong> (Glowinski and Marrocco; Gabay and Mercier; mid-1970s). Minimize <span class="math inline">\(L_\rho\)</span> over one block at a time, with the newest answer of the other held fixed. Each area has a problem of its own again. This is run 3.</p>
+</div>
+<section id="der-answers" class="level3 cx-derive">
+<h3 class="anchored" data-anchor-id="der-answers">The answers of run 3</h3>
+<ol type="1">
+<li>Area 1 minimizes <span class="math inline">\(0.1p_1^2 - \lambda^k p_1 + \tfrac{\rho}{2}\,(400 - p_2^k - p_1)^2\)</span> <span class="cx-why">These are the terms of <span class="math inline">\(L_\rho\)</span> that contain <span class="math inline">\(p_1\)</span>. Area 2 has not moved yet, so its last output counts.</span></li>
+<li><span class="math inline">\(p_1^{k+1} = \dfrac{\lambda^k + \rho\,(400 - p_2^k)}{0.2 + \rho}\)</span>, for <span class="math inline">\(\rho = 0.05\)</span> this is <span class="math inline">\(4\lambda^k + 0.2\,(400 - p_2^k)\)</span> <span class="cx-why">The derivative <span class="math inline">\(0.2p_1 - \lambda^k - \rho\,(400 - p_2^k - p_1)\)</span> is zero.</span></li>
+<li><span class="math inline">\(p_2^{k+1} = \dfrac{\lambda^k + \rho\,(400 - p_1^{k+1})}{0.05 + \rho}\)</span>, for <span class="math inline">\(\rho = 0.05\)</span> this is <span class="math inline">\(10\lambda^k + 0.5\,(400 - p_1^{k+1})\)</span> <span class="cx-why">The same for area 2, which already knows the new output of area 1.</span></li>
+<li><span class="math inline">\(0.05\, p_2^{k+1} = \lambda^k + \rho\, r^{k+1} = \lambda^{k+1}\)</span> <span class="cx-why">Rearrange the derivative of area 2. With the step <span class="math inline">\(\rho\)</span>, the new price is its marginal cost: area 2 would give the same answer to the new price alone.</span></li>
+<li><span class="math inline">\(0.2\, p_1^{k+1} = \lambda^{k+1} + \rho\,(p_2^{k+1} - p_2^k)\)</span> <span class="cx-why">The derivative of area 1 contains the old output of area 2. The marginal cost of area 1 is off by <span class="math inline">\(\rho\)</span> times the last move of area 2.</span></li>
+</ol>
+</section>
+<section id="alg-admm" class="level3 cx-thm" data-kind="algorithm">
+<h3 class="anchored" data-anchor-id="alg-admm"><span class="cx-no">Algorithm 13.4</span> Alternating direction method of multipliers</h3>
+<p>The method applies to <span class="math inline">\(\eqref{eq-blocks}\)</span> with two blocks and is called <strong>ADMM</strong> for short.</p>
+<ol type="1">
+<li><strong>Start</strong> with prices <span class="math inline">\(\lambda^0\)</span>, a point <span class="math inline">\(x_2^0\)</span> and a penalty <span class="math inline">\(\rho &gt; 0\)</span>.</li>
+<li><strong>Block 1</strong> returns a minimizer <span class="math inline">\(x_1^{k+1}\)</span> of <span class="math inline">\(f_1(x_1) - (\lambda^k)^\top A_1 x_1 + \tfrac{\rho}{2} \lVert b - A_1 x_1 - A_2 x_2^k \rVert^2\)</span> over <span class="math inline">\(X_1\)</span>.</li>
+<li><strong>Block 2</strong> returns a minimizer <span class="math inline">\(x_2^{k+1}\)</span> of <span class="math inline">\(f_2(x_2) - (\lambda^k)^\top A_2 x_2 + \tfrac{\rho}{2} \lVert b - A_1 x_1^{k+1} - A_2 x_2 \rVert^2\)</span> over <span class="math inline">\(X_2\)</span>.</li>
+<li><strong>Price.</strong> Set <span class="math inline">\(\lambda^{k+1} = \lambda^k + \rho\, r^{k+1}\)</span> with the <strong>primal residual</strong> <span class="math inline">\(r^{k+1} = b - A_1 x_1^{k+1} - A_2 x_2^{k+1}\)</span>.</li>
+<li><strong>Stop</strong> if the bounds of <a href="#prop-admm-bounds" class="cx-ref">Proposition 13.6</a> are close enough. Until then, the primal residual and the <strong>dual residual</strong> <span class="math inline">\(s^{k+1} = \rho A_1^\top A_2\,(x_2^{k+1} - x_2^k)\)</span> show the progress. Return to step 2.</li>
+</ol>
+</section>
+<div class="cx-say">
+<p><strong>Two residuals.</strong> In run 3 the primal residual is 160, 80, 40 and 20 MW, and the dual residual is 8, 4, 2 and 1 dollars per megawatt-hour. The first measures the missing output, the second how far apart the marginal costs are. In a convex problem, a point at which both are zero is optimal.</p>
+</div>
+<section id="thm-admm-convergence" class="level3 cx-thm" data-kind="theorem">
+<h3 class="anchored" data-anchor-id="thm-admm-convergence"><span class="cx-no">Theorem 13.5</span> Convergence of ADMM with two blocks</h3>
+<p>Let <span class="math inline">\(X_1, X_2\)</span> be closed and convex, and let <span class="math inline">\(f_1, f_2\)</span> be convex and continuous on them. (In general: let each cost, set to <span class="math inline">\(+\infty\)</span> outside its set, be closed, proper and convex.) Let the Lagrangian have a saddle point in the sense of <a href="02-duality.html#prop-saddle-point" class="cx-ref">Proposition 2.7</a>, and let the minimizations of steps 2 and 3 have solutions in every sweep. Then for every penalty <span class="math inline">\(\rho &gt; 0\)</span> and every start</p>
+<p><span class="math display">\[
+r^k \to 0, \qquad f_1(x_1^k) + f_2(x_2^k) \to f^\star ,
+\]</span></p>
+<p>and <span class="math inline">\(\lambda^k\)</span> converges to a maximizer of <span class="math inline">\(g\)</span>. The points <span class="math inline">\(x^k\)</span> need not converge.</p>
+<p>The theorem is stated here without proof. Appendix A of Boyd et al.&nbsp;in the <a href="#reading">readings</a> proves the first two limits, and section 3.2 states the third.</p>
+</section>
+<div class="cx-say">
+<p><strong>Any penalty.</strong> An area that is charged for what is missing responds to one dollar with only <span class="math inline">\(1/(0.2 + \rho)\)</span> or <span class="math inline">\(1/(0.05 + \rho)\)</span> megawatts. Multiplied by the step <span class="math inline">\(\rho\)</span>, this stays below one. With linear costs the price settles too: for <span class="math inline">\(\rho = 0.1\)</span> the prices are 10, 20, 30, 30.</p>
+</div>
+</section>
+<section id="bounds" class="level2 cx-seg" data-min="8" data-short="Both bounds">
+<h2 class="anchored" data-anchor-id="bounds"><span class="cx-no">13.5</span> What an iterate proves</h2>
+<section id="prop-admm-bounds" class="level3 cx-thm" data-kind="proposition">
+<h3 class="anchored" data-anchor-id="prop-admm-bounds"><span class="cx-no">Proposition 13.6</span> Bounds from a multiplier and from a repaired point</h3>
+<p>Let <span class="math inline">\(\lambda\)</span> be any price vector, and let <span class="math inline">\(\hat x\)</span> be any point with <span class="math inline">\(\sum_i A_i \hat x_i = b\)</span> and <span class="math inline">\(\hat x_i \in X_i\)</span> for all <span class="math inline">\(i\)</span>. Let</p>
+<p><span class="math display">\[
+\begin{aligned}
+g(\lambda) &amp;= \lambda^\top b + \sum_i g_i(\lambda) , \\
+g_i(\lambda) &amp;= \inf_{x_i \in X_i} \big( f_i(x_i) - \lambda^\top A_i x_i \big) .
+\end{aligned}
+\]</span></p>
+<p>Then</p>
+<p><span class="math display">\[
+g(\lambda) \;\le\; f^\star \;\le\; \sum_i f_i(\hat x_i) .
+\tag{13.3}\label{eq-both}
+\]</span></p>
+<p>This holds after every sweep and for every <span class="math inline">\(\rho\)</span>, without convexity and without convergence.</p>
+</section>
+<section id="proof-of-proposition-13.6" class="level3 cx-derive cx-proof">
+<h3 class="anchored" data-anchor-id="proof-of-proposition-13.6">Proof of <a href="#prop-admm-bounds" class="cx-ref">Proposition 13.6</a></h3>
+<p>Each side uses half of what a sweep returns.</p>
+<ol type="1">
+<li><span class="math inline">\(g\)</span> is the dual function of <span class="math inline">\(\eqref{eq-blocks}\)</span> <span class="cx-why">Without the shared equations the blocks are independent, and the least value of the Lagrangian separates into one problem per block. Each block answers the price alone, without the penalty, which is one more question in every sweep.</span></li>
+<li><span class="math inline">\(g(\lambda) \le f^\star\)</span> <span class="cx-why">Weak duality, <a href="02-duality.html#thm-weak-duality" class="cx-ref">Theorem 2.2</a>. It requires nothing of the sets or the costs, and the price of an equation may have either sign.</span></li>
+<li><span class="math inline">\(f^\star \le \sum_i f_i(\hat x_i)\)</span> <span class="cx-why">The point <span class="math inline">\(\hat x\)</span> is feasible, and no feasible point costs less than <span class="math inline">\(f^\star\)</span>.</span></li>
+</ol>
+</section>
+<section id="ex-bounds" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-bounds"><span class="cx-no">Example 13.1</span> Both bounds after the first and the fourth sweep</h3>
+<p>Run 3, with <span class="math inline">\(g(\lambda) = 400\lambda - 12.5\lambda^2\)</span>.</p>
+<ol type="1">
+<li><strong>Below, sweep 1.</strong> At $8 the best answers to the price alone are 40 and 160 MW. They give <span class="math inline">\(g(8) = 3{,}200 - 800 = 2{,}400\)</span>.</li>
+<li><strong>Above, sweep 1.</strong> The outputs 80 and 160 MW serve 240 MW. Scaled by <span class="math inline">\(400/240\)</span>, they are 133.3 and 266.7 MW and cost <span class="math inline">\(1{,}777.8 + 1{,}777.8 = 3{,}555.6\)</span> dollars.</li>
+<li><strong>Sweep 4.</strong> Below, <span class="math inline">\(g(15) = 6{,}000 - 2{,}812.5 = 3{,}187.5\)</span>. Above, the outputs 80 and 300 MW become 84.2 and 315.8 MW and cost $3,202.2. The repaired plan is at most $14.7, or 0.46%, above the optimum.</li>
+<li><strong>No bound.</strong> The outputs 80 and 300 MW themselves cost $2,890. That is less than the lower bound, because 20 MW are missing.</li>
+</ol>
+</section>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> The cost of an iterate is not a bound of either kind. With <span class="math inline">\(\rho = 0.2\)</span>, the first sweep ends at the same $8, and its outputs cost $4,640 instead of $1,280, although 40 MW are missing.</p>
+</div>
+<div id="cell-exchange" class="cx-py cx-home" data-title="Run 3 with both bounds">
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> course_tools <span class="im">import</span> chart</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>demand <span class="op">=</span> <span class="dv">400</span>                                  <span class="co"># MW, for one hour</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>slope <span class="op">=</span> np.array([<span class="fl">0.2</span>, <span class="fl">0.05</span>])                 <span class="co"># marginal cost: slope * output</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> exchange(rho, sweeps):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""ADMM for the two areas, from zero, with both bounds."""</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    p, price, log <span class="op">=</span> np.zeros(<span class="dv">2</span>), <span class="fl">0.0</span>, []</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(sweeps):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">1</span>):                      <span class="co"># area 1, then area 2</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            still_open <span class="op">=</span> demand <span class="op">-</span> p[<span class="dv">1</span> <span class="op">-</span> i]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>            p[i] <span class="op">=</span> (price <span class="op">+</span> rho <span class="op">*</span> still_open) <span class="op">/</span> (slope[i] <span class="op">+</span> rho)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        missing <span class="op">=</span> demand <span class="op">-</span> p.<span class="bu">sum</span>()</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        price <span class="op">+=</span> rho <span class="op">*</span> missing</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        profit <span class="op">=</span> price<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> slope <span class="op">/</span> <span class="dv">2</span>         <span class="co"># best answers to the price alone</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        full <span class="op">=</span> p <span class="op">*</span> demand <span class="op">/</span> p.<span class="bu">sum</span>()           <span class="co"># the outputs, scaled to the load</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        plan <span class="op">=</span> (slope <span class="op">*</span> full<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        log.append((demand <span class="op">*</span> price <span class="op">-</span> profit.<span class="bu">sum</span>(), plan, price, missing))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(log)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> exchange(<span class="fl">0.05</span>, <span class="dv">8</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"bound $  plan $ $/MWh missing"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> bound, plan, price, missing <span class="kw">in</span> log[:<span class="dv">4</span>]:</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>bound<span class="sc">:7,.1f}</span><span class="ss"> </span><span class="sc">{</span>plan<span class="sc">:7,.1f}</span><span class="ss"> </span><span class="sc">{</span>price<span class="sc">:5.1f}</span><span class="ss"> </span><span class="sc">{</span>missing<span class="sc">:4.0f}</span><span class="ss"> MW"</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>chart(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">9</span>), {<span class="st">"Repaired plan"</span>: log[:, <span class="dv">1</span>], <span class="st">"Lower bound"</span>: log[:, <span class="dv">0</span>]},</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>      xlabel<span class="op">=</span><span class="st">"Sweep"</span>, ylabel<span class="op">=</span><span class="st">"Cost, $"</span>, refs<span class="op">=</span>[(<span class="dv">3200</span>, <span class="st">"optimum"</span>)])</span></code></pre></div>
+<pre class="cx-out"><code>bound $  plan $ $/MWh missing
+2,400.0 3,555.6   8.0  160 MW
+3,000.0 3,250.0  12.0   80 MW
+3,150.0 3,209.9  14.0   40 MW
+3,187.5 3,202.2  15.0   20 MW</code></pre>
+<script type="application/json" class="cx-chart">{"kind":"line","x":[1,2,3,4,5,6,7,8],"series":{"Repaired plan":[3555.56,3250,3209.88,3202.22,3200.53,3200.13,3200.03,3200.01],"Lower bound":[2400,3000,3150,3187.5,3196.88,3199.22,3199.8,3199.95]},"xlabel":"Sweep","ylabel":"Cost, $","refs":[[3200,"optimum"]]}</script>
+</div>
+</section>
+<section id="choose" class="level2 cx-seg" data-min="7" data-kind="work" data-short="Choose the penalty">
+<h2 class="anchored" data-anchor-id="choose"><span class="cx-no">13.6</span> A small and a large penalty</h2>
+<section id="best-penalty" class="level3 cx-discuss" data-clock="1 alone, 4 in pairs, 2 together">
+<h3 class="anchored" data-anchor-id="best-penalty">Find the best penalty</h3>
+<p>With <span class="math inline">\(\rho = 0.01\)</span> and with <span class="math inline">\(\rho = 1\)</span>, the first sweep ends at the same price, $3.17. After which of the two is the load nearly served? After which do the areas share their output in nearly the right proportion? Decide first. Then use <a href="#lab-exchange" class="cx-ref">Lab 13</a> to find the fewest rounds in which the gap closes to 0.1%, and every <span class="math inline">\(\rho\)</span> that achieves this.</p>
+</section>
+<div class="lx-interactive cx-wide" data-learn="c2-13-admm" data-src="">
+<h3 class="cx-lab-h anchored" id="lab-exchange"><b class="cx-no">Lab 13</b> The exchange, with and without the penalty</h3>
+<div class="lx-fallback">
+<table class="lx-facts">
+<thead><tr><th scope="col">Sent</th><th scope="col">Step or penalty</th><th scope="col">Prices after four rounds, $/MWh</th><th scope="col">Rounds to a gap of 0.1%</th></tr></thead>
+<tbody>
+<tr><td>the price alone</td><td>0.1</td><td>40, −20, 20, 10</td><td>never</td></tr>
+<tr><td>the price alone</td><td>0.02</td><td>8, 12, 14, 15</td><td>5</td></tr>
+<tr><td>price and penalty</td><td>0.01</td><td>3.17, 5.72, 7.76, 9.39</td><td>16</td></tr>
+<tr><td>price and penalty</td><td>0.05</td><td>8, 12, 14, 15</td><td>6</td></tr>
+<tr><td>price and penalty</td><td>0.1</td><td>8.89, 12.84, 14.60, 15.38</td><td>5</td></tr>
+<tr><td>price and penalty</td><td>1</td><td>3.17, 5.72, 7.76, 9.39</td><td>20</td></tr>
+</tbody>
+</table>
+<p class="lx-hint">With JavaScript on, you can choose what the coordinator sends and how strongly it reacts, and follow the price and the two outputs.</p>
+</div>
+</div>
+<figure class="cx-fig figure" id="fig-two-penalties">
+<div class="cx-panels">
+<svg viewbox="0 0 320 312" role="img" aria-label="Penalty 0.01. The outputs of eight sweeps climb close to the dashed line of equal marginal costs, from 19 and 63 megawatts to 67 and 265. They stay far below the line on which the load is met.">
+<rect class="bg" x="52" y="16" width="250" height="250"></rect>
+<path class="ln good" d="M52 16L302 266"></path>
+<path class="ln soft dash" d="M52 266L114.5 16"></path>
+<path class="ln ink" d="M52 266L63.9 266L63.9 226.3L71.5 226.3L71.5 194.5L77.5 194.5L77.5 169L82.4 169L82.4 148.6L86.3 148.6L86.3 132.2L89.4 132.2L89.4 119.1L91.9 119.1L91.9 108.5L93.9 108.5L93.9 100.1"></path>
+<circle class="dt ink" cx="63.9" cy="226.3" r="3.5"></circle><circle class="dt ink" cx="71.5" cy="194.5" r="3.5"></circle><circle class="dt ink" cx="77.5" cy="169" r="3.5"></circle><circle class="dt ink" cx="82.4" cy="148.6" r="3.5"></circle><circle class="dt ink" cx="86.3" cy="132.2" r="3.5"></circle><circle class="dt ink" cx="89.4" cy="119.1" r="3.5"></circle><circle class="dt ink" cx="91.9" cy="108.5" r="3.5"></circle><circle class="dt ink" cx="93.9" cy="100.1" r="3.5"></circle>
+<circle class="dt cx" cx="102" cy="66" r="6"></circle>
+<g class="ink"><text class="tx" x="294" y="38" text-anchor="end">penalty 0.01</text><text class="tx" x="122" y="62">optimum</text><text class="tx" x="70" y="244">1</text><text class="tx" x="101" y="105">8</text><text class="tx" x="236" y="190">load met</text><text class="tx" x="302" y="306" text-anchor="end">Area 1, MW</text><text class="tx" transform="translate(12 16) rotate(-90)" text-anchor="end">Area 2, MW</text></g>
+<g class="soft"><text class="tx" x="44" y="271" text-anchor="end">0</text><text class="tx" x="44" y="146" text-anchor="end">200</text><text class="tx" x="44" y="21" text-anchor="end">400</text><text class="tx" x="177" y="284" text-anchor="middle">200</text><text class="tx" x="302" y="284" text-anchor="end">400</text></g>
+</svg>
+<svg viewbox="0 0 320 312" role="img" aria-label="Penalty 1. The first sweep jumps to 333 and 63 megawatts, almost onto the line on which the load is met. The next seven sweeps slide along this line to 134 and 265 megawatts, still far from the dashed line of equal marginal costs.">
+<rect class="bg" x="52" y="16" width="250" height="250"></rect>
+<path class="ln good" d="M52 16L302 266"></path>
+<path class="ln soft dash" d="M52 266L114.5 16"></path>
+<path class="ln ink" d="M52 266L260.3 266L260.3 226.3L228.9 226.3L228.9 194.5L203.7 194.5L203.7 169L183.6 169L183.6 148.6L167.4 148.6L167.4 132.2L154.4 132.2L154.4 119.1L144 119.1L144 108.5L135.7 108.5L135.7 100.1"></path>
+<circle class="dt ink" cx="260.3" cy="226.3" r="3.5"></circle><circle class="dt ink" cx="228.9" cy="194.5" r="3.5"></circle><circle class="dt ink" cx="203.7" cy="169" r="3.5"></circle><circle class="dt ink" cx="183.6" cy="148.6" r="3.5"></circle><circle class="dt ink" cx="167.4" cy="132.2" r="3.5"></circle><circle class="dt ink" cx="154.4" cy="119.1" r="3.5"></circle><circle class="dt ink" cx="144" cy="108.5" r="3.5"></circle><circle class="dt ink" cx="135.7" cy="100.1" r="3.5"></circle>
+<circle class="dt cx" cx="102" cy="66" r="6"></circle>
+<g class="ink"><text class="tx" x="294" y="38" text-anchor="end">penalty 1</text><text class="tx" x="122" y="62">optimum</text><text class="tx" x="267" y="222">1</text><text class="tx" x="143" y="96">8</text><text class="tx" x="302" y="306" text-anchor="end">Area 1, MW</text><text class="tx" transform="translate(12 16) rotate(-90)" text-anchor="end">Area 2, MW</text></g>
+<g class="soft"><text class="tx" x="44" y="271" text-anchor="end">0</text><text class="tx" x="44" y="146" text-anchor="end">200</text><text class="tx" x="44" y="21" text-anchor="end">400</text><text class="tx" x="177" y="284" text-anchor="middle">200</text><text class="tx" x="302" y="284" text-anchor="end">400</text></g>
+</svg>
+</div>
+<figcaption><b class="cx-no">Figure 13.1</b> Sweeps 1 to 8 from zero; each dot is the pair of outputs after a sweep. Both runs send the same eight prices, and area 2 gives the same answers. With the small penalty the outputs stay near the dashed line, on which the marginal costs are equal. With the large one they stay near the falling line, on which the load is met.</figcaption>
+</figure>
+<div class="cx-board">
+<p>The penalty decides which condition of the optimum is met first, and how fast the price moves. The first three rows show the state after one sweep from zero; the last one counts the sweeps to a gap of 0.1%:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Penalty <span class="math inline">\(\rho\)</span></th>
+<th style="text-align: right;">0.01</th>
+<th style="text-align: right;">0.05</th>
+<th style="text-align: right;">0.1</th>
+<th style="text-align: right;">0.2</th>
+<th style="text-align: right;">1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Missing, MW</td>
+<td style="text-align: right;">317.5</td>
+<td style="text-align: right;">160.0</td>
+<td style="text-align: right;">88.9</td>
+<td style="text-align: right;">40.0</td>
+<td style="text-align: right;">3.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Repaired plan, $</td>
+<td style="text-align: right;">3,219</td>
+<td style="text-align: right;">3,556</td>
+<td style="text-align: right;">4,245</td>
+<td style="text-align: right;">5,728</td>
+<td style="text-align: right;">11,392</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Price error left</td>
+<td style="text-align: right;">80%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">44%</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">80%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sweeps to 0.1%</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<p>The method converges in every column, and every further sweep leaves the same share of the price error. The price moves fastest when <span class="math inline">\(\rho\)</span> is the geometric mean of the slopes of the marginal costs, <span class="math inline">\(\sqrt{0.2 \cdot 0.05} = 0.1\)</span> $/MWh per MW, as <a href="#p-best-rho" class="cx-ref">Exercise 13.4</a> shows.</p>
+</div>
+</section>
+<section id="beyond" class="level2 cx-seg" data-min="8" data-short="More blocks">
+<h2 class="anchored" data-anchor-id="beyond"><span class="cx-no">13.7</span> More than two blocks, and decisions that cannot be averaged</h2>
+<div class="cx-board">
+<p>Regions <span class="math inline">\(b = 1, \dots, B\)</span> share decisions <span class="math inline">\(z\)</span>, such as the flows on their links. Every region gets a copy <span class="math inline">\(z_b\)</span> of its own:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\min\ \ &amp; \sum_b f_b(z_b) \\
+\text{s.t.}\ \ &amp; z - z_b = 0 \ \ \text{for all } b
+\end{aligned}
+\tag{13.4}\label{eq-consensus}
+\]</span></p>
+<p>This <strong>consensus form</strong> has two blocks again, all copies together and <span class="math inline">\(z\)</span>. The prices start with a sum of zero, and step 3 preserves it. One sweep:</p>
+<ol type="1">
+<li>All regions minimize <span class="math inline">\(f_b(z_b) + \lambda_b^\top z_b + \tfrac{\rho}{2} \lVert z_b - z \rVert^2\)</span> at the same time.</li>
+<li><span class="math inline">\(z\)</span> becomes the mean of the copies.</li>
+<li>Every price moves by the disagreement: <span class="math inline">\(\lambda_b\)</span> rises by <span class="math inline">\(\rho\,(z_b - z)\)</span>.</li>
+</ol>
+<p>Because the prices add up to zero, <span class="math inline">\(\sum_b \min_{z_b} ( f_b(z_b) + \lambda_b^\top z_b )\)</span> is the lower bound.</p>
+</div>
+<div class="cx-say trap">
+<p><strong>Common error.</strong> Blocks that answer one after another are covered by <a href="#thm-admm-convergence" class="cx-ref">Theorem 13.5</a> only if there are two. Chen, He, Ye and Yuan give three blocks, convex and without any cost, for which the sweeps diverge for every <span class="math inline">\(\rho\)</span>.</p>
+</div>
+<div id="cell-parts" class="cx-py cx-home" data-title="Three regions that share the flows on their links">
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> meridia <span class="im">import</span> lp, mini, qp, whole</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> mini(regions<span class="op">=</span><span class="dv">3</span>, weeks<span class="op">=</span><span class="dv">1</span>, step<span class="op">=</span><span class="dv">6</span>)          <span class="co"># one week, 28 periods</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>week <span class="op">=</span> m.blocks[<span class="dv">0</span>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> lp(<span class="op">*</span>whole(m)).x[:<span class="bu">len</span>(m.cx)]            <span class="co"># the best plants and links</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>needs <span class="op">=</span> week.h <span class="op">-</span> week.T <span class="op">@</span> best</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> np.tile(m.row_names, m.periods)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>cols <span class="op">=</span> np.tile(m.col_names, m.periods)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>flow <span class="op">=</span> np.char.startswith(cols, <span class="st">"flow"</span>)       <span class="co"># every flow has two regions,</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>cost <span class="op">=</span> np.where(flow, week.q <span class="op">/</span> <span class="dv">2</span>, week.q)     <span class="co"># and each pays half of it</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>parts <span class="op">=</span> []                                    <span class="co"># all that bears a region's name</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> m.regions:</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    own, mine <span class="op">=</span> [np.char.find(names, name) <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">for</span> names <span class="kw">in</span> (cols, rows)]</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    parts.append((own, week.W[mine][:, own], needs[mine]))</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>own<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> columns, </span><span class="sc">{</span>(own <span class="op">&amp;</span> flow)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> flows"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> both_bounds(prices, z):</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The regions at the prices alone, and with the flows fixed at z."""</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    low <span class="op">=</span> high <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (own, W, h), price <span class="kw">in</span> <span class="bu">zip</span>(parts, prices):</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>        low <span class="op">+=</span> lp((cost <span class="op">+</span> price)[own], W, h).cost</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        top <span class="op">=</span> np.where(flow, z, np.inf)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>        high <span class="op">+=</span> lp(cost[own], W, h, top[own], (flow <span class="op">*</span> z)[own]).cost</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> low, high</span></code></pre></div>
+<pre class="cx-out"><code>Capital: 224 columns, 112 flows
+Plains: 168 columns, 56 flows
+Coast: 168 columns, 56 flows</code></pre>
+</div>
+<div id="cell-agree" class="cx-py" data-title="The regions agree on the flows">
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> agree(rho, tol<span class="op">=</span><span class="fl">0.001</span>):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Consensus ADMM on the flows: sweeps, best bound, best plan."""</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    pull <span class="op">=</span> rho <span class="op">*</span> <span class="dv">52</span> <span class="op">*</span> m.step <span class="op">/</span> <span class="dv">1000</span> <span class="op">*</span> flow    <span class="co"># from $/MWh to M$ per GW</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    prices, z <span class="op">=</span> [<span class="dv">0</span> <span class="op">*</span> cost <span class="cf">for</span> _ <span class="kw">in</span> parts], <span class="dv">0</span> <span class="op">*</span> cost</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    k, gap, bound, plan <span class="op">=</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="op">-</span>np.inf, np.inf</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> gap <span class="op">&gt;</span> tol:</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        copies <span class="op">=</span> [<span class="dv">0</span> <span class="op">*</span> cost <span class="cf">for</span> _ <span class="kw">in</span> parts]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> (own, W, h), price, copy <span class="kw">in</span> <span class="bu">zip</span>(parts, prices, copies):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>            c <span class="op">=</span> cost <span class="op">+</span> price <span class="op">-</span> pull <span class="op">*</span> z</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>            copy[own] <span class="op">=</span> qp(c[own], pull[own], W, h).x</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        z <span class="op">=</span> flow <span class="op">*</span> <span class="bu">sum</span>(copies) <span class="op">/</span> <span class="dv">2</span>            <span class="co"># the mean of the two copies</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        prices <span class="op">=</span> [p <span class="op">+</span> pull <span class="op">*</span> (copy <span class="op">-</span> z) <span class="cf">for</span> p, copy <span class="kw">in</span> <span class="bu">zip</span>(prices, copies)]</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        low, high <span class="op">=</span> both_bounds(prices, z)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        bound, plan <span class="op">=</span> <span class="bu">max</span>(bound, low), <span class="bu">min</span>(plan, high)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        k, gap <span class="op">=</span> k <span class="op">+</span> <span class="dv">1</span>, <span class="dv">1</span> <span class="op">-</span> bound <span class="op">/</span> plan</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> k, bound, plan</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"rho sweeps  bound M$   plan M$"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rho <span class="kw">in</span> (<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>):</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    k, bound, plan <span class="op">=</span> agree(rho)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>rho<span class="sc">:3}</span><span class="ss"> </span><span class="sc">{</span>k<span class="sc">:6}</span><span class="ss"> </span><span class="sc">{</span>bound<span class="sc">:9,.1f}</span><span class="ss"> </span><span class="sc">{</span>plan<span class="sc">:9,.1f}</span><span class="ss">"</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"one linear program: </span><span class="sc">{</span>lp(week.q, week.W, needs)<span class="sc">.</span>cost<span class="sc">:,.1f}</span><span class="ss"> M$"</span>)</span></code></pre></div>
+<pre class="cx-out"><code>rho sweeps  bound M$   plan M$
+  3     52   3,616.4   3,619.9
+ 10     14   3,617.0   3,620.1
+ 30     13   3,618.1   3,621.1
+100     27   3,618.3   3,619.6
+one linear program: 3,619.4 M$</code></pre>
+</div>
+<div class="cx-say">
+<p><strong>A first guess for ρ.</strong> The penalty turns a quantity into a price. Here prices reach $40 per megawatt-hour and flows 5 GW, which suggests about 10 $/MWh per gigawatt. Meridia is fictional; its hourly shapes are real, from Form EIA-930 for 2025.</p>
+</div>
+<section id="ex-order" class="level3 cx-ex">
+<h3 class="anchored" data-anchor-id="ex-order"><span class="cx-no">Example 13.2</span> Two orders, two plans</h3>
+<p>Take the units of session 11: G1 produces 0 to 100 MW at $30 per megawatt-hour, and G2 produces 0 to 100 MW at $10 plus $1,200 when it runs. The load is 80 MW. ADMM starts from zero with <span class="math inline">\(\rho = 1\)</span>.</p>
+<ol type="1">
+<li><strong>G1 first.</strong> G1 answers 50 MW. For the remaining 30 MW, G2 would pay $1,200 to avoid a penalty of <span class="math inline">\(\tfrac12 \cdot 30^2 = 450\)</span>, so it stays off. The price rises to $30, and G1 produces all 80 MW, for $2,400.</li>
+<li><strong>G2 first.</strong> Faced with all 80 MW, G2 starts and produces 70. The price rises to $10, and G2 produces all 80 MW, for $2,000.</li>
+<li><strong>Residuals.</strong> Both runs stop after two sweeps with both residuals at zero. The first plan costs 20% more than the optimum.</li>
+<li><strong>Bounds.</strong> The last prices prove only <span class="math inline">\(g(30) = 1{,}600\)</span> and <span class="math inline">\(g(10) = 800\)</span>. With on-off decisions, ADMM is a <strong>heuristic</strong>. It may stop at a plan, as here, and then its residuals say nothing about the cost.</li>
+<li><strong>No end.</strong> It may also never stop. With <span class="math inline">\(\rho = 0.1\)</span> and G1 first, it repeats the same three sweeps forever, at prices of $20, $18 and $26, and the two outputs never add up to 80 MW.</li>
+</ol>
+</section>
+<div id="cell-three" class="cx-py cx-home" data-title="Three blocks, one after another">
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>], [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>], [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>]])  <span class="co"># one column for each block</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> in_turn(rho, sweeps):</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Three blocks without costs and A x = 0, one after another."""</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    x, price <span class="op">=</span> np.ones(<span class="dv">3</span>), np.zeros(<span class="dv">3</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(sweeps):</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i, a <span class="kw">in</span> <span class="bu">enumerate</span>(A.T):</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            still_open <span class="op">=</span> a <span class="op">*</span> x[i] <span class="op">-</span> A <span class="op">@</span> x     <span class="co"># what the other two leave</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>            x[i] <span class="op">=</span> a <span class="op">@</span> (still_open <span class="op">+</span> price <span class="op">/</span> rho) <span class="op">/</span> (a <span class="op">@</span> a)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        price <span class="op">-=</span> rho <span class="op">*</span> A <span class="op">@</span> x</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">abs</span>(x).<span class="bu">max</span>()</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"largest |x| after 100, 200, 300"</span>)       <span class="co"># the solution is 0</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> rho <span class="kw">in</span> (<span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>):</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    sizes <span class="op">=</span> [<span class="ss">f"</span><span class="sc">{</span>in_turn(rho, sweeps)<span class="sc">:6,.0f}</span><span class="ss">"</span> <span class="cf">for</span> sweeps <span class="kw">in</span> (<span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">300</span>)]</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"rho </span><span class="sc">{</span>rho<span class="sc">:3}</span><span class="ss">:"</span>, <span class="op">*</span>sizes)</span></code></pre></div>
+<pre class="cx-out"><code>largest |x| after 100, 200, 300
+rho 0.1:     22    330  6,175
+rho   1:     22    330  6,175
+rho  10:     22    330  6,175</code></pre>
+</div>
+</section>
+<section id="close" class="level2 cx-seg" data-min="5" data-kind="work" data-short="Closing">
+<h2 class="anchored" data-anchor-id="close"><span class="cx-no">13.8</span> Before you leave</h2>
+<div class="cx-audit" data-bad="3">
+<p>A student asks an AI assistant: “Two areas with costs <span class="math inline">\(0.1p_1^2\)</span> and <span class="math inline">\(0.025p_2^2\)</span> serve 400 MW. Their price starts at 0 and rises by 0.1 times the missing megawatts. Leave out the limits <span class="math inline">\(p \ge 0\)</span>. What happens?” The answer contains one wrong line.</p>
+<ol type="1">
+<li>At a price <span class="math inline">\(\lambda\)</span> the areas produce <span class="math inline">\(5\lambda\)</span> and <span class="math inline">\(20\lambda\)</span> MW, <span class="math inline">\(25\lambda\)</span> in all.</li>
+<li>The prices are 40, −20, 70 and −65: each step overshoots further than the last.</li>
+<li>So a price cannot coordinate these two areas. A different step would not help, because their response to the price is too strong.</li>
+<li>With the augmented term and <span class="math inline">\(\rho = 0.05\)</span>, the imbalance is 160, 80, 40 and 20 MW: it halves in every sweep.</li>
+</ol>
+<div class="cx-answer">
+<p>Line 3. The assistant mistook the failure of a step for the failure of the method. Each round multiplies the error of the price by <span class="math inline">\(1 - 25\alpha\)</span>, so the price converges for every step below 0.08, and a step of 0.04 reaches $16 in one round. Repeating the run with 0.04 catches the error.</p>
+</div>
+</div>
+<div class="cx-ledger">
+<dl>
+<dt>Method</dt>
+<dd>
+ADMM, the alternating direction method of multipliers
+</dd>
+<dt>What is sent out</dt>
+<dd>
+The price and the other area’s last output
+</dd>
+<dt>What comes back</dt>
+<dd>
+The output of each area, and from both the imbalance: 160, 80, 40 and 20 MW
+</dd>
+<dt>Bound</dt>
+<dd>
+Below: <span class="math inline">\(g(\lambda)\)</span> at the current price, 2,400, 3,000, 3,150 and 3,187.5. Above: the cost of the outputs scaled to the load, 3,555.6, 3,250, 3,209.9 and 3,202.2. The optimum is 3,200.
+</dd>
+</dl>
+</div>
+<section id="summary" class="level3 cx-key">
+<h3 class="anchored" data-anchor-id="summary">Summary</h3>
+<ul>
+<li>Dual ascent moves the price by a constant step times the residual. It converges if the costs are strongly convex and the step is below <span class="math inline">\(2/L\)</span>, where <span class="math inline">\(L\)</span> bounds the response of the answers to the price. With linear costs the answers jump, and a constant step need not come to rest.</li>
+<li>ADMM also charges a penalty on the residual and lets two blocks answer in turn. In a convex problem with a saddle point, it converges for every penalty, which decides only the speed. Three blocks in turn can diverge, and with on-off decisions the method is a heuristic.</li>
+<li>An iterate is neither feasible nor a bound. The answers to the price alone give the lower bound, a repaired point gives the upper bound, and the method may stop when the two are close.</li>
+</ul>
+</section>
+<div class="cx-say ask">
+<p><strong>For session 14.</strong> Each area still solved a small optimization in every round. Could a method work with nothing more than multiplications by the constraint matrix?</p>
+</div>
+</section>
+<section id="practice" class="level2 cx-seg cx-after" data-short="Exercises">
+<h2 class="anchored" data-anchor-id="practice">Exercises</h2>
+<section id="p-rho" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-rho"><span class="cx-no">Exercise 13.1</span> Another penalty</h3>
+<p>Repeat run 3 with <span class="math inline">\(\rho = 0.2\)</span>, from zero and with area 1 first.</p>
+<ol type="a">
+<li><p>Derive the answer of each area as a function of the price and the other area’s output.</p></li>
+<li><p>Carry out two sweeps. Give the outputs, the missing megawatts and the price after each.</p></li>
+<li><p>Give both bounds after the second sweep.</p></li>
+<li><p>After the first sweep, the outputs cost $4,640; in run 3 they cost $1,280. What do these two numbers say about the least cost?</p></li>
+</ol>
+<div class="cx-check" data-answer="12" data-tol="0.05" data-unit="$/MWh">
+<p>Price after the second sweep</p>
+</div>
+<div class="cx-check" data-answer="20" data-tol="0.1" data-unit="MW">
+<p>Missing after the second sweep</p>
+</div>
+<div class="cx-check" data-answer="3767.3" data-tol="1" data-unit="$">
+<p>Upper bound after the second sweep</p>
+</div>
+<div class="cx-hint">
+<p>Lines 2 and 3 of <a href="#der-answers">the derivation</a> hold for every <span class="math inline">\(\rho\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Area 1 minimizes <span class="math inline">\(0.1p_1^2 - \lambda p_1 + 0.1\,(400 - p_2 - p_1)^2\)</span>. The derivative <span class="math inline">\(0.2p_1 - \lambda - 0.2\,(400 - p_2 - p_1)\)</span> is zero at <span class="math inline">\(p_1 = 2.5\lambda + 0.5\,(400 - p_2)\)</span>. In the same way, area 2 answers <span class="math inline">\(p_2 = 4\lambda + 0.8\,(400 - p_1)\)</span>.</p></li>
+<li><p>Sweep 1: <span class="math inline">\(p_1 = 0.5 \cdot 400 = 200\)</span> and <span class="math inline">\(p_2 = 0.8 \cdot 200 = 160\)</span>. The shortage is 40 MW, and the price is <span class="math inline">\(0.2 \cdot 40 = 8\)</span>. Sweep 2: <span class="math inline">\(p_1 = 20 + 0.5 \cdot 240 = 140\)</span> and <span class="math inline">\(p_2 = 32 + 0.8 \cdot 260 = 240\)</span>. The shortage is 20 MW, and the price is <span class="math inline">\(8 + 0.2 \cdot 20 = 12\)</span>.</p></li>
+<li><p>Below, <span class="math inline">\(g(12) = 4{,}800 - 1{,}800 = 3{,}000\)</span>. Above, the outputs scaled by <span class="math inline">\(400/380\)</span> are 147.4 and 252.6 MW and cost <span class="math inline">\(2{,}171.7 + 1{,}595.6 = 3{,}767.3\)</span> dollars. In run 3 the same prices came with a much better plan, $3,250.</p></li>
+<li><p>Nothing. Both runs are at $8 and prove the same lower bound of $2,400. Neither pair of outputs serves the load, so neither cost is an upper bound. One is below the least cost of $3,200 and the other above it.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-step" class="level3 cx-prob" data-kind="hand" data-min="15">
+<h3 class="anchored" data-anchor-id="p-step"><span class="cx-no">Exercise 13.2</span> Yesterday’s step</h3>
+<p>A coordinator uses dual ascent with a step of 0.04, which settles the price for the two areas in one round.</p>
+<ol type="a">
+<li><p>A third area joins, with the cost <span class="math inline">\(0.02p_3^2\)</span>. Find the best price, the best plan and the step limit. What does the old step do now, starting from a price of $0?</p></li>
+<li><p>A fourth area joins and offers up to 100 MW at $7 per megawatt-hour. At exactly this price it answers 0 or 100 MW, as the simplex method would. Find the best plan. Show that at every price other than $7 the residual is larger than 50 MW in magnitude, and conclude that no constant step brings the price to rest.</p></li>
+<li><p>Which condition of <a href="#prop-step-limit" class="cx-ref">Proposition 13.2</a> does the fourth area violate?</p></li>
+</ol>
+<div class="cx-check" data-answer="8" data-tol="0.05" data-unit="$/MWh">
+<p>Best price with three areas</p>
+</div>
+<div class="cx-check" data-answer="0.04" data-tol="0.0005" data-unit="$/MWh per MW">
+<p>Step limit with three areas</p>
+</div>
+<div class="cx-check" data-answer="50" data-tol="0.5" data-unit="MW">
+<p>Output of the fourth area in the best plan</p>
+</div>
+<div class="cx-hint">
+<p>By how many megawatts do the three areas together respond to one dollar?</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>The third area answers <span class="math inline">\(\lambda / 0.04 = 25\lambda\)</span>, and all three together <span class="math inline">\(50\lambda\)</span>. The load is met at $8, with 40, 160 and 200 MW, for <span class="math inline">\(160 + 640 + 800 = 1{,}600\)</span> dollars. Now <span class="math inline">\(L = 5 + 20 + 25 = 50\)</span>, and the limit is <span class="math inline">\(2/50 = 0.04\)</span>. The old step is exactly at the limit. From $0 it leads to $16, where 800 MW are produced, 400 more than needed, and back to $0. The price swings between the two without end.</p></li>
+<li><p>At $7 the three areas produce 350 MW, and the fourth is indifferent. With 50 MW from it, the load is met: the plan is 35, 140, 175 and 50 MW, for $1,575. Below $7 the fourth area produces nothing, and the residual, <span class="math inline">\(400 - 50\lambda\)</span> or 400 at a negative price, is larger than 50. Above $7 it produces 100 MW, and <span class="math inline">\(300 - 50\lambda\)</span> is less than −50. So every correction moves the price by more than <span class="math inline">\(50\alpha\)</span>, and the price could rest only at exactly $7. There the best plan needs 50 MW from the fourth area. It answers 0 or 100 MW, which leaves a shortage or a surplus of 50 MW as well. With <span class="math inline">\(\alpha = 0.02\)</span>, the best step for three areas, the prices are 8, 6, 8, 6 and so on.</p></li>
+<li><p>Strong convexity. Its cost is linear, so <span class="math inline">\(m_4 = 0\)</span>, and an arbitrarily small change in the price moves its answer by 100 MW.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-sign" class="level3 cx-prob" data-kind="error" data-min="10">
+<h3 class="anchored" data-anchor-id="p-sign"><span class="cx-no">Exercise 13.3</span> The price runs away</h3>
+<p>A program for run 3 prints:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sweep</th>
+<th style="text-align: right;">Area 1, MW</th>
+<th style="text-align: right;">Area 2, MW</th>
+<th style="text-align: right;">Missing, MW</th>
+<th style="text-align: right;">Price, $/MWh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">−8.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">112</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">−21.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">−41.6</td>
+</tr>
+</tbody>
+</table>
+<p>Its author concludes: “The penalty 0.05 is too large for these areas. I will try 0.005.”</p>
+<ol type="a">
+<li><p>Compare the price after sweep 1 with the marginal cost of area 2. Which step of <a href="#alg-admm" class="cx-ref">Algorithm 13.4</a> is wrong?</p></li>
+<li><p>Why is divergence not a reason to change <span class="math inline">\(\rho\)</span> here?</p></li>
+<li><p>A textbook writes the balance as <span class="math inline">\(p_1 + p_2 - 400 = 0\)</span>, adds <span class="math inline">\(y\,(p_1 + p_2 - 400)\)</span> to the cost, and updates <span class="math inline">\(y^{k+1} = y^k + \rho\,(p_1^{k+1} + p_2^{k+1} - 400)\)</span>. Is this wrong? What is the limit of <span class="math inline">\(y\)</span>?</p></li>
+</ol>
+<div class="cx-check" data-answer="8" data-tol="0.05" data-unit="$/MWh">
+<p>Correct price after sweep 1</p>
+</div>
+<div class="cx-check" data-answer="-16" data-tol="0.05" data-unit="$/MWh">
+<p>Limit of <span class="math inline">\(y\)</span> in (c)</p>
+</div>
+<div class="cx-hint">
+<p>Line 4 of <a href="#der-answers">the derivation</a> gives a test that a correct program passes in every sweep.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>Area 2 produces 160 MW at a marginal cost of <span class="math inline">\(0.05 \cdot 160 = 8\)</span> dollars. In a correct run this equals the new price after every sweep. The program has −8: its price step subtracts <span class="math inline">\(\rho\, r\)</span> instead of adding it. While megawatts are missing, the price must rise.</p></li>
+<li><p>For two convex blocks with a saddle point, ADMM converges for every <span class="math inline">\(\rho &gt; 0\)</span>. If such a run diverges, the program is wrong, and another <span class="math inline">\(\rho\)</span> can at best hide the error. With the wrong sign, a shortage lowers the price, a lower price lowers the outputs, and the shortage grows, for every <span class="math inline">\(\rho\)</span>.</p></li>
+<li><p>It is correct, with the opposite sign of the price: <span class="math inline">\(y = -\lambda\)</span>, and its limit is −16. Boyd et al.&nbsp;write the method in this way. The penalty is the same, since the square has no sign. The error in the program comes from taking the Lagrangian of one convention and the update of the other.</p></li>
+</ol>
+</div>
+</section>
+<section id="p-best-rho" class="level3 cx-prob" data-kind="proof" data-min="30" data-level="hard">
+<h3 class="anchored" data-anchor-id="p-best-rho"><span class="cx-no">Exercise 13.4</span> The best penalty</h3>
+<p>Two areas have the costs <span class="math inline">\(\tfrac12 m_1 p_1^2\)</span> and <span class="math inline">\(\tfrac12 m_2 p_2^2\)</span> with <span class="math inline">\(m_1, m_2 &gt; 0\)</span>, and outputs of either sign. ADMM starts with <span class="math inline">\(\lambda^0 = 0\)</span> and <span class="math inline">\(p_2^0 = 0\)</span>. Let <span class="math inline">\(\lambda^\star\)</span> be the best price.</p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(\lambda^k = m_2\, p_2^k\)</span> for every <span class="math inline">\(k\)</span>. The price alone therefore describes the state of the method.</p></li>
+<li><p>Show that <span class="math inline">\(\lambda^{k+1} - \lambda^\star = \varphi(\rho)\,(\lambda^k - \lambda^\star)\)</span> with</p></li>
+</ol>
+<p><span class="math display">\[
+\varphi(\rho) = \frac{m_1 m_2 + \rho^2}{(m_1 + \rho)(m_2 + \rho)} .
+\]</span></p>
+<ol start="3" type="a">
+<li><p>Show that <span class="math inline">\(\varphi(\rho) &lt; 1\)</span> for every <span class="math inline">\(\rho &gt; 0\)</span>, that the penalties <span class="math inline">\(\rho\)</span> and <span class="math inline">\(m_1 m_2 / \rho\)</span> send the same prices, and that <span class="math inline">\(\rho = \sqrt{m_1 m_2}\)</span> is the best one.</p></li>
+<li><p>Show that ADMM sends the prices of dual ascent with a step <span class="math inline">\(\alpha(\rho)\)</span>, and that <span class="math inline">\(\alpha(\rho) &lt; 1/L\)</span> for every <span class="math inline">\(\rho\)</span>. What does this say about <a href="#thm-admm-convergence" class="cx-ref">Theorem 13.5</a>?</p></li>
+</ol>
+<div class="cx-check" data-answer="0.1" data-tol="0.002">
+<p>Best penalty for the two areas of this session</p>
+</div>
+<div class="cx-check" data-answer="0.444" data-tol="0.003">
+<p>Its factor <span class="math inline">\(\varphi\)</span></p>
+</div>
+<div class="cx-check" data-answer="0.02" data-tol="0.0005">
+<p>Step <span class="math inline">\(\alpha(\rho)\)</span> that corresponds to <span class="math inline">\(\rho = 0.05\)</span></p>
+</div>
+<div class="cx-hint">
+<p>The best plan satisfies the equations of the sweep too. Subtract them. The errors then follow the same equations with a load of zero.</p>
+</div>
+<div class="cx-hint">
+<p>For (c), write <span class="math inline">\(\varphi\)</span> as one minus a fraction, and divide the fraction by <span class="math inline">\(\rho\)</span>.</p>
+</div>
+<div class="cx-sol">
+<ol type="a">
+<li><p>It holds for <span class="math inline">\(k = 0\)</span>. In every sweep the derivative of area 2 vanishes, so <span class="math inline">\(m_2 p_2^{k+1} = \lambda^k + \rho r^{k+1}\)</span>, and the right side is the new price.</p></li>
+<li><p>Let <span class="math inline">\(\delta = \lambda^k - \lambda^\star\)</span>, and let <span class="math inline">\(e_1, e_2\)</span> be the errors of the new outputs. By (a) the old error of <span class="math inline">\(p_2\)</span> is <span class="math inline">\(\delta / m_2\)</span>. The two answers give</p></li>
+</ol>
+<p><span class="math display">\[
+\begin{aligned}
+e_1 &amp;= \frac{\delta - \rho\, \delta / m_2}{m_1 + \rho} , \\
+e_2 &amp;= \frac{\delta - \rho\, e_1}{m_2 + \rho} .
+\end{aligned}
+\]</span></p>
+<p>The new error of the price is <span class="math inline">\(m_2 e_2\)</span>. Insert <span class="math inline">\(e_1\)</span> and take <span class="math inline">\((m_1 + \rho)(m_2 + \rho)\)</span> as the common denominator. The numerator is <span class="math inline">\(m_2\,(m_1 + \rho) - \rho\,(m_2 - \rho) = m_1 m_2 + \rho^2\)</span>, times <span class="math inline">\(\delta\)</span>:</p>
+<p><span class="math display">\[
+m_2 e_2 = \frac{m_1 m_2 + \rho^2}{(m_1 + \rho)(m_2 + \rho)}\; \delta .
+\]</span></p>
+<ol start="3" type="a">
+<li>The denominator is larger than the numerator by <span class="math inline">\(\rho\,(m_1 + m_2)\)</span>. Divide by <span class="math inline">\(\rho\)</span> and write <span class="math inline">\(s(\rho) = \rho + m_1 m_2 / \rho\)</span>:</li>
+</ol>
+<p><span class="math display">\[
+\varphi(\rho) = 1 - \frac{m_1 + m_2}{m_1 + m_2 + s(\rho)} .
+\]</span></p>
+<p>This is less than 1. The sum <span class="math inline">\(s\)</span> is the same for <span class="math inline">\(\rho\)</span> and <span class="math inline">\(m_1 m_2 / \rho\)</span>, and from the same start equal factors give equal prices. It is least at <span class="math inline">\(\rho = \sqrt{m_1 m_2}\)</span>, and so is <span class="math inline">\(\varphi\)</span>. For the two areas <span class="math inline">\(\varphi(0.1) = 0.02 / 0.045 = 0.444\)</span>.</p>
+<ol start="4" type="a">
+<li>Dual ascent multiplies the error by <span class="math inline">\(1 - \alpha L\)</span> with <span class="math inline">\(L = 1/m_1 + 1/m_2\)</span>. This equals <span class="math inline">\(\varphi(\rho)\)</span> for</li>
+</ol>
+<p><span class="math display">\[
+\alpha(\rho) = \frac{m_1 m_2}{m_1 + m_2 + s(\rho)} ,
+\]</span></p>
+<p>which is less than <span class="math inline">\(m_1 m_2 / (m_1 + m_2) = 1/L\)</span>.</p>
+<p>Whatever the penalty, the price moves with less than half the largest safe step, and it never overshoots. This is the theorem in its smallest case: the penalty weakens the response of the areas as much as it lengthens the step. For <span class="math inline">\(\rho = 0.05\)</span> the step is <span class="math inline">\(0.01/0.5 = 0.02\)</span>. With <span class="math inline">\(L\)</span> known, dual ascent with <span class="math inline">\(\alpha = 1/L\)</span> is faster. ADMM does not need to know it.</p>
+</div>
+</section>
+<section id="p-balance" class="level3 cx-prob" data-kind="code" data-min="30">
+<h3 class="anchored" data-anchor-id="p-balance"><span class="cx-no">Exercise 13.5</span> A penalty that adjusts itself</h3>
+<p>With <span class="math inline">\(\rho = 1\)</span>, the function <code>agree</code> of <a href="#cell-agree">the three regions</a> needs 162 sweeps to reach a gap of 0.1%. Let the program adjust <span class="math inline">\(\rho\)</span> itself. After every sweep it compares two relative residuals over all regions <span class="math inline">\(b\)</span>:</p>
+<p><span class="math display">\[
+\frac{\big( \sum_b \lVert z_b - z \rVert^2 \big)^{1/2}}{\big( \sum_b \lVert z \rVert^2 \big)^{1/2}} \quad \text{and} \quad \frac{\rho\, \big( \sum_b \lVert z - z_{\text{old}} \rVert^2 \big)^{1/2}}{\big( \sum_b \lVert \lambda_b \rVert^2 \big)^{1/2}} .
+\]</span></p>
+<p>If the first is more than ten times the second, it doubles <span class="math inline">\(\rho\)</span>. In the opposite case it halves <span class="math inline">\(\rho\)</span>. After 50 sweeps it leaves <span class="math inline">\(\rho\)</span> alone.</p>
+<p>How many sweeps does it need from <span class="math inline">\(\rho = 1\)</span>, and from <span class="math inline">\(\rho = 300\)</span>? Where does <span class="math inline">\(\rho\)</span> end? Why does the rule compare relative residuals, and why does it stop after 50 sweeps?</p>
+<div class="cx-check" data-answer="15" data-tol="2">
+<p>Sweeps from <span class="math inline">\(\rho = 1\)</span></p>
+</div>
+<div class="cx-hint">
+<p>A region uses only its own flows. The other flows in <code>copy</code> are zero, and their entries must not enter the norms.</p>
+</div>
+<div class="cx-sol">
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> norm(rows):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Length of one vector for each region, over its own flows."""</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    own_flows <span class="op">=</span> [own <span class="op">&amp;</span> flow <span class="cf">for</span> own, W, h <span class="kw">in</span> parts]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(<span class="bu">sum</span>((v[f]<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>() <span class="cf">for</span> v, f <span class="kw">in</span> <span class="bu">zip</span>(rows, own_flows)))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> adjust(rho, tol<span class="op">=</span><span class="fl">0.001</span>, factor<span class="op">=</span><span class="dv">10</span>):</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    prices, z <span class="op">=</span> [<span class="dv">0</span> <span class="op">*</span> cost <span class="cf">for</span> _ <span class="kw">in</span> parts], <span class="dv">0</span> <span class="op">*</span> cost</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    k, gap, bound, plan <span class="op">=</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="op">-</span>np.inf, np.inf</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> gap <span class="op">&gt;</span> tol:</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        pull <span class="op">=</span> rho <span class="op">*</span> <span class="dv">52</span> <span class="op">*</span> m.step <span class="op">/</span> <span class="dv">1000</span> <span class="op">*</span> flow</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        copies <span class="op">=</span> [<span class="dv">0</span> <span class="op">*</span> cost <span class="cf">for</span> _ <span class="kw">in</span> parts]</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> (own, W, h), price, copy <span class="kw">in</span> <span class="bu">zip</span>(parts, prices, copies):</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>            c <span class="op">=</span> cost <span class="op">+</span> price <span class="op">-</span> pull <span class="op">*</span> z</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>            copy[own] <span class="op">=</span> qp(c[own], pull[own], W, h).x</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        old, z <span class="op">=</span> z, flow <span class="op">*</span> <span class="bu">sum</span>(copies) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        prices <span class="op">=</span> [p <span class="op">+</span> pull <span class="op">*</span> (copy <span class="op">-</span> z) <span class="cf">for</span> p, copy <span class="kw">in</span> <span class="bu">zip</span>(prices, copies)]</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        low, high <span class="op">=</span> both_bounds(prices, z)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        bound, plan <span class="op">=</span> <span class="bu">max</span>(bound, low), <span class="bu">min</span>(plan, high)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        k, gap <span class="op">=</span> k <span class="op">+</span> <span class="dv">1</span>, <span class="dv">1</span> <span class="op">-</span> bound <span class="op">/</span> plan</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        primal <span class="op">=</span> norm([copy <span class="op">-</span> z <span class="cf">for</span> copy <span class="kw">in</span> copies]) <span class="op">/</span> norm([z] <span class="op">*</span> <span class="dv">3</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        dual <span class="op">=</span> norm([pull <span class="op">*</span> (z <span class="op">-</span> old)] <span class="op">*</span> <span class="dv">3</span>) <span class="op">/</span> norm(prices)</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k <span class="op">&lt;</span> <span class="dv">50</span> <span class="kw">and</span> gap <span class="op">&gt;</span> tol:</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> primal <span class="op">&gt;</span> factor <span class="op">*</span> dual:</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>                rho <span class="op">*=</span> <span class="dv">2</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">elif</span> dual <span class="op">&gt;</span> factor <span class="op">*</span> primal:</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>                rho <span class="op">/=</span> <span class="dv">2</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> k, rho</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(adjust(<span class="dv">1</span>), adjust(<span class="dv">300</span>))</span></code></pre></div>
+<p>From <span class="math inline">\(\rho = 1\)</span> it needs 15 sweeps instead of 162, and from <span class="math inline">\(\rho = 300\)</span> it needs 17 instead of 73. In both cases <span class="math inline">\(\rho\)</span> ends between 10 and 40, where the constant penalties on this page did best.</p>
+<p>A primal residual in gigawatts and a dual residual in dollars per megawatt-hour cannot be compared, because their ratio would change with the units. Divided by the size of the flows and of the prices, both are fractions. <a href="#thm-admm-convergence" class="cx-ref">Theorem 13.5</a> covers a constant penalty. It applies from the sweep after which <span class="math inline">\(\rho\)</span> no longer changes, so the adjustments have to end.</p>
+</div>
+</section>
+</section>
+<section id="questions" class="level2 cx-seg cx-after" data-short="Questions">
+<h2 class="anchored" data-anchor-id="questions">Questions students ask</h2>
+<div class="cx-faq">
+<dl>
+<dt>Why use a penalty if a step of 0.04 settles the price in one round?</dt>
+<dd>
+<p>That step depends on the areas’ response, 25 MW per dollar, which a coordinator does not know. If the response doubles, 0.04 is already the limit, as in <a href="#p-step" class="cx-ref">Exercise 13.2</a>. With linear costs the answers jump, and for the load of 400 MW in <a href="#step" class="cx-ref">Section 13.3</a> no constant step brings the price to rest. ADMM settles in all these cases, and a poor choice of <span class="math inline">\(\rho\)</span> costs only time.</p>
+</dd>
+<dt>Does the exchange keep the areas’ costs secret?</dt>
+<dd>
+<p>No.&nbsp;In the first sweep of run 3, area 1 answers 80 MW when the price is 0 and 400 MW are missing. A coordinator who knows <span class="math inline">\(\rho\)</span>, and that the cost is a multiple of <span class="math inline">\(p_1^2\)</span>, solves <span class="math inline">\(80 = 0.05 \cdot 400 / (m_1 + 0.05)\)</span> and finds <span class="math inline">\(m_1 = 0.2\)</span>. The areas keep their models on their own computers. That is a practical advantage, but no protection against someone who studies the answers.</p>
+</dd>
+<dt>Can both areas answer at the same time?</dt>
+<dd>
+<p>Not in this form. Each would fill the same gap, because it hears only the other’s last output. With <span class="math inline">\(\rho = 0.05\)</span> the run would still settle, but with <span class="math inline">\(\rho = 0.2\)</span> it would swing without end. The consensus form is the safe way to let all blocks work in parallel.</p>
+</dd>
+<dt>Is the value of the augmented Lagrangian a bound?</dt>
+<dd>
+<p>Its minimum over all blocks together is one, by weak duality for the problem with the penalty in the cost. At $8 and <span class="math inline">\(\rho = 0.05\)</span> it is 2,844, better than <span class="math inline">\(g(8) = 2{,}400\)</span>, but the areas cannot compute it separately. Its value at an iterate is only an upper estimate of this minimum and bounds nothing.</p>
+</dd>
+<dt>When does ADMM work poorly?</dt>
+<dd>
+When many digits are needed. Tens of sweeps often give a usable plan, but the next digits come slowly. A poor <span class="math inline">\(\rho\)</span> costs hundreds of sweeps. Three blocks in turn can diverge, and with on-off decisions the method can stop at a poor plan, or never stop. If one computer can hold the whole model, a linear programming solver is usually the better choice.
+</dd>
+</dl>
+</div>
+</section>
+<section id="reading" class="level2 cx-seg cx-after" data-short="Readings">
+<h2 class="anchored" data-anchor-id="reading">Readings</h2>
+<div class="cx-read">
+<ul>
+<li>S. Boyd, N. Parikh, E. Chu, B. Peleato and J. Eckstein, <a href="https://doi.org/10.1561/2200000016">“Distributed optimization and statistical learning via the alternating direction method of multipliers,”</a> <em>Foundations and Trends in Machine Learning</em>, vol.&nbsp;3, no. 1, pp.&nbsp;1–122, 2011. Sections 2 and 3 cover this session, with a convergence proof in appendix A. Section 3.4.1 gives the rule of the last exercise, for residuals that are not normalized, and section 7.1 gives the consensus form. Their price has the opposite sign in section 3 and the same sign in section 7.1. Free online from the authors.</li>
+<li>C. Chen, B. He, Y. Ye and X. Yuan, <a href="https://doi.org/10.1007/s10107-014-0826-5">“The direct extension of ADMM for multi-block convex minimization problems is not necessarily convergent,”</a> <em>Mathematical Programming</em>, vol.&nbsp;155, no. 1–2, pp.&nbsp;57–79, 2016. Section 3 constructs the three blocks of the last cell. Section 4.1 shows that even strongly convex costs do not guarantee convergence for every penalty. Preprint: <a href="https://optimization-online.org/2013/09/4059/">Optimization Online</a>, 2013.</li>
+<li>D. K. Molzahn, F. Dörfler, H. Sandberg, S. H. Low, S. Chakrabarti, R. Baldick and J. Lavaei, <a href="https://doi.org/10.1109/tsg.2017.2720471">“A survey of distributed optimization and control algorithms for electric power systems,”</a> <em>IEEE Transactions on Smart Grid</em>, vol.&nbsp;8, no. 6, pp.&nbsp;2941–2962, 2017. Section II summarizes the methods, section III their use for optimal power flow with regions that are split at their tie lines.</li>
+<li>M. Roozbehani, M. A. Dahleh and S. K. Mitter, <a href="https://doi.org/10.1109/tpwrs.2012.2195037">“Volatility of power grids under real-time pricing,”</a> <em>IEEE Transactions on Power Systems</em>, vol.&nbsp;27, no. 4, pp.&nbsp;1926–1940, 2012. The opening question at the scale of a market: prices that respond to demand, and demand that responds to prices, form a feedback loop that can become unstable. Preprint: <a href="https://arxiv.org/abs/1106.1401">arXiv:1106.1401</a>, 2011.</li>
+<li>L. Chen, D. Sun and K.-C. Toh, <a href="https://doi.org/10.1007/s10589-016-9864-7">“A note on the convergence of ADMM for linearly constrained convex optimization problems,”</a> <em>Computational Optimization and Applications</em>, vol.&nbsp;66, no. 2, pp.&nbsp;327–343, 2017. Shows by an example why the convergence theorem has to require that the minimizations have solutions. Preprint: <a href="https://arxiv.org/abs/1507.02051">arXiv:1507.02051</a>, 2015.</li>
+</ul>
+</div>
+</section>
+
+<section class="cx-seg cx-after cx-study" id="study"><h2 class="anchored">Study with an AI assistant</h2>
+<p>This prompt sets up a general assistant as a tutor that withholds the answer until you have made an attempt. The first button also copies the text of this session, solutions included, so that the assistant can check your work.</p>
+<div class="cx-prompt" data-pack="../../../assets/learn/courses/large-scale-optimization/pack/13.md"><pre tabindex="0">You are my study partner for session 13 of a university course on energy systems optimization: "When raising the price is not enough".
+Rules for you:
+1. Ask me one question at a time and wait for my answer.
+2. Never give a full solution before I have shown an attempt. Give the smallest hint that moves me on.
+3. When I am wrong, say which line is wrong and let me correct it.
+4. Check units and signs in everything I write, and ask me to say in words what a result means, with its unit.
+5. If I ask for code, first ask me for the variables, the objective and the constraints in words.
+6. If you are not sure, say so, and tell me how I could check it with a small example.
+Start by asking what I found hardest in the session.</pre></div>
+</section>
+<nav class="cx-turn" aria-label="Other sessions"><a class="pv" href="12-column-generation.html"><span>Session 12</span><b>Plans as columns</b></a><a class="nx" href="14-first-order.html"><span>Session 14</span><b>Seventy-one cheap steps</b></a></nav>
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Large-Scale%20Optimization%20for%20Energy%20Systems%2C%20session%2013">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../../assets/learn/learn.js" defer=""></script>
+<script src="../../../assets/learn/courses/course.js" defer=""></script>
+<script src="../../../assets/learn/courses/large-scale-optimization/13-admm.js" defer=""></script>
+
+
+
+
+</main> 
+<script>
+// site.js — site-wide behaviour (third redesign, 2026-10-30): skip link, navbar shadow once scrolled,
+// back-to-top button, and a gentle one-time fade-in of content blocks. Without JS every page is complete.
+(function () {
+  const root = document.documentElement;
+  const body = document.body;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // skip link to the page's main landmark
+  const main = document.querySelector("main");
+  if (main) {
+    if (!main.id) main.id = "main-content";
+    const skip = document.createElement("a");
+    skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to main content";
+    body.insertBefore(skip, body.firstChild);
+  }
+
+  // the brand (the name at the left of the navbar) is the link to the home page, the About page, which has no navbar
+  // item of its own since Journeys joined the navbar (2026-11-05)
+  const brand = document.querySelector("#quarto-header .navbar-brand");
+  if (brand) {
+    brand.setAttribute("aria-label", "Honglin Li, home");
+    const here = location.pathname.replace(/\/index\.html$/, "/");
+    if (brand.pathname && brand.pathname.replace(/\/index\.html$/, "/") === here) brand.setAttribute("aria-current", "page");
+  }
+  // the navbar says "Notes" for Field Notes (to fit at 1,200 px); its accessible name keeps the full name
+  document.querySelectorAll('#quarto-header .nav-link[href$="field-notes.html"]').forEach(function (a) { a.setAttribute("aria-label", "Field Notes"); });
+
+  // back-to-top button
+  const top = document.createElement("button");
+  top.type = "button"; top.className = "to-top"; top.setAttribute("aria-label", "Back to top");
+  top.innerHTML = '<i class="bi bi-arrow-up" aria-hidden="true"></i>';
+  top.hidden = true;  // out of the tab order until the page is scrolled down
+  top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+  });
+  body.appendChild(top);
+
+  function onScroll() {
+    const y = window.scrollY;
+    body.classList.toggle("scrolled", y > 8);
+    const show = y > window.innerHeight * 0.8;
+    top.hidden = !show;
+    top.classList.toggle("show", show);
+  }
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // gentle fade-in, once per block
+  const auto = document.querySelectorAll("main .card, main .glow-card, main .reveal-auto > *");
+  auto.forEach(function (el) { el.classList.add("reveal"); });
+  const items = document.querySelectorAll(".reveal");
+  if (!reduce && "IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -5% 0px", threshold: 0.05 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+<script>
+// pages.js — publications, projects listing and project pages.
+// Inlined on every page (the site build step writes pages-js.html), so each part is guarded by element presence.
+//   1. BIB buttons: show / hide an entry's BibTeX; copy button (Publications, home page, project pages)
+//   2. Publications: search box and type tabs; hides empty year groups; live result count; the pressed type is
+//      highlighted in the publications-per-year chart; #journal, #conference, #preprint or #thesis in the URL
+//      presses that tab (the About page's stat row, site/_stats.qmd, links there)
+//   3. Projects: theme tabs built from the cards; #<theme> in the URL preselects a theme (project breadcrumbs link there)
+// Without JS every page is complete: the filter bars stay hidden and the BibTeX panels closed.
+(function () {
+  "use strict";
+
+  // a polite live region for short confirmations ("BibTeX copied")
+  let live = null;
+  function announce(msg) {
+    if (!live) {
+      live = document.createElement("div");
+      live.className = "visually-hidden"; live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
+      document.body.appendChild(live);
+    }
+    live.textContent = ""; window.setTimeout(function () { live.textContent = msg; }, 30);
+  }
+  const norm = function (s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " "); };
+
+  // ---------- 1. BibTeX ----------
+  document.querySelectorAll(".bib-toggle").forEach(function (btn) {
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (!panel) return;
+    btn.addEventListener("click", function () {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+    });
+  });
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {   // fallback (e.g. file:// previews)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  document.querySelectorAll(".bib-copy").forEach(function (btn) {
+    const label = btn.querySelector("span");
+    const code = btn.parentElement.querySelector("code");
+    if (!code) return;
+    btn.addEventListener("click", function () {
+      copyText(code.textContent).then(function () {
+        btn.classList.add("done"); if (label) label.textContent = "Copied"; announce("BibTeX copied to the clipboard");
+      }, function () {
+        if (label) label.textContent = "Select and copy"; announce("Copy failed; select the text and copy it");
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(range);
+      }).then(function () {
+        window.setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = "Copy"; }, 1800);
+      });
+    });
+  });
+
+  // pressed-state helper for a group of filter tabs
+  function pressTab(tabs, active) {
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", String(t === active)); });
+  }
+
+  // ---------- 2. Publications: search and type tabs ----------
+  const pubBar = document.querySelector(".pub-filter");
+  if (pubBar) {
+    const input = pubBar.querySelector("#pub-q");
+    const tabs = Array.prototype.slice.call(pubBar.querySelectorAll(".ftab"));
+    const groups = Array.prototype.slice.call(document.querySelectorAll(".pub-year"));
+    const items = Array.prototype.slice.call(document.querySelectorAll(".pub-years .pub"));
+    const status = document.querySelector(".filter-status");
+    const empty = document.querySelector(".filter-empty");
+    const chart = document.querySelector(".pub-chart");
+    const total = items.length;
+    let type = "all";
+    items.forEach(function (li) {   // search text: badge, title, authors, venue and year (not the BibTeX)
+      li._q = norm([".abbr", ".pub-title", ".pub-authors", ".pub-venue"].map(function (s) {
+        const el = li.querySelector(s); return el ? el.textContent : "";
+      }).join(" ") + " " + li.getAttribute("data-year"));
+    });
+    function apply() {
+      const terms = norm(input.value).trim().split(" ").filter(Boolean);
+      let shown = 0;
+      items.forEach(function (li) {
+        const ok = (type === "all" || li.getAttribute("data-type") === type) && terms.every(function (t) { return li._q.indexOf(t) !== -1; });
+        li.hidden = !ok; if (ok) shown++;
+      });
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".pub:not([hidden])"); });
+      if (empty) empty.hidden = shown > 0;
+      if (chart) chart.setAttribute("data-type", type);
+      if (status) status.textContent = (shown === total && !terms.length) ? "" :
+        "Showing " + shown + " of " + total + " publications" + (terms.length ? " matching “" + input.value.trim() + "”" : "") + ".";
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () { type = t.getAttribute("data-filter"); pressTab(tabs, t); apply(); });
+    });
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; apply(); } });
+    const reset = document.querySelector(".filter-reset");
+    if (reset) reset.addEventListener("click", function () { input.value = ""; type = "all"; pressTab(tabs, tabs[0]); apply(); input.focus(); });
+    pubBar.hidden = false;
+    function typeFromHash() {   // year anchors (#y2026) match no tab and are left alone
+      const h = decodeURIComponent((location.hash || "").slice(1));
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === h; });
+      if (tab) { type = h; pressTab(tabs, tab); apply(); }
+    }
+    typeFromHash();
+    window.addEventListener("hashchange", typeFromHash);
+  }
+
+  // ---------- 3. Projects: theme tabs ----------
+  const projBar = document.querySelector(".proj-filter");
+  const cells = Array.prototype.slice.call(document.querySelectorAll(".project-grid [data-theme]"));
+  if (projBar && cells.length) {
+    const box = projBar.querySelector(".ftabs");
+    const status = document.querySelector(".filter-status");
+    const themes = [];   // [key, label, count] in card order
+    cells.forEach(function (c) {
+      const k = c.getAttribute("data-theme");
+      const hit = themes.find(function (t) { return t[0] === k; });
+      if (hit) hit[2]++; else themes.push([k, c.getAttribute("data-label"), 1]);
+    });
+    function makeTab(key, label, n) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ftab" + (key === "all" ? "" : " theme-" + key);
+      b.setAttribute("data-filter", key); b.setAttribute("aria-pressed", "false");
+      b.innerHTML = (key === "all" ? "" : '<span class="tdot" aria-hidden="true"></span>') + "<span></span> " + '<span class="n">' + n + "</span>";
+      b.children[key === "all" ? 0 : 1].textContent = label;
+      box.appendChild(b);
+      return b;
+    }
+    const tabs = [makeTab("all", "All", cells.length)].concat(themes.map(function (t) { return makeTab(t[0], t[1], t[2]); }));
+    function select(key, push) {
+      const tab = tabs.find(function (t) { return t.getAttribute("data-filter") === key; }) || tabs[0];
+      key = tab.getAttribute("data-filter");
+      pressTab(tabs, tab);
+      let shown = 0;
+      cells.forEach(function (c) { const ok = key === "all" || c.getAttribute("data-theme") === key; c.hidden = !ok; if (ok) shown++; });
+      if (status) status.textContent = key === "all" ? "" : "Showing " + shown + " of " + cells.length + " projects: " + tab.children[1].textContent + ".";
+      if (push && window.history && history.replaceState) history.replaceState(null, "", key === "all" ? location.pathname + location.search : "#" + key);
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { select(t.getAttribute("data-filter"), true); }); });
+    projBar.hidden = false;
+    const initial = decodeURIComponent((location.hash || "").slice(1));
+    select(initial || "all", false);
+    window.addEventListener("hashchange", function () { select(decodeURIComponent(location.hash.slice(1)) || "all", false); });
+  }
+})();
+</script>
+<script>
+// home.js — about/home page (third redesign, 2026-10-30). Guard by element presence.
+</script>
+<script>
+// map.js — "Collaborations around the world" map on the About page.
+// The section, its legend, the institution list and the data (<script id="cmap-data">) come from the map build step
+// (_map.qmd); styles in assets/map.css. Inlined on every page (the site build step writes map-js.html), so it does
+// nothing unless #cmap is on the page.
+//   - Lazy: Leaflet 1.9.4 (cdnjs, with SRI) and the tiles load only when the section nears the viewport.
+//   - The basemap follows Quarto's day/night toggle (body.quarto-light / body.quarto-dark): CARTO light_all / dark_all
+//     when #cmap carries data-tiles-key (CARTO basemaps need a free key, set in the map build step); otherwise the
+//     OpenStreetMap standard tiles, toned grey by day and inverted by night in map.css (.cmap.tiles-osm).
+//   - Scroll-wheel zoom (and one-finger dragging on touch screens) stays off until the map is clicked.
+//   - Keyboard: the map takes focus (arrows pan, +/- zoom); Tab reaches each marker, Enter opens its popup, Esc closes.
+//   - Markers that overlap at the current zoom are spread apart a little, so each stays visible and clickable.
+//   - Without JS, or if Leaflet cannot load, the map box stays hidden and the list below the map is the content.
+// Visitor map (part 2 below): the provider's snippet waits in <template id="visitor-map-tpl">; it is inserted after the
+// page has loaded, so it never blocks rendering, and the "Visitors" section is hidden again if it fails or draws nothing.
+
+// ---------- 1. collaboration map ----------
+(function () {
+  "use strict";
+  const root = document.getElementById("cmap");
+  const dataEl = document.getElementById("cmap-data");
+  if (!root || !dataEl) return;
+  let data;
+  try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const wrap = root.closest(".cmap-wrap");
+  const section = root.closest("section") || root;
+
+  const CDN = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  const LEAFLET_CSS = { href: CDN + "leaflet.min.css",
+    integrity: "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" };
+  const LEAFLET_JS = { src: CDN + "leaflet.min.js",
+    integrity: "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" };
+  const OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  // The CARTO key is restricted to the live site's host, so local previews (file://, localhost) use OpenStreetMap tiles.
+  const LIVE_HOST = "henryutd2021.github.io";
+  const tilesKey = location.hostname === LIVE_HOST ? root.getAttribute("data-tiles-key") : null;
+  const BASEMAP = tilesKey ? {
+    kind: "carto",
+    light: "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    dark: "https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=" + encodeURIComponent(tilesKey),
+    attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>', maxZoom: 20,
+  } : {
+    kind: "osm",   // one tile set for both themes; map.css tones it (grey by day, inverted by night)
+    light: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", dark: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: OSM_ATTR, maxZoom: 19,
+  };
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+
+  // JS is running: reserve the map's space now (a quiet placeholder until Leaflet arrives); hide it again on failure
+  wrap.hidden = false;
+  root.classList.add("is-loading");
+  function fail() { wrap.hidden = true; }
+
+  // ---------- load Leaflet (CSS and JS, both with SRI), once ----------
+  function loadLeaflet(done) {
+    if (window.L && window.L.map) { done(true); return; }
+    let pending = 2, ok = true, finished = false;
+    const timer = window.setTimeout(function () { finish(false); }, 20000);
+    function finish(success) {
+      if (finished) return;
+      if (!success) ok = false;
+      if (--pending > 0 && ok) return;
+      finished = true; window.clearTimeout(timer);
+      done(ok && !!(window.L && window.L.map));
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = LEAFLET_CSS.href; link.integrity = LEAFLET_CSS.integrity;
+    link.crossOrigin = "anonymous"; link.referrerPolicy = "no-referrer";
+    link.onload = function () { finish(true); }; link.onerror = function () { finish(false); };
+    document.head.appendChild(link);
+    const script = document.createElement("script");
+    script.src = LEAFLET_JS.src; script.integrity = LEAFLET_JS.integrity;
+    script.crossOrigin = "anonymous"; script.referrerPolicy = "no-referrer";
+    script.onload = function () { finish(true); }; script.onerror = function () { finish(false); };
+    document.head.appendChild(script);
+  }
+
+  // ---------- popups ----------
+  function paperList(papers, max) {
+    const items = papers.slice(0, max).map(function (p) {
+      const t = p[2] ? '<a href="https://doi.org/' + esc(p[2]) + '">' + esc(p[0]) + "</a>" : esc(p[0]);
+      const st = p[3] && p[3] !== "published" ? ' <span class="cmap-pop-st">' + esc(p[3]) + "</span>" : "";
+      return "<li>" + t + ' <span class="cmap-pop-yr">' + esc(p[1]) + "</span>" + st + "</li>";
+    });
+    if (papers.length > max) items.push('<li class="cmap-pop-more">and ' + (papers.length - max) + " more</li>");
+    return '<ul class="cmap-pop-papers">' + items.join("") + "</ul>";
+  }
+  function yearSpan(papers) {
+    const ys = papers.map(function (p) { return p[1]; }).filter(Boolean).sort();
+    if (!ys.length) return "";
+    return ys[0] === ys[ys.length - 1] ? String(ys[0]) : ys[0] + "–" + ys[ys.length - 1];
+  }
+  function instPopup(i) {
+    const n = i.count, word = n === 1 ? "paper" : "papers";
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind">' + (i.home ? "Home institution" : "Collaborating institution") + "</p>" +
+      "<h3>" + esc(i.name) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([i.place, i.country].filter(Boolean).join(", ")) + "</p>" +
+      '<p class="cmap-pop-n"><strong>' + n + "</strong> " + (i.home ? word : "joint " + word) +
+      (yearSpan(i.papers) ? " · " + yearSpan(i.papers) : "") + "</p>" +
+      paperList(i.papers, i.home ? 3 : 4) + "</div>";
+  }
+  function talkPopup(t) {
+    return '<div class="cmap-pop">' +
+      '<p class="cmap-pop-kind cmap-pop-kind--talk">Conference presentation</p>' +
+      "<h3>" + esc(t.event) + "</h3>" +
+      '<p class="cmap-pop-place">' + esc([t.place, t.country].filter(Boolean).join(", ")) + " · " + esc(t.date) + "</p>" +
+      '<p class="cmap-pop-talk">' + esc(t.title) + "</p></div>";
+  }
+
+  // ---------- the map ----------
+  function init() {
+    const L = window.L;
+    const touch = !!(L.Browser && L.Browser.mobile);
+    const map = L.map(root, {
+      scrollWheelZoom: false, dragging: !touch, worldCopyJump: true, zoomSnap: 1, minZoom: 1, maxZoom: 12,   // whole zoom levels: no seams between scaled tiles
+      keyboard: true, zoomAnimation: !reduceMotion, fadeAnimation: !reduceMotion, markerZoomAnimation: !reduceMotion,
+    });
+    root.classList.remove("is-loading");
+    const hint = wrap.querySelector(".cmap-hint");
+    if (touch && hint) hint.textContent = "Tap the map to move it with one finger; pinch to zoom. Tap a marker for details.";
+    root.setAttribute("role", "region");
+    root.setAttribute("aria-roledescription", "map");
+    root.setAttribute("aria-label", root.getAttribute("data-label") || "Map");
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    root.classList.add("tiles-" + BASEMAP.kind);
+    const tiles = L.tileLayer(isDark() ? BASEMAP.dark : BASEMAP.light,
+      { attribution: BASEMAP.attribution, maxZoom: BASEMAP.maxZoom }).addTo(map);
+
+    // popups fit inside the map: narrower on phones, and scrolling inside when taller than the map (2026-11-05)
+    function popupOptions() {
+      const w = root.clientWidth, h = root.clientHeight, narrow = w < 480;
+      return { maxWidth: narrow ? Math.max(170, w - 130) : 300, maxHeight: Math.max(140, h - (narrow ? 110 : 80)), closeButton: true,
+               autoPanPaddingTopLeft: narrow ? L.point(46, 12) : L.point(64, 24), autoPanPaddingBottomRight: narrow ? L.point(10, 12) : L.point(24, 24) };
+    }
+
+    // markers: home = ring, collaborators = filled circle (size grows with joint papers), presentations = diamond
+    const markers = [];
+    function add(kind, lat, lon, size, label, popup, z) {
+      // the marker's box is at least 24 px (a touch target), the dot inside it keeps its own size (2026-11-05)
+      const box = Math.max(24, size);
+      const icon = L.divIcon({ className: "cmap-mk cmap-mk--" + kind, html: '<span style="width:' + size + "px;height:" + size + 'px"></span>',
+                               iconSize: [box, box], iconAnchor: [box / 2, box / 2], popupAnchor: [0, -size / 2] });
+      const m = L.marker([lat, lon], { icon: icon, title: label, keyboard: true, riseOnHover: true, zIndexOffset: z })
+        .bindPopup(popup, popupOptions()).addTo(map);
+      m.on("add", function () { const el = m.getElement(); if (el) el.setAttribute("aria-label", label); });
+      const el = m.getElement(); if (el) el.setAttribute("aria-label", label);
+      m.cmapSize = size;
+      markers.push(m);
+    }
+    (data.institutions || []).forEach(function (i) {
+      const n = i.count, place = [i.place, i.country].filter(Boolean).join(", ");
+      const label = i.name + ", " + place + " — " + (i.home ? "home institution, " + n + (n === 1 ? " paper" : " papers")
+                                                            : n + (n === 1 ? " joint paper" : " joint papers"));
+      const size = i.home ? Math.round(16 + 2 * Math.sqrt(n)) : Math.round(10 + 3 * Math.sqrt(n));
+      add(i.home ? "home" : "collab", i.lat, i.lon, size, label, instPopup(i), i.home ? 0 : 100);
+    });
+    (data.presentations || []).forEach(function (t) {
+      const label = t.event + ", " + [t.place, t.country].filter(Boolean).join(", ") + " — presentation, " + t.date;
+      add("talk", t.lat, t.lon, 13, label, talkPopup(t), 200);
+    });
+    if (!markers.length) { fail(); return; }
+
+    // spread markers that overlap at the current zoom (visual offset of the inner dot only). Overlapping markers form
+    // a group (chained: A near B, B near C -> one group), laid out on a small circle around the group's centre in the
+    // markers' own compass order, the circle just large enough that neighbours no longer touch. If a spread group
+    // then touches another marker, the two merge and are laid out again.
+    const GAP = 4;
+    function declutter() {
+      const k = map.getZoom() <= 2 ? 0.72 : 1;   // smaller markers at world-wide zoom levels (phones), so fewer collide
+      root.style.setProperty("--k", String(k));
+      const pts = markers.map(function (m) { return { m: m, p: map.latLngToLayerPoint(m.getLatLng()), r: k * m.cmapSize / 2 }; });
+      const parent = pts.map(function (_, i) { return i; });
+      const find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+      const touch = function (i, j, pi, pj) { return pi.distanceTo(pj) < pts[i].r + pts[j].r + GAP; };
+      function layout() {
+        const pos = pts.map(function (q) { return q.p; });
+        const groups = {};
+        pts.forEach(function (_, i) { (groups[find(i)] = groups[find(i)] || []).push(i); });
+        Object.keys(groups).forEach(function (g) {
+          const group = groups[g];
+          if (group.length === 1) return;
+          let cx = 0, cy = 0, rmax = 0;
+          group.forEach(function (k) { cx += pts[k].p.x; cy += pts[k].p.y; rmax = Math.max(rmax, pts[k].r); });
+          cx /= group.length; cy /= group.length;
+          const R = Math.max(rmax + GAP, (2 * rmax + GAP) / (2 * Math.sin(Math.PI / group.length)));
+          const angOf = function (k) { return Math.atan2(pts[k].p.y - cy, pts[k].p.x - cx); };
+          group.sort(function (x, y) { return angOf(x) - angOf(y); });
+          const start = angOf(group[0]);
+          group.forEach(function (k, n) {
+            const ang = start + (2 * Math.PI * n) / group.length;
+            pos[k] = L.point(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+          });
+        });
+        return pos;
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) { if (touch(i, j, pts[i].p, pts[j].p)) parent[find(i)] = find(j); }
+      }
+      let pos = layout();
+      for (let round = 0; round < 6; round++) {
+        let merged = false;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            if (find(i) !== find(j) && touch(i, j, pos[i], pos[j])) { parent[find(i)] = find(j); merged = true; }
+          }
+        }
+        if (!merged) break;
+        pos = layout();
+      }
+      pts.forEach(function (q, i) { shift(q.m, pos[i].x - q.p.x, pos[i].y - q.p.y); });
+    }
+    function shift(m, dx, dy) {
+      const el = m.getElement(); if (!el) return;
+      el.style.setProperty("--dx", dx.toFixed(1) + "px"); el.style.setProperty("--dy", dy.toFixed(1) + "px");
+    }
+
+    const bounds = L.latLngBounds(markers.map(function (m) { return m.getLatLng(); }));
+    function fitAll() {
+      const pad = Math.round(Math.min(36, Math.max(12, root.clientWidth * 0.03)));
+      map.fitBounds(bounds, { padding: [pad, pad], maxZoom: 5, animate: !reduceMotion });
+    }
+    map.on("zoomend viewreset", declutter);
+    fitAll();
+    declutter();
+
+    // "show all" control under the zoom buttons
+    const Reset = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        const box = L.DomUtil.create("div", "leaflet-bar cmap-reset");
+        const b = L.DomUtil.create("a", "", box);
+        b.href = "#"; b.setAttribute("role", "button"); b.title = "Show all markers"; b.setAttribute("aria-label", "Show all markers");
+        b.innerHTML = '<i class="bi bi-globe2" aria-hidden="true"></i>';
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", function (e) { L.DomEvent.preventDefault(e); map.closePopup(); fitAll(); });
+        return box;
+      },
+    });
+    map.addControl(new Reset());
+
+    // scroll-wheel zoom (and touch dragging) only after a click on the map; off again when the pointer leaves
+    function arm() { map.scrollWheelZoom.enable(); if (touch) map.dragging.enable(); root.classList.add("is-armed"); }
+    function disarm() { map.scrollWheelZoom.disable(); if (touch) map.dragging.disable(); root.classList.remove("is-armed"); }
+    map.on("click", arm);
+    root.addEventListener("mouseleave", disarm);
+    document.addEventListener("touchstart", function (e) { if (!root.contains(e.target)) disarm(); }, { passive: true });
+
+    // day / night basemap: follow Quarto's toggle (it swaps body.quarto-light / body.quarto-dark)
+    new MutationObserver(function () {
+      const url = isDark() ? BASEMAP.dark : BASEMAP.light;
+      if (tiles._url !== url) tiles.setUrl(url);
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    // the map may have been laid out while hidden or resized with the page
+    window.addEventListener("resize", function () { map.invalidateSize(); });
+  }
+
+  function start() {
+    loadLeaflet(function (ok) {
+      if (!ok) { fail(); return; }
+      try { init(); } catch (e) { fail(); }
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(section);
+  } else {
+    start();
+  }
+})();
+
+// ---------- 2. visitor map (third-party widget, About page only; own section since 2026-11-05) ----------
+// MapMyVisitors' loader reads from its own URL: w (width; "a" = its parent's width), co (the panel colour, i.e. the ocean),
+// cl (the land colour of the generated background image) and ct (the text colour). Here co, cl and ct are set to the
+// site's day or night colours before the snippet runs; on high-DPI screens the widget is drawn at twice the column width
+// in a box scaled to one half, so its land image stays crisp (map.css enlarges the widget's text and dots to match).
+// A day/night switch after loading recolours the panel and text through map.css and swaps the land image for the other
+// theme's. The frame follows the column's width on resize.
+(function () {
+  "use strict";
+  const box = document.getElementById("visitor-map");
+  const tpl = document.getElementById("visitor-map-tpl");
+  const body = document.getElementById("visitor-map-body");
+  if (!box || !tpl || !body || !("content" in tpl)) return;
+  const THEME = { light: { co: "f0f0f0", cl: "cccccc", ct: "333333" }, dark: { co: "222222", cl: "444444", ct: "d6d6d6" } };   // neutral greys (Princeton palette, 2026-12-20)
+  const isDark = function () { return document.body.classList.contains("quarto-dark"); };
+  const k = (window.devicePixelRatio || 1) >= 1.5 ? 2 : 1;
+  let done = false, inner = null;
+  function hide() { if (!done) { done = true; box.hidden = true; } }
+  function drawn() {
+    return !!inner && Array.prototype.some.call(inner.children, function (el) { return el.tagName !== "SCRIPT" && el.tagName !== "STYLE"; });
+  }
+  function themedSrc(src) {
+    try {
+      const u = new URL(src, location.href);
+      if (!/(^|\.)mapmyvisitors\.com$/.test(u.hostname)) return src;
+      const t = THEME[isDark() ? "dark" : "light"];
+      Object.keys(t).forEach(function (key) { u.searchParams.set(key, t[key]); });
+      return u.toString();
+    } catch (e) { return src; }
+  }
+  function fit() {   // scale the widget to the frame's width and the frame's height to the widget
+    if (!inner || !inner.offsetWidth) return;
+    const s = body.clientWidth / inner.offsetWidth;
+    inner.style.transform = s === 1 ? "" : "scale(" + s + ")";
+    body.style.height = Math.ceil(inner.offsetHeight * s) + "px";
+  }
+  function insert() {
+    box.hidden = false;
+    inner = document.createElement("div");
+    inner.className = "visitor-scale" + (k > 1 ? " is-2x" : "");
+    inner.style.width = Math.floor(body.clientWidth * k) + "px";
+    body.appendChild(inner);
+    const frag = tpl.content.cloneNode(true);
+    // scripts cloned from a template never run: recreate them (same attributes, themed colours), asynchronous by nature
+    frag.querySelectorAll("script").forEach(function (old) {
+      const s = document.createElement("script");
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.name === "src" ? themedSrc(a.value) : a.value); });
+      if (old.textContent.trim()) s.text = old.textContent;
+      s.async = true;
+      s.addEventListener("error", hide);
+      old.parentNode.replaceChild(s, old);
+    });
+    inner.appendChild(frag);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(inner);
+    window.addEventListener("resize", fit);
+    window.setTimeout(function () { if (!drawn()) hide(); else { done = true; fit(); } }, 15000);
+  }
+  // day / night after loading: the panel and text colours follow map.css; the land image is swapped here
+  new MutationObserver(function () {
+    if (!inner) return;
+    const t = THEME[isDark() ? "dark" : "light"];
+    inner.querySelectorAll(".mapmyvisitors-map").forEach(function (m) {
+      const bg = m.style.backgroundImage;
+      if (bg) m.style.backgroundImage = bg.replace(/co_[0-9a-f]{6}/i, "co_" + t.co).replace(/cl_[0-9a-f]{6}/i, "cl_" + t.cl);
+    });
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") insert();
+  else window.addEventListener("load", insert, { once: true });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/henryutd2021\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> 
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Honglin Li <span class="foot-univ">· Princeton University</span> · <a href="mailto:hl4632@princeton.edu">hl4632@princeton.edu</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Last updated: December 2026 · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
