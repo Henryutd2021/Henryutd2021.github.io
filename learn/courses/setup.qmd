@@ -1,0 +1,155 @@
+---
+title: "Course setup"
+subtitle: "The tools of both courses and how to use them"
+description: "How to run the course code in the browser or on your own computer, how classroom mode works, and what the rules for AI assistants mean."
+page-layout: full
+toc: false
+title-block-banner: false
+code-copy: false
+html-table-processing: none
+css: [../../assets/learn/learn.css, ../../assets/learn/courses/course.css]
+header-includes: |
+  <script>window.MathJax = {options: {a11y: {inTabOrder: false}}, output: {font: "mathjax-stix2", fontPath: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3", displayAlign: innerWidth < 640 ? "left" : "center", displayOverflow: "linebreak"}};</script>
+body-classes: "page-learn page-course cx-on-setup"
+pagetitle: "Course setup · Learn"
+description-meta: "How to run the course code in the browser or on your own computer, how classroom mode works, and what the rules for AI assistants mean."
+open-graph: {"description": "How to run the course code in the browser or on your own computer, how classroom mode works, and what the rules for AI assistants mean."}
+twitter-card: {"description": "How to run the course code in the browser or on your own computer, how classroom mode works, and what the rules for AI assistants mean."}
+---
+
+```{=html}
+<div class="cx-head">
+<nav class="cx-crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Learn</a></li><li><a href="index.html">Courses</a></li><li aria-current="page">Setup</li></ol></nav>
+</div>
+```
+
+::: cx-lede
+In class, a browser is enough. For the problem sets and the project, install Python on your own computer. The same code runs in both.
+:::
+
+## In the browser {#browser}
+
+Change a number in this cell and press Run. The first run downloads Python and the solvers, about 25 MB, and the browser keeps them for next time. Your code stays on your computer, and the browser keeps your changes until you press **Undo my changes**.
+
+::: {.cx-py #cell-tools data-title="Check the solver, the data and the charts"}
+```python
+import cvxpy as cp
+from course_tools import chart, load
+
+x = cp.Variable(2, nonneg=True)
+problem = cp.Problem(cp.Maximize(3 * x[0] + 2 * x[1]),
+                     [x[0] + x[1] <= 4, x[0] <= 3])
+problem.solve(solver=cp.HIGHS)
+print(f"Solver: the best value is {problem.value:.0f}, it should be 11")
+
+island = load("island_2025")
+print(f"Data: {len(island['load']):,} hours, "
+      f"peak load {island['load'].max():,.0f} MW")
+
+first = 200 * 24                      # hour 0 of 20 July
+chart(range(24), {"Load": island["load"][first:first + 24]},
+      xlabel="Hour of 20 July 2025", ylabel="MW", ymin=0)
+```
+
+```{.cx-out}
+Solver: the best value is 11, it should be 11
+Data: 8,760 hours, peak load 1,000 MW
+```
+
+```{=html}
+<script type="application/json" class="cx-chart">{"kind":"line","x":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],"series":{"Load":[670,646,629,617,613,608,619,656,701,747,791,831,863,886,898,909,914,912,892,861,834,795,750,711]},"xlabel":"Hour of 20 July 2025","ylabel":"MW","ymin":0}</script>
+```
+:::
+
+Shift+Enter also runs a cell. The cells on a page build on one another, so running a later cell first runs the ones above it.
+
+## On your own computer {#computer}
+
+1. Install Python 3.12 or newer from [python.org](https://www.python.org/downloads/), and an editor such as VS Code.
+2. In a terminal, create an environment for the course and install two packages. CVXPY also installs NumPy, SciPy and the solvers HiGHS and Clarabel.
+
+    ```bash
+    python -m venv courses
+    source courses/bin/activate
+    pip install cvxpy matplotlib
+    ```
+
+    On Windows, the second line is `courses\Scripts\activate`.
+3. Put [course_tools.py](../../assets/learn/courses/py/course_tools.py){download="course_tools.py"} into your folder. The second course also needs [meridia.py](../../assets/learn/courses/py/meridia.py){download="meridia.py"}. Scripts download the data from this site when they need them.
+4. Copy the cell above into a file and run it. If the two printed lines match the page, you are ready.
+
+**Download code** on a session page gives you all its cells in one file. VS Code shows the lines that start with `# %%` as separate cells.
+
+## In the classroom {#classroom}
+
+**Classroom mode** turns a session page into slides, with one block at a time, a clock for every part, and the margin notes as speaker notes.
+
+::: {.cx-tab .cx-keys}
+| Key | What it does |
+|:--|:--|
+| Page Down, right arrow, space | next step |
+| Page Up, left arrow | one step back |
+| N | show or hide the notes |
+| B | blank the screen |
+| Esc | leave |
+:::
+
+A presentation remote works too, as long as it sends Page Up and Page Down. On a screen of 1280 × 720 pixels, a few labs and long programs do not fit, and you have to scroll. **Print handout** leaves out hints, solutions and the answers to votes.
+
+## With an AI assistant {#ai}
+
+Every graded task carries one of three labels.
+
+::: {.cx-tab .cx-labels}
+| Label | What it allows | Why |
+|:--|:--|:--|
+| Closed | no assistant | You will have to do this in the exam, and you can check only what you could have done yourself. |
+| Assisted | it may explain and criticize; it may not write what you hand in | You say in one line what you used it for. |
+| Open | any tool | You hand in a log of what you checked. The checks are graded. |
+:::
+
+You are responsible for everything you hand in, whoever wrote the first version. Four checks catch most mistakes in a model you did not write yourself:
+
+1. **Small.** Solve a case with two plants or two hours by hand, and compare.
+2. **Units.** Say the unit of every term in the objective aloud. The units must agree.
+3. **Extreme.** Set the load to zero, make a plant free, take a line out of service. You know the answer before you press Run.
+4. **Prices.** Read the sign and the unit of every dual value. Raise the limit by one unit and see whether the cost changes by that much.
+
+A log needs one line for each thing you asked for:
+
+::: {.cx-tab .cx-log}
+| Asked for | Checked by | Found |
+|:--|:--|:--|
+| the constraint for a battery's energy | two hours by hand, 10 MWh in | 10 MWh came out again: the losses were missing |
+| the price of a line | limit raised by 1 MW, solved again | cost fell by \$60, and the dual says 60: they agree |
+:::
+
+## When something fails {#help}
+
+::: cx-faq
+The cell is stuck at "Loading Python".
+:   Your network may block `cdn.jsdelivr.net`, where Python comes from, or your browser is older than spring 2023 (Chrome 112, Firefox 112, Safari 16.4). Update the browser, try another network, or run the code on your own computer.
+
+My number differs from the page in the last digits.
+:   Solvers stop when they are close enough, and versions differ. Compare three or four digits. If your plan differs but the cost agrees, there may be several optimal plans; the session on duality shows how to tell.
+
+My price has the wrong sign.
+:   The sign in CVXPY depends on how you wrote the constraint. In a minimization, `served >= load` gives the price of load as a positive number, while `served == load` gives minus the price.
+
+The page is slow on my phone.
+:   Reading, votes and labs work on a phone. To run the code, use a laptop.
+
+I found a mistake.
+:   Please write to the address below and name the page. Corrections are made in place.
+:::
+
+<!-- course:end:start (generated by the course build step; edit the data files, not this block) -->
+```{=html}
+<div class="lx-foot">
+<p class="lx-corrections">Found an error? Write to <a href="mailto:hl4632@princeton.edu?subject=Course%20setup">hl4632@princeton.edu</a>. Corrections are made in place.</p>
+<p class="lx-license">© 2026 Honglin Li. All rights reserved. You may read and link to these pages, show them in class, and run the code for your own study. Copying, adapting or republishing them needs permission: <a href="../../copyright.html" rel="license">terms of use</a>.</p>
+</div>
+<script src="../../assets/learn/learn.js" defer></script>
+<script src="../../assets/learn/courses/course.js" defer></script>
+```
+<!-- course:end:end -->

@@ -12,7 +12,7 @@ glossary:
     def: "The plant that serves the last megawatt of demand, whose offer sets the clearing price."
   - id: negative-price
     term: Negative price
-    def: "A wholesale price below zero, which happens when the last plant needed would rather pay than stop running."
+    def: "A wholesale price below zero, for example when the last plant needed would rather pay than stop running."
   - id: production-credit
     term: Production credit
     def: "A payment for each megawatt-hour a plant produces, set by a policy such as a tax credit."

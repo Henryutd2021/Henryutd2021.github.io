@@ -3,7 +3,7 @@
   "title": "OpenAlex snapshot for Learn studio R2: representative periods in capacity-expansion models",
   "source": "OpenAlex works API, filter title_and_abstract.search (titles and abstracts; plain words must all appear)",
   "source_url": "https://openalex.org/",
-  "license": "OpenAlex data CC0 (https://help.openalex.org/data/licenses/); this file CC BY 4.0",
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). OpenAlex data are CC0 (https://help.openalex.org/data/licenses/).",
   "as_of": "2026-11-03",
   "note": "Counts and citations are as of the run date; they may increase or decrease as OpenAlex adds and corrects records. Metadata only: titles, authors, venues and DOIs; no abstracts.",
   "built_by": "the R2 snapshot build step"

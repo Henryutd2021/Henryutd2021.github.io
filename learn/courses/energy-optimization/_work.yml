@@ -1,0 +1,209 @@
+- id: "checks"
+  title: "In-class checks"
+  short: "Checks"
+  kind: "check"
+  weeks: [1, 14]
+  hours: 0
+  due: 0
+  weight: 10
+  ai: "closed"
+  clo: [1, 2, 3, 4, 5, 6]
+  when: "Twelve sessions, best 10 of 12 count"
+- id: "ps1"
+  title: "Problem set 1: models, money and screening curves"
+  short: "PS1"
+  kind: "ps"
+  weeks: [1, 3]
+  hours: 6
+  due: 6
+  weight: 3
+  ai: "assisted"
+  clo: [1, 2, 7, 8]
+  group: "Problem sets"
+  page: "ps1"
+- id: "ps2"
+  title: "Problem set 2: linear programs and duality"
+  short: "PS2"
+  kind: "ps"
+  weeks: [4, 5]
+  hours: 6
+  due: 10
+  weight: 3
+  ai: "assisted"
+  clo: [1, 3, 4, 7, 8]
+  group: "Problem sets"
+  page: "ps2"
+- id: "ps3"
+  title: "Problem set 3: networks and optimality conditions"
+  short: "PS3"
+  kind: "ps"
+  weeks: [6, 7]
+  hours: 6
+  due: 14
+  weight: 3
+  ai: "assisted"
+  clo: [1, 3, 4, 5, 7, 8]
+  group: "Problem sets"
+  page: "ps3"
+- id: "ps4"
+  title: "Problem set 4: dispatch, markets, storage and integers"
+  short: "PS4"
+  kind: "ps"
+  weeks: [8, 10]
+  hours: 7
+  due: 20
+  weight: 4
+  ai: "assisted"
+  clo: [1, 3, 4, 5, 7, 8]
+  group: "Problem sets"
+  page: "ps4"
+- id: "ps5"
+  title: "Problem set 5: commitment, reserves and planning"
+  short: "PS5"
+  kind: "ps"
+  weeks: [11, 12]
+  hours: 6
+  due: 24
+  weight: 4
+  ai: "assisted"
+  clo: [1, 2, 3, 4, 5, 7, 8]
+  group: "Problem sets"
+  page: "ps5"
+- id: "ps6"
+  title: "Problem set 6: networks, carbon, decomposition and uncertainty"
+  short: "PS6"
+  kind: "ps"
+  weeks: [13, 14]
+  hours: 6
+  due: 28
+  weight: 3
+  ai: "assisted"
+  clo: [1, 3, 4, 6, 7, 8]
+  group: "Problem sets"
+  page: "ps6"
+- id: "mid"
+  title: "Midterm"
+  short: "Midterm"
+  kind: "exam"
+  weeks: [7, 8]
+  hours: 5
+  due: 15
+  weight: 20
+  ai: "closed"
+  clo: [1, 2, 3, 4, 5, 8]
+- id: "final"
+  title: "Final exam"
+  short: "Final"
+  kind: "exam"
+  weeks: [15, 15]
+  hours: 8
+  due: 0
+  minutes: 120
+  weight: 25
+  weight_grad: 20
+  ai: "closed"
+  clo: [2, 3, 4, 5, 6, 7, 8]
+  when: "Finals week"
+- id: "prop"
+  title: "Project: proposal"
+  short: "Proposal"
+  kind: "project"
+  weeks: [5, 6]
+  hours: 3
+  due: 12
+  weight: 2
+  ai: "open"
+  clo: [1, 7]
+  group: "Project"
+  when: "Friday of week 6"
+  meeting: "Team meeting"
+  meetings: [5, 9, 12]
+  meeting_who: "Every team"
+  page: "project"
+- id: "v1"
+  title: "Project: operating model"
+  short: "Operating model"
+  kind: "project"
+  weeks: [9, 10]
+  hours: 6
+  due: 20
+  weight: 5
+  ai: "open"
+  clo: [1, 3, 4, 7]
+  group: "Project"
+  when: "Friday of week 10"
+- id: "v2"
+  title: "Project: planning model"
+  short: "Planning model"
+  kind: "project"
+  weeks: [11, 13]
+  hours: 6
+  due: 26
+  weight: 5
+  ai: "open"
+  clo: [1, 2, 3, 4, 7]
+  group: "Project"
+  when: "Friday of week 13"
+- id: "aud"
+  title: "Project: audit memo"
+  short: "Audit"
+  kind: "project"
+  weeks: [14, 14]
+  hours: 1
+  due: 27
+  weight: 4
+  ai: "open"
+  clo: [7]
+  group: "Project"
+  when: "Written in session 27"
+- id: "fair"
+  title: "Project: poster fair"
+  short: "Fair"
+  kind: "project"
+  weeks: [14, 14]
+  hours: 3
+  due: 28
+  weight: 4
+  ai: "open"
+  clo: [7]
+  group: "Project"
+  when: "Session 28"
+- id: "rep"
+  title: "Project: report"
+  short: "Report"
+  kind: "project"
+  weeks: [15, 15]
+  hours: 3
+  due: 0
+  weight: 5
+  ai: "open"
+  clo: [7]
+  group: "Project"
+  when: "At the start of the final exam"
+- id: "gprob"
+  title: "Graduate section: one additional problem in each set"
+  short: "G problems"
+  kind: "ps"
+  weeks: [2, 13]
+  hours: 7.5
+  due: 28
+  weight: 0
+  ai: "assisted"
+  clo: [3, 4, 8]
+  only: "grad"
+  spread: true
+  when: "With each problem set"
+- id: "gext"
+  title: "Project: individual extension (graduate section)"
+  short: "Extension"
+  kind: "project"
+  weeks: [5, 15]
+  hours: 11
+  due: 0
+  weight: 0
+  weight_grad: 5
+  ai: "open"
+  clo: [7]
+  only: "grad"
+  group: "Project"
+  when: "At the start of the final exam, with the report"

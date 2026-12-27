@@ -416,8 +416,8 @@ function finish() {
   ok(!/\bFOAK\b|\bNOAK\b|first[- ]of[- ]a[- ]kind|learning[- ](curve|rate)|order[- ]book|anchor[- ](customer|buyer)|subsidy[- ]free|smr-dc|projects\/|research\.(html|qmd)/i.test(ALL), "no deny-listed term");
   ok(!/data[- ]cent\w*[^.]{0,80}\b(supply|supplies|supplied|power plant|build|generat|buyer|order)/i.test(text(PAGE) + " " + NB), "data centers appear as loads only");
   const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1]).concat([...NB.matchAll(/\]\((https?:[^)]+)\)/g)].map(m => m[1]), [...NB.matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map(m => m[0]));
-  ok(hrefs.length > 5 && hrefs.every(h => /^https:\/\/doi\.org\/10\./.test(h) || h === "https://github.com/Henryutd2021/code-delayed-energization" || /^(\.\.\/assets\/learn\/data\/[a-z0-9-]+\.json|notebooks\/[a-z0-9-]+\.ipynb|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h)),
-     "links: learn pages, the lesson's downloads, doi.org and the allow-listed repository only: " + hrefs.filter(h => !(/^https:\/\/doi\.org\/10\./.test(h) || /github\.com\/Henryutd2021\/code-delayed-energization$/.test(h) || /^(\.\.\/assets|notebooks\/|[0-9a-z-]+\.html)/.test(h))).join(" "));
+  ok(hrefs.length > 5 && hrefs.every(h => /^https:\/\/doi\.org\/10\./.test(h) || h === "https://henryutd2021.github.io/copyright.html" || h === "https://github.com/Henryutd2021/code-delayed-energization" || /^(\.\.\/assets\/learn\/data\/[a-z0-9-]+\.json|notebooks\/[a-z0-9-]+\.ipynb|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h)),
+     "links: learn pages, the lesson's downloads, doi.org, the terms of use and the allow-listed repository only: " + hrefs.filter(h => !(/^https:\/\/doi\.org\/10\./.test(h) || h === "https://henryutd2021.github.io/copyright.html" || /github\.com\/Henryutd2021\/code-delayed-energization$/.test(h) || /^(\.\.\/assets|notebooks\/|[0-9a-z-]+\.html)/.test(h))).join(" "));
   const keys = [...PAGE.matchAll(/data-source="([^"]+)"/g)].map(m => m[1]);
   ok(keys.length === 1 && keys[0] === "excerpt:code", "the only excerpt key is excerpt:code");
   // the path.yml entry and the page's title and subtitle

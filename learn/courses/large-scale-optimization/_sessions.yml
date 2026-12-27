@@ -1,0 +1,394 @@
+- n: 1
+  id: "01-draw-the-matrix"
+  title: "Draw the matrix first"
+  short: "Block structure"
+  module: "structure"
+  question: "Which is harder to solve: a linear program with a million variables in 10,000 independent blocks, or one with 100,000 variables that are all coupled?"
+  teaches: ["Sparsity and block-angular structure", "Complicating variables and complicating constraints", "Size of a model from its dimensions"]
+  outcomes: ["Identify complicating variables and complicating constraints in the constraint matrix of a model.", "Explain why pricing a coupling constraint at its dual value separates a linear program, and why the answers of the blocks may still not fit together.", "Estimate the number of rows and columns of a model from its dimensions."]
+  keywords: ["block-angular structure", "complicating variables", "complicating constraints", "sparsity", "decomposition"]
+  clo: [1]
+  tools: ["structure"]
+  lessons: ["m13-national-pathway"]
+  links: ["m03-capacity-expansion"]
+  format: "workshop"
+  read: 1.75
+- n: 2
+  id: "02-duality"
+  title: "The best bound a price can give"
+  short: "Lagrangian duality"
+  module: "structure"
+  question: "Is the best lower bound that a Lagrangian can give always equal to the optimal cost?"
+  teaches: ["Lagrangian and dual function", "Weak and strong duality", "Slater's condition", "KKT conditions from strong duality"]
+  outcomes: ["Derive the Lagrangian dual function and prove that it is concave and a lower bound.", "State Slater's condition and strong duality, and derive the KKT conditions from strong duality.", "Compute and maximize the dual function of a small quadratic program."]
+  keywords: ["Lagrangian", "dual function", "weak duality", "Slater's condition", "saddle point"]
+  clo: [2]
+  tools: ["duality", "bounds"]
+  lessons: ["m01-dispatch-to-lmp"]
+  format: "lecture"
+- n: 3
+  id: "03-certificates"
+  title: "Proof that no plan exists"
+  short: "Polyhedra and Farkas' lemma"
+  module: "structure"
+  question: "A solver says that a model is infeasible. Can it prove that with a short certificate you can check by hand?"
+  teaches: ["Extreme points and extreme rays", "Representation theorem", "Farkas' lemma", "Value function of a linear program"]
+  outcomes: ["State the representation theorem for polyhedra and identify the extreme points and extreme rays of a small set.", "Derive Farkas' lemma from linear programming duality and construct a certificate of infeasibility.", "Show that the optimal value of a linear program is convex and piecewise linear in its right-hand side wherever the program is feasible."]
+  keywords: ["extreme point", "extreme ray", "Farkas' lemma", "certificate of infeasibility", "value function"]
+  clo: [2]
+  tools: ["certificates", "duality"]
+  lessons: []
+  links: ["k06-vectors-matrices"]
+  prep: "Strong duality with its proof, for example [Theorem 7.4](../energy-optimization/07-duality.html#thm-strong-duality) of Optimization and Economics of Energy Systems, 20 minutes"
+  format: "lecture"
+- n: 4
+  id: "04-warm-starts"
+  title: "One new row, one pivot"
+  short: "Dual simplex and warm starts"
+  module: "structure"
+  question: "Benders decomposition adds one constraint to a master problem that is already solved. Must the solver start again from scratch?"
+  teaches: ["Revised simplex method", "Dual simplex method", "Warm starts after a new row, a new column or a changed bound"]
+  outcomes: ["Carry out a dual simplex pivot after a constraint is added to a solved linear program.", "Explain which changes keep a basis primal feasible or dual feasible, and select the warm start accordingly.", "Compare warm and cold starts on a master problem with a growing number of cuts."]
+  keywords: ["revised simplex method", "dual simplex method", "basis", "warm start", "reduced cost"]
+  clo: [3]
+  tools: ["warm-start"]
+  lessons: []
+  prep: "The simplex method with dictionaries, for example [Algorithm 6.2](../energy-optimization/06-simplex.html#alg-simplex) and [Example 6.1](../energy-optimization/06-simplex.html#ex-second) of Optimization and Economics of Energy Systems, 25 minutes"
+  format: "lecture"
+- n: 5
+  id: "05-interior-point"
+  title: "Through the middle"
+  short: "Interior-point methods"
+  module: "structure"
+  question: "The optimum of a linear program is at a vertex. Can a method that never visits a vertex get within 10⁻⁸ of it sooner than one that walks from vertex to vertex?"
+  teaches: ["Logarithmic barrier and central path", "Primal-dual Newton step", "KKT system of a quadratic program", "Crossover"]
+  outcomes: ["Derive the primal-dual Newton step from the perturbed KKT conditions.", "Explain the central path, the step length rule and crossover.", "Solve an equality-constrained convex quadratic program as one linear system and state the condition under which the solution is a minimum."]
+  keywords: ["interior-point method", "central path", "logarithmic barrier", "Newton step", "crossover"]
+  clo: [3]
+  tools: ["interior-point", "duality"]
+  lessons: []
+  links: ["11-solver"]
+  prep: "[Theorem 2.6](02-duality.html#thm-kkt-from-duality) and [Definition 4.1](04-warm-starts.html#def-basis), 15 minutes"
+  format: "lecture"
+- n: 6
+  id: "06-cutting-planes"
+  title: "A bound from slopes alone"
+  short: "Kelley's cutting-plane method"
+  module: "cuts"
+  question: "You may ask a convex function only for its value and its slope at points you choose. Can you ever know how far you are from its minimum?"
+  teaches: ["Subgradients", "Value function of an operating problem", "Kelley's cutting-plane method", "Lower and upper bounds"]
+  outcomes: ["Define a subgradient and compute the subdifferential of a piecewise-linear function at a kink.", "Derive a subgradient of the optimal value of a linear program with respect to its right-hand side from the dual solution.", "Apply Kelley's method, report a lower and an upper bound at each iteration, and state its conditions."]
+  keywords: ["subgradient", "value function", "cutting-plane method", "lower bound", "convex optimization"]
+  clo: [2, 4]
+  tools: ["cutting-planes", "duality", "bounds", "certificates", "warm-start"]
+  lessons: []
+  prep: "[Theorem 3.4](03-certificates.html#thm-representation) and [Proposition 3.5](03-certificates.html#prop-value-function), 20 minutes"
+  format: "lecture"
+- n: 7
+  id: "07-benders"
+  title: "Cuts from an operator who cannot build"
+  short: "Benders decomposition"
+  module: "cuts"
+  question: "Does the upper bound in Benders decomposition go down at every iteration?"
+  teaches: ["Benders reformulation", "Optimality cuts and feasibility cuts", "Bounds and finite convergence"]
+  outcomes: ["Derive optimality cuts from dual extreme points and feasibility cuts from dual extreme rays.", "Carry out Benders iterations by hand with both kinds of cut, tracking valid bounds.", "State the conditions for finite convergence.", "Implement Benders decomposition for a model with several blocks and compare it with the whole model."]
+  keywords: ["Benders decomposition", "relaxed master problem", "optimality cut", "feasibility cut", "relatively complete recourse", "finite convergence"]
+  clo: [4]
+  tools: ["benders", "certificates", "bounds", "cutting-planes", "structure"]
+  lessons: []
+  prep: "[Lemma 3.1](03-certificates.html#lem-farkas), [Theorem 3.4](03-certificates.html#thm-representation) and [Proposition 6.5](06-cutting-planes.html#prop-dual-subgradient), once more with their proofs, 30 minutes"
+  format: "role play"
+- n: 8
+  id: "08-faster-benders"
+  title: "Why the fast version takes smaller steps"
+  short: "Accelerating Benders decomposition"
+  module: "cuts"
+  question: "Averaging the cuts of all blocks into one keeps the master problem small. Does it also need fewer iterations?"
+  teaches: ["Single-cut and multi-cut masters", "Regularized master problems", "Pareto-optimal cuts", "Blocks as representative weeks"]
+  outcomes: ["Formulate single-cut and multi-cut master problems and compare their iteration counts.", "Derive the proximal master problem and explain why its value is not a lower bound.", "Describe Pareto-optimal cuts, level methods and generalized Benders decomposition, and state when each applies."]
+  keywords: ["multi-cut master problem", "regularization", "proximal master problem", "proximal bundle method", "level method", "Pareto-optimal cut"]
+  clo: [4]
+  tools: ["benders", "interior-point", "bounds", "cutting-planes", "structure"]
+  lessons: []
+  prep: "[Theorem 7.2](07-benders.html#thm-benders-cuts) and [Algorithm 7.3](07-benders.html#alg-benders), 20 minutes"
+  format: "workshop"
+- n: 9
+  id: "09-tight-formulations"
+  title: "The same integers, a different model"
+  short: "Tight formulations"
+  module: "integers"
+  question: "A storage model has no rule against charging and discharging in the same hour. Will an optimal solution ever do both?"
+  teaches: ["Exact linearization of binary times continuous", "McCormick inequalities", "Complementarity with big-M", "Comparing formulations by their LP relaxations"]
+  outcomes: ["Linearize the product of a binary and a bounded continuous variable exactly, and relax a bilinear term with McCormick inequalities.", "Formulate a complementarity condition with big-M and state the bounds it needs.", "Compare two formulations by their LP relaxations and identify the convex hull in a small case."]
+  keywords: ["McCormick envelope", "big‑M", "complementarity", "convex hull", "LP relaxation"]
+  clo: [5]
+  tools: ["formulations"]
+  lessons: ["m04-storage-multienergy"]
+  format: "clinic"
+- n: 10
+  id: "10-lazy-constraints"
+  title: "Ten thousand constraints you never write"
+  short: "Cuts and lazy constraints"
+  module: "integers"
+  question: "A secure dispatch must survive the loss of any one line, which gives about 10,000 constraints for a grid of 100 lines. Must the model contain them all?"
+  teaches: ["Valid inequalities", "Cut loops with warm starts", "N‑1 security with constraints on demand", "Callbacks and branch-and-Benders-cut"]
+  outcomes: ["Derive a valid inequality by hand and show that it cuts off a fractional point and no integer point.", "Implement a loop that adds violated constraints and solves again from a warm start.", "Explain lazy constraints, callbacks and branch-and-Benders-cut, and when a model should generate its constraints on demand."]
+  keywords: ["valid inequality", "cover inequality", "lazy constraint", "line outage distribution factor", "branch and cut"]
+  clo: [4, 5]
+  tools: ["lazy-cuts", "formulations", "warm-start", "bounds"]
+  lessons: ["m02-unit-commitment"]
+  format: "role play"
+- n: 11
+  id: "11-lagrangian-relaxation"
+  title: "The price that clears nothing"
+  short: "Lagrangian relaxation"
+  module: "prices"
+  question: "If you find the price at which every unit, scheduling itself, is content, will supply equal demand?"
+  teaches: ["Lagrangian relaxation of unit commitment", "Subgradient method", "Duality gap", "Convex-hull pricing and uplift"]
+  outcomes: ["Derive the Lagrangian dual of a unit commitment problem by relaxing the balance, and compute it on a small case.", "Apply subgradient steps and explain why a constant step need not converge.", "State the relation between the Lagrangian bound and the LP relaxation, and interpret the duality gap as uplift under convex-hull pricing."]
+  keywords: ["Lagrangian relaxation", "subgradient method", "duality gap", "convex-hull pricing", "uplift"]
+  clo: [4]
+  tools: ["lagrangian-relaxation", "duality", "bounds", "cutting-planes", "structure"]
+  lessons: ["sb2-grid-room"]
+  prep: "[Definition 6.1](06-cutting-planes.html#def-subgradient), 10 minutes"
+  format: "game"
+- n: 12
+  id: "12-column-generation"
+  title: "Plans as columns"
+  short: "Dantzig-Wolfe decomposition"
+  module: "prices"
+  question: "Region B answers any carbon price with all coal or all gas, never a mix. The optimum needs 40 percent coal. Can prices alone produce it?"
+  teaches: ["Dantzig-Wolfe reformulation", "Restricted master problem", "Pricing problem and reduced cost", "Lagrangian bound per round"]
+  outcomes: ["Derive the Dantzig-Wolfe master problem over convex combinations of the extreme points of each block, with the condition on bounded blocks.", "Compute reduced costs in the pricing problem and the Lagrangian bound of each round.", "Carry out column generation by hand and in code until no column prices out."]
+  keywords: ["Dantzig-Wolfe decomposition", "column generation", "restricted master problem", "pricing problem", "reduced cost"]
+  clo: [1, 4]
+  tools: ["column-generation", "lagrangian-relaxation", "bounds", "cutting-planes", "structure", "certificates"]
+  lessons: ["m06-carbon-in-models"]
+  format: "role play"
+- n: 13
+  id: "13-admm"
+  title: "When raising the price is not enough"
+  short: "Augmented Lagrangians and ADMM"
+  module: "prices"
+  question: "Two areas answer a price. The coordinator raises it when supply is short and lowers it when supply is long. Does this always settle?"
+  teaches: ["Dual ascent and its step limit", "Augmented Lagrangian", "ADMM", "Bounds from multipliers and repaired points"]
+  outcomes: ["Derive dual ascent and its step limit for a strongly convex problem.", "Derive the ADMM updates from the augmented Lagrangian and compute primal and dual residuals.", "Compute a valid lower bound from the current multiplier and an upper bound from a repaired feasible point.", "State the conditions under which ADMM converges and where it is only a heuristic."]
+  keywords: ["augmented Lagrangian", "ADMM", "dual ascent", "primal and dual residuals", "consensus"]
+  clo: [4]
+  tools: ["splitting", "lagrangian-relaxation", "bounds", "structure"]
+  lessons: []
+  prep: "[Algorithm 11.4](11-lagrangian-relaxation.html#alg-subgradient-method) with [Example 11.2](11-lagrangian-relaxation.html#ex-steps), 20 minutes"
+  format: "role play"
+- n: 14
+  id: "14-first-order"
+  title: "Seventy-one cheap steps"
+  short: "First-order methods for linear programs"
+  module: "prices"
+  question: "A method needs 71 iterations on a two-variable linear program that the simplex method solves in two pivots. Can it ever be the faster choice?"
+  teaches: ["Saddle-point form of a linear program", "Primal-dual hybrid gradient method", "Step-size condition", "Bounds from an iterate"]
+  outcomes: ["Derive the primal-dual hybrid gradient iteration from the saddle-point form of a linear program.", "State the step-size condition with the spectral norm and explain that it is sufficient, not necessary.", "Compute a valid dual bound from any iterate using reduced costs and variable bounds.", "Select the simplex method, an interior-point method or a first-order method for a given task, with reasons."]
+  keywords: ["primal-dual hybrid gradient", "saddle point", "matrix-vector product", "step-size condition", "PDLP"]
+  clo: [3, 4]
+  tools: ["splitting", "bounds"]
+  lessons: []
+  prep: "[Proposition 2.7](02-duality.html#prop-saddle-point) and [Algorithm 13.4](13-admm.html#alg-admm), 20 minutes"
+  format: "lecture"
+- n: 15
+  id: "15-midterm"
+  title: "Midterm"
+  short: "Midterm exam"
+  module: "prices"
+  question: "A closed-book exam on sessions 1 to 12: hand iterations, one derivation and one question on the choice of method."
+  teaches: ["Sessions 1 to 12"]
+  outcomes: ["Carry out by hand one iteration of the methods of sessions 1 to 12 and justify the choice of a method for a given structure."]
+  keywords: ["midterm exam"]
+  clo: [1, 2, 3, 4, 5]
+  tools: []
+  lessons: []
+  format: "exam"
+  read: 0.25
+  kind: "exam"
+- n: 16
+  id: "16-shoot-out"
+  title: "Four methods, one instance"
+  short: "Computational experiments"
+  module: "prices"
+  question: "On four instances the ratio of method B's time to method A's time averages 1.25. Can the ratio of A's time to B's time average 1.25 as well?"
+  teaches: ["What to report from a run", "Geometric mean and performance profiles", "Fair comparison of methods"]
+  outcomes: ["Design a computational experiment with stated instances, tolerances, seeds and warm starts.", "Summarize ratios of running times with the geometric mean and with performance profiles, and explain why the arithmetic mean of ratios misleads.", "Report bounds, gap and time to a gap for each method on one instance and justify a ranking."]
+  keywords: ["performance profile", "geometric mean", "optimality gap", "benchmarking", "reproducibility"]
+  clo: [1, 7]
+  tools: ["bounds", "benders", "column-generation", "splitting", "structure"]
+  lessons: ["r05-build-validate"]
+  after: ["k08-git-notebooks"]
+  format: "race"
+- n: 17
+  id: "17-sampling"
+  title: "Why the sampled optimum looks too good"
+  short: "Sample average approximation"
+  module: "uncertainty"
+  question: "You solve a plan on six sampled scenarios, many times over. Is the average of the optimal costs above, below or equal to the true optimal cost?"
+  teaches: ["Two-stage recourse model", "Sample average approximation", "Statistical bounds and confidence intervals", "Adequacy as a rare event"]
+  outcomes: ["Prove that the expected optimal value of the sampled problem is a lower bound on the true optimal cost, for minimization with independent samples.", "Compute a statistical lower bound, an out-of-sample upper bound and a confidence interval on the gap.", "Estimate the sample size needed for a rare event such as lost load."]
+  keywords: ["sample average approximation", "optimality gap estimator", "confidence interval", "loss-of-load expectation", "rare-event simulation"]
+  clo: [6]
+  tools: ["sampling", "bounds"]
+  lessons: ["m08-stochastic-robust"]
+  after: ["m07-monte-carlo", "a05-adequacy"]
+  links: ["k05-probability-statistics"]
+  format: "workshop"
+- n: 18
+  id: "18-scenario-decomposition"
+  title: "The average of good plans is not a good plan"
+  short: "L-shaped method and progressive hedging"
+  module: "uncertainty"
+  question: "Solve each scenario on its own and average the capacity decisions. Is that the stochastic optimum?"
+  teaches: ["L-shaped method", "Non-anticipativity", "Progressive hedging and its lower bound", "Integer recourse"]
+  outcomes: ["Formulate non-anticipativity constraints and derive progressive hedging as ADMM on them.", "Compute a valid lower bound from the multipliers of progressive hedging.", "Explain with a counterexample why cuts built from duals fail when the second stage has integer variables, and name the remedies."]
+  keywords: ["L-shaped method", "progressive hedging", "non-anticipativity", "integer recourse", "Lagrangian cut"]
+  clo: [4, 6]
+  tools: ["benders", "splitting", "bounds", "structure"]
+  lessons: []
+  prep: "[Algorithm 7.3](07-benders.html#alg-benders) and [Algorithm 13.4](13-admm.html#alg-admm), 20 minutes"
+  format: "lecture"
+- n: 19
+  id: "19-sddp"
+  title: "Free water is not free"
+  short: "Multistage problems and SDDP"
+  module: "uncertainty"
+  question: "Water in the reservoir costs nothing. Should hydro run before any plant that burns fuel?"
+  teaches: ["Multistage stochastic programs", "Dynamic-programming recursion", "SDDP forward and backward passes", "Water value"]
+  outcomes: ["Formulate a multistage stochastic linear program and its dynamic-programming recursion.", "Carry out the forward and backward passes of SDDP by hand on a three-stage problem with a shared cut.", "Interpret the slope of a cut as the water value, and state which bound is deterministic and which is statistical."]
+  keywords: ["multistage stochastic programming", "SDDP", "cost-to-go function", "stagewise independence", "water value"]
+  clo: [6]
+  tools: ["benders", "sampling", "bounds", "cutting-planes"]
+  lessons: ["09-storage", "a08-storage-duration"]
+  format: "lecture"
+- n: 20
+  id: "20-risk"
+  title: "What the average hides"
+  short: "Conditional value-at-risk"
+  module: "uncertainty"
+  question: "Plan A costs 2,400 every year. Plan B costs 1,600 in four years out of five and 3,600 in the fifth. Which does a planner who minimizes expected cost choose, and what does that planner ignore?"
+  teaches: ["Risk measures", "Value-at-risk and conditional value-at-risk", "Mean-risk two-stage programs"]
+  outcomes: ["Define value-at-risk and conditional value-at-risk and show by example that value-at-risk is not convex.", "Derive the linear program for the conditional value-at-risk of a discrete distribution.", "Formulate a mean-risk two-stage program and compute the weight at which the plan changes."]
+  keywords: ["conditional value-at-risk", "value-at-risk", "coherent risk measure", "mean-risk model", "tail risk"]
+  clo: [6]
+  tools: ["risk", "sampling"]
+  lessons: ["a02-contracts-risk"]
+  after: ["r06-uncertainty-properly"]
+  prep: "[Definition 17.1](17-sampling.html#def-saa), 10 minutes"
+  format: "debate"
+- n: 21
+  id: "21-robust-counterparts"
+  title: "Safe against one failure, not against all"
+  short: "Robust counterparts"
+  module: "uncertainty"
+  question: "To be safe against any one supplier falling short, must you plan as if all of them fall short together?"
+  teaches: ["Uncertainty sets", "Robust counterpart by duality", "Budget of uncertainty", "Price of robustness"]
+  outcomes: ["Formulate a robust constraint as an inner maximization over an uncertainty set.", "Derive the robust counterpart for a budget set by dualizing the inner linear program.", "State the conditions of the probabilistic guarantee and compute the price of robustness on an example."]
+  keywords: ["robust optimization", "uncertainty set", "budget of uncertainty", "robust counterpart", "price of robustness"]
+  clo: [2, 6]
+  tools: ["robust", "duality"]
+  lessons: []
+  prep: "[Exercise 2.2](02-duality.html#p-lp), a linear program and its dual, once more with pencil and paper, 20 minutes"
+  format: "lecture"
+- n: 22
+  id: "22-adaptive-robust"
+  title: "The worst case moves when you build"
+  short: "Column-and-constraint generation"
+  module: "uncertainty"
+  question: "The peak of either region may come in high, but not both. Is there one worst case to plan for, whatever you build?"
+  teaches: ["Two-stage robust optimization", "Column-and-constraint generation", "The max-min subproblem as a mixed-integer program"]
+  outcomes: ["Formulate a two-stage robust problem and explain why a static model is conservative.", "Carry out column-and-constraint generation by hand, tracking lower and upper bounds.", "Reformulate the inner max-min problem as a mixed-integer linear program by dualizing the recourse problem, and state the conditions."]
+  keywords: ["adaptive robust optimization", "column-and-constraint generation", "max-min problem", "recourse", "worst-case scenario"]
+  clo: [5, 6]
+  tools: ["robust", "formulations", "benders", "bounds"]
+  lessons: ["a09-hazards"]
+  prep: "[Theorem 21.2](21-robust-counterparts.html#thm-budget-counterpart) and [Algorithm 7.3](07-benders.html#alg-benders), 15 minutes"
+  format: "game"
+- n: 23
+  id: "23-chance-constraints"
+  title: "Reserve needs do not add up"
+  short: "Chance constraints with affine rules"
+  module: "uncertainty"
+  question: "Two wind farms with independent forecast errors need 60 and 80 MW of reserve for their own errors. Does the pair need 140 MW?"
+  teaches: ["Chance constraints", "Second-order cone form of the Gaussian case", "Affine response to forecast error", "Distribution-free safety factor"]
+  outcomes: ["Derive the deterministic equivalent of an individual Gaussian chance constraint as a second-order cone constraint, with its condition on the risk level.", "Formulate a dispatch with an affine response to forecast error and solve it as a second-order cone program.", "Compare the Gaussian and the distribution-free safety factors and evaluate a solution out of sample."]
+  keywords: ["chance constraint", "second-order cone program", "affine decision rule", "distributionally robust optimization", "safety factor"]
+  clo: [6]
+  tools: ["risk", "robust", "sampling"]
+  lessons: ["04-forecasts"]
+  format: "lecture"
+- n: 24
+  id: "24-conic-relaxation"
+  title: "A relaxation that returns the exact answer"
+  short: "Conic relaxation of AC power flow"
+  module: "honest"
+  question: "AC power flow is nonconvex. Can a convex program return the exact AC optimum, and not only a bound?"
+  teaches: ["AC power flow in real quantities", "Branch flow model", "Second-order cone relaxation", "Exactness and its check"]
+  outcomes: ["Derive the branch flow equations of one line in real quantities and identify the nonconvex equation.", "Relax that equation to a second-order cone constraint and state the conditions under which the relaxation is exact on a radial network.", "Check exactness after solving by computing the residual of the relaxed equation."]
+  keywords: ["branch flow model", "second-order cone relaxation", "AC optimal power flow", "radial network", "exactness"]
+  clo: [5]
+  tools: ["formulations", "bounds"]
+  lessons: ["a17-physical-feasibility"]
+  prep: "[Definition 23.2](23-chance-constraints.html#def-soc), 10 minutes"
+  format: "lecture"
+- n: 25
+  id: "25-bilevel"
+  title: "The offer that moves the price"
+  short: "Bilevel optimization"
+  module: "honest"
+  question: "The generator with the lowest cost always earns the most by offering at cost. True?"
+  teaches: ["Leader and follower", "KKT reformulation of the lower level", "Linearizing revenue by strong duality", "Optimistic and pessimistic solutions"]
+  outcomes: ["Formulate a strategic offer as a bilevel problem with market clearing as the lower level.", "Reformulate the lower-level linear program by its KKT conditions and big-M, and linearize the leader's revenue with strong duality.", "Distinguish optimistic and pessimistic solutions when the lower level has several optima."]
+  keywords: ["bilevel optimization", "Stackelberg game", "KKT reformulation", "market power", "optimistic and pessimistic solutions"]
+  clo: [5]
+  tools: ["formulations", "duality"]
+  lessons: ["08-merit-order"]
+  prep: "[Theorem 2.5](02-duality.html#thm-strong-duality) and [Definition 9.2](09-tight-formulations.html#def-complementarity-big-m), 15 minutes"
+  format: "game"
+- n: 26
+  id: "26-near-optimal"
+  title: "How flat is the optimum?"
+  short: "Near-optimal alternatives"
+  module: "honest"
+  question: "The least-cost plan contains no gas. Does that show that plans with gas cost much more?"
+  teaches: ["Near-optimal sets", "Ranges of each decision within a cost slack", "Near-optimal analysis with decomposition", "What a large model can claim"]
+  outcomes: ["Formulate the near-optimal set of a linear program and compute the range of each decision within a cost slack.", "Explain why near-optimal analysis on a relaxed or unconverged model overstates the ranges.", "Report a planning result with ranges and state what the model can and cannot claim."]
+  keywords: ["modeling to generate alternatives", "near-optimal space", "cost slack", "structural uncertainty", "degeneracy"]
+  clo: [7]
+  tools: ["bounds", "benders", "structure"]
+  lessons: ["a20-national-scenarios", "a22-tradeoff-explorer"]
+  format: "debate"
+- n: 27
+  id: "27-talks-1"
+  title: "Project talks, first half"
+  short: "Project talks"
+  module: "honest"
+  question: "Which claim of the paper did you reproduce, and within what tolerance?"
+  teaches: ["Conference-style talks on the replication projects"]
+  outcomes: ["Present the structure, the method, the bounds and the limits of a replication in ten minutes.", "Evaluate a peer's talk against a stated rubric."]
+  keywords: ["replication study", "conference talk", "peer review"]
+  clo: [8]
+  tools: []
+  lessons: ["r08-communicating"]
+  format: "talks"
+  read: 0.25
+  kind: "event"
+- n: 28
+  id: "28-talks-2"
+  title: "Project talks, second half"
+  short: "Project talks"
+  module: "honest"
+  question: "What did not work in your replication, and what does the bound say about the answer you report?"
+  teaches: ["Conference-style talks on the replication projects"]
+  outcomes: ["Present the structure, the method, the bounds and the limits of a replication in ten minutes.", "Evaluate a peer's talk against a stated rubric."]
+  keywords: ["replication study", "conference talk", "peer review"]
+  clo: [8]
+  tools: []
+  lessons: []
+  prep: "[The twelve questions](#pool) of the oral exam: read all of them and mark those that you could not answer today, 20 minutes"
+  format: "talks"
+  read: 0.25
+  kind: "event"

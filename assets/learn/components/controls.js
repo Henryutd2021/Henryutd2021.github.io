@@ -1,7 +1,7 @@
 /* controls.js — LX.Slider: a big, keyboard-friendly slider with − / + buttons and a shaded "reachable now" band.
    const s = LX.Slider(host, { label: "Gas combined-cycle", color: "var(--lx-cc)", max: 150, step: 5, unit: "MW",
                                hint: function (lo, hi, max, val) { return "..."; }, onChange: function (v) {} });
-   Options:  min (default 0), max, step (default 1), value (start; default min), unit ("MW"; used when there is no fmt),
+   Options:  min (default 0), max, step (default 1), value (start; default min), unit ("MW" if left out, "" for a number without one; used when there is no fmt),
              fmt: function (v) -> text   formats the output, the spoken value and the hint's numbers ("$1,230/kW", "7.5%")
              downLabel / upLabel          spoken names of the − / + buttons (default "Turn down <label> by <step>")
              id, cls (extra class on the control)
@@ -16,16 +16,16 @@
   "use strict";
   var LX = window.LX, H = LX.H, clamp = LX.clamp;
   LX.Slider = function (host, o) {
-    var id = o.id || LX.uid("sl"), unit = o.unit || "MW", step = o.step || 1, max = o.max, min = o.min || 0;
+    var id = o.id || LX.uid("sl"), unit = o.unit == null ? "MW" : o.unit, step = o.step || 1, max = o.max, min = o.min || 0;
     var dec = Math.min(10, (String(step).split(".")[1] || "").length + (String(min).split(".")[1] || "").length);
-    var fmt = o.fmt || function (v) { return v + " " + unit; };
+    var fmt = o.fmt || function (v) { return v + (unit ? " " + unit : ""); };
     var w = H("div", { class: "lx-ctl " + (o.cls || ""), style: "--c:" + (o.color || "var(--lx-ink)") }, host);
     var top = H("div", { class: "lx-ctl-top" }, w);
     var lab = H("label", { for: id }, top); H("i", null, lab); H("span", { text: o.label }, lab);
     var out = H("output", { for: id }, top);
     var row = H("div", { class: "lx-ctl-row" }, w);
-    var downL = o.downLabel ? o.downLabel + " " + o.label : (o.fmt ? "Lower " + o.label : "Turn down " + o.label + " by " + step + " " + unit);
-    var upL = o.upLabel ? o.upLabel + " " + o.label : (o.fmt ? "Raise " + o.label : "Turn up " + o.label + " by " + step + " " + unit);
+    var downL = o.downLabel ? o.downLabel + " " + o.label : (o.fmt ? "Lower " + o.label : "Turn down " + o.label + " by " + step + (unit ? " " + unit : ""));
+    var upL = o.upLabel ? o.upLabel + " " + o.label : (o.fmt ? "Raise " + o.label : "Turn up " + o.label + " by " + step + (unit ? " " + unit : ""));
     var minus = H("button", { type: "button", "aria-label": downL, text: "−" }, row);
     var tr = H("div", { class: "lx-ctl-track" }, row);
     H("div", { class: "lx-ctl-rail" }, tr);

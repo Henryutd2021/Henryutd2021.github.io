@@ -203,7 +203,7 @@ function sgn2(v) { return K.sgn(v, 2); }
   ok(!/nuclear|reactor|\bSMR\b/i.test(QMD + JS), "scope: no nuclear wording");
   ok(!/data[- ]cent/i.test(QMD + JS), "scope: no data centers");
   const links = (QMD.match(/href="https?:\/\/[^"]+"/g) || []).concat(QMD.match(/\]\(https?:\/\/[^)]+\)/g) || []);
-  ok(links.every(l => /eia\.gov|otexts\.com|creativecommons\.org|opensource\.org|schema\.org|henryutd2021\.github\.io/.test(l)), "scope: external links only to allow-listed domains: " + links.join(" "));
+  ok(links.every(l => /eia\.gov|otexts\.com|schema\.org|henryutd2021\.github\.io/.test(l)), "scope: external links only to allow-listed domains: " + links.join(" "));
   // fallback block
   const a = QMD.match(START), b = QMD.indexOf(END);
   ok(a && b > a.index && QMD.slice(a.index + a[0].length, b).trim() === fallback().trim(), "page: the fallback block is the generated one (run with --write)");

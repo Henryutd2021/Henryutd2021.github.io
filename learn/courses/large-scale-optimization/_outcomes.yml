@@ -1,0 +1,17 @@
+- id: 1
+  text: "Identify the block structure of a large energy model and select a decomposition method for it, with reasons."
+- id: 2
+  text: "Derive Lagrangian duals, KKT conditions, Farkas certificates and subgradients of value functions, and use them to build cuts, prices and robust counterparts."
+- id: 3
+  text: "Explain and configure solvers for linear and quadratic programs: dual simplex with warm starts, interior-point and first-order methods."
+- id: 4
+  text: "Carry out Benders decomposition, Lagrangian relaxation, column generation, and ADMM or progressive hedging on small instances, implement at least one of them on a large model, and report valid bounds."
+- id: 5
+  text: "Reformulate nonconvex features with tight mixed-integer models, exact linearizations, lazy constraints, conic relaxations and KKT conditions."
+- id: 6
+  text: "Formulate and solve decisions under uncertainty with sampling, SDDP, risk measures, robust and chance-constrained models, and evaluate them out of sample."
+- id: 7
+  text: "Design and report a computational experiment that supports a claim, with bounds, time to a gap, seeds, performance profiles and near-optimal alternatives, and judge the evidence of published experiments."
+- id: 8
+  text: "Replicate and extend a published energy optimization study, and defend the result in a talk and an oral exam."
+  also: "and at the project milestones from week 4 on"

@@ -161,7 +161,7 @@ const DOMAINS = ["eia.gov", "energy.gov", "ferc.gov", "nerc.com", "lbl.gov", "nr
 const ALLOW = { test: u => { const m = /^https:\/\/([^/]+)\//.exec(u); return !!m && DOMAINS.some(d => m[1] === d || m[1].endsWith("." + d)); } };
 Object.keys(R.sources).forEach(k => ok(R.sources[k].url === "no link" || ALLOW.test(R.sources[k].url), k + ": linked only to an allowed domain"));
 ok(["cso-dc", "nea-feb", "nea-sep", "ssb-record", "aemo-qed", "aemo-msl", "cer", "cer-scheme", "spp-west"].every(k => ALLOW.test(R.sources[k].url)), "the statistics offices, regulators and operators on the allowed list are linked");
-ok((PAGE.match(/href="https?:[^"]+"/g) || []).every(h => ALLOW.test(h.slice(6, -1)) || /creativecommons\.org|opensource\.org/.test(h)), "every link on the page is to an allowed domain (the footer's licences aside)");
+ok((PAGE.match(/href="https?:[^"]+"/g) || []).every(h => ALLOW.test(h.slice(6, -1))), "every link on the page is to an allowed domain");
 ok(!/link list|allow-list|allowed list/i.test(PAGE.replace(/<!--[\s\S]*?-->/g, "")), "no editorial link rule shown on the page");
 ok(R.cards.every(c => c.numbers.every(n => !/ember/i.test(R.sources[n.src].publisher) || M.srcRef(R, n.src, n.year).indexOf("Ember, a compiler of official statistics") > 0)), "every citation of Ember names it a compiler of official statistics");
 const used = new Set(M.usedSources(R));

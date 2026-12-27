@@ -236,9 +236,10 @@ ok(!/<dt>Which treatment\?<\/dt>/.test(PAGE) && PAGE.indexOf(R.flowHTML()) >= 0,
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const urls = (OWN + JSON.stringify(D) + JS).match(/https?:\/\/[^\s"'<>)\\]+/g) || [];
 const allowed = /^https:\/\/([\w-]+\.)*(eia\.gov|doi\.org|ipcc\.ch)\//;
-ok(urls.every(u => allowed.test(u)), "every link on an allow-listed host: " + urls.filter(u => !allowed.test(u)).join(" "));
+const TERMS = "https://henryutd2021.github.io/copyright.html";   // the terms page: the data file's license names it
+ok(urls.every(u => allowed.test(u) || u === TERMS), "every link on an allow-listed host, or the terms page: " + urls.filter(u => !allowed.test(u) && u !== TERMS).join(" "));
 ok(!/\bAI\b|artificial intelligence|nuclear|reactor|\bSMR\b|learning[- ](curve|rate)|data[- ]cent/i.test(JSON.stringify(D) + JS + OWN), "no deny-listed or out-of-scope words (and no data centers in this studio)");
-ok(!/Henryutd2021|CF7|cf7-|delay(ed)? energization|NAPS/i.test(JSON.stringify(D) + JS + OWN), "none of the course author's research: no repository, case file or paper");
+ok(!/Henryutd2021|CF7|cf7-|delay(ed)? energization|NAPS/i.test((JSON.stringify(D) + JS + OWN).split(TERMS).join("")), "none of the course author's research: no repository, case file or paper");
 
 // ---------------- text budget
 const words = R.words;

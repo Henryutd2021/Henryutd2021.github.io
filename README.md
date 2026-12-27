@@ -7,3 +7,7 @@ Source of the personal research website, built with [Quarto](https://quarto.org)
 - Only the pages listed under `render` in `_quarto.yml` are published.
 
 Build locally with `quarto preview`.
+
+## Rights
+
+The lessons, courses, their data files and code (`learn/`, `assets/learn/`) are © 2026 Honglin Li, all rights reserved; see [copyright.qmd](copyright.qmd). Third-party software in `assets/learn/vendor/` keeps its own license; `reference-data/` is published under CC BY 4.0.

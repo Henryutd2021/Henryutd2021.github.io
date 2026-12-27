@@ -1,0 +1,57 @@
+---
+title: "Copyright and terms of use"
+subtitle: "For the semester courses and the Learn lessons on this site"
+description: "Who owns the courses and lessons on this site, what you may do without asking, what needs permission, and how to cite them."
+title-block-banner: true
+page-layout: full
+toc: false
+body-classes: "page-inner page-folio page-rights"
+---
+
+<!-- Terms of the semester courses and of Learn. Every one of their pages links here from its last line; the lines are written
+     by the build steps. Styles: assets/pages.css ("copyright page"). -->
+
+::: {.rights}
+
+**© 2026 Honglin Li. All rights reserved.** This covers the two semester courses and the Learn section: text, figures, interactive labs, problem sets, exams, prepared data files and program code. They are my own independent project. No university or employer commissions, sponsors or endorses them.
+
+## What you may do without asking {#free}
+
+- Read every page, print it for yourself, and link to it.
+- Show a page or run a lab from this site in a class or a talk, with its address visible.
+- Download the code and the data files, run them, and change them for your own study. That includes working through a page with an AI assistant.
+- Quote a short passage or show one figure in a paper, a thesis, a review or a talk, with a citation.
+
+Nothing on this page limits rights the law gives you, such as fair use.
+
+## What needs written permission {#permission}
+
+- Publishing copies on another site, learning platform or repository, whole or in large part.
+- Translating or adapting the material.
+- Using the problem sets, exams, labs or code in your own course, book, software or paid training.
+- Removing the author's name or the copyright notice.
+
+Teachers are welcome to ask. Write to [hl4632@princeton.edu](mailto:hl4632@princeton.edu?subject=Permission%20to%20use%20course%20material) and say what you would like to use, where, and for how long.
+
+## Ideas and credit {#credit}
+
+Copyright protects how something is written, drawn and programmed. It does not protect an idea or a method. If the design of a lesson, a lab or a problem shaped your own work, please cite it as you would cite a paper:
+
+> Li, H. (2026). *Optimization and Economics of Energy Systems* [Course materials]. <https://henryutd2021.github.io/learn/courses/energy-optimization/>
+
+> Li, H. (2026). *Large-Scale Optimization for Energy Systems* [Course materials]. <https://henryutd2021.github.io/learn/courses/large-scale-optimization/>
+
+> Li, H. (2026). *Energy Systems, Step by Step* [Online lessons]. <https://henryutd2021.github.io/learn/>
+
+## What has terms of its own {#others}
+
+- **Data of the U.S. government**, such as the hourly grid data of the Energy Information Administration, are in the public domain. Cite the agency and the date.
+- **Values and figures from other publications** belong to their publishers. Each page names its sources.
+- **Software and fonts** used by the pages, such as Quarto, MathJax, HiGHS, Pyodide, NumPy, SciPy, CVXPY and Clarabel, come under their own open licenses.
+- **My research papers, the [reference data](reference-data/index.qmd) and the model frameworks on GitHub** each state their own terms.
+
+## Earlier versions {#earlier}
+
+The Learn lessons first published in November 2026 carried a Creative Commons Attribution 4.0 license for text and an MIT license for code. Copies made of those versions keep those terms. The versions on this site now are covered by this page.
+
+:::

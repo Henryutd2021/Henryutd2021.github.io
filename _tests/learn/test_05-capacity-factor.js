@@ -242,8 +242,8 @@ const KEYS = ["nuclear", "wind", "solar"];
   const sentences = [page.replace(/<[^>]+>/g, " ")].concat(lits, vals).join("\n").split(/(?<=[.!?])\s+|\n+/);
   sentences.forEach(s => ok(!(NUC.test(s) && RISK.test(s)), `scope: nuclear term with a risk term in "${s.slice(0, 90)}"`));
   // the lesson's own links (the course's allowed link destinations). The generated meta, next and footer blocks are left
-  // out: the course build step writes them for every lesson (the footer's licence links are a documented allowance of the
-  // scope scan, SCANNER_ALLOW), and the scope scan checks the rendered page as a whole.
+  // out: the course build step writes them for every lesson (the footer links the site's terms page, which the scope
+  // scan allows), and the scope scan checks the rendered page as a whole.
   const own = QMD.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?learn:\1:end -->/g, "");
   const ALLOW = /^(https:\/\/(www\.|docs\.)?(eia\.gov|energy\.gov|ferc\.gov|nerc\.com|nrel\.gov|nlr\.gov|doi\.org)\/|https:\/\/github\.com\/Henryutd2021\/mfgpr-wind-power-curve|#|\.\.\/assets\/|[0-9a-z-]+\.(qmd|html)(#[a-z0-9-]*)?$)/;
   let nl = 0;

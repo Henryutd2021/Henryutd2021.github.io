@@ -7,3 +7,4 @@
 **/*.quarto_ipynb
 /.learnseo-tests/
 /.learnseo-checks/
+__pycache__/

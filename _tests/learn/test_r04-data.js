@@ -46,7 +46,7 @@ if (process.argv.includes("--write")) {
   fs.writeFileSync(QPATH, q);
   console.log("r04 fallback blocks written");
 }
-const PAGE = fs.readFileSync(QPATH, "utf8");
+const PAGE = fs.readFileSync(QPATH, "utf8"), TERMS = "https://henryutd2021.github.io/copyright.html";   // the site's terms page
 
 // ---------------- time
 const BF = B2.frame(RAWF);
@@ -172,9 +172,14 @@ ok(lines.find(l => l.key === "frozen").count === "demand 698 h, wind 671 h, sola
     "notebook: the exported note states rules in words with thresholds, units, each step's effect and the spatial log");
   ok(/area\(\$geometry\) \/ 1e6/.test(src) && !/`\$area \/ 1e6`/.test(src) && /reprojecting recalculates every coordinate/.test(src) && /dissolved \(overlapping buffers merged/.test(src), "notebook: planar area() in each layer's metres, not $area; reproject and dissolve explained");
   ok(!/buildable/.test(JSON.stringify(D) + src) && /the area the 1 km buffers cover/.test(D.spatial.questions[1].q), "the spatial exercise measures the buffers' area, not buildable land"); }
-// the licence of the underlying data and of the course's extract, told apart
-ok(/as EIA publishes it/.test(D.licences.cards.find(k => k.id === "eia").text) && /extract of it is shared under CC BY 4\.0/.test(D.licences.cards.find(k => k.id === "eia").why) && /the course's extract CC BY 4\.0/.test(JS) && /the course's extract is CC BY 4\.0/.test(PAGE) && !/this studio's file\)/.test(JSON.stringify(D)),
-  "licences: EIA's data public domain, the course's extract CC BY 4.0, in the sort, the exemplar and the task");
+// the terms of the underlying data and of the course's extract, told apart
+{ const c = D.licences.cards.find(k => k.id === "eia");
+  ok(c.bin === "pd" && /as EIA publishes it/.test(c.text) && /The numbers stay public domain in this studio's extract too; its notes and arrangement are © Honglin Li/.test(c.why) &&
+    /EIA data public domain, cited with the date; the course's extract © 2026 Honglin Li, all rights reserved, used for study under its terms/.test(JS) &&
+    /EIA-930 data are public domain; the course's extract is © Honglin Li, all rights reserved, free for your own study \(<a href="\.\.\/copyright\.html">terms<\/a>\)/.test(PAGE) && !/this studio's file\)/.test(JSON.stringify(D)),
+    "licences: EIA's data public domain, the course's extract © Honglin Li with its terms page linked, in the sort, the exemplar and the task");
+  ok(!/extract[^.;]{0,30}CC BY/.test(JSON.stringify(D) + JS + PAGE) && RAWF.meta.license.startsWith("© 2026 Honglin Li, all rights reserved (" + TERMS + "). ") && /EIA-930 data are U\.S\. government works in the public domain/.test(RAWF.meta.license) && note.indexOf("License: " + RAWF.meta.license) >= 0,
+    "licences: the extract's own file states both layers, and the reader's data note carries them"); }
 ok(/\[\[utm\|UTM\]\]/.test(D.spatial.systems) && /\[\[web-mercator\|/.test(D.spatial.systems) && /\[\[equal-area-projection\|/.test(D.spatial.systems) && /H\("p", \{ class: "lx-hint", html: LX\.rich\(Sp\.systems\) \}, act\);/.test(JS), "spatial: the three systems explained, with glossary help, before the picks");
 ok(/var Sp = D\.spatial, st0 = LX\.store\.get\("r4-spatial", null\)/.test(JS) && /answered\[q\.id\] = o\[0\]; LX\.store\.set\("r4-spatial", answered\)/.test(JS), "spatial: saved picks restored on a revisit, and each pick saved at once");
 ok(/rob: \{ t: "Insensitive to this choice"/.test(JS) && !/Say it is robust/.test(JS), "flowchart: an unchanged result is insensitive to the tested choice, not 'robust'");
@@ -204,7 +209,7 @@ ok(M.OPTIONS.frozen.every(n => D.decisions.frozen.options.some(o => o.id === n))
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const urls = (OWN + JSON.stringify(D)).match(/https?:\/\/[^\s"'<>)]+/g) || [];
 const allowed = /^https:\/\/([\w-]+\.)*(eia\.gov|usgs\.gov|ember-energy\.org|iea\.org|entsoe\.eu|nlr\.gov|epa\.gov|doi\.org|qgis\.org)\//;
-ok(urls.every(u => allowed.test(u)), "every link on an allow-listed host: " + urls.filter(u => !allowed.test(u)).join(" "));
+ok(urls.every(u => allowed.test(u) || u === TERMS), "every link on an allow-listed host, or the terms page's address: " + urls.filter(u => !allowed.test(u) && u !== TERMS).join(" "));
 ok(!/\bAI\b|artificial intelligence|nuclear|reactor|\bSMR\b|learning[- ](curve|rate)/i.test(JSON.stringify(D) + JS + OWN), "no deny-listed or out-of-scope words");
 const words = s => M.plain(s).trim().split(/\s+/).length;
 const strip = h => h.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, "x");

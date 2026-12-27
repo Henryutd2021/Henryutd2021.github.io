@@ -1,10 +1,7 @@
 {
  "generated_by": "the course build step, from learn/path.yml",
  "course": "Energy Systems, Step by Step",
- "license": {
-  "text": "https://creativecommons.org/licenses/by/4.0/",
-  "code": "https://opensource.org/license/mit"
- },
+ "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html).",
  "tiers": [
   {
    "id": "foundations",

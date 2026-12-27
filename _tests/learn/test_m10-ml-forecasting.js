@@ -249,10 +249,10 @@ function finish() {
   ok(!/nuclear|reactor|\bSMR\b|small modular|fission|uranium/i.test(ALL), "no nuclear term");
   ok(!/\bAI\b|artificial intelligence/.test(ALL), "no 'AI' anywhere");
   ok(!/\bFOAK\b|\bNOAK\b|first[- ]of[- ]a[- ]kind|learning[- ](curve|rate)|order[- ]book|anchor[- ](customer|buyer)|subsidy[- ]free|smr-dc|projects\/|research\.(html|qmd)/i.test(ALL), "no deny-listed term");
-  const OKH = h => /^https:\/\/doi\.org\/10\./.test(h) || /^https:\/\/www\.eia\.gov\//.test(h) || /^https:\/\/otexts\.com\/fpp3\//.test(h) || /^(\.\.\/assets\/learn\/data\/[a-z0-9_-]+\.json|notebooks\/[a-z0-9-]+\.ipynb|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h);
+  const OKH = h => /^https:\/\/doi\.org\/10\./.test(h) || h === "https://henryutd2021.github.io/copyright.html" || /^https:\/\/www\.eia\.gov\//.test(h) || /^https:\/\/otexts\.com\/fpp3\//.test(h) || /^(\.\.\/assets\/learn\/data\/[a-z0-9_-]+\.json|notebooks\/[a-z0-9-]+\.ipynb|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h);
   const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
   const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1]).concat([...NB.matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map(m => m[0]), [...PAGE.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]));
-  ok(hrefs.length > 5 && hrefs.every(OKH), "links: learn pages, downloads, doi.org, eia.gov and otexts.com only: " + hrefs.filter(h => !OKH(h)).join(" "));
+  ok(hrefs.length > 5 && hrefs.every(OKH), "links: learn pages, downloads, doi.org, eia.gov, otexts.com and the terms of use only: " + hrefs.filter(h => !OKH(h)).join(" "));
   const keys = [...PAGE.matchAll(/data-source="([^"]+)"/g)].map(m => m[1]);
   ok(keys.length === 2 && keys.every(k => k === "excerpt:uq-mfgpr"), "excerpt keys: uq-mfgpr only (E13 is not placed in M10)");
   const PY = fs.readFileSync(path.join(SITE, "learn/path.yml"), "utf8"), entry = PY.split(/\n- kind: /).find(x => new RegExp("\\n  id: " + ID + "\\n").test(x)) || "";

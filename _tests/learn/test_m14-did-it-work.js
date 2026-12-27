@@ -273,10 +273,10 @@ function finish() {
   ok(!/nuclear|reactor|\bSMR\b|small modular|fission|uranium/i.test(ALL), "no nuclear term");
   ok(!/\bAI\b|artificial intelligence/.test(ALL), "no 'AI' anywhere");
   ok(!/\bFOAK\b|\bNOAK\b|first[- ]of[- ]a[- ]kind|learning[- ](curve|rate)|order[- ]book|anchor[- ](customer|buyer)|subsidy[- ]free|smr-dc|projects\/|research\.(html|qmd)/i.test(ALL), "no deny-listed term");
-  const OKH = h => /^https:\/\/doi\.org\/10\./.test(h) || /^https:\/\/www\.energy\.gov\//.test(h) || /^(\.\.\/assets\/learn\/data\/[a-z0-9_-]+\.json|notebooks\/[a-z0-9-]+\.ipynb|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h);
+  const OKH = h => /^https:\/\/doi\.org\/10\./.test(h) || /^https:\/\/www\.energy\.gov\//.test(h) || h === 'https://henryutd2021.github.io/copyright.html' || /^(\.\.\/assets\/learn\/data\/[a-z0-9_-]+\.json|notebooks\/[a-z0-9-]+\.ipynb|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h);
   const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
   const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1]).concat([...NB.matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map(m => m[0]), [...PAGE.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]));
-  ok(hrefs.length > 5 && hrefs.every(OKH), "links: learn pages, downloads, doi.org and energy.gov only: " + hrefs.filter(h => !OKH(h)).join(" "));
+  ok(hrefs.length > 5 && hrefs.every(OKH), "links: learn pages, downloads, doi.org, energy.gov and the terms of use only: " + hrefs.filter(h => !OKH(h)).join(" "));
   ok(!/data-source="excerpt:/.test(PAGE), "no excerpt of the course author's research on this page");
   const PY = fs.readFileSync(path.join(SITE, "learn/path.yml"), "utf8"), entry = PY.split(/\n- kind: /).find(x => new RegExp("\\n  id: " + ID + "\\n").test(x)) || "";
   ok(/\n  status: active\n/.test(entry) && /\n  minutes: 40\n/.test(entry) && /lab_minutes: 60/.test(entry) && /practice_minutes: 90/.test(entry) && /after: \[B2, K5\]/.test(entry), "path.yml: active, 40 + 60 + 90 minutes, after B2 and K5");

@@ -62,3 +62,9 @@
 
 - [Learn course index](https://henryutd2021.github.io/learn/): Interactive energy-systems lessons.
 - [Learn glossary](https://henryutd2021.github.io/learn/glossary.html): Energy-systems terms, one-sentence definitions, and the lesson that teaches each.
+
+## Semester courses
+
+- [Optimization and Economics of Energy Systems](https://henryutd2021.github.io/learn/courses/energy-optimization/): Advanced undergraduate and first-year graduate. Turn an energy decision into a model, solve it with methods you understand, and defend what its numbers and prices mean. [Syllabus](https://henryutd2021.github.io/learn/courses/energy-optimization/syllabus.html).
+- [Large-Scale Optimization for Energy Systems](https://henryutd2021.github.io/learn/courses/large-scale-optimization/): Graduate. Take apart models that are too large, too uncertain or too nonconvex for a solver, and state what your answer guarantees. [Syllabus](https://henryutd2021.github.io/learn/courses/large-scale-optimization/syllabus.html).
+- [Terms of use](https://henryutd2021.github.io/copyright.html): Learn and the semester courses are © Honglin Li, all rights reserved. Quote briefly with a link; copying or adapting needs permission.

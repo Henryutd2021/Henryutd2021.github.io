@@ -5,7 +5,7 @@
   "url": "https://henryutd2021.github.io/learn/glossary.html",
   "creator": "Honglin Li",
   "language": "en",
-  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "license": "https://henryutd2021.github.io/copyright.html",
   "terms": [
     {
       "id": "gitignore",
@@ -4875,7 +4875,7 @@
     {
       "id": "negative-price",
       "term": "Negative price",
-      "definition": "A wholesale price below zero, which happens when the last plant needed would rather pay than stop running.",
+      "definition": "A wholesale price below zero, for example when the last plant needed would rather pay than stop running.",
       "url": "https://henryutd2021.github.io/learn/glossary.html#negative-price",
       "aliases": [],
       "lesson": {

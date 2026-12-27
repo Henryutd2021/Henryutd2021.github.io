@@ -320,7 +320,7 @@ const sum = a => a.reduce((x, y) => x + y, 0), int = v => Math.round(v).toLocale
   ok(/LX\.demo\(root/.test(JS) && /finish\[k\]/.test(JS), "view: demo hook for mid and step-N");
   ok(/Reproduced is not the same as right/.test(JS), "view: a clean rerun is not called proof of correctness");
   // scope: no repository or notebook-host links, no excluded wording, links only to learn pages, eia.gov and doi.org
-  const own = QMD.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");   // the generated blocks carry the step links, licences and mailto
+  const own = QMD.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");   // the generated blocks carry the step links, the terms page and mailto
   const hrefs = [...own.matchAll(/href="([^"]+)"/g)].map(m => m[1]).concat([...own.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1]));
   ok(hrefs.length > 0 && hrefs.every(h => /^[a-z0-9-]+\.html(#.*)?$/.test(h) || /^https:\/\/(www\.)?eia\.gov\//.test(h) || /^https:\/\/doi\.org\//.test(h)), "scope: links only to learn pages, eia.gov and doi.org: " + hrefs.filter(h => !/^[a-z0-9-]+\.html/.test(h)).join(" "));
   ok(!/github\.com|colab|gitlab|git-scm|jupyter\.org/i.test(QMD + JS), "scope: no repository or documentation-site links");

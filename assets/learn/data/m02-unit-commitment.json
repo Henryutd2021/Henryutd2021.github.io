@@ -5,7 +5,7 @@
   "date": "2026-11-03",
   "status": "Illustrative: the gas plants' switching data and the unserved-energy penalty are invented; the day's shapes are real SPP data from 29 July 2025 (EIA-930), scaled to Meridian Town.",
   "source": "Prepared by hand for lesson M2 from lesson 0's town data; the reference results are solved with HiGHS as a mixed-integer program.",
-  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). Values taken from the sources listed in this file keep their publishers' terms; EIA data are U.S. government works in the public domain."
  },
  "accessed": "2026-11-03",
  "day": {

@@ -129,7 +129,8 @@ ok(/after seeing the results/i.test(D.dilemmas.find(d => d.id === "scenario").ca
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const urls = (OWN + JSON.stringify(D)).match(/https?:\/\/[^\s"'<>)]+/g) || [];
 const allowed = /^https:\/\/([\w-]+\.)*(energy\.gov|eia\.gov|doi\.org)\//;
-ok(urls.every(u => allowed.test(u)), "every link on an allow-listed host: " + urls.filter(u => !allowed.test(u)).join(" "));
+const TERMS = "https://henryutd2021.github.io/copyright.html";   // the terms page: the data file's license names it
+ok(urls.every(u => allowed.test(u) || u === TERMS), "every link on an allow-listed host, or the terms page: " + urls.filter(u => !allowed.test(u) && u !== TERMS).join(" "));
 ok(!/\bAI\b|artificial intelligence|nuclear|reactor|\bSMR\b|learning[- ](curve|rate)/i.test(JSON.stringify(D) + JS + OWN), "no deny-listed or out-of-scope words");
 
 // ---------------- text budget

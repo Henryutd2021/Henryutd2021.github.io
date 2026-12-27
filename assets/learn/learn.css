@@ -701,10 +701,26 @@ details.lx-deeper .k { font-size: 11.5px; letter-spacing: .07em; text-transform:
   .lx-estop:nth-child(2n)::after { display: none; }
 }
 
-/* metro.css — course map: doors, progress, transit map, toolbox shelf, legend, preview card (metro.js).
+/* metro.css — the Learn index: the introduction with the panel of the semester courses, then the course map: doors, progress,
+   transit map, toolbox shelf, legend, preview card (metro.js).
    The map is drawn 1:1 (an SVG unit is a CSS pixel), so every label keeps the size set here (11.5 px and up).
    The card never leaves the map box: metro.js caps its height to the box and the window, and its body (.bd) scrolls
    under a fixed header, with a "More below" cue (.cue) while more is hidden. The phone map is drawn at most 560 px wide. */
+.lx-top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px 30px; margin-bottom: 1.4rem; }
+.lx-top > .lx-intro { margin-bottom: 0; justify-self: start; }
+.lx-semester { --c1: #0D737D; --c2: #9A3B63; position: relative; z-index: 1; margin-top: -42px; padding: 14px 14px 15px 16px; background: var(--lx-surface); border: 1px solid var(--lx-line-2); border-radius: 4px; }
+.quarto-dark .lx-semester { --c1: #4FB8C2; --c2: #DE7FA5; }
+.page-learn #quarto-content .lx-top .lx-semester h2 { margin: 0; font-size: 17px; line-height: 1.3; }
+.lx-semester h2 a { color: inherit; font-weight: inherit; text-decoration: none; }
+.lx-semester h2 a:hover { text-decoration: underline; }
+.page-learn .lx-semester > p { margin: 1px 0 9px; font-size: 14.5px; color: var(--lx-ink-2); }
+.lx-semester ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lx-semester li { position: relative; padding-left: 20px; line-height: 1.3; }
+.lx-semester li::before { content: ""; position: absolute; left: 0; top: 4px; width: 10px; height: 10px; background: var(--c1); }
+.lx-semester li.c2::before { background: var(--c2); }
+.lx-semester li a { display: block; width: fit-content; font-weight: 600; font-size: 14.5px; }
+.lx-semester li span { display: block; font-size: 13.5px; color: var(--lx-ink-2); }
+@media (max-width: 1080px) { .lx-top { grid-template-columns: minmax(0, 1fr); } .lx-semester { margin-top: 4px; max-width: 560px; } }
 .lx-doors { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .lx-door { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 12px 12px; border-radius: 60px 60px 14px 14px; border: 1.5px solid var(--lx-line-2);
   background: var(--lx-surface); color: var(--lx-ink); cursor: pointer; text-align: center; font-family: var(--lx-f-display); transition: border-color .2s, transform .15s; min-width: 0; }

@@ -814,7 +814,7 @@
 /* controls.js — LX.Slider: a big, keyboard-friendly slider with − / + buttons and a shaded "reachable now" band.
    const s = LX.Slider(host, { label: "Gas combined-cycle", color: "var(--lx-cc)", max: 150, step: 5, unit: "MW",
                                hint: function (lo, hi, max, val) { return "..."; }, onChange: function (v) {} });
-   Options:  min (default 0), max, step (default 1), value (start; default min), unit ("MW"; used when there is no fmt),
+   Options:  min (default 0), max, step (default 1), value (start; default min), unit ("MW" if left out, "" for a number without one; used when there is no fmt),
              fmt: function (v) -> text   formats the output, the spoken value and the hint's numbers ("$1,230/kW", "7.5%")
              downLabel / upLabel          spoken names of the − / + buttons (default "Turn down <label> by <step>")
              id, cls (extra class on the control)
@@ -829,16 +829,16 @@
   "use strict";
   var LX = window.LX, H = LX.H, clamp = LX.clamp;
   LX.Slider = function (host, o) {
-    var id = o.id || LX.uid("sl"), unit = o.unit || "MW", step = o.step || 1, max = o.max, min = o.min || 0;
+    var id = o.id || LX.uid("sl"), unit = o.unit == null ? "MW" : o.unit, step = o.step || 1, max = o.max, min = o.min || 0;
     var dec = Math.min(10, (String(step).split(".")[1] || "").length + (String(min).split(".")[1] || "").length);
-    var fmt = o.fmt || function (v) { return v + " " + unit; };
+    var fmt = o.fmt || function (v) { return v + (unit ? " " + unit : ""); };
     var w = H("div", { class: "lx-ctl " + (o.cls || ""), style: "--c:" + (o.color || "var(--lx-ink)") }, host);
     var top = H("div", { class: "lx-ctl-top" }, w);
     var lab = H("label", { for: id }, top); H("i", null, lab); H("span", { text: o.label }, lab);
     var out = H("output", { for: id }, top);
     var row = H("div", { class: "lx-ctl-row" }, w);
-    var downL = o.downLabel ? o.downLabel + " " + o.label : (o.fmt ? "Lower " + o.label : "Turn down " + o.label + " by " + step + " " + unit);
-    var upL = o.upLabel ? o.upLabel + " " + o.label : (o.fmt ? "Raise " + o.label : "Turn up " + o.label + " by " + step + " " + unit);
+    var downL = o.downLabel ? o.downLabel + " " + o.label : (o.fmt ? "Lower " + o.label : "Turn down " + o.label + " by " + step + (unit ? " " + unit : ""));
+    var upL = o.upLabel ? o.upLabel + " " + o.label : (o.fmt ? "Raise " + o.label : "Turn up " + o.label + " by " + step + (unit ? " " + unit : ""));
     var minus = H("button", { type: "button", "aria-label": downL, text: "−" }, row);
     var tr = H("div", { class: "lx-ctl-track" }, row);
     H("div", { class: "lx-ctl-rail" }, tr);
@@ -3327,10 +3327,11 @@
           var real = pts.filter(function (p) { return p[1] != null && isFinite(p[1]); });
           if (real.length) S("path", { d: "M" + X(real[0][0]).toFixed(1) + " " + base.toFixed(1) + " L" + d.replace(/^M/, "").replace(/ M/g, " L") + " L" + X(real[real.length - 1][0] + (ln.step || 0)).toFixed(1) + " " + base.toFixed(1) + "Z", fill: ln.color, opacity: ln.area }, g);
         }
-        if (ln.width === 0) return;
+        var dots = function () { if (ln.dots) pts.forEach(function (q) { if (q[1] != null) S("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: ln.color }, g); }); };
+        if (ln.width === 0) { dots(); return; }
         var p = S("path", { d: d, fill: "none", stroke: ln.color, "stroke-width": ln.width || 2.4, "stroke-dasharray": ln.dash || null, "stroke-linejoin": "round",
           "stroke-linecap": ln.cap || "round", opacity: ln.op == null ? null : ln.op }, g);
-        if (ln.dots) pts.forEach(function (q) { if (q[1] != null) S("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: ln.color }, g); });
+        dots();
         if (animate && ln.anim && !LX.reduced() && !ln.dash && p.getTotalLength) {
           var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
           p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 1.8s ease-out"; p.style.strokeDashoffset = 0;
@@ -14805,14 +14806,14 @@
       D.substations.forEach(function (s) {
         out.push([s.x * VB - 6, s.y * VB - 6, 12, 12], s.x > 38 ? [s.x * VB - 8 - 22 * sc, s.y * VB - 7 - 14 * sc, 22 * sc, 17 * sc] : [s.x * VB + 6, s.y * VB - 7 - 14 * sc, 22 * sc, 17 * sc]);
       });
-      out.push([D.city.cx * VB - 50 * sc, (D.city.cy - 2.2) * VB - 14 * sc, 100 * sc, 18 * sc]);
+      out.push([D.city.cx * VB + (sc > 1 ? 12 : 0) - 50 * sc, (D.city.cy - 2.2) * VB - 14 * sc, 100 * sc, 18 * sc]);
       return out;
     }
     D.substations.forEach(function (s) {
       S("rect", { x: s.x * VB - 5, y: s.y * VB - 5, width: 10, height: 10, class: "a19-sub" }, gLab);
       TX({ x: s.x * VB + (s.x > 38 ? -8 : 8), y: s.y * VB - 7, class: "a19-lab" + (s.x > 38 ? " end" : "") }, gLab, s.id);
     });
-    TX({ x: D.city.cx * VB, y: (D.city.cy - 2.2) * VB, class: "a19-lab city" }, gLab, D.city.name);
+    var cityLab = TX({ x: D.city.cx * VB, y: (D.city.cy - 2.2) * VB, class: "a19-lab city" }, gLab, D.city.name);
     function hits(b, list) { return list.some(function (q) { return b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3]; }); }
 
     function cellsFor(Rx) {
@@ -14913,6 +14914,7 @@
       // site letters: the first place, in this order, that covers no substation, city or earlier letter and stays on the map
       var bw = fig.getBoundingClientRect ? fig.getBoundingClientRect().width : 0, sc = bw && bw < 480 ? 1.4 : 1;
       svg.classList.toggle("big", sc > 1);
+      cityLab.setAttribute("x", D.city.cx * VB + (sc > 1 ? 12 : 0));   // the larger label of a phone keeps clear of the substation on its left
       var placed = fixedBoxes(sc), MW = R0.W * VB, MH = R0.H * VB, v2 = R.cellKm * VB;
       if (st.ghost) {
         var g = st.ghost;

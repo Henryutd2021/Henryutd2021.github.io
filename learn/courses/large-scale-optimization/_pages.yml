@@ -1,0 +1,34 @@
+- id: index
+  title: "Large-Scale Optimization for Energy Systems"
+  subtitle: "Decomposition and uncertainty, a semester course for graduate students"
+  description: "A 14-week graduate course: how to solve energy models that are too large, too uncertain or too nonconvex for a solver, and what the answer guarantees."
+- id: syllabus
+  title: "Syllabus"
+  subtitle: "Large-Scale Optimization for Energy Systems"
+  description: "The complete syllabus of the course: outcomes, readiness check, calendar, assessment, workload and policies."
+- id: readiness
+  title: "Readiness check"
+  subtitle: "Large-Scale Optimization for Energy Systems"
+  description: "An ungraded check of the linear programming, duality, probability and Python that the course builds on, with answers and advice on what to review."
+  group: "Before the course"
+  about: "one hour, ungraded"
+- id: discussions
+  title: "Paper discussions"
+  subtitle: "Large-Scale Optimization for Energy Systems"
+  description: "The paper discussions of the course: six meetings, 24 papers, what a brief contains and how it is graded."
+  group: "Paper discussions"
+  link: "Papers and rubric"
+  about: "six meetings, 24 papers, what a brief contains"
+- id: project
+  title: "Project"
+  subtitle: "Large-Scale Optimization for Energy Systems"
+  description: "The replication project of the course: rebuild one result of a published study, add one method from the course, and report the bounds."
+  group: "Project"
+  link: "Project brief"
+  about: "milestones, papers to choose from, rubric"
+- id: ledger
+  title: "Exchange table and reference sheet"
+  subtitle: "Large-Scale Optimization for Energy Systems"
+  description: "Every method of the course with what its parts exchange and the bound this proves, plus the symbols and formulas of all sessions."
+  group: "Reference"
+  about: "every method, its messages and its bound"

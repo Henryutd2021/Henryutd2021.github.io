@@ -187,10 +187,11 @@
           var real = pts.filter(function (p) { return p[1] != null && isFinite(p[1]); });
           if (real.length) S("path", { d: "M" + X(real[0][0]).toFixed(1) + " " + base.toFixed(1) + " L" + d.replace(/^M/, "").replace(/ M/g, " L") + " L" + X(real[real.length - 1][0] + (ln.step || 0)).toFixed(1) + " " + base.toFixed(1) + "Z", fill: ln.color, opacity: ln.area }, g);
         }
-        if (ln.width === 0) return;
+        var dots = function () { if (ln.dots) pts.forEach(function (q) { if (q[1] != null) S("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: ln.color }, g); }); };
+        if (ln.width === 0) { dots(); return; }
         var p = S("path", { d: d, fill: "none", stroke: ln.color, "stroke-width": ln.width || 2.4, "stroke-dasharray": ln.dash || null, "stroke-linejoin": "round",
           "stroke-linecap": ln.cap || "round", opacity: ln.op == null ? null : ln.op }, g);
-        if (ln.dots) pts.forEach(function (q) { if (q[1] != null) S("circle", { cx: X(q[0]), cy: Y(q[1]), r: 3, fill: ln.color }, g); });
+        dots();
         if (animate && ln.anim && !LX.reduced() && !ln.dash && p.getTotalLength) {
           var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
           p.getBoundingClientRect(); p.style.transition = "stroke-dashoffset 1.8s ease-out"; p.style.strokeDashoffset = 0;

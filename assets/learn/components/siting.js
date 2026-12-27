@@ -665,14 +665,14 @@
       D.substations.forEach(function (s) {
         out.push([s.x * VB - 6, s.y * VB - 6, 12, 12], s.x > 38 ? [s.x * VB - 8 - 22 * sc, s.y * VB - 7 - 14 * sc, 22 * sc, 17 * sc] : [s.x * VB + 6, s.y * VB - 7 - 14 * sc, 22 * sc, 17 * sc]);
       });
-      out.push([D.city.cx * VB - 50 * sc, (D.city.cy - 2.2) * VB - 14 * sc, 100 * sc, 18 * sc]);
+      out.push([D.city.cx * VB + (sc > 1 ? 12 : 0) - 50 * sc, (D.city.cy - 2.2) * VB - 14 * sc, 100 * sc, 18 * sc]);
       return out;
     }
     D.substations.forEach(function (s) {
       S("rect", { x: s.x * VB - 5, y: s.y * VB - 5, width: 10, height: 10, class: "a19-sub" }, gLab);
       TX({ x: s.x * VB + (s.x > 38 ? -8 : 8), y: s.y * VB - 7, class: "a19-lab" + (s.x > 38 ? " end" : "") }, gLab, s.id);
     });
-    TX({ x: D.city.cx * VB, y: (D.city.cy - 2.2) * VB, class: "a19-lab city" }, gLab, D.city.name);
+    var cityLab = TX({ x: D.city.cx * VB, y: (D.city.cy - 2.2) * VB, class: "a19-lab city" }, gLab, D.city.name);
     function hits(b, list) { return list.some(function (q) { return b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3]; }); }
 
     function cellsFor(Rx) {
@@ -773,6 +773,7 @@
       // site letters: the first place, in this order, that covers no substation, city or earlier letter and stays on the map
       var bw = fig.getBoundingClientRect ? fig.getBoundingClientRect().width : 0, sc = bw && bw < 480 ? 1.4 : 1;
       svg.classList.toggle("big", sc > 1);
+      cityLab.setAttribute("x", D.city.cx * VB + (sc > 1 ? 12 : 0));   // the larger label of a phone keeps clear of the substation on its left
       var placed = fixedBoxes(sc), MW = R0.W * VB, MH = R0.H * VB, v2 = R.cellKm * VB;
       if (st.ghost) {
         var g = st.ghost;

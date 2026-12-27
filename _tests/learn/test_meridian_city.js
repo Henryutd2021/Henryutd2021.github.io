@@ -30,10 +30,11 @@ const sum = a => a.reduce((s, v) => s + v, 0);
 const r = (x, n) => { const m = Math.pow(10, n); return Math.sign(x) * Math.floor(Math.abs(x) * m + 0.5) / m; };
 
 // ---------------- the frame
+const TERMS = "https://henryutd2021.github.io/copyright.html";   // the terms page's own address in dataset.license, not a source
 ok(D.about.line === "Meridian City is fictional; its numbers are illustrative.", "the fictional line, word for word");
 ok(D.dollarYear === 2025 && D.about.dollarYear === 2025, "2025 dollars");
-ok(!D.about.builtBy && D.dataset && D.dataset.creator === "Honglin Li" && D.dataset.date === D.about.built && /^Illustrative: Meridian City is fictional/.test(D.dataset.status) && /^CC BY 4\.0/.test(D.dataset.license) && /`sources`/.test(D.dataset.source),
-  "a reader's block: creator, date, status (fictional, illustrative), source and licence; no maintenance notes");
+ok(!D.about.builtBy && D.dataset && D.dataset.creator === "Honglin Li" && D.dataset.date === D.about.built && /^Illustrative: Meridian City is fictional/.test(D.dataset.status) && D.dataset.license.startsWith("© 2026 Honglin Li, all rights reserved (" + TERMS + "). ") && /keep their publishers' terms/.test(D.dataset.license) && /`sources`/.test(D.dataset.source),
+  "a reader's block: creator, date, status (fictional, illustrative), source and rights notice; no maintenance notes");
 ok(RAW.length < 100 * 1024, "the file is under 100 KB (" + (RAW.length / 1024).toFixed(1) + " KB)");
 const DIST = D.districts.map(d => d.key);
 ok(JSON.stringify(DIST) === JSON.stringify(["core", "suburbs", "fringe"]), "three districts: dense core, suburbs, rural fringe");
@@ -42,7 +43,6 @@ ok(/one substation per district is a teaching simplification/i.test(D.about.simp
 // ---------------- sources: complete, allow-listed, every reference resolves
 const ALLOW = ["eia.gov", "energy.gov", "nrel.gov", "nlr.gov", "epa.gov", "bea.gov", "census.gov", "bls.gov", "noaa.gov", "weather.gov",
   "fema.gov", "dot.gov", "irs.gov", "ferc.gov", "lbl.gov", "spp.org"];
-const LICENCE_HOST = ["creativecommons.org"];   // the licence's own URL in dataset.license, not a source
 Object.entries(D.sources).forEach(([k, s]) => {
   ok(s.title && s.publisher && s.date && s.url && s.where, "source " + k + " has title, publisher, date, url and where");
   if (s.url !== "no link") {
@@ -61,7 +61,7 @@ ok(srcRefs.length > 15 && srcRefs.every(s => D.sources[s]), "every src names a s
   if (Array.isArray(x)) x.forEach(urls);
   else if (x && typeof x === "object") Object.values(x).forEach(urls);
   else if (typeof x === "string") (x.match(/https?:\/\/[^\s"),;]+/g) || []).forEach(u => {
-    const h = new URL(u).hostname; ok(ALLOW.concat(LICENCE_HOST).some(a => h === a || h.endsWith("." + a)), "link on the allow-list: " + u); });
+    const h = new URL(u).hostname; ok(u === TERMS || ALLOW.some(a => h === a || h.endsWith("." + a)), "link on the allow-list: " + u); });
 })(D);
 
 // ---------------- scope (the scope scan's deny-list; data centers appear as loads only)

@@ -495,6 +495,18 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 @media (max-width: 575.98px) { .page-teaching .principles, .page-teaching .exp-grid { grid-template-columns: 1fr; } .page-teaching .vignette { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .page-teaching .exp { transition: none; } }
 
+/* ---------- teaching: the semester courses ---------- */
+.page-teaching .sem-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.1rem; }
+.page-teaching .sem-card { display: flex; flex-direction: column; padding: 1.4rem 1.5rem 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.page-teaching .sem-card h3 { margin: 0 0 .15rem; font-size: 1.2rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
+.page-teaching .sem-card h3 a { color: var(--ink); font-weight: inherit; text-decoration: none; }
+.page-teaching .sem-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: .2em; }
+.page-teaching .sem-card p { margin: 0 0 .7rem; font-size: .95rem; line-height: 1.6; color: var(--ink-2); }
+.page-teaching .sem-card .lv { color: var(--muted); font-size: .9rem; }
+.page-teaching .sem-card .ft { font-size: .9rem; }
+.page-teaching .sem-card .go { display: flex; flex-wrap: wrap; gap: .6rem; margin: auto 0 0; padding-top: .3rem; }
+@media (max-width: 767.98px) { .page-teaching .sem-pair { grid-template-columns: 1fr; } }
+
 /* ---------- teaching: open course card (Learn launch, 2026-11-02) ---------- */
 .page-teaching .learn-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; overflow: hidden; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
@@ -539,3 +551,13 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-404 .nf-search .bi { font-size: .95rem; }
 @media (max-width: 575.98px) { .page-404 .nf-links { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .page-404 .nf-link { transition: none; } }
+
+/* ---------- copyright page: plain text in one readable column ---------- */
+body.page-rights #title-block-header .description { display: none; }   /* the subtitle says it; the description is for search engines */
+.page-rights .rights { max-width: 760px; font-size: 1.02rem; line-height: 1.7; color: var(--ink-2); }
+.page-rights .rights strong { color: var(--ink); }
+.page-rights .rights section { margin-top: 2.4rem; }
+.page-rights .rights h2 { margin-bottom: .7rem; }
+.page-rights .rights ul { padding-left: 1.25rem; margin: 0 0 1rem; } .page-rights .rights li { margin: .35rem 0; }
+.page-rights .rights blockquote { margin: 0 0 .8rem; padding: 0 0 0 1.1rem; border-left: 2px solid var(--line-strong); font-size: 1rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.page-rights .rights blockquote p { margin: 0; }

@@ -1,0 +1,25 @@
+- id: 1
+  text: "Formulate an energy decision (dispatch, storage, commitment, investment) as a linear, quadratic or mixed-integer program, stating each constraint in words and with units."
+  abet: [1, 2]
+- id: 2
+  text: "Compute present values, annualized costs, levelized costs and screening-curve mixes, and detect a mismatch between real and nominal quantities."
+  abet: [1, 2]
+- id: 3
+  text: "Solve small linear, convex and mixed-integer programs by hand, and larger ones in Python with open solvers."
+  abet: [1]
+- id: 4
+  text: "Derive dual variables and KKT multipliers, interpret them as prices, and state the range on which each holds."
+  abet: [1, 6]
+- id: 5
+  text: "Distinguish marginal from average cost, and explain market outcomes from optimality conditions: clearing price, congestion rent, uplift, cost recovery and the falling value of solar."
+  abet: [1, 2]
+- id: 6
+  text: "Apply Benders decomposition by hand and in code, and evaluate a two-stage stochastic plan by the value of the stochastic solution and the value of perfect information."
+  abet: [1]
+- id: 7
+  text: "Verify, validate and defend a model and its results, whether your own, a peer's or an AI assistant's, in a team, in writing and in person."
+  also: "and in the error analysis of every session"
+  abet: [3, 5, 6, 7]
+- id: 8
+  text: "Graduate section: prove a property of a model or an algorithm."
+  also: "and in the graduate exercise of every lesson"

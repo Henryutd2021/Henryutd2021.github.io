@@ -1,0 +1,411 @@
+- n: 1
+  id: "01-one-hour"
+  title: "One hour, one price"
+  short: "Economic dispatch"
+  module: "decide"
+  question: "Meridian needs 600 MW this hour. Its plants offer 400 MW at 10, 300 MW at 40 and 200 MW at 100 dollars per megawatt-hour, so it pays 20 on average. What does one more megawatt cost?"
+  teaches: ["Parts of an optimization model", "Economic dispatch", "Merit order", "Marginal and average cost"]
+  outcomes: ["State the sets, data, variables, objective and constraints of a one-hour dispatch model, each constraint in words and with units.", "Solve a one-hour dispatch by merit order and justify the order with an exchange argument.", "Distinguish marginal cost from average cost and compute both."]
+  keywords: ["economic dispatch", "merit order", "marginal cost", "linear program", "decision variable"]
+  clo: [1]
+  tools: ["formulation"]
+  lessons: ["00-grid-operator", "10-write-it-down"]
+  format: "lecture"
+  read: 1.75
+- n: 2
+  id: "02-money-over-time"
+  title: "Money over time"
+  short: "Time value of money"
+  module: "decide"
+  question: "At 7 percent a year, would you take 100 dollars at the end of each year for 20 years, or 1,100 dollars today?"
+  teaches: ["Present value", "Capital recovery factor", "Net present value and internal rate of return", "Real and nominal rates"]
+  outcomes: ["Derive the capital recovery factor from the geometric series.", "Compute present value, net present value, internal rate of return and annualized cost.", "Detect and correct a mismatch between real and nominal quantities."]
+  keywords: ["present value", "capital recovery factor", "net present value", "internal rate of return", "real and nominal rates"]
+  clo: [2]
+  tools: ["present-value"]
+  lessons: ["k03-discounting", "a01-project-tea"]
+  format: "workshop"
+- n: 3
+  id: "03-screening-curves"
+  title: "Which plant is cheapest? It depends on the hours"
+  short: "Screening curves"
+  module: "decide"
+  question: "Meridian's load swings between 562 and 1,000 MW. At a 90 percent capacity factor, Base costs 53 dollars per megawatt-hour and Peaker 113. Should the island build only Base plants?"
+  teaches: ["Levelized cost of energy", "Screening curves", "Load duration curve", "Least-cost capacity mix"]
+  outcomes: ["Compute the levelized cost and the annual cost line of a technology.", "Derive breakeven hours and read the least-cost capacity mix off a load duration curve.", "Explain why a single levelized cost cannot rank technologies."]
+  keywords: ["levelized cost of energy", "screening curve", "load duration curve", "capacity factor", "value of lost load"]
+  clo: [2]
+  tools: ["present-value", "expansion"]
+  lessons: ["07-cost", "02-demand"]
+  links: ["05-capacity-factor"]
+  format: "lecture"
+  check: true
+- n: 4
+  id: "04-words-to-algebra"
+  title: "From words to algebra"
+  short: "LP formulation"
+  module: "linear"
+  question: "A campus wants to minimize its monthly peak. The word peak hides a maximum. Can the model still be a linear program?"
+  teaches: ["Formulation patterns", "Epigraph form of a min-max objective", "Inventory balance", "Multi-energy balance"]
+  outcomes: ["Formulate balance, capacity, inventory, ramp and min-max requirements as linear constraints with consistent units.", "Apply the epigraph reformulation and state when it is exact.", "Identify features that a linear program cannot express."]
+  keywords: ["formulation", "epigraph reformulation", "inventory balance", "piecewise-linear cost", "energy hub"]
+  clo: [1]
+  tools: ["formulation"]
+  lessons: ["b01-algebra-to-lp"]
+  format: "workshop"
+- n: 5
+  id: "05-corners"
+  title: "Why the best plan sits in a corner"
+  short: "LP geometry"
+  module: "linear"
+  question: "A linear program has infinitely many feasible plans. Can comparing a handful of them be enough to find the best?"
+  teaches: ["Polyhedra and vertices", "Fundamental theorem of linear programming", "Infeasible and unbounded programs"]
+  outcomes: ["Define polyhedron and vertex, and name the four possible outcomes of a linear program.", "Prove in two dimensions that an optimum, when one exists and the region has a vertex, is attained at a vertex.", "Solve a two-variable linear program graphically and by enumerating vertices."]
+  keywords: ["polyhedron", "vertex", "feasible region", "unbounded problem", "infeasible problem"]
+  clo: [3, 8]
+  tools: ["simplex"]
+  lessons: ["k06-vectors-matrices"]
+  links: ["k04-linear-equations"]
+  format: "lecture"
+  check: true
+- n: 6
+  id: "06-simplex"
+  title: "Walk from corner to corner"
+  short: "Simplex method"
+  module: "linear"
+  question: "The simplex method stops at a corner where no edge leads uphill. Could a better corner exist further away?"
+  teaches: ["Simplex method in dictionary form", "Reduced costs", "Ratio test", "Degeneracy"]
+  outcomes: ["Carry out simplex pivots in dictionary form with the entering rule and the ratio test.", "State the optimality test and explain why it proves a global optimum of a linear program.", "Identify an unbounded program and a degenerate pivot from a dictionary."]
+  keywords: ["simplex method", "basic feasible solution", "reduced cost", "ratio test", "degeneracy"]
+  clo: [3]
+  tools: ["simplex"]
+  lessons: []
+  after: ["11-solver"]
+  prep: "[Definition 5.1](05-corners.html#def-vertex) and [Theorem 5.2](05-corners.html#thm-vertex-optimal), once more with [Example 5.1](05-corners.html#ex-corners), 15 minutes"
+  format: "role play"
+- n: 7
+  id: "07-duality"
+  title: "Every limit has a price"
+  short: "LP duality"
+  module: "linear"
+  question: "Without solving the problem of session 6, can you prove that no plan earns more than 3,800 dollars?"
+  teaches: ["Dual linear program", "Weak and strong duality", "Energy price and scarcity rent"]
+  outcomes: ["Construct the dual of a linear program in general form using the sign rules.", "Prove weak duality and state strong duality with its conditions.", "Interpret the dual variables of a dispatch problem as the energy price and the scarcity rents."]
+  keywords: ["dual problem", "weak duality", "strong duality", "scarcity rent", "certificate of optimality"]
+  clo: [4, 8]
+  tools: ["duality"]
+  lessons: ["08-merit-order"]
+  prep: "[The last row is a proof](06-simplex.html#proof), section 6.4, 15 minutes"
+  format: "lecture"
+  check: true
+- n: 8
+  id: "08-shadow-prices"
+  title: "How far can you trust a shadow price?"
+  short: "Shadow prices"
+  module: "linear"
+  question: "Every plant has a positive running cost and nothing is wasted. Can the price of electricity in some hour still be negative?"
+  teaches: ["Complementary slackness", "Shadow prices as right-hand-side sensitivities", "Ranges and kinks", "Ramp constraints"]
+  outcomes: ["Derive complementary slackness from primal and dual feasibility with equal objective values.", "Interpret a shadow price as a one-sided rate of change of the optimal cost and determine the range on which it holds.", "Test a proposed solution for optimality with complementary slackness."]
+  keywords: ["complementary slackness", "shadow price", "range of a shadow price", "ramp limit", "negative price"]
+  clo: [4, 8]
+  tools: ["duality", "shadow-price"]
+  lessons: []
+  after: ["b03-read-check-formulation"]
+  prep: "[Theorem 7.2](07-duality.html#thm-weak-duality) with its proof, [Example 7.1](07-duality.html#ex-gap) and [Corollary 7.3](07-duality.html#cor-certificate), once more with pencil and paper, 20 minutes"
+  format: "lecture"
+  check: true
+- n: 9
+  id: "09-power-flow"
+  title: "Power does not follow the contract"
+  short: "DC power flow"
+  module: "network"
+  question: "Three buses are joined in a triangle by three identical lines. Bus 1 sells 300 MW to bus 3. How much flows on the line from 1 to 3?"
+  teaches: ["DC power flow", "Power transfer distribution factors", "DC optimal power flow"]
+  outcomes: ["State the assumptions of the DC power flow and where they fail.", "Compute line flows and power transfer distribution factors of a small network from its reactances.", "Formulate the DC optimal power flow as a linear program."]
+  keywords: ["DC power flow", "power transfer distribution factor", "loop flow", "optimal power flow", "line limit"]
+  clo: [1, 3]
+  tools: ["dc-flow", "formulation"]
+  lessons: ["f06-grid-and-outages"]
+  after: ["a17-physical-feasibility"]
+  format: "lecture"
+- n: 10
+  id: "10-locational-prices"
+  title: "Three prices from one full line"
+  short: "Locational marginal prices"
+  module: "network"
+  question: "Two plants offer at 10 and 30 dollars per megawatt-hour. Can the price at the load be 50, above every offer?"
+  teaches: ["Locational marginal prices", "Congestion rent", "Shadow price of a line", "N‑1 security"]
+  outcomes: ["Derive locational marginal prices from the dual of the DC optimal power flow and by a redispatch argument.", "Compute the congestion rent and prove that it equals the sum of line shadow prices times limits.", "Distinguish the shadow price of a line from the price difference across it."]
+  keywords: ["locational marginal price", "congestion rent", "redispatch", "shadow price", "N‑1 security"]
+  clo: [4, 5, 8]
+  tools: ["dc-flow", "duality", "shadow-price"]
+  lessons: []
+  after: ["m01-dispatch-to-lmp"]
+  prep: "[Definition 9.4](09-power-flow.html#def-dcopf) and [Example 9.2](09-power-flow.html#ex-dispatch), once more with pencil and paper, 20 minutes"
+  format: "lecture"
+  check: true
+- n: 11
+  id: "11-convexity"
+  title: "When is a valley the lowest valley?"
+  short: "Convexity and Newton's method"
+  module: "network"
+  question: "A thicker cable costs more and loses less. Is the cheapest cable the one where the two cost curves cross?"
+  teaches: ["Convex sets and functions", "Gradient and Hessian", "Global minimum of a convex function", "Newton's method in one variable"]
+  outcomes: ["Define convex sets and convex functions and test a twice differentiable function with its Hessian.", "Prove that a stationary point of a differentiable convex function on an open convex domain is a global minimum.", "Apply Newton's method in one variable and explain when it fails."]
+  keywords: ["convex function", "Hessian matrix", "stationary point", "global minimum", "Newton's method"]
+  clo: [3, 8]
+  tools: ["convexity"]
+  lessons: []
+  prep: "[Eigenvalues and eigenvectors](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/eigenvalues-and-eigenvectors/), pages 1 and 2 of the lecture summary, from MIT OpenCourseWare, 20 minutes"
+  format: "lecture"
+- n: 12
+  id: "12-kkt"
+  title: "How do you know you are done? The KKT conditions"
+  short: "KKT conditions"
+  module: "network"
+  question: "Two units share a load, and one is at its limit. What does one more megawatt-hour cost?"
+  teaches: ["Lagrangian", "KKT conditions", "Multipliers as sensitivities", "Active-set reasoning"]
+  outcomes: ["State the four KKT conditions and explain each one as a property of the optimal dispatch.", "Solve a two-unit economic dispatch by hand: assume an active set, solve, and check the signs of the multipliers.", "Prove that the conditions are sufficient for a convex problem, and show by example that they are not without convexity."]
+  keywords: ["Lagrangian", "stationarity", "dual feasibility", "complementary slackness", "active set", "Slater's condition"]
+  clo: [3, 4]
+  tools: ["kkt", "shadow-price", "convexity"]
+  lessons: []
+  prep: "[Theorem 8.1](08-shadow-prices.html#thm-complementary-slackness) and [Theorem 11.2](11-convexity.html#thm-global-minimum), once more with their proofs, 20 minutes"
+  format: "lecture"
+  check: true
+- n: 13
+  id: "13-quadratic-programs"
+  title: "A whole fleet on one price knob"
+  short: "Quadratic programming"
+  module: "network"
+  question: "Two plants share 300 MW. Is cost lowest when the plant that is cheaper on average carries as much as it can?"
+  teaches: ["Quadratic programs", "Equal incremental cost", "Lambda search", "Welfare maximization with elastic demand"]
+  outcomes: ["Derive the equal incremental cost rule from the KKT conditions and state its conditions.", "Compute a dispatch by lambda search, removing the units that reach a limit.", "Solve the KKT conditions of an equality-constrained quadratic program as one linear system.", "Formulate welfare maximization with linear demand as a quadratic program."]
+  keywords: ["quadratic program", "economic dispatch", "equal incremental cost", "lambda iteration", "elastic demand"]
+  clo: [1, 3]
+  tools: ["qp", "kkt", "convexity", "formulation"]
+  lessons: []
+  prep: "[Algorithm 12.2](12-kkt.html#alg-active-set) with [Example 12.1](12-kkt.html#ex-hand), once more with pencil and paper, 20 minutes"
+  format: "workshop"
+  check: true
+- n: 14
+  id: "14-markets"
+  title: "Offer day"
+  short: "Electricity markets"
+  module: "network"
+  question: "If each generator were paid its own offer and not the clearing price, would consumers pay less?"
+  teaches: ["Uniform-price auction", "Price-taking and competitive equilibrium", "Pay-as-bid", "Market power"]
+  outcomes: ["Derive that a clearing price together with the optimality conditions of every price-taking firm reproduces the least-cost dispatch.", "Clear a uniform-price auction with block offers and bids and compute the surplus of each side.", "Explain why offering at cost is optimal for a price-taker under uniform pricing and not under pay-as-bid, and how one large owner changes this."]
+  keywords: ["uniform-price auction", "pay-as-bid", "price-taker", "competitive equilibrium", "market power"]
+  clo: [5]
+  tools: ["kkt", "duality"]
+  lessons: []
+  prep: "[Theorem 13.2](13-quadratic-programs.html#thm-equal-incremental-cost) and [Proposition 13.5](13-quadratic-programs.html#prop-welfare), once more with their proofs, 20 minutes"
+  format: "game"
+- n: 15
+  id: "15-midterm"
+  title: "Midterm"
+  short: "Midterm exam"
+  module: "network"
+  question: "A closed-book exam on sessions 1 to 12, with one problem that asks for a formulation only."
+  teaches: ["Sessions 1 to 12"]
+  outcomes: ["Formulate, solve by hand and interpret the models of sessions 1 to 12 without notes or tools."]
+  keywords: ["midterm exam"]
+  clo: [1, 2, 3, 4, 5]
+  tools: []
+  lessons: []
+  format: "exam"
+  read: 0.25
+  kind: "exam"
+- n: 16
+  id: "16-storage"
+  title: "What is stored energy worth?"
+  short: "Energy storage"
+  module: "integer"
+  question: "A battery returns 80 percent of the energy it takes in. It can buy at 45 and sell at 50 dollars per megawatt-hour. Should it cycle?"
+  teaches: ["Storage as a linear program across time", "State-of-charge balance", "Value of stored energy", "Energy conservation check"]
+  outcomes: ["Formulate storage with a state-of-charge balance, power and energy limits, efficiencies and an end condition.", "Derive the charge and discharge thresholds from the dual of the balance for general efficiencies.", "Compute the value of stored energy on a small case and interpret it.", "Verify energy conservation over the horizon of a storage model."]
+  keywords: ["energy storage", "state of charge", "round-trip efficiency", "arbitrage", "value of stored energy"]
+  clo: [1, 4]
+  tools: ["formulation", "shadow-price", "audit", "kkt"]
+  lessons: []
+  after: ["09-storage"]
+  prep: "[Definition 12.1](12-kkt.html#def-kkt) and [Theorem 12.3](12-kkt.html#thm-kkt), 15 minutes"
+  format: "workshop"
+- n: 17
+  id: "17-integers"
+  title: "On, off and the big M"
+  short: "Integer modeling"
+  module: "integer"
+  question: "The solver may set the on-off variable to 0.35. Can you solve the linear program and round to the nearest integer?"
+  teaches: ["Binary variables", "Fixed charges and minimum output", "Logical conditions", "Big-M and the LP relaxation"]
+  outcomes: ["Formulate fixed charges, minimum output and logical conditions with binary variables.", "Determine the smallest valid big-M from the bounds of the variables.", "Compute the LP relaxation bound of a small mixed-integer program and compare two formulations."]
+  keywords: ["mixed-integer linear program", "binary variable", "big‑M", "LP relaxation", "fixed charge"]
+  clo: [1]
+  tools: ["integers", "formulation"]
+  lessons: []
+  prep: "[Algorithm 4.2](04-words-to-algebra.html#alg-formulate) and [Exercise 4.2](04-words-to-algebra.html#p-sentences), 20 minutes"
+  format: "workshop"
+  check: true
+- n: 18
+  id: "18-branch-and-bound"
+  title: "Search without trying everything"
+  short: "Branch and bound"
+  module: "integer"
+  question: "Fifty on-off units give about a million billion combinations. Must a solver try them all to prove that a schedule is optimal?"
+  teaches: ["Branch and bound", "Incumbent and best bound", "Optimality gap", "Reading a solver log"]
+  outcomes: ["Carry out branch and bound on a small mixed-integer program and state the reason for each pruned node.", "Compute the optimality gap from the incumbent and the best bound.", "Read a solver log and state what it proves."]
+  keywords: ["branch and bound", "incumbent", "best bound", "optimality gap", "pruning"]
+  clo: [3]
+  tools: ["branch-bound", "integers"]
+  lessons: []
+  prep: "[Proposition 17.3](17-integers.html#prop-relaxation-bound) and [Example 17.1](17-integers.html#ex-unit), once more with pencil and paper, 20 minutes"
+  format: "race"
+- n: 19
+  id: "19-unit-commitment"
+  title: "When the price does not cover the start"
+  short: "Unit commitment"
+  module: "integer"
+  question: "The price is the running cost of the last plant that is on. Does every plant that runs at least break even?"
+  teaches: ["Unit commitment", "Prices with the commitment fixed", "Make-whole payments and uplift"]
+  outcomes: ["Formulate unit commitment with start-up variables, minimum output and minimum up time.", "Compute prices from the linear program with the commitment fixed, and the profit of each unit.", "Compute a make-whole payment and explain why uplift arises when costs are not convex."]
+  keywords: ["unit commitment", "start-up cost", "minimum up time", "make-whole payment", "uplift"]
+  clo: [1, 5]
+  tools: ["commitment", "integers", "shadow-price", "formulation", "branch-bound"]
+  lessons: ["sb2-grid-room"]
+  after: ["m02-unit-commitment"]
+  format: "lecture"
+  check: true
+- n: 20
+  id: "20-reserves"
+  title: "The price of standing ready"
+  short: "Operating reserves"
+  module: "integer"
+  question: "Holding a plant ready burns no fuel. Is the fair price of reserve always zero?"
+  teaches: ["Operating reserves", "Co-optimization of energy and reserve", "Opportunity cost", "Reserve and N‑1 security"]
+  outcomes: ["Formulate the co-optimization of energy and reserve as a linear program.", "Derive the reserve price as the opportunity cost of the unit that backs down, and state the conditions.", "Explain the link between reserve for the loss of a plant and N‑1 security for the loss of a line."]
+  keywords: ["operating reserve", "co-optimization", "opportunity cost", "reserve price", "contingency"]
+  clo: [4, 5]
+  tools: ["commitment", "shadow-price", "duality", "kkt"]
+  lessons: ["03-balancing", "04-forecasts"]
+  format: "game"
+- n: 21
+  id: "21-capacity-expansion"
+  title: "Build until nobody earns extra"
+  short: "Capacity expansion"
+  module: "plan"
+  question: "In the least-cost system, which plant earns the largest profit after its annual fixed cost: Base, Mid or Peaker?"
+  teaches: ["Capacity expansion as a linear program", "Zero-profit condition", "Scarcity pricing", "Missing money"]
+  outcomes: ["Formulate the capacity expansion problem with investment, dispatch and load shedding.", "Derive the zero-profit condition for every built technology from complementary slackness, and state its conditions.", "Show that the screening-curve mix solves the expansion problem.", "Compute the missing money caused by a price cap."]
+  keywords: ["capacity expansion", "zero-profit condition", "scarcity pricing", "price duration curve", "missing money"]
+  clo: [1, 2, 5]
+  tools: ["expansion", "present-value", "shadow-price", "duality", "kkt", "formulation"]
+  lessons: ["13-capstone"]
+  after: ["a05-adequacy"]
+  prep: "[Proposition 3.2](03-screening-curves.html#prop-breakeven) and [Algorithm 3.4](03-screening-curves.html#alg-screening), 15 minutes"
+  format: "lecture"
+  check: true
+- n: 22
+  id: "22-wind-solar-storage"
+  title: "The next megawatt of solar is worth less"
+  short: "Variable renewables"
+  module: "plan"
+  question: "A toy system has 375 MW of solar. One more megawatt costs 31 dollars per megawatt-hour over its life, and the Mid plant, which costs 40 to run, still runs in most hours of the year. Is that megawatt worth building?"
+  teaches: ["Marginal value of wind and solar", "Curtailment", "Storage in the plan", "Representative periods"]
+  outcomes: ["Compute the marginal value of a megawatt of wind or solar from prices and availability, including curtailment.", "Explain why this value falls as the installed capacity grows, and what a store in the plan changes.", "Evaluate a plan built on representative periods against all hours of the year."]
+  keywords: ["variable renewable energy", "marginal value", "curtailment", "value factor", "residual load", "representative periods"]
+  clo: [4, 5]
+  tools: ["expansion", "shadow-price"]
+  lessons: ["06-three-jobs", "a08-storage-duration"]
+  after: ["m03-capacity-expansion", "a03-market-design"]
+  format: "lecture"
+- n: 23
+  id: "23-networks"
+  title: "A new line that raises the cost"
+  short: "Transmission planning"
+  module: "plan"
+  question: "A town is fed over a path of two lines. A third, direct line of 100 MW is added and nothing else changes. Can the cost of serving the town go up?"
+  teaches: ["Planning on a network", "Binary build decisions with big-M", "Value of line capacity", "Lines against other options"]
+  outcomes: ["Formulate a transmission investment with a binary build decision and a big-M on the flow equation.", "Explain with power transfer distribution factors why a new line can raise the operating cost.", "Compute the yearly value of line capacity from shadow prices and compare a line with other options."]
+  keywords: ["transmission expansion problem", "power transfer distribution factor", "disjunctive constraint", "congestion cost", "big‑M"]
+  clo: [1, 4]
+  tools: ["dc-flow", "integers", "expansion", "shadow-price", "formulation"]
+  lessons: ["a06-interconnection"]
+  after: ["a19-gis-siting"]
+  prep: "[Definition 9.4](09-power-flow.html#def-dcopf) and [Proposition 10.2](10-locational-prices.html#prop-lmp-decomposition), 15 minutes"
+  format: "workshop"
+- n: 24
+  id: "24-carbon"
+  title: "A cap and a tax are the same line"
+  short: "Carbon constraints"
+  module: "plan"
+  question: "A cap of 70 tonnes has a shadow price of 50 dollars per tonne. Must a carbon tax of 50 dollars per tonne give the same dispatch?"
+  teaches: ["Emissions cap and carbon tax", "Marginal abatement cost", "Cost-emissions frontier", "Epsilon-constraint method"]
+  outcomes: ["Derive the shadow price of an emissions cap as the marginal abatement cost.", "Explain when a cap and a tax give the same dispatch, and why a linear program leaves a tie.", "Construct a cost-emissions frontier with the epsilon-constraint method and explain what a weighted sum misses."]
+  keywords: ["emissions cap", "carbon tax", "marginal abatement cost", "epsilon-constraint method", "cost-emissions frontier", "Pareto frontier"]
+  clo: [4]
+  tools: ["shadow-price", "duality", "expansion"]
+  lessons: ["a12-policy-instruments"]
+  after: ["m06-carbon-in-models"]
+  prep: "[Theorem 8.2](08-shadow-prices.html#thm-shadow-price), 10 minutes"
+  format: "debate"
+  check: true
+- n: 25
+  id: "25-benders"
+  title: "Planner and operator pass notes"
+  short: "Benders decomposition"
+  module: "plan"
+  question: "A planner sends one trial plan to an operator and hears back only what it costs to run. Does the planner now know whether to build more or less?"
+  teaches: ["Benders decomposition", "Optimality cuts", "Master problem and subproblem", "Lower and upper bounds"]
+  outcomes: ["Derive the Benders optimality cut from weak and strong duality of the operating problem.", "Carry out Benders iterations by hand on a one-variable master problem, tracking lower and upper bounds.", "Implement the loop in code and compare its result with the single linear program."]
+  keywords: ["Benders decomposition", "optimality cut", "master problem", "subproblem", "lower and upper bounds"]
+  clo: [6, 8]
+  tools: ["benders", "duality", "expansion", "shadow-price"]
+  lessons: []
+  prep: "[Theorem 8.2](08-shadow-prices.html#thm-shadow-price) with the proof of (a) and (b), and [Definition 21.1](21-capacity-expansion.html#def-capacity-expansion), 20 minutes"
+  format: "role play"
+- n: 26
+  id: "26-two-stage"
+  title: "Plan for the average year, regret it in most"
+  short: "Two-stage stochastic programs"
+  module: "plan"
+  question: "Winter demand will be 60 or 100 MW with equal chance. Is planning for the average, 80 MW, the best plan?"
+  teaches: ["Two-stage stochastic programs", "Extensive form", "Value of the stochastic solution", "Expected value of perfect information"]
+  outcomes: ["Formulate a two-stage stochastic program in extensive form.", "Compute the recourse problem, the expected result of the mean-value plan and the wait-and-see value, and from them the value of the stochastic solution and of perfect information.", "Explain why the plan for the mean scenario is in general not optimal."]
+  keywords: ["two-stage stochastic program", "recourse", "value of the stochastic solution", "expected value of perfect information", "scenario"]
+  clo: [6]
+  tools: ["stochastic", "benders", "expansion"]
+  lessons: ["k05-probability-statistics"]
+  after: ["m08-stochastic-robust"]
+  format: "lecture"
+  check: true
+- n: 27
+  id: "27-audit-day"
+  title: "Audit day"
+  short: "Model audit"
+  module: "trust"
+  question: "The solver reports that the solution is optimal. Does that mean the answer is right?"
+  teaches: ["Verification and validation", "Audit checklist", "Peer audit of project models"]
+  outcomes: ["Apply a checklist of verification tests to a model built by another team.", "Identify a planted defect from the check that exposes it.", "Write an audit memo that states what was tested, what failed and what remains untested."]
+  keywords: ["verification", "validation", "energy balance check", "audit memo"]
+  clo: [7]
+  tools: ["audit", "shadow-price", "present-value", "commitment"]
+  lessons: ["r05-build-validate"]
+  format: "audit"
+  read: 0.6
+  kind: "event"
+- n: 28
+  id: "28-project-fair"
+  title: "Project fair"
+  short: "Project fair"
+  module: "trust"
+  question: "Can you defend the numbers of your model to someone who built a different one?"
+  teaches: ["Poster presentation", "Individual questions on the team's model"]
+  outcomes: ["Present a model, its plan and three of its prices on a poster to peers and guests.", "Predict the direction and rough size of a change when one assumption of the model is altered, and explain one multiplier."]
+  keywords: ["poster presentation", "multiplier", "estimate"]
+  clo: [7]
+  tools: ["audit", "shadow-price"]
+  lessons: ["r08-communicating"]
+  format: "fair"
+  read: 0.5
+  kind: "event"

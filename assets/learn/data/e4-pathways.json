@@ -10,7 +10,7 @@
   "date": "2026-11-07",
   "status": "Illustrative: engine E4's settings for fictional Meridia (the levers and their ranges, the existing fleet's operating settings, penalty costs, the tie rule, the presets and C4's accounting inputs), set for teaching or derived from meridia.json; the two stress hours come from SPP's 2025 hourly shapes (EIA-930).",
   "source": "Prepared for the course's engine E4, which takes every Meridia number from meridia.json and from this file only what the model adds; the stress hours (`stress`) are read from SPP's 2025 hours (town_year.json) by meridia.json's hour rule.",
-  "license": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. The underlying EIA-930 data are U.S. government works in the public domain."
+  "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). The underlying EIA-930 data are U.S. government works in the public domain."
  },
  "existing": {
   "availability": {

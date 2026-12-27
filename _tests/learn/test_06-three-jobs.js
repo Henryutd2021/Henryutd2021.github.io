@@ -199,7 +199,7 @@ const pct = (x, d) => (x * 100).toFixed(d === undefined ? 1 : d) + "%";
   const RISK = /cost (trajector|decline|reduction|fall)|learning|commerciali|subsid|credit|threshold|break[- ]even|parity|siting|site selection|suitab|screen|deliver|timing|order|anchor|buyer|data[- ]cent/i;
   visible.split(/(?<=[.!?])\s+|\n+/).forEach(s => ok(!(NUC.test(s) && RISK.test(s)), `scope: nuclear term with a risk term in "${s.slice(0, 90)}"`));
   // the lesson's own links (the course's allowed link destinations); the generated meta, next and footer blocks are the
-  // course build step's (its licence links are a documented allowance of the scope scan), and the scope scan checks the
+  // course build step's (the footer links the site's terms page, which the scope scan allows), and the scope scan checks the
   // rendered page as a whole
   const own = QMD.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?learn:\1:end -->/g, "");
   const ALLOW = /^(https:\/\/(www\.|docs\.)?(eia\.gov|energy\.gov|ferc\.gov|nerc\.com|nlr\.gov|nrel\.gov|pjm\.com|doi\.org)\/|#|\.\.\/assets\/|[0-9a-z-]+\.(qmd|html)(#[a-z0-9-]*)?$)/;

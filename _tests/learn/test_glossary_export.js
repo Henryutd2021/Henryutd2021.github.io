@@ -7,7 +7,7 @@ assert(fs.existsSync(path.join(ROOT, "assets/learn/data/glossary-export.json")),
 const E = JSON.parse(read("assets/learn/data/glossary-export.json")), G = JSON.parse(read("assets/learn/data/glossary.json"));
 assert.equal(E.format, "learn-glossary"); assert.equal(E.version, 1);
 assert.equal(E.language, "en"); assert.equal(E.creator, "Honglin Li");
-assert.equal(E.url, BASE + "glossary.html"); assert.equal(E.license, "https://creativecommons.org/licenses/by/4.0/");
+assert.equal(E.url, BASE + "glossary.html"); assert.equal(E.license, "https://henryutd2021.github.io/copyright.html");   // the site's terms page
 assert.equal(E.terms.length, 679); assert.equal(new Set(E.terms.map(t => t.id)).size, 679);
 assert(!E.dataset && !G.dataset, "neither glossary has a fake lesson dataset envelope");
 const ids = [];

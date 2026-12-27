@@ -159,7 +159,8 @@ function rowsOf(E2, P, R, tag) {
   ok(desc.split(/\s+/).length <= 35, "the description is within the 35-word budget (" + desc.split(/\s+/).length + " words)");
   const hrefs = [...PAGE.matchAll(/href="([^"]+)"/g)].map(m => m[1]).filter(h => !/^(https?:|mailto:|#|\.\.\/)/.test(h) && !/^index\.html(#|$)/.test(h));
   const P2 = JSON.parse(fs.readFileSync(X.L("data/path.json"), "utf8")), live = new Set([].concat(P2.starter || [], P2.more || [], P2.toolbox || []).filter(l => l.ready).map(l => l.href));
-  ok(hrefs.every(h => live.has(h.replace(/#.*$/, ""))), "internal links go to live lessons only: " + hrefs.filter(h => !live.has(h.replace(/#.*$/, ""))).join(", "));
+  const known = h => live.has(h) || (/^courses\/[a-z-]+\/[0-9a-z-]+\.html$/.test(h) && fs.existsSync(path.join(__dirname, "../../learn", h.replace(/html$/, "qmd"))));   // a session of a semester course (its "In depth" line)
+  ok(hrefs.every(h => known(h.replace(/#.*$/, ""))), "internal links go to live lessons and course sessions only: " + hrefs.filter(h => !known(h.replace(/#.*$/, ""))).join(", "));
   console.log(`test_sb2-grid-room: ${checks - fails}/${checks} checks pass`);
   process.exit(fails ? 1 : 0);
 })();

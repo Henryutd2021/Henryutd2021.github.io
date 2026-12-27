@@ -14,6 +14,7 @@ const vm = require("vm");
 const X1 = require("./e1_harness.js");
 const SITE = path.resolve(__dirname, "..", "..");
 const L = p => path.join(SITE, "assets/learn", p);
+const NOTICE = JSON.parse(fs.readFileSync(L("data/path.json"), "utf8")).license;   // the course's copyright notice, as its build step writes it
 const LIB_DATE = "8 November 2026", LIB_ISO = "2026-11-08";   // the library's solve date, as words and as the dataset block's date
 async function load() {
   const ctx = { window: { LX: {} }, module: { exports: {} }, performance };
@@ -78,7 +79,7 @@ function libText(plans) {
     dataset: { creator: "Honglin Li", date: LIB_ISO,
       status: "Simulated: engine E4's runs of Meridia, a fictional nation with illustrative inputs (meridia.json and e4-pathways.json); the full-year checks use SPP's 2025 and 2024 hourly shapes (EIA-930).",
       source: "Solved with engine E4's linear programs in HiGHS on " + LIB_DATE + ", for the plans listed in `plans`.",
-      license: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. The underlying EIA-930 data are U.S. government works in the public domain." },
+      license: NOTICE + " The underlying EIA-930 data are U.S. government works in the public domain." },
     date: LIB_DATE, timeLimit: 120, plans: plans });
 }
 // the dated correction line of SB4, M13 and C4 (7 Nov 2026), from the library: the existing fleet's upkeep is the same in

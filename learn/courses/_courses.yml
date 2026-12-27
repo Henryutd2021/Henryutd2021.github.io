@@ -1,0 +1,25 @@
+# The semester courses inside Learn: one entry per course. The course build step reads this file and the files in each course's
+# folder (_modules.yml, _outcomes.yml, _sessions.yml, _work.yml, _tools.yml, _pages.yml) and writes the generated blocks of the pages.
+# sample: the session whose class plan the overview shows. ledger: the four terms of a .cx-ledger block, the line that every session adds to the course's running table.
+- id: c1
+  slug: energy-optimization
+  code: "Seniors and first-year graduate students"
+  title: "Optimization and Economics of Energy Systems"
+  level: "Advanced undergraduate and first-year graduate"
+  credits: 3
+  needs: "linear algebra, calculus and basic Python"
+  summary: "Turn an energy decision into a model, solve it with methods you understand, and defend what its numbers and prices mean."
+  ledger_name: "price ledger"
+  ledger: ["Constraint", "Its price", "Unit", "What it tells you"]
+  sample: 12-kkt
+- id: c2
+  slug: large-scale-optimization
+  code: "Graduate students"
+  title: "Large-Scale Optimization for Energy Systems"
+  subtitle: "Decomposition and uncertainty"
+  level: "Graduate"
+  credits: 3
+  needs: "a first course in optimization, linear algebra, probability and Python"
+  summary: "Take apart models that are too large, too uncertain or too nonconvex for a solver, and state what your answer guarantees."
+  ledger_name: "exchange table"
+  ledger: ["Method", "What is sent out", "What comes back", "Bound"]

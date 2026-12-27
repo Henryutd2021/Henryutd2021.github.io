@@ -219,9 +219,10 @@ ok(!/\[\[/.test(R.staticTask(D, C) + R.chartsHTML(D, F) + R.boundaryHTML(D)), "n
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const urls = (OWN + JSON.stringify(D) + JS).match(/https?:\/\/[^\s"'<>)\\]+/g) || [];
 const allowed = /^https:\/\/([\w-]+\.)*(eia\.gov|doi\.org)\//;
-ok(urls.every(u => allowed.test(u)), "every link on an allow-listed host: " + urls.filter(u => !allowed.test(u)).join(" "));
+const TERMS = "https://henryutd2021.github.io/copyright.html";   // the terms page: the data file's license names it
+ok(urls.every(u => allowed.test(u) || u === TERMS), "every link on an allow-listed host, or the terms page: " + urls.filter(u => !allowed.test(u) && u !== TERMS).join(" "));
 ok(!/\bAI\b|artificial intelligence|nuclear|reactor|\bSMR\b|learning[- ](curve|rate)|data[- ]cent/i.test(JSON.stringify(D) + JS + OWN), "no deny-listed or out-of-scope words");
-ok(!/Henryutd2021|CF7|cf7-|delay(ed)? energization|NAPS/i.test(JSON.stringify(D) + JS + OWN), "none of the course author's research");
+ok(!/Henryutd2021|CF7|cf7-|delay(ed)? energization|NAPS/i.test((JSON.stringify(D) + JS + OWN).split(TERMS).join("")), "none of the course author's research");
 
 // ---------------- text budget
 const words = R.words;

@@ -2437,7 +2437,7 @@
  },
  "negative-price": {
   "term": "Negative price",
-  "short": "A wholesale price below zero, which happens when the last plant needed would rather pay than stop running.",
+  "short": "A wholesale price below zero, for example when the last plant needed would rather pay than stop running.",
   "lesson": 8,
   "href": "08-merit-order.html"
  },

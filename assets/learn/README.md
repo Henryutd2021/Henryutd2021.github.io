@@ -7,6 +7,8 @@ Every Learn page is built from these parts and nothing else. Pages load two file
 
 Both are **generated**: the course build step joins `components/*.js` and `components/*.css`. Edit the components, never the bundle.
 
+**Rights.** The lessons, courses, their data files and code are © 2026 Honglin Li, all rights reserved; see `copyright.qmd` at the site root. Third-party software in `assets/learn/vendor/` keeps its own license; `reference-data/` is published under CC BY 4.0. A data file's `license` opens with the notice in `data/path.json`, word for word, then gives the terms of the data it was made from.
+
 ## Search metadata and glossary
 
 `learn/search-metadata.json` is the version 1 search registry: `pages` maps each public QMD filename to `pagetitle`, `description-meta` and three to six distinct canonical glossary IDs in `concepts`. Add a registry row when adding a page. The course build writes the two front-matter fields, matching Open Graph and Twitter descriptions, and connected JSON-LD. Quarto reads social descriptions separately, so those overrides are generated too. Keep `title`, `subtitle` and `description` unchanged when editing search copy; case-file search copy describes the teaching topic and method, or quotes approved wording verbatim.

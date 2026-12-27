@@ -61,7 +61,10 @@ export = root / "assets/learn/data/glossary-export.json"
 export.write_text(json.dumps({"url": "https://example.org/learn/glossary.html#power"}))
 findings, _ = S.scan_site(str(root), rules)
 assert not findings, "glossary export must allow its canonical public Learn URL"
-for url in ("https://example.org/publications/private.html", "https://example.org/learn/../publications/private.html", "https://example.org/learn/%2e%2e/publications/private.html", "https://unlisted.example/learn/glossary.html"):
+export.write_text(json.dumps({"url": "https://example.org/learn/glossary.html", "license": "https://example.org/copyright.html"}))
+findings, _ = S.scan_site(str(root), rules)
+assert not findings, "glossary export must allow the site's terms page as its license"
+for url in ("https://example.org/publications/private.html", "https://example.org/learn/../publications/private.html", "https://example.org/learn/%2e%2e/publications/private.html", "https://unlisted.example/learn/glossary.html", "https://unlisted.example/copyright.html", "https://example.org/publications/copyright.html", "https://creativecommons.org/licenses/by/4.0/"):
     export.write_text(json.dumps({"url": url}))
     findings, _ = S.scan_site(str(root), rules)
     assert findings, "glossary export allowed an out-of-scope destination: " + url

@@ -1,0 +1,34 @@
+- id: index
+  title: "Optimization and Economics of Energy Systems"
+  subtitle: "A semester course for seniors and first-year graduate students"
+  description: "A 14-week university course: energy decisions as optimization models, with the theory behind the solvers and the prices they return."
+- id: syllabus
+  title: "Syllabus"
+  subtitle: "Optimization and Economics of Energy Systems"
+  description: "The complete syllabus of the course: outcomes, calendar, assessment, workload and policies."
+- id: readiness
+  title: "Readiness check"
+  subtitle: "Optimization and Economics of Energy Systems"
+  description: "An ungraded check of the linear algebra, calculus and Python that the course builds on, with answers and advice on what to review."
+  group: "Before the course"
+  about: "forty minutes, no grade"
+- id: project
+  title: "Project"
+  subtitle: "Optimization and Economics of Energy Systems"
+  description: "The team project of the course: an energy planning model that another team audits, with the milestones, files and rubrics."
+  group: "Project"
+  link: "Project brief"
+  about: "milestones, data, rubric"
+- id: practice-final
+  title: "Practice final exam"
+  subtitle: "Optimization and Economics of Energy Systems"
+  description: "A practice final exam with solutions, in the same length and style as the real one."
+  group: "Exams"
+  about: "two hours, with solutions"
+  work: final
+- id: ledger
+  title: "Price ledger and reference sheet"
+  subtitle: "Optimization and Economics of Energy Systems"
+  description: "One constraint from each session with its price, its unit and what it tells you, plus the symbols and formulas by topic."
+  group: "Reference"
+  about: "prices, symbols, formulas"

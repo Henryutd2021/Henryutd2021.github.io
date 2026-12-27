@@ -185,8 +185,8 @@ ok(brief >= 0 && brief < inter && /<b>Produce:<\/b>[\s\S]*<b>From:<\/b>[\s\S]*<b
   "the task card (produce, from, done when, time) sits above the interactive, outside its fallback, so readers with JavaScript see it");
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const hrefs = (OWN + task + JSON.stringify(D) + JSON.stringify(S)).match(/https?:\/\/[^\s"'<>)]+/g) || [];
-const allowed = /^https:\/\/((api|help)\.)?openalex\.org\/|^https:\/\/doi\.org\//;
-ok(hrefs.every(u => allowed.test(u)), "every URL is openalex.org or doi.org: " + hrefs.filter(u => !allowed.test(u)).slice(0, 3).join(" "));
+const allowed = /^https:\/\/((api|help)\.)?openalex\.org\/|^https:\/\/doi\.org\//, TERMS = "https://henryutd2021.github.io/copyright.html";   // the terms page: the data files' license names it
+ok(hrefs.every(u => allowed.test(u) || u === TERMS), "every URL is openalex.org, doi.org or the terms page: " + hrefs.filter(u => !allowed.test(u) && u !== TERMS).slice(0, 3).join(" "));
 const text = JSON.stringify(D) + JSON.stringify(S) + JS;
 ok(!/\bAI\b|artificial intelligence|learning[- ](curve|rate)|\bFOAK\b|nuclear|reactor|\bSMR\b/i.test(text), "no deny-listed or out-of-scope words in the data or the script");
 

@@ -1,0 +1,167 @@
+- id: "ps1"
+  title: "Problem set 1: structure, duality, certificates and warm starts"
+  short: "PS1"
+  kind: "ps"
+  weeks: [1, 3]
+  hours: 9
+  due: 6
+  weight: 5
+  ai: "assisted"
+  clo: [1, 2, 3, 4]
+  group: "Problem sets"
+  page: "ps1"
+- id: "ps2"
+  title: "Problem set 2: interior-point methods, cutting planes and Benders decomposition"
+  short: "PS2"
+  kind: "ps"
+  weeks: [4, 5]
+  hours: 8
+  due: 10
+  weight: 5
+  ai: "assisted"
+  clo: [2, 3, 4]
+  group: "Problem sets"
+  page: "ps2"
+- id: "ps3"
+  title: "Problem set 3: formulations, lazy constraints, Lagrangian relaxation and column generation"
+  short: "PS3"
+  kind: "ps"
+  weeks: [6, 7]
+  hours: 8
+  due: 14
+  weight: 5
+  ai: "assisted"
+  clo: [1, 4, 5]
+  group: "Problem sets"
+  page: "ps3"
+- id: "ps4"
+  title: "Problem set 4: splitting methods, experiments, sampling and SDDP"
+  short: "PS4"
+  kind: "ps"
+  weeks: [8, 10]
+  hours: 9
+  due: 21
+  weight: 5
+  ai: "assisted"
+  clo: [3, 4, 6, 7]
+  group: "Problem sets"
+  page: "ps4"
+- id: "ps5"
+  title: "Problem set 5: risk, robust optimization, chance constraints, relaxations and bilevel problems"
+  short: "PS5"
+  kind: "ps"
+  weeks: [11, 13]
+  hours: 9
+  due: 27
+  weight: 5
+  ai: "assisted"
+  clo: [2, 5, 6]
+  group: "Problem sets"
+  page: "ps5"
+- id: "mid"
+  title: "Midterm"
+  short: "Midterm"
+  kind: "exam"
+  weeks: [7, 8]
+  hours: 5
+  due: 15
+  weight: 20
+  ai: "closed"
+  clo: [1, 2, 3, 4, 5]
+- id: "disc"
+  title: "Paper discussions"
+  short: "Discussions"
+  kind: "check"
+  weeks: [6, 13]
+  hours: 0
+  due: 0
+  weight: 10
+  ai: "assisted"
+  clo: [1, 7]
+  when: "One meeting in a group of four, weeks 6 to 13"
+  meeting: "Paper discussion"
+  meetings: [6, 9, 10, 11, 12, 13]
+  page: "discussions"
+- id: "choice"
+  title: "Project: paper choice"
+  short: "Paper choice"
+  kind: "project"
+  weeks: [3, 4]
+  hours: 2
+  due: 8
+  weight: 2
+  ai: "open"
+  clo: [1, 8]
+  group: "Project"
+  when: "Friday of week 4"
+- id: "memo"
+  title: "Project: structure memo"
+  short: "Structure memo"
+  kind: "project"
+  weeks: [5, 6]
+  hours: 2
+  due: 12
+  weight: 3
+  ai: "open"
+  clo: [1, 8]
+  group: "Project"
+  when: "Friday of week 6"
+- id: "base"
+  title: "Project: base-case checkpoint"
+  short: "Base case"
+  kind: "project"
+  weeks: [8, 10]
+  hours: 6
+  due: 20
+  weight: 7
+  ai: "open"
+  clo: [7, 8]
+  group: "Project"
+  when: "Friday of week 10"
+- id: "method"
+  title: "Project: method checkpoint"
+  short: "Method"
+  kind: "project"
+  weeks: [11, 13]
+  hours: 6
+  due: 26
+  weight: 3
+  ai: "open"
+  clo: [4, 8]
+  group: "Project"
+  when: "Friday of week 13"
+- id: "talk"
+  title: "Project: talk"
+  short: "Talk"
+  kind: "project"
+  weeks: [14, 14]
+  hours: 6
+  due: 27
+  weight: 5
+  ai: "open"
+  clo: [8]
+  group: "Project"
+  when: "Sessions 27 and 28"
+- id: "report"
+  title: "Project: report and code"
+  short: "Report"
+  kind: "project"
+  weeks: [15, 15]
+  hours: 6
+  due: 0
+  weight: 10
+  ai: "open"
+  clo: [7, 8]
+  group: "Project"
+  when: "Finals week, two days before the oral exam"
+- id: "oral"
+  title: "Individual oral exam"
+  short: "Oral exam"
+  kind: "exam"
+  weeks: [14, 15]
+  hours: 6
+  due: 0
+  weight: 15
+  ai: "closed"
+  clo: [6, 7, 8]
+  when: "Finals week, 20 minutes"

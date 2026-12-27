@@ -104,6 +104,9 @@ function book(file) {
 const WB = book(L("data/ck-a-worked.xlsx")), SB = book(L("data/ck-a-starter.xlsx"));
 ok(WB.names.join() === "ReadMe,AssumptionsLog,Model,CashFlow,WhoPays,Sensitivity" && SB.names.join() === WB.names.join(), "both workbooks: ReadMe, AssumptionsLog, Model, CashFlow, WhoPays, Sensitivity");
 ok(/fullCalcOnLoad="1"/.test(WB.z["xl/workbook.xml"]), "the worked workbook recalculates on opening");
+// the course's copyright notice, as its build step writes it into path.json, and the terms page's address in it
+const NOTICE = JSON.parse(fs.readFileSync(L("data/path.json"), "utf8")).license, TERMS = "https://henryutd2021.github.io/copyright.html";
+[["worked", WB], ["starter", SB]].forEach(([n, b]) => ok(NOTICE.endsWith("(" + TERMS + ").") && b.S.ReadMe.A2.t.endsWith(". " + NOTICE) && !/CC BY/.test(b.z["xl/worksheets/sheet1.xml"]), "the " + n + " workbook's ReadMe carries the copyright notice, word for word"));
 // evaluate every formula with the course's engine: sheet k's row R becomes virtual row k * 1000 + R
 const OFF = {}; WB.names.forEach((n, k) => { OFF[n] = k * 1000; });
 function translate(f, sheet) {
@@ -341,10 +344,10 @@ function finish() {
   ok(!/\bAI\b|artificial intelligence/.test(ALL), "no 'AI' anywhere");
   ok(!/\bFOAK\b|\bNOAK\b|first[- ]of[- ]a[- ]kind|learning[- ](curve|rate)|order[- ]book|anchor[- ](customer|buyer)|subsidy[- ]free|break[- ]even capital|smr-dc|projects\/|research\.(html|qmd)/i.test(ALL), "no deny-listed term");
   ok(!/break[- ]even/i.test(ALL), "no break-even search (no credit or threshold sweep)");
-  const OKH = h => /^https:\/\/www\.eia\.gov\//.test(h) || /^https:\/\/atb\.nlr\.gov\//.test(h) || /^https:\/\/www\.irs\.gov\//.test(h) || /^(\.\.\/assets\/learn\/data\/[a-z0-9_-]+\.(json|xlsx)|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h);
+  const OKH = h => /^https:\/\/www\.eia\.gov\//.test(h) || /^https:\/\/atb\.nlr\.gov\//.test(h) || /^https:\/\/www\.irs\.gov\//.test(h) || h === TERMS || /^(\.\.\/assets\/learn\/data\/[a-z0-9_-]+\.(json|xlsx)|[0-9a-z-]+\.html(#[a-z0-9-]+)?)$/.test(h);
   const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
   const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1]).concat([...ALL.replace(PAGE, OWN).matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map(m => m[0]).filter(h => !/schemas\.openxmlformats|purl\.org|www\.w3\.org/.test(h)));
-  ok(hrefs.length > 5 && hrefs.every(OKH), "links: eia.gov, atb.nlr.gov, irs.gov, learn pages and downloads only: " + [...new Set(hrefs.filter(h => !OKH(h)))].join(" "));
+  ok(hrefs.length > 5 && hrefs.every(OKH), "links: eia.gov, atb.nlr.gov, irs.gov, learn pages, downloads and the terms page (in the workbooks' notice) only: " + [...new Set(hrefs.filter(h => !OKH(h)))].join(" "));
   ok(!/data-source="excerpt:/.test(PAGE), "no excerpt of the course author's research");
   const PY = fs.readFileSync(path.join(SITE, "learn/path.yml"), "utf8"), entry = PY.split(/\n- kind: /).find(x => new RegExp("\\n  id: " + ID + "\\n").test(x)) || "";
   ok(/\n  status: active\n/.test(entry) && /\n  minutes: 150\n/.test(entry) && /\n  form: checkpoint\n/.test(entry) && /after: \[A1, A4(, A13(, A15)?)?\]/.test(entry), "path.yml: active checkpoint, 150 minutes, after A1 and A4 (and A13, A15 when listed)");

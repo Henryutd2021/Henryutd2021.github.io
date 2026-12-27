@@ -16,6 +16,14 @@ const norm = s => decode(s.replace(/<[^>]*>/g, "")).replace(/[‘’]/g, "'").re
 const sq = x => String(x || "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');   // Quarto renders straight quotes as typographic ones
 const meta = (s, key) => { const m = s.match(new RegExp('<meta (?:name|property)="' + key + '" content="([^"]*)"')); return m && decode(m[1]); };
 assert.equal(R.version, 1);
+// the copyright notice of the pages: the terms page's address, the notice as that page prints it, the year and the holder
+const NOTICE = read("copyright.qmd").match(/\*\*(© (20\d\d) Honglin Li\. All rights reserved\.)\*\*/);
+assert(NOTICE, "the terms page prints the notice");
+function rights(x, name) {
+  assert.equal(x.license, BASE + "/copyright.html", name + ": license is the terms page");
+  assert.equal(x.copyrightNotice, NOTICE[1], name + ": copyright notice, word for word"); assert.equal(x.copyrightYear, +NOTICE[2], name + ": copyright year");
+  assert.deepEqual(x.copyrightHolder, {"@type": "Person", "name": "Honglin Li", "url": BASE + "/"}, name + ": copyright holder");
+}
 const names = Object.keys(R.pages);
 assert.equal(names.filter(n => n !== "glossary.qmd").length, 114, "all existing Learn pages have search metadata");
 assert.equal(new Set(names.map(n => R.pages[n].pagetitle)).size, names.length, "search titles are unique");
@@ -48,7 +56,7 @@ for (const name of names) {
   assert.deepEqual(l.keywords, entry.concepts.map(id => G[id].term));
   assert(l.teaches.length > 0 && l.teaches.every(s => typeof s === "string" && s.trim()), name + ": nonempty outcomes");
   assert.equal(l.description, fm.description, name + ": approved full description retained in JSON-LD");
-  assert.equal(l.isAccessibleForFree, true); assert.equal(l.inLanguage, "en");
+  assert.equal(l.isAccessibleForFree, true); assert.equal(l.inLanguage, "en"); rights(l, name);
 }
 assert.equal(resources.length, 112);
 const courses = names.flatMap(n => ld(read(SOURCE_ONLY ? "learn/" + n : "_site/learn/" + n.replace(/qmd$/, "html")))).filter(x => x["@type"] === "Course");
@@ -62,6 +70,6 @@ for (const key of ["author", "provider"]) {
   assert.equal(course[key].url, BASE + "/");
 }
 assert.equal(course.inLanguage, "en"); assert.equal(course.isAccessibleForFree, true);
-assert.equal(course.license, "https://creativecommons.org/licenses/by/4.0/");
+rights(course, "the Course");
 assert.deepEqual(course.hasPart.map(x => x["@id"]).sort(), resources.map(x => x["@id"]).sort());
 console.log("search metadata: 114 existing pages + glossary; 112 connected LearningResources; one Course; " + (SOURCE_ONLY ? "source checks passed (rendered HTML not checked)" : "all checks passed"));

@@ -4,9 +4,9 @@
     "version": "r10-v1",
     "as_of": "2026-11-03",
     "note": "Draft questions, example cards and exemplars are illustrative. The studio makes no originality judgment: the counts are context only.",
-    "license": "CC BY 4.0"
+    "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html)."
   },
-  "dataset": { "creator": "Honglin Li", "date": "2026-11-03", "status": "Illustrative: the draft questions, example cards and exemplars are invented for teaching; the crowding counts are dated OpenAlex search counts, for context only.", "source": "Illustrative teaching examples for research studio R10; the crowding counts come from dated OpenAlex keyword searches (crowding.source), and the literature step searches a dated OpenAlex snapshot (r10-question-studio-openalex.json).", "license": "This file: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), Honglin Li. OpenAlex data are CC0." },
+  "dataset": { "creator": "Honglin Li", "date": "2026-11-03", "status": "Illustrative: the draft questions, example cards and exemplars are invented for teaching; the crowding counts are dated OpenAlex search counts, for context only.", "source": "Illustrative teaching examples for research studio R10; the crowding counts come from dated OpenAlex keyword searches (crowding.source), and the literature step searches a dated OpenAlex snapshot (r10-question-studio-openalex.json).", "license": "© 2026 Honglin Li, all rights reserved (https://henryutd2021.github.io/copyright.html). OpenAlex data are CC0." },
   "pickers": {
     "scale": [
       { "id": "S0", "label": "S0 device and plant", "phrase": "a single device or plant" },
