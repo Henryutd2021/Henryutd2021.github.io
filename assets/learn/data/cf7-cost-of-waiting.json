@@ -1,5 +1,5 @@
 {
-  "about": "Case file CF7 (cf7-cost-of-waiting). Delay economics only; data centers appear only as loads. 'timeline' gives two public context events (DOE, with their primary sources), then the study's steps. Research text: the text of the study step, 'boundary' (its lists) and the study fact's 'what' are approved excerpt sentences (E7, with their revisions after review), word for word; _tests/learn/test_cf7-cost-of-waiting.js checks them. The paper is cited without its title, DOI pending (E7.14). 'idea' is an illustrative toy with invented round numbers (not the study's inputs, equations or results): one large load waits for its grid connection, and the wait is priced in three separate accounts in present value.",
+  "about": "Case file CF7 (cf7-cost-of-waiting). Delay economics only; data centers appear only as loads. 'timeline' gives two public context events (DOE, with their primary sources), then the study's steps. Research text: the text of the study step, 'boundary' (its lists) and the study fact's 'what' are approved excerpt sentences (E7, with their revisions after review), word for word; _tests/learn/test_cf7-cost-of-waiting.js checks them. The paper is cited by description and DOI, without its title (E7.14). 'idea' is an illustrative toy with invented round numbers (not the study's inputs, equations or results): one large load waits for its grid connection, and the wait is priced in three separate accounts in present value.",
   "built": "2026-11-03",
   "timeline": {
     "title": "The question in time",
@@ -13,7 +13,7 @@
         "source": { "label": "Letter of the Secretary of Energy to FERC, 23 October 2025 (PDF)", "url": "https://www.energy.gov/sites/default/files/2025-10/403%20Large%20Loads%20Letter.pdf", "as_of": "2026-11-03" } },
       { "date": "2026-10", "label": "Paper presented", "kind": "study", "key": true,
         "text": "The delay is priced in three separate accounts: the developer, electricity ratepayers and society.",
-        "source": { "label": "Li et al. (2026), North American Power Symposium (NAPS 2026), accepted; DOI pending" } },
+        "source": { "label": "Li et al. (2026), 2026 58th North American Power Symposium (NAPS), pp. 1–6; DOI: 10.1109/naps73692.2026.11800352" } },
       { "date": "2026-10-30", "label": "Code released", "kind": "event",
         "source": { "label": "code-delayed-energization on GitHub", "url": "https://github.com/Henryutd2021/code-delayed-energization", "as_of": "2026-11-03" } }
     ],
@@ -31,7 +31,7 @@
       "whether the network can carry the load (network feasibility);",
       "social costs beyond a single bridge-power example."
     ],
-    "source": "From Li et al. (2026), NAPS 2026 (accepted)."
+    "source": "From: Li et al. (2026), 2026 58th North American Power Symposium (NAPS), pp. 1–6; DOI: 10.1109/naps73692.2026.11800352."
   },
   "idea": {
     "title": "One large load waits for the grid",
@@ -64,7 +64,7 @@
     ]
   },
   "facts": [
-    { "n": "on the order of $0.7 billion", "what": "In the study's illustrative base case, a 36-month delay for a 300 MW-IT facility cost the developer on the order of $0.7 billion in present value.", "source": "Li et al. (2026), NAPS 2026 (accepted)", "url": "", "asof": "presented October 2026; DOI pending" },
+    { "n": "on the order of $0.7 billion", "what": "In the study's illustrative base case, a 36-month delay for a 300 MW-IT facility cost the developer on the order of $0.7 billion in present value.", "source": "Li et al. (2026), NAPS 2026", "url": "https://doi.org/10.1109/naps73692.2026.11800352", "asof": "presented October 2026" },
     { "n": "about 4.4%", "what": "Share of U.S. electricity used by data centers in 2023 (about 176 TWh).", "source": "U.S. Department of Energy (Berkeley Lab report)", "url": "https://www.energy.gov/articles/doe-releases-new-report-evaluating-increase-electricity-demand-data-centers", "asof": "published 20 December 2024; data for 2023" }
   ]
 }
