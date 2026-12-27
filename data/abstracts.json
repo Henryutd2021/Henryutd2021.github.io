@@ -173,18 +173,20 @@
     "source": "https://henryutd2021.github.io/files/papers/li2026code.pdf",
     "source_type": "posted-pdf",
     "source_locator": "PDF page 1",
-    "sha256": "cfb89e5850583870ab7b7f496ed6cb23bc3407be78b0c85b032be9fdb92339cc",
+    "sha256": "ecc09f76404b48209dc058cb489d95fa82e5bd9844649276f94065bf29b3bb00",
     "transcription": "Author abstract; line wrapping, PDF ligatures, and typesetting normalized. No wording edited.",
-    "verified": "2026-11-13",
+    "verified": "2026-12-25",
     "title": "Quantifying the Cost of Delayed Energization (CoDE) for AI Data Centers"
   },
   "she2026inertia": {
     "text": null,
     "source": null,
-    "omission_reason": "Accepted conference paper; no posted PDF or reliable open publisher/arXiv abstract found by exact-title search.",
-    "attempted_sources": [],
-    "verified": "2026-11-13",
-    "title": "Inertia-Aware Planning of Grid-Forming Energy Storage and Firm Capacity under Thermal Retirement"
+    "omission_reason": "Published conference paper; no posted PDF, and the Crossref record of its DOI has no abstract.",
+    "attempted_sources": [
+      "https://api.crossref.org/works/10.1109/naps73692.2026.11799904"
+    ],
+    "verified": "2026-12-25",
+    "title": "Inertia-Aware Planning of Grid-Forming Energy Storage and Firm Capacity Under Thermal Retirement"
   },
   "li2026smrcogeneration": {
     "text": "Growing data-center electricity demand has increased interest in colocation with small modular reactors, but the conditions under which reactor power and steam-driven cooling reduce energy costs remain uncertain. Cooling can account for 20%–40% of facility electricity use, making steam extraction a potential source of savings as well as a loss of turbine generation. We co-optimize hourly reactor dispatch, steam extraction, absorption cooling and grid exchange for a 200 MWₑ data center in the Electric Reliability Council of Texas (ERCOT) region, using a 109-entry scenario set spanning capital, market, policy, financing and cooling efficiency. At 2023 mid-range reactor capital, the nuclear configurations cost 54.9%–67.7% more than grid supply even with the Section 45Y production tax credit. With the other 2023 assumptions held fixed, cogeneration reaches grid parity near $5000 kWₑ⁻¹. At nth-of-a-kind capital, nuclear supply is 85.9%–98.7% cheaper than grid procurement in 2023, but between parity and 34.8% more expensive in the low-price 2024 market. A carbon price of $53.1–64.0 tCO₂⁻¹ closes the mid-range gap when exports receive credits at the hourly average grid emission factor; the resulting negative balances are attributional and do not represent physical carbon removal. Absorption cooling responds to hourly electricity prices and supplies 32.6% of annual cooling, but adds $9.7 million yr⁻¹ relative to the reactor-only plant. Absorption breaks even at an installed cost of $26 kWc⁻¹ at baseline efficiency and $529 kWc⁻¹ on a legacy-efficiency campus, compared with surveyed commercial prices of $450–1200 kWc⁻¹. Within the tested ranges, reactor capital and market conditions have the largest effects on competitiveness, while the value of heat recovery depends on absorber cost and the efficiency of the electric cooling it replaces.",
