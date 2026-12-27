@@ -161,7 +161,7 @@ include-in-header:
     <li class="ability">
       <span class="ab-icon" aria-hidden="true"><i class="bi bi-easel"></i></span>
       <h3>Teaching and mentoring</h3>
-      <p>Taught ECE 685 Power Systems Design at Kansas State University; mentored student researchers; I teach students to state a model's assumptions before solving it.</p>
+      <p>Designed two semester courses on energy-system optimization; mentored student researchers; I teach students to state a model's assumptions before solving it.</p>
       <p class="ab-links"><a href="teaching.html">Teaching</a><a href="teaching.html#courses">Semester courses</a><a href="learn/index.html">Free online course</a><a href="teaching.html#explainers">Interactive explainers</a></p>
     </li>
     <li class="ability">
@@ -191,7 +191,6 @@ include-in-header:
       <tr><th scope="row">Nov 2026</th><td>Our <a href="research.html#sei">project on secure power for Kansas data centers</a> was funded by the Kansas State University Secure Energy Initiative as a seed grant for 2027; I am co-PI.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Paper on small modular reactor cogeneration for hyperscale data-center IT and cooling loads published in <a href="https://doi.org/10.1016/j.enconman.2026.122376"><em>Energy Conversion and Management</em></a>.</td></tr>
       <tr><th scope="row">Nov 2026</th><td>Accepted a postdoctoral offer from Princeton University (Department of Civil and Environmental Engineering).</td></tr>
-      <tr><th scope="row">Fall 2026</th><td>Taught <strong>ECE 685 Power Systems Design</strong> at Kansas State University.</td></tr>
       <tr><th scope="row">Aug 2026</th><td>Preprint on small modular reactor cogeneration for hyperscale data-center IT and cooling loads posted on <a href="https://arxiv.org/abs/2608.10999">arXiv</a>.</td></tr>
       <tr><th scope="row">2026</th><td>Two papers accepted at the IEEE North American Power Symposium (NAPS 2026), including the cost of delayed energization for AI data centers.</td></tr>
       <tr><th scope="row">2026</th><td>Our paper on hydrogen integration and policy support for U.S. nuclear power plants is published in <em>Nature Communications</em>.</td></tr>

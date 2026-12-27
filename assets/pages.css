@@ -179,24 +179,6 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
    TEACHING
    ===================================================================================== */
 .page-teaching .tc-first { margin-top: 0; }
-.page-teaching .course { display: grid; grid-template-columns: 190px minmax(0, 1fr); overflow: hidden; background: var(--surface);
-  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
-/* the course code sits on the same grey panel as the rest of the page; the school that runs the course shows only as a
-   short rule in its colour (.sch-* on .course; K-State purple for ECE 685), like the school icons on the TA cards */
-.page-teaching .course-code { position: relative; display: grid; place-items: center; padding: 1.6rem 1rem; color: var(--ink);
-  background: var(--bg-2); border-right: 1px solid var(--line); }
-.page-teaching .course-code p { display: flex; flex-direction: column; align-items: center; margin: 0; line-height: 1; }
-.page-teaching .course-code p::before { content: ""; width: 28px; height: 3px; border-radius: 2px; background: var(--sch, var(--brand)); margin-bottom: .9rem; }
-.page-teaching .cc-dept { font-size: .82rem; font-weight: 700; letter-spacing: .22em; color: var(--muted); }
-.page-teaching .cc-num { margin-top: .35rem; font-size: 2.9rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
-.page-teaching .course-body { padding: 1.8rem 2rem; }
-.page-teaching .course-body > p:first-child { margin: 0 0 .3rem; }
-.page-teaching .course-body h3 { font-size: 1.6rem; font-weight: 750; letter-spacing: -.02em; margin-bottom: .9rem; }
-.page-teaching .course-meta p { display: flex; flex-wrap: wrap; gap: .55rem; margin: 0; }
-.page-teaching .cm { display: inline-flex; align-items: center; gap: .45rem; padding: .32rem .75rem; border-radius: 999px; font-size: .9rem;
-  color: var(--ink-2); background: var(--bg-2); border: 1px solid var(--line); }
-.page-teaching .cm .bi { color: var(--muted); }
-
 .page-teaching .ta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
 .page-teaching .ta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; padding: 1.4rem 1.5rem; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
@@ -206,6 +188,7 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-teaching .ta-when { font-size: .9rem; color: var(--muted); }
 .page-teaching .ta-body p:last-child { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
 .page-teaching .ta-body .chip { font-size: .84rem; }
+.page-teaching .ta-note { display: block; margin-top: 1rem; font-size: .9rem; color: var(--muted); }
 
 /* mentoring timeline: date | line and dot | card */
 .page-teaching .tl { position: relative; --tl-d: 8.2rem; --tl-x: calc(var(--tl-d) + 1.25rem); }
@@ -353,12 +336,6 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
   .page-software .repo { padding: 1.35rem 1.25rem 1.15rem; }
   .page-software .repo-top p { flex-wrap: wrap; row-gap: .5rem; }
   .page-software .repo-type { margin-left: 0; white-space: normal; }
-  .page-teaching .course { grid-template-columns: 1fr; }
-  .page-teaching .course-code { padding: 1.3rem 1rem; border-right: 0; border-bottom: 1px solid var(--line); }
-  .page-teaching .course-code p { flex-direction: row; align-items: baseline; gap: .6rem; }
-  .page-teaching .course-code p::before { align-self: center; margin: 0 .2rem 0 0; }
-  .page-teaching .cc-num { margin-top: 0; font-size: 2.2rem; }
-  .page-teaching .course-body { padding: 1.4rem 1.35rem; }
   .page-teaching .tl { --tl-x: .45rem; }
   .page-teaching .tl::before { top: .5rem; }
   .page-teaching .tl-item { grid-template-columns: 1fr; padding-left: 1.75rem; padding-bottom: 1.1rem; }
@@ -469,15 +446,15 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
   .page-research .turn { flex-direction: column; }
 }
 
-/* ---------- teaching v2 (2026-11-02): how I teach, interactive explainers ---------- */
+/* ---------- teaching v2 (2026-11-02; four principles since 2026-12-27): philosophy, interactive explainers ---------- */
 .page-teaching .vignette { display: flex; gap: 1rem; align-items: flex-start; padding: 1.3rem 1.5rem; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--line); }
 .page-teaching .vignette p { margin: 0; font-size: 1rem; line-height: 1.75; color: var(--ink-2); }
 .page-teaching .vignette > p:first-child { flex: none; }
 .page-teaching .vg-icon { display: grid; place-items: center; width: 1.8rem; height: 2rem; font-size: 1.45rem; color: var(--brand); }
-.page-teaching .principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.1rem; }
-.page-teaching .principle { padding: 1.2rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); }
+.page-teaching .principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.1rem; }
+.page-teaching .principle { display: flex; flex-direction: column; padding: 1.2rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); }
 .page-teaching .principle p { margin: 0 0 .4rem; font-size: .93rem; line-height: 1.65; color: var(--ink-2); }
-.page-teaching .principle p:last-child { margin-bottom: 0; }
+.page-teaching .principle p:last-child { margin: auto 0 0; padding-top: .3rem; font-size: .88rem; font-weight: 600; }
 .page-teaching .pr-num { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: .8rem; font-weight: 700; color: var(--on-brand); background: var(--brand); }
 .page-teaching .pr-title { font-size: 1rem; font-weight: 700; color: var(--ink); }
 .page-teaching .exp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -491,8 +468,9 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 .page-teaching .exp-title { font-size: .98rem; font-weight: 600; line-height: 1.5; color: var(--ink); }
 .page-teaching .exp-go { margin-top: auto; font-size: .85rem; font-weight: 600; color: var(--accent); }
 .page-teaching .exp-more { display: block; margin-top: 1rem; font-size: .9rem; color: var(--muted); }
-@media (max-width: 991.98px) { .page-teaching .principles, .page-teaching .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 575.98px) { .page-teaching .principles, .page-teaching .exp-grid { grid-template-columns: 1fr; } .page-teaching .vignette { flex-direction: column; } }
+@media (max-width: 991.98px) { .page-teaching .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767.98px) { .page-teaching .principles { grid-template-columns: 1fr; } }
+@media (max-width: 575.98px) { .page-teaching .exp-grid { grid-template-columns: 1fr; } .page-teaching .vignette { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .page-teaching .exp { transition: none; } }
 
 /* ---------- teaching: the semester courses ---------- */
@@ -508,26 +486,19 @@ body.page-folio main .chip { font-size: .78rem; padding: .16rem .6rem; color: va
 @media (max-width: 767.98px) { .page-teaching .sem-pair { grid-template-columns: 1fr; } }
 
 /* ---------- teaching: open course card (Learn launch, 2026-11-02) ---------- */
-.page-teaching .learn-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0; overflow: hidden; background: var(--surface);
+.page-teaching .learn-card { overflow: hidden; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
 .page-teaching .lc-body { padding: 1.6rem 1.8rem; }
 .page-teaching .lc-body > p:first-child { margin: 0 0 .3rem; }
 .page-teaching .lc-body h3 { margin: 0 0 .7rem; font-size: 1.5rem; font-weight: 750; letter-spacing: -.02em; }
-.page-teaching .lc-body > p { max-width: 62ch; font-size: .98rem; line-height: 1.7; color: var(--ink-2); }
+.page-teaching .lc-body > p { max-width: 76ch; font-size: .98rem; line-height: 1.7; color: var(--ink-2); }
 .page-teaching .lc-facts p { display: flex; flex-wrap: wrap; gap: .45rem .6rem; margin: .4rem 0 1.1rem; }
 .page-teaching .lc-fact { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .6rem; font-size: .82rem; color: var(--ink-2);
   background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; }
 .page-teaching .lc-fact .bi { color: var(--muted); }
 .page-teaching .lc-actions p { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
-.page-teaching .lc-principles { padding: 1.6rem 1.8rem; background: var(--bg-2); border-left: 1px solid var(--line); }
-.page-teaching .lc-principles > p:first-child { margin: 0 0 .6rem; }
-.page-teaching .lc-principles .label { color: var(--ink-2); }   /* AA on the grey panel (muted grey was 4.4:1; 2026-11-07) */
-.page-teaching .lc-principles ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .65rem; }
-.page-teaching .lc-principles li { font-size: .92rem; line-height: 1.6; color: var(--ink-2); }
 @media (max-width: 767.98px) {
-  .page-teaching .learn-card { grid-template-columns: 1fr; }
-  .page-teaching .lc-body, .page-teaching .lc-principles { padding: 1.2rem 1.15rem; }
-  .page-teaching .lc-principles { border-left: 0; border-top: 1px solid var(--line); }
+  .page-teaching .lc-body { padding: 1.2rem 1.15rem; }
 }
 
 /* ---------- Field Notes ---------- */

@@ -1,7 +1,7 @@
 ---
-description: "Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, ECE 685 Power Systems Design, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling."
+description: "Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling."
 title: "Teaching"
-subtitle: "How I teach, semester courses, a free online course, instruction, mentoring and interactive teaching material"
+subtitle: "Teaching philosophy, semester courses, a free online course, teaching experience, mentoring and interactive teaching material"
 title-block-banner: true
 page-layout: full
 toc: false
@@ -9,46 +9,62 @@ body-classes: "page-inner page-folio page-teaching"
 ---
 
 <!-- Teaching page (third redesign, 2026-10-30; styles in assets/pages.css).
-     Semester courses (two cards written by the course build step), the free online course, instruction (course card), teaching assistant roles (two cards), mentoring (timeline, from the CV's Mentoring
+     Teaching philosophy (vignette, four principles), semester courses (two cards written by the course build step), the free online course, teaching experience (two assistant roles, one line on substitute teaching), mentoring (timeline, from the CV's Mentoring
      Experience) and planned teaching materials (tiles). -->
 
-<!-- "How I teach" condenses the author's teaching statement, in a plain voice; "Interactive explainers" links the six
+<!-- "Teaching philosophy" condenses the author's teaching statement, in a plain voice; "Interactive explainers" links the six
      mechanism explainers on the project pages (assets/explainers/), which double as teaching material. -->
 
 ::: {.fx-sec .tc-first .teach-approach}
 ::: {.fx-head}
-## How I teach {#approach}
+## Teaching philosophy {#approach}
 :::
 
 ::: {.vignette}
 [<i class="bi bi-chat-square-quote" aria-hidden="true"></i>]{.vg-icon}
 
-In office hours for Numerical Methods at UT Dallas, a few students showed me Python code for the Colebrook pipe-friction equation. After two Newton steps it returned NaN, and they were hunting for a bug. There wasn't one. I asked them to plot the function and mark each step by hand, and the picture told the story: their starting guess had pushed the method to a negative friction factor, where the equation means nothing. They knew how to run Newton's method. They did not yet know when it would fail. Much of my teaching is about closing that gap.
+In office hours for Numerical Methods at UT Dallas, a few students showed me Python code for the Colebrook pipe-friction equation. After two Newton steps it returned NaN, and they were hunting for a bug. There wasn't one: their starting guess had pushed the method to a negative friction factor, where the equation means nothing. They could run the method, but they could not say when it would fail. I want my students to know why a method works, when it stops working, and what its answer is worth. The courses below are built on four habits.
 :::
 
 ::: {.principles}
 ::: {.principle}
 [1]{.pr-num}
 
-[Say it in words first]{.pr-title}
+[Predict before you compute]{.pr-title}
 
-Before solving a model, students put each assumption into plain words and guess how a change will move the answer, then test the guess. "The machine runs eight hours a day" comes before the algebra, and the next question is what one more hour is worth.
+A class on shadow prices opens with a vote: if every plant has a positive running cost, can the price of electricity still be negative? It can, and the derivation then has a question to answer.
+
+[Session 8: How far can you trust a shadow price?](learn/courses/energy-optimization/08-shadow-prices.qmd)
 :::
 
 ::: {.principle}
 [2]{.pr-num}
 
-[A little less help each time]{.pr-title}
+[Put the model into words]{.pr-title}
 
-I explain an idea, work one example together, then hand over a similar problem with less support. Students in my research projects follow the same path: use a worked model, adapt it to a new case, then defend their own assumptions.
+In Engineering Optimization, I met students whose constraints did not describe the problem they meant to solve. So "the machine runs eight hours a day" comes before the algebra, and the next question is what one more hour is worth.
+
+[Session 4: From words to algebra](learn/courses/energy-optimization/04-words-to-algebra.qmd)
 :::
 
 ::: {.principle}
 [3]{.pr-num}
 
-[The reasoning, not only the answer]{.pr-title}
+[A little less help each time]{.pr-title}
 
-An AI tool can explain the Colebrook failure in seconds, but following an explanation is not the same as being able to use it. So I give credit for how a problem is set up and what the result means, and students who use generated code show how they checked it.
+I work one example, then hand over a similar problem with less support. The students I have mentored moved the same way, from a worked model to a new case to defending their own assumptions.
+
+[The team project: a model that another team audits](learn/courses/energy-optimization/project.qmd)
+:::
+
+::: {.principle}
+[4]{.pr-num}
+
+[Credit the reasoning]{.pr-title}
+
+An AI tool can explain an idea in seconds, but following an explanation is not the same as being able to use it. In the first course below, points go to the formulation and the interpretation, exams are closed-book, and every problem set includes a flawed answer to correct.
+
+[Syllabus: how the grade is earned](learn/courses/energy-optimization/syllabus.qmd#grade)
 :::
 :::
 :::
@@ -96,46 +112,12 @@ A course for high-school students, undergraduate and graduate students, and curi
 [Start with lesson 0](learn/00-grid-operator.qmd){.btn-solid} [Course map](learn/index.qmd){.btn-outline}
 :::
 :::
-
-::: {.lc-principles}
-[The three principles in the lessons]{.label}
-
-1. **Say it in words first:** guess what will happen, then try it in a live model.
-2. **A little less help each time:** practice goes from worked, to partly worked, to from scratch.
-3. **The reasoning, not only the answer:** learners set up models and explain what the solution means.
-:::
 :::
 :::
 
 ::: {.fx-sec}
 ::: {.fx-head}
-## Instruction {#instruction}
-:::
-
-::: {.course .sch-ksu}
-::: {.course-code}
-[ECE]{.cc-dept}
-[685]{.cc-num}
-:::
-
-::: {.course-body}
-[Course]{.label}
-
-### Power Systems Design
-
-::: {.course-meta}
-[<i class="bi bi-building" aria-hidden="true"></i> Kansas State University]{.cm}
-[<i class="bi bi-lightning-charge" aria-hidden="true"></i> Electrical and Computer Engineering]{.cm}
-[<i class="bi bi-calendar3" aria-hidden="true"></i> Fall 2026]{.cm}
-[<i class="bi bi-person-video3" aria-hidden="true"></i> Instructor]{.cm}
-:::
-:::
-:::
-:::
-
-::: {.fx-sec}
-::: {.fx-head}
-## Teaching assistant {#teaching-assistant}
+## Teaching experience {#experience}
 :::
 
 ::: {.ta-grid}
@@ -145,7 +127,7 @@ A course for high-school students, undergraduate and graduate students, and curi
 ::: {.ta-body}
 ### The University of Texas at Dallas
 
-[Fall 2022]{.ta-when}
+[Teaching assistant, Fall 2022]{.ta-when}
 
 [Engineering Optimization]{.chip} [Numerical Methods]{.chip}
 :::
@@ -157,12 +139,14 @@ A course for high-school students, undergraduate and graduate students, and curi
 ::: {.ta-body}
 ### Texas State University
 
-[2019–2021]{.ta-when}
+[Teaching assistant, 2019–2021]{.ta-when}
 
 [Probability & Statistics]{.chip} [Operations Research]{.chip}
 :::
 :::
 :::
+
+[Also taught some class sessions of ECE 685 Power Systems Design at Kansas State University (Fall 2026), standing in for the course instructor.]{.ta-note}
 :::
 
 ::: {.fx-sec}

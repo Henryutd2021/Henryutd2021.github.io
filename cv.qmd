@@ -126,7 +126,7 @@ body-classes: "page-inner page-folio page-cv"
 
 ::: {.cv-roles}
 [[**Postdoctoral Fellow** · Department of Electrical and Computer Engineering]{.cv-r}]{.cv-role}
-[[**Instructor** · ECE 685 Power Systems Design]{.cv-r}[Fall 2026]{.cv-when}]{.cv-role}
+[[**Substitute Lecturer** · ECE 685 Power Systems Design]{.cv-r}[Fall 2026]{.cv-when}]{.cv-role}
 :::
 
 - Led techno-economic and optimization research on small modular reactor (SMR)-powered data centers, quantifying colocation economics, delayed grid energization, and alternative grid-coupling architectures under load and market uncertainty.
