@@ -4,7 +4,7 @@
      Without JS the map box stays hidden and the list below is the content. -->
 <section class="home-wrap home-sec cmap-sec" id="collaborations" aria-labelledby="h-map">
   <div class="section-title"><h2 id="h-map">Collaborations around the world</h2></div>
-  <p class="sec-lede">Institutions represented in my co-authored research (published, accepted or under review), and places where I have presented.</p>
+  <p class="sec-lede">Institutions represented in my published co-authored research, and places where I have presented.</p>
   <p class="cmap-stats"><span><strong>10</strong> institutions</span><span><strong>3</strong> countries</span><span><strong>5</strong> presentation cities</span></p>
   <div class="cmap-wrap" hidden>
     <div id="cmap" class="cmap" data-label="Interactive map: 10 institutions and 5 presentation venues" data-tiles-key="cb1_4yqs_1_800a54ff8673a61e23e5cdd9"></div>

@@ -185,7 +185,9 @@ if (REG) {
   // the draft revision table: its E14.24 row replaced the drafted (now approved) wording with "Source: ..." for the draft
   const rv = w5.indexOf("### E14 draft revisions after review (2026-11-06)"), REV = {};
   if (rv > 0) w5.slice(rv).split("\n").forEach(line => { const m = line.match(/^\| (E14\.\d+) \| (.*?) \| (.*?) \| /); if (m) REV[m[1]] = { was: m[2], now: m[3] }; });
-  ok(REV["E14.24"] && REV["E14.24"].was === reg["E14.24"] && /^Source: /.test(REV["E14.24"].now), "E14.24's draft revision ('Source: ...') replaced the drafted wording, which is the approved one");
+  // since the paper's publication the approved E14.24 is the published citation; the wording approved before it is the "Was" cell of row E14\u00b724
+  const was24 = (w5.match(/^\| E14\u00b724 \| (.*?) \| /m) || [])[1] || reg["E14.24"];
+  ok(REV["E14.24"] && REV["E14.24"].was === was24 && /^Source: /.test(REV["E14.24"].now), "E14.24's draft revision ('Source: ...') replaced the drafted wording, which was the approved one until the paper was published");
   if (REV["E14.24"]) DRAFT_SOURCE = REV["E14.24"].now;
   APPROVED = reg;
 } else console.log("note: the approved excerpt wording is not available (set LEARN_SOURCES); E14 wording checked against the snapshot in this test");
@@ -240,7 +242,7 @@ LIT.filter(s => RX.test(s)).forEach(s => ok(X.approved(RG, s) || own(s), "script
 const q = [...PAGE.matchAll(/<blockquote class="lx-excerpt" data-source="([^"]+)"><p>([\s\S]*?)<\/p><footer>([\s\S]*?)<\/footer><\/blockquote>/g)];
 ok(q.length === 1 && q[0][1] === "excerpt:cogen-boundary-methods" && X.norm(q[0][2]) === X.norm(RG.raw["E14.19"]), "part 6: E14.19 is the only excerpt");
 ok(q.length === 1 && q[0][3] === SHOWN24, "part 6: the excerpt's footer is E14.24, as approved, with the label 'From: ': " + (q[0] ? q[0][3] : "none"));
-{ // published 2026-11-17: the footer is the published citation (CF7's footer keeps its own accepted-paper form until its DOI exists)
+{ // published 2026-11-17: the footer is the published citation (CF7's footer has the same form)
   const form = /^From: Li et al\. \(2027\), Energy Conversion and Management 372, 122376; DOI: 10\.1016\/j\.enconman\.2026\.122376\.$/;
   ok(q[0] && form.test(q[0][3]), "the footer is the published citation, 'From: Li et al. (2027), Energy Conversion and Management 372, 122376; DOI: ...': " + (q[0] ? q[0][3] : "none")); }
 { const notes = (PAGE.match(/<\/blockquote>\n((?:<p class="lx-hint">[\s\S]*?<\/p>)+)<\/div>/) || [])[1] || "";

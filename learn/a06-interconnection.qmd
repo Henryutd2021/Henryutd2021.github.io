@@ -16,7 +16,7 @@ twitter-card: {"description": "Follow a wind farm and data center through illust
 <!-- A6 (a06-interconnection), step cards, Analyst tier. Scope (checked by the test): data centers appear only as
      loads, and the course author's research enters only through the approved excerpt (excerpt:code, E7.2, E7.3, E7.7
      and E7.8, word for word), the
-     allow-listed repository and the citation E7.14 (no title, DOI pending). No project page, no Research page.
+     allow-listed repository and the citation E7.14 (by description, with the DOI). No project page, no Research page.
      Model, step cards and explain layer: assets/learn/a06-interconnection.js with data/a06-interconnection.json (the
      paths, the cluster, the east substation, ERCOT's numbers, the ladder, sources), cf7-cost-of-waiting.json (CF7's toy,
      unchanged, for the money) and path.json (lesson links).
@@ -309,7 +309,7 @@ CF7's toy discounts month by month, in three steps:
 <div class="lx-card lx-real">
 <p class="lx-eyebrow">In the real world</p>
 <p>A late connection has a price, and someone pays it.</p>
-<blockquote class="lx-excerpt" data-source="excerpt:code"><p>A late grid connection costs the developer lost <span class="lx-term" data-term="margin">margin</span> and <span class="lx-term" data-term="carrying-cost">carrying costs</span>; ratepayers face utility carrying and <span class="lx-term" data-term="stranded-cost">stranding</span> costs; society bears <span class="lx-term" data-term="external-cost">external costs</span>.</p><p>The study keeps these present-value accounts separate.</p><p>The delay is treated as <span class="lx-term" data-term="exogenous">exogenous</span> and parameters are illustrative; network feasibility is not modeled, and the social perspective is illustrated with a single bridge-power example.</p><footer>From: Li et al. (2026), accepted paper, 2026 North American Power Symposium (NAPS); DOI pending.</footer></blockquote>
+<blockquote class="lx-excerpt" data-source="excerpt:code"><p>A late grid connection costs the developer lost <span class="lx-term" data-term="margin">margin</span> and <span class="lx-term" data-term="carrying-cost">carrying costs</span>; ratepayers face utility carrying and <span class="lx-term" data-term="stranded-cost">stranding</span> costs; society bears <span class="lx-term" data-term="external-cost">external costs</span>.</p><p>The study keeps these present-value accounts separate.</p><p>The delay is treated as <span class="lx-term" data-term="exogenous">exogenous</span> and parameters are illustrative; network feasibility is not modeled, and the social perspective is illustrated with a single bridge-power example.</p><footer>From: Li et al. (2026), 2026 58th North American Power Symposium (NAPS), pp. 1–6; DOI: 10.1109/naps73692.2026.11800352.</footer></blockquote>
 <p class="lx-hint">Holds when: the delay is given and the inputs are illustrative. Leaves out: why service is late.</p>
 <p class="lx-hint">This lesson is about that last part. The full case: case file <a href="cf7-cost-of-waiting.html">CF7</a>; open code with illustrative inputs: <a href="https://github.com/Henryutd2021/code-delayed-energization">code-delayed-energization</a>.</p>
 </div>
@@ -323,7 +323,7 @@ CF7's toy discounts month by month, in three steps:
 <li>ERCOT (29 July 2026). ERCOT Update, Senate Committee on Business and Commerce (PDF). Batch study outputs, slide 3; milestones, slides 4–5 (Batch Zero: financial security brought to $50,000 per MW, slide 5); large-load requests, slide 6. <a href="https://www.ercot.com/files/docs/2026/07/29/ERCOT-Senate-July-29-Panel-1-Assessing-The-Grid.pdf">Slides</a>.</li>
 <li>ERCOT. 2026 all-time and monthly demand records (updated 21 August 2026; values preliminary). <a href="https://www.ercot.com/static-assets/data/news/content/a-peak-demand/2026/all-time-records.htm">Records page</a>.</li>
 <li>U.S. Secretary of Energy (2025). Letter to the Federal Energy Regulatory Commission on the interconnection of large loads (PDF). 23 October 2025. <a href="https://www.energy.gov/sites/default/files/2025-10/403%20Large%20Loads%20Letter.pdf">Letter</a>.</li>
-<li>Li et al. (2026). Accepted paper on the cost of delayed energization for large loads, 2026 North American Power Symposium (NAPS), presented October 2026; DOI pending.</li>
+<li>Li et al. (2026). Paper on the cost of delayed energization for large loads. 2026 58th North American Power Symposium (NAPS), pp. 1–6. DOI: <a href="https://doi.org/10.1109/naps73692.2026.11800352">10.1109/naps73692.2026.11800352</a>.</li>
 <li>code-delayed-energization on GitHub, version 1.0.0 (30 October 2026): open code with illustrative inputs. <a href="https://github.com/Henryutd2021/code-delayed-energization">Repository</a>.</li>
 </ul>
 <!-- a06-sources:end -->

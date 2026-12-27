@@ -7,10 +7,10 @@
 //     remember) matches the model or the data file; the bars have a text version; the live status keeps one idea a line
 //   - the three no-JS blocks (timeline, toy, boundary) equal what the components write from the data (--write rewrites them)
 //   - scope: data centers only as loads; no nuclear technology anywhere on the page, in the data or the script;
-//     no "AI"; delay economics only; the paper is "accepted", never "published"
+//     no "AI"; delay economics only; the paper is cited as published, with its DOI
 //   - research wording (the course's sourcing rule): every sentence on the page, in the data file and in this lesson's
 //     script that describes the course author's study is an approved sentence of the excerpt wording
-//     (E7, with its "Revisions after review"), word for word; the citation is E7.14 (no title, DOI pending)
+//     (E7, with its "Revisions after review"), word for word; the citation is E7.14 (by description, with the DOI)
 //   - text budget of every text element, links
 // Usage (from the site folder):  node _tests/learn/test_cf7-cost-of-waiting.js [--write]
 "use strict";
@@ -108,7 +108,7 @@ ok(!/Only a shorter wait shrinks the cost/.test(PAGE) && /A shorter wait, or bri
   ok(/data-term="delay-cost-per-mw-month">delay cost per MW-month</.test(PAGE), "delay cost per MW-month is a glossary term where the case first names it"); }
 ok(/In the toy, 24 → 18 months avoids \$40\.3M \(\$171\.1M − \$130\.8M\)\./.test(T), "Go deeper: the avoided cost = the toy");
 ok(/Worked month: the lost margin is \$45,000 × 100 MW = \$4\.5M a month\. Over 24 months, discounted month by month, that is \$4\.5M × 22\.17 = \$99\.8M today\./.test(T), "worked month on the page = the model");
-ok(!/\bpublished\b[^.]{0,60}(NAPS|Li et al\. \(2026\))|(NAPS|Li et al\. \(2026\))[^.]{0,60}\bpublished\b/i.test(T + " " + RAW), "the NAPS paper is accepted and presented, never called published");
+ok(!/accepted paper|NAPS 2026 \(accepted\)|DOI pending/i.test(T + " " + RAW), "the NAPS paper is cited as published, with its DOI");
 D.facts.forEach(fc => {
   const row = PAGE.indexOf('<td class="n">' + fc.n + "</td><td>" + fc.what + "</td>");
   ok(row >= 0, "numbers to remember: '" + fc.n + "' row matches the data file");
@@ -126,8 +126,8 @@ ok(keys.length === 2 && keys.every(k => k === "excerpt:code"), "the only excerpt
 // the page's own links (the generated header, next box and footer are the course build step's and checked by the scope scan)
 const OWN = PAGE.replace(/<!-- learn:(meta|next|footer):start[\s\S]*?<!-- learn:\1:end -->/g, "");
 const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-ok(hrefs.every(h => h === "../files/papers/li2026code.html" || h === "https://github.com/Henryutd2021/code-delayed-energization" || /^https:\/\/www\.energy\.gov\//.test(h) || /^[0-9a-z-]+\.html$/.test(h) || /^#/.test(h)),
-  "links: the paper page, energy.gov, the allow-listed repository and learn pages only");
+ok(hrefs.every(h => h === "../files/papers/li2026code.html" || h === "https://doi.org/10.1109/naps73692.2026.11800352" || h === "https://github.com/Henryutd2021/code-delayed-energization" || /^https:\/\/www\.energy\.gov\//.test(h) || /^[0-9a-z-]+\.html$/.test(h) || /^#/.test(h)),
+  "links: the paper page and its DOI, energy.gov, the allow-listed repository and learn pages only");
 ok(!/projects\/|research\.html/.test(PAGE), "no project page and no Research page");
 ok(TL.validate(D.timeline.events).length === 0, "every timeline event has a valid date and a source");
 
@@ -160,7 +160,7 @@ const APPROVED_SNAPSHOT = {   // the approved wording, E7 with the revisions aft
   "E7.11": "A present-value framework turns the delayed computing capacity into the grid MW it needs and prices the delay in three ledgers. Two measures compare cases: a delay cost per MW-month, and the largest payment worth making to shorten the wait. Inputs are screened with Latin hypercube sampling.",
   "E7.12": "The delay is priced in three separate accounts: the developer, electricity ratepayers and society.",
   "E7.13": "Where the result holds: the delay is taken as given, not explained; the parameters are illustrative, so the study reports which inputs move the result, not a forecast; the three accounts stay separate, and a net-benefit test says when they may be added. It leaves out: why service is late: the interconnection process itself; whether the network can carry the load (network feasibility); social costs beyond a single bridge-power example.",
-  "E7.14": "Li et al. (2026). Accepted paper on the cost of delayed energization for large loads, 2026 North American Power Symposium (NAPS), presented October 2026; DOI pending."
+  "E7.14": "Li et al. (2026). Paper on the cost of delayed energization for large loads. 2026 58th North American Power Symposium (NAPS), pp. 1–6. DOI: 10.1109/naps73692.2026.11800352."
 };
 // names the study, its author, its case or its method: such an element is research text unless approved or listed below
 const RX = /\b(stud(y|y's|ies)|paper|article|NAPS|Li et al|course author|excerpt|research|published|accepted|300 MW-IT|36-month|0\.7 billion|ledgers?|Latin hypercube|framework|exogenous|net-benefit test|staged (service|energization))\b/i;
@@ -170,12 +170,11 @@ const NOT_RESEARCH = [
   [/^Question type: descriptive \(how much, and for whom\?\)\.$/, "course label (the course's question types)"],
   [/^(A large new load, such as a data center or a factory, is ready to run, but its grid service will not start for months\.|What does the wait cost, and who pays\?)$/, "the puzzle: a general idea; no study claim"],
   [/^Words first: energization is switching on grid service; the developer is the company building the facility; ratepayers are the utility's other customers\.$/, "general definitions"],
-  [/^From: Li et al\. \(2026\), accepted paper, 2026 North American Power Symposium \(NAPS\); DOI pending\.$/, "provenance label (E7.14's citation, short)"],
-  [/^From Li et al\. \(2026\), NAPS 2026 \(accepted\)\.$/, "provenance label"],
+  [/^From: Li et al\. \(2026\), 2026 58th North American Power Symposium \(NAPS\), pp\. 1–6; DOI: 10\.1109\/naps73692\.2026\.11800352\.$/, "provenance label (E7.14's citation, short)"],
   [/^The two public events in the timeline carry their own sources\.$/, "provenance label (the context events)"],
   [/^The toy below uses illustrative round numbers\.$/, "provenance label (the toy)"],
-  [/^Li et al\. \(2026\), (NAPS 2026 \(accepted\)( · presented October 2026; DOI pending)?|North American Power Symposium \(NAPS 2026\), accepted; DOI pending)$/, "citation label"],
-  [/^presented October 2026; DOI pending$/, "citation label (date)"],
+  [/^(Li et al\. \(2026\), NAPS 2026( · presented October 2026)?|Li et al\. \(2026\), 2026 58th North American Power Symposium \(NAPS\), pp\. 1–6; DOI: 10\.1109\/naps73692\.2026\.11800352)$/, "citation label"],
+  [/^presented October 2026$/, "citation label (date)"],
   [/^on the order of \$0\.7 billion$/, "number cell; the sentence beside it is E7.4"],
   [/^U\.S\. Department of Energy \(Berkeley Lab report\) · published 20 December 2024; data for 2023$/, "citation label (DOE, a public event)"],
   [/^(The question in time|Where the result holds)$/, "heading"],

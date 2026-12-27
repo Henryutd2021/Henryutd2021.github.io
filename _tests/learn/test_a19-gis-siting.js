@@ -436,7 +436,7 @@ ok(hrefs.length > 8 && hrefs.every(h => ALLOW.test(h) || /^[0-9a-z-]+\.html$/.te
     ok(bq.length === 1 && bq[0][1] === "excerpt:code" && sent.join("|") === [REG.raw["E7.2"], REG.raw["E7.3"]].map(X.norm).join("|"), "one excerpt (excerpt:code): E7.2 and E7.3, word for word");
     ok(PAGE.indexOf('<p class="lx-hint">' + REG.raw["E7.8"] + "</p>") > 0, "E7.8 under the excerpt, word for word");
   } else console.log("note: the approved excerpt wording is not available (set LEARN_SOURCES); excerpt wording not checked");
-  ok(bq.length === 1 && bq[0][3] === "From: Li et al. (2026), accepted paper, 2026 North American Power Symposium (NAPS); DOI pending.", "the excerpt's footer is CF7's citation");
+  ok(bq.length === 1 && bq[0][3] === "From: Li et al. (2026), 2026 58th North American Power Symposium (NAPS), pp. 1–6; DOI: 10.1109/naps73692.2026.11800352.", "the excerpt's footer is CF7's citation");
   ok(!/Li et al|NAPS|accepted paper/.test(JS + MJS + RAW), "no research wording in the scripts or the data");
 }
 

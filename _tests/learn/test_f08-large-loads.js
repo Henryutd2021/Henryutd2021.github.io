@@ -173,8 +173,8 @@ ok(!/Go deeper · Modeler/.test(PAGE) && (PAGE.match(/Go deeper · Analyst/g) ||
 // ---------------- research wording: E7.4 and E7.5, word for word (the sourcing rule)
 const E74 = "In the study's illustrative base case, a 36-month delay for a 300 MW-IT facility cost the developer on the order of $0.7 billion in present value.";
 const E75 = "Staged energization can recover a large share of that cost.";
-const CF7_FOOT = "From: Li et al. (2026), accepted paper, 2026 North American Power Symposium (NAPS); DOI pending.";
-const CITE = "<li>Li et al. (2026). Accepted paper on the cost of delayed energization for large loads, 2026 North American Power Symposium (NAPS), presented October 2026; DOI pending.</li>";
+const CF7_FOOT = "From: Li et al. (2026), 2026 58th North American Power Symposium (NAPS), pp. 1–6; DOI: 10.1109/naps73692.2026.11800352.";
+const CITE = '<li>Li et al. (2026). Paper on the cost of delayed energization for large loads. 2026 58th North American Power Symposium (NAPS), pp. 1–6. DOI: <a href="https://doi.org/10.1109/naps73692.2026.11800352">10.1109/naps73692.2026.11800352</a>.</li>';
 const RP = PRIV.path("excerpts");
 if (RP) {
   const reg = fs.readFileSync(RP, "utf8"), rev = reg.slice(reg.indexOf("## Revisions after review"));
@@ -184,7 +184,7 @@ if (RP) {
     ok(rev.indexOf("| " + id + " |") < 0, id + " has no revision after review");
   });
   const r14 = reg.split("\n").find(l => l.indexOf("| E7.14 |") === 0);
-  ok(r14 && "<li>" + r14.split(" | ")[1].replace(/^Citation: /, "") + "</li>" === CITE, "the citation is E7.14, word for word");
+  ok(r14 && "<li>" + r14.split(" | ")[1].replace(/^Citation: /, "") + "</li>" === CITE.replace(/<\/?a\b[^>]*>/g, ""), "the citation is E7.14, word for word");
 } else console.log("note: the approved excerpt wording is not available (set LEARN_SOURCES); E7.4 and E7.5 checked against this test's copy");
 {
   const real = (OWN.match(/<div class="lx-card lx-real">([\s\S]*?)<\/div>/) || ["", ""])[1];
@@ -207,8 +207,8 @@ const PROSE_ALL = T_PAGE + " " + RAW + " " + JS.replace(/\/\/[^\n]*/g, "") + " "
 ok(!/data[- ]cent\w*[^.]{0,80}\b(supply|supplies|supplied|power plant|builds? (a|its own) (plant|generat)|generat\w*|buyer|order)/i.test(PROSE_ALL), "data centers appear as loads only (never as buyers or builders of supply)");
 ok(!/gas[- ]turbine|backlog|co-locat/i.test(PROSE_ALL), "no gas-turbine supply, backlog or co-location talk");
 const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&"));
-const okHref = h => /^https:\/\/(www\.eia\.gov|www\.energy\.gov|www\.ercot\.com|insidelines\.pjm\.com)\//.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h);
-ok(hrefs.every(okHref), "links: EIA, DOE, ERCOT, PJM and learn pages only (" + hrefs.filter(h => !okHref(h)).join(", ") + ")");
+const okHref = h => h === "https://doi.org/10.1109/naps73692.2026.11800352" || /^https:\/\/(www\.eia\.gov|www\.energy\.gov|www\.ercot\.com|insidelines\.pjm\.com)\//.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h);
+ok(hrefs.every(okHref), "links: EIA, DOE, ERCOT, PJM, the paper's DOI and learn pages only (" + hrefs.filter(h => !okHref(h)).join(", ") + ")");
 ok(!/projects\/|research\.html/.test(PAGE + JS), "no project page and no Research page");
 ok(/LX\.lessonRefHTML\(P, "A6"\)/.test(JS) && !/\[\[lesson:a06|\[\[lesson:a17/.test(JS), "A6 is named through lessonRefHTML (it may still be upcoming)");
 ok(/\[\[lesson:a04-retail-tariffs\|A4\]\]/.test(JS), "the live A4 is linked with a lesson mark");

@@ -248,7 +248,7 @@ ok(/\[\[tariff\|tariff\]\]/.test(JS) && /\[\[customer-class\|class\]\]/.test(JS)
 
 // ---------------- research wording: E7.6, word for word (the sourcing rule)
 const E76 = "Ratepayer exposure depends strongly on large-load tariff design.";
-const CF7_FOOT = "From: Li et al. (2026), accepted paper, 2026 North American Power Symposium (NAPS); DOI pending.";
+const CF7_FOOT = "From: Li et al. (2026), 2026 58th North American Power Symposium (NAPS), pp. 1–6; DOI: 10.1109/naps73692.2026.11800352.";
 const RP = PRIV.path("excerpts");
 if (RP) {
   const reg = fs.readFileSync(RP, "utf8");
@@ -264,9 +264,9 @@ if (RP) {
   ok(bq.length === 1 && bq[0][3] === CF7_FOOT, "the excerpt's footer is CF7's citation");
   ok(/<a href="cf7-cost-of-waiting\.html">CF7<\/a>/.test(real), "the real-world box links case file CF7");
   // no other sentence about the study: the only other mention is the citation in the sources list
-  const rest = OWN.replace(/<blockquote[\s\S]*?<\/blockquote>/g, " ").replace(/<li>Li et al\. \(2026\)\. Accepted paper on the cost of delayed energization for large loads, 2026 North American Power Symposium \(NAPS\), presented October 2026; DOI pending\.<\/li>/, " ");
+  const rest = OWN.replace(/<blockquote[\s\S]*?<\/blockquote>/g, " ").replace(/<li>Li et al\. \(2026\)\. Paper on the cost of delayed energization for large loads\. 2026 58th North American Power Symposium \(NAPS\), pp\. 1–6\. DOI:[\s\S]*?<\/li>/, " ");
   ok(!/\bNAPS\b|Li et al|course author|my (study|research)|\bour (study|research)/i.test(text(rest) + " " + RAW + " " + JS), "no wording about the study outside the excerpt and its citation");
-  ok(OWN.indexOf("<li>Li et al. (2026). Accepted paper on the cost of delayed energization for large loads, 2026 North American Power Symposium (NAPS), presented October 2026; DOI pending.</li>") >= 0, "the citation is E7.14, word for word");
+  ok(OWN.indexOf('<li>Li et al. (2026). Paper on the cost of delayed energization for large loads. 2026 58th North American Power Symposium (NAPS), pp. 1–6. DOI: <a href="https://doi.org/10.1109/naps73692.2026.11800352">10.1109/naps73692.2026.11800352</a>.</li>') >= 0, "the citation is E7.14, word for word");
 }
 
 // ---------------- scope
@@ -275,7 +275,7 @@ ok(!/nuclear|reactor|\bSMR\b|small modular|fission|uranium/i.test(ALL), "no nucl
 ok(!/\bAI\b|artificial intelligence/.test(ALL), "no 'AI'");
 ok(!/data[- ]cent\w*[^.]{0,80}\b(supply|supplies|supplied|power plant|builds?|generat)/i.test(T_PAGE + " " + RAW + " " + JS.replace(/\/\/[^\n]*/g, "")), "data centers appear as loads only");
 const hrefs = [...OWN.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, "&"));
-ok(hrefs.every(h => /^https:\/\/(www\.eia\.gov|www\.ferc\.gov|eta-publications\.lbl\.gov)\//.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h)), "links: EIA, FERC, Berkeley Lab and learn pages only (" + hrefs.filter(h => !/^(https:\/\/(www\.eia|www\.ferc|eta-publications\.lbl)|[0-9a-z-]+\.html|#)/.test(h)).join(", ") + ")");
+ok(hrefs.every(h => h === "https://doi.org/10.1109/naps73692.2026.11800352" || /^https:\/\/(www\.eia\.gov|www\.ferc\.gov|eta-publications\.lbl\.gov)\//.test(h) || /^[0-9a-z-]+\.html(#[a-z-]+)?$/.test(h) || /^#/.test(h)), "links: EIA, FERC, Berkeley Lab, the paper's DOI and learn pages only (" + hrefs.filter(h => h !== "https://doi.org/10.1109/naps73692.2026.11800352" && !/^(https:\/\/(www\.eia|www\.ferc|eta-publications\.lbl)|[0-9a-z-]+\.html|#)/.test(h)).join(", ") + ")");
 ok(!/projects\/|research\.html/.test(PAGE), "no project page and no Research page");
 
 // ---------------- text budget
