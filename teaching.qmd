@@ -1,86 +1,33 @@
 ---
-description: "Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling."
 title: "Teaching"
-subtitle: "Teaching philosophy, semester courses, a free online course, teaching experience, mentoring and interactive teaching material"
+subtitle: "Two semester courses for university students, short lessons for anyone, and how I teach"
 title-block-banner: true
 page-layout: full
 toc: false
 body-classes: "page-inner page-folio page-teaching"
+description-meta: "Two semester courses on energy-system optimization, the free Learn lessons, and how Honglin Li teaches: teaching experience, student mentoring and interactive explainers."
+open-graph: {"description": "Two semester courses on energy-system optimization, the free Learn lessons, and how Honglin Li teaches: teaching experience, student mentoring and interactive explainers."}
+twitter-card: {"description": "Two semester courses on energy-system optimization, the free Learn lessons, and how Honglin Li teaches: teaching experience, student mentoring and interactive explainers."}
 ---
 
-<!-- Teaching page (third redesign, 2026-10-30; styles in assets/pages.css).
-     Teaching philosophy (vignette, four principles), semester courses (two cards written by the course build step), the free online course, teaching experience (two assistant roles, one line on substitute teaching), mentoring (timeline, from the CV's Mentoring
-     Experience) and planned teaching materials (tiles). -->
+<!-- Teaching page (fourth layout, 2026-12-27; styles in assets/pages.css). Written for any visitor, not as application material.
+     What people can use comes first: the semester courses (two cards with covers, written by the course build step), then Learn
+     (one wide card with its line map). Then how I teach, teaching experience (two assistant roles, one line on substitute
+     teaching), mentoring (timeline, from the CV) and the six mechanism explainers of the project pages (assets/explainers/).
+     The covers and the line map are drawn from the courses' data by the teaching-art step. -->
 
-<!-- "Teaching philosophy" condenses the author's teaching statement, in a plain voice; "Interactive explainers" links the six
-     mechanism explainers on the project pages (assets/explainers/), which double as teaching material. -->
-
-::: {.fx-sec .tc-first .teach-approach}
-::: {.fx-head}
-## Teaching philosophy {#approach}
-:::
-
-::: {.vignette}
-[<i class="bi bi-chat-square-quote" aria-hidden="true"></i>]{.vg-icon}
-
-In office hours for Numerical Methods at UT Dallas, a few students showed me Python code for the Colebrook pipe-friction equation. After two Newton steps it returned NaN, and they were hunting for a bug. There wasn't one: their starting guess had pushed the method to a negative friction factor, where the equation means nothing. They could run the method, but they could not say when it would fail. I want my students to know why a method works, when it stops working, and what its answer is worth. The courses below are built on four habits.
-:::
-
-::: {.principles}
-::: {.principle}
-[1]{.pr-num}
-
-[Predict before you compute]{.pr-title}
-
-A class on shadow prices opens with a vote: if every plant has a positive running cost, can the price of electricity still be negative? It can, and the derivation then has a question to answer.
-
-[Session 8: How far can you trust a shadow price?](learn/courses/energy-optimization/08-shadow-prices.qmd)
-:::
-
-::: {.principle}
-[2]{.pr-num}
-
-[Put the model into words]{.pr-title}
-
-In Engineering Optimization, I met students whose constraints did not describe the problem they meant to solve. So "the machine runs eight hours a day" comes before the algebra, and the next question is what one more hour is worth.
-
-[Session 4: From words to algebra](learn/courses/energy-optimization/04-words-to-algebra.qmd)
-:::
-
-::: {.principle}
-[3]{.pr-num}
-
-[A little less help each time]{.pr-title}
-
-I work one example, then hand over a similar problem with less support. The students I have mentored moved the same way, from a worked model to a new case to defending their own assumptions.
-
-[The team project: a model that another team audits](learn/courses/energy-optimization/project.qmd)
-:::
-
-::: {.principle}
-[4]{.pr-num}
-
-[Credit the reasoning]{.pr-title}
-
-An AI tool can explain an idea in seconds, but following an explanation is not the same as being able to use it. In the first course below, points go to the formulation and the interpretation, exams are closed-book, and every problem set includes a flawed answer to correct.
-
-[Syllabus: how the grade is earned](learn/courses/energy-optimization/syllabus.qmd#grade)
-:::
-:::
-:::
-
-::: {.fx-sec}
+::: {.fx-sec .tc-first}
 ::: {.fx-head}
 ## Semester courses {#courses}
-:::
 
-I have designed two courses that are ready to teach, each with a page for every class, labs, problem sets and Python code. Neither has been taught yet.
+For university students. Each course fills a semester and is meant to be taken in order, class by class, with labs, problem sets and exams. I designed both and have not taught them yet. The pages are open to everyone.
+:::
 
 <!-- course:teaching:start (generated by the course build step; edit the data files, not this block) -->
 ```{=html}
 <div class="sem-pair">
-<article class="sem-card"><h3><a href="learn/courses/energy-optimization/index.html">Optimization and Economics of Energy Systems</a></h3><p class="lv">Seniors and first-year graduate students</p><p>Turn an energy decision into a model, solve it with methods you understand, and defend what its numbers and prices mean.</p><p class="ft">28 sessions of 75 minutes, 6 problem sets, a project and two exams. Needs linear algebra, calculus and basic Python.</p><p class="go"><a class="btn-solid" href="learn/courses/energy-optimization/index.html">Open the course</a> <a class="btn-outline" href="learn/courses/energy-optimization/syllabus.html">Syllabus</a></p></article>
-<article class="sem-card"><h3><a href="learn/courses/large-scale-optimization/index.html">Large-Scale Optimization for Energy Systems</a></h3><p class="lv">Graduate students</p><p>Take apart models that are too large, too uncertain or too nonconvex for a solver, and state what your answer guarantees.</p><p class="ft">28 sessions of 75 minutes, 5 problem sets, a project and two exams. Needs a first course in optimization, linear algebra, probability and Python.</p><p class="go"><a class="btn-solid" href="learn/courses/large-scale-optimization/index.html">Open the course</a> <a class="btn-outline" href="learn/courses/large-scale-optimization/syllabus.html">Syllabus</a></p></article>
+<article class="sem-card c1"><div class="sem-cover"><h3><a href="learn/courses/energy-optimization/index.html">Optimization and Economics of Energy Systems</a></h3><svg viewBox="0 0 560 200" aria-hidden="true"><path class="base" d="M0 139.9H3.3L3.3 139.9H6.7L6.7 140.2H10L10 140.7H13.3L13.3 140.3H16.7L16.7 139.9H20L20 139.9H23.3L23.3 139.9H26.7L26.7 139.9H30L30 139.9H33.3L33.3 139.9H36.7L36.7 139.9H40L40 139.9H43.3L43.3 139.9H46.7L46.7 139.9H50L50 139.9H53.3L53.3 139.9H56.7L56.7 139.9H60L60 139.9H63.3L63.3 139.9H66.7L66.7 139.9H70L70 139.9H73.3L73.3 139.9H76.7L76.7 139.9H80L80 139.9H83.3L83.3 140.4H86.7L86.7 141.5H90L90 141.6H93.3L93.3 140.4H96.7L96.7 139.9H100L100 139.9H103.3L103.3 139.9H106.7L106.7 139.9H110L110 139.9H113.3L113.3 139.9H116.7L116.7 139.9H120L120 139.9H123.3L123.3 139.9H126.7L126.7 139.9H130L130 139.9H133.3L133.3 139.9H136.7L136.7 139.9H140L140 139.9H143.3L143.3 139.9H146.7L146.7 139.9H150L150 139.9H153.3L153.3 139.9H156.7L156.7 139.9H160L160 139.9H163.3L163.3 139.9H166.7L166.7 140.1H170L170 139.9H173.3L173.3 139.9H176.7L176.7 139.9H180L180 139.9H183.3L183.3 139.9H186.7L186.7 139.9H190L190 139.9H193.3L193.3 139.9H196.7L196.7 139.9H200L200 139.9H203.3L203.3 139.9H206.7L206.7 139.9H210L210 139.9H213.3L213.3 139.9H216.7L216.7 139.9H220L220 139.9H223.3L223.3 139.9H226.7L226.7 139.9H230L230 139.9H233.3L233.3 139.9H236.7L236.7 139.9H240L240 139.9H243.3L243.3 139.9H246.7L246.7 139.9H250L250 139.9H253.3L253.3 139.9H256.7L256.7 139.9H260L260 139.9H263.3L263.3 139.9H266.7L266.7 139.9H270L270 139.9H273.3L273.3 139.9H276.7L276.7 139.9H280L280 139.9H283.3L283.3 139.9H286.7L286.7 139.9H290L290 139.9H293.3L293.3 139.9H296.7L296.7 139.9H300L300 139.9H303.3L303.3 139.9H306.7L306.7 139.9H310L310 139.9H313.3L313.3 139.9H316.7L316.7 139.9H320L320 140.5H323.3L323.3 141.9H326.7L326.7 142.8H330L330 142.6H333.3L333.3 141H336.7L336.7 139.9H340L340 139.9H343.3L343.3 139.9H346.7L346.7 139.9H350L350 139.9H353.3L353.3 139.9H356.7L356.7 139.9H360L360 139.9H363.3L363.3 139.9H366.7L366.7 139.9H370L370 139.9H373.3L373.3 139.9H376.7L376.7 139.9H380L380 139.9H383.3L383.3 139.9H386.7L386.7 139.9H390L390 139.9H393.3L393.3 139.9H396.7L396.7 139.9H400L400 139.9H403.3L403.3 139.9H406.7L406.7 139.9H410L410 139.9H413.3L413.3 139.9H416.7L416.7 139.9H420L420 139.9H423.3L423.3 139.9H426.7L426.7 139.9H430L430 139.9H433.3L433.3 139.9H436.7L436.7 139.9H440L440 139.9H443.3L443.3 139.9H446.7L446.7 139.9H450L450 139.9H453.3L453.3 139.9H456.7L456.7 139.9H460L460 139.9H463.3L463.3 139.9H466.7L466.7 139.9H470L470 139.9H473.3L473.3 139.9H476.7L476.7 139.9H480L480 139.9H483.3L483.3 140.4H486.7L486.7 141.3H490L490 141H493.3L493.3 139.9H496.7L496.7 139.9H500L500 139.9H503.3L503.3 139.9H506.7L506.7 139.9H510L510 139.9H513.3L513.3 139.9H516.7L516.7 139.9H520L520 139.9H523.3L523.3 139.9H526.7L526.7 139.9H530L530 139.9H533.3L533.3 139.9H536.7L536.7 139.9H540L540 139.9H543.3L543.3 139.9H546.7L546.7 139.9H550L550 139.9H553.3L553.3 139.9H556.7L556.7 139.9H560L560 200H556.7L556.7 200H553.3L553.3 200H550L550 200H546.7L546.7 200H543.3L543.3 200H540L540 200H536.7L536.7 200H533.3L533.3 200H530L530 200H526.7L526.7 200H523.3L523.3 200H520L520 200H516.7L516.7 200H513.3L513.3 200H510L510 200H506.7L506.7 200H503.3L503.3 200H500L500 200H496.7L496.7 200H493.3L493.3 200H490L490 200H486.7L486.7 200H483.3L483.3 200H480L480 200H476.7L476.7 200H473.3L473.3 200H470L470 200H466.7L466.7 200H463.3L463.3 200H460L460 200H456.7L456.7 200H453.3L453.3 200H450L450 200H446.7L446.7 200H443.3L443.3 200H440L440 200H436.7L436.7 200H433.3L433.3 200H430L430 200H426.7L426.7 200H423.3L423.3 200H420L420 200H416.7L416.7 200H413.3L413.3 200H410L410 200H406.7L406.7 200H403.3L403.3 200H400L400 200H396.7L396.7 200H393.3L393.3 200H390L390 200H386.7L386.7 200H383.3L383.3 200H380L380 200H376.7L376.7 200H373.3L373.3 200H370L370 200H366.7L366.7 200H363.3L363.3 200H360L360 200H356.7L356.7 200H353.3L353.3 200H350L350 200H346.7L346.7 200H343.3L343.3 200H340L340 200H336.7L336.7 200H333.3L333.3 200H330L330 200H326.7L326.7 200H323.3L323.3 200H320L320 200H316.7L316.7 200H313.3L313.3 200H310L310 200H306.7L306.7 200H303.3L303.3 200H300L300 200H296.7L296.7 200H293.3L293.3 200H290L290 200H286.7L286.7 200H283.3L283.3 200H280L280 200H276.7L276.7 200H273.3L273.3 200H270L270 200H266.7L266.7 200H263.3L263.3 200H260L260 200H256.7L256.7 200H253.3L253.3 200H250L250 200H246.7L246.7 200H243.3L243.3 200H240L240 200H236.7L236.7 200H233.3L233.3 200H230L230 200H226.7L226.7 200H223.3L223.3 200H220L220 200H216.7L216.7 200H213.3L213.3 200H210L210 200H206.7L206.7 200H203.3L203.3 200H200L200 200H196.7L196.7 200H193.3L193.3 200H190L190 200H186.7L186.7 200H183.3L183.3 200H180L180 200H176.7L176.7 200H173.3L173.3 200H170L170 200H166.7L166.7 200H163.3L163.3 200H160L160 200H156.7L156.7 200H153.3L153.3 200H150L150 200H146.7L146.7 200H143.3L143.3 200H140L140 200H136.7L136.7 200H133.3L133.3 200H130L130 200H126.7L126.7 200H123.3L123.3 200H120L120 200H116.7L116.7 200H113.3L113.3 200H110L110 200H106.7L106.7 200H103.3L103.3 200H100L100 200H96.7L96.7 200H93.3L93.3 200H90L90 200H86.7L86.7 200H83.3L83.3 200H80L80 200H76.7L76.7 200H73.3L73.3 200H70L70 200H66.7L66.7 200H63.3L63.3 200H60L60 200H56.7L56.7 200H53.3L53.3 200H50L50 200H46.7L46.7 200H43.3L43.3 200H40L40 200H36.7L36.7 200H33.3L33.3 200H30L30 200H26.7L26.7 200H23.3L23.3 200H20L20 200H16.7L16.7 200H13.3L13.3 200H10L10 200H6.7L6.7 200H3.3L3.3 200H0Z"/><path class="mid" d="M0 138.7H3.3L3.3 139.9H6.7L6.7 140.2H10L10 140.7H13.3L13.3 140.3H16.7L16.7 138.8H20L20 137.8H23.3L23.3 134.6H26.7L26.7 127H30L30 120.8H33.3L33.3 116.1H36.7L36.7 110.9H40L40 105.1H43.3L43.3 99.7H46.7L46.7 95.7H50L50 94.8H53.3L53.3 94.8H56.7L56.7 97.4H60L60 104.6H63.3L63.3 112H66.7L66.7 118.9H70L70 125.2H73.3L73.3 130.9H76.7L76.7 135.4H80L80 138.3H83.3L83.3 140.4H86.7L86.7 141.5H90L90 141.6H93.3L93.3 140.4H96.7L96.7 138.7H100L100 137.5H103.3L103.3 134.2H106.7L106.7 126.8H110L110 120.7H113.3L113.3 115.8H116.7L116.7 109.9H120L120 105H123.3L123.3 100.7H126.7L126.7 97.1H130L130 95H133.3L133.3 94.8H136.7L136.7 98.9H140L140 105.9H143.3L143.3 112.9H146.7L146.7 119.4H150L150 126.2H153.3L153.3 131.8H156.7L156.7 136.2H160L160 139H163.3L163.3 139.6H166.7L166.7 140.1H170L170 138.9H173.3L173.3 135.6H176.7L176.7 129.9H180L180 126.1H183.3L183.3 122.4H186.7L186.7 116.2H190L190 110.2H193.3L193.3 106H196.7L196.7 102.1H200L200 98.7H203.3L203.3 95.9H206.7L206.7 94.8H210L210 94.8H213.3L213.3 95.5H216.7L216.7 98.9H220L220 103.9H223.3L223.3 109.5H226.7L226.7 116H230L230 122.8H233.3L233.3 128.6H236.7L236.7 132H240L240 134.1H243.3L243.3 135.2H246.7L246.7 136H250L250 135.2H253.3L253.3 132.4H256.7L256.7 128.4H260L260 125.9H263.3L263.3 124.1H266.7L266.7 120.1H270L270 116H273.3L273.3 113H276.7L276.7 109.2H280L280 105.4H283.3L283.3 103H286.7L286.7 100.9H290L290 100.4H293.3L293.3 101.5H296.7L296.7 104.7H300L300 109H303.3L303.3 114.8H306.7L306.7 120.2H310L310 127H313.3L313.3 132.7H316.7L316.7 136.9H320L320 140.5H323.3L323.3 141.9H326.7L326.7 142.8H330L330 142.6H333.3L333.3 141H336.7L336.7 136.6H340L340 133.9H343.3L343.3 131.1H346.7L346.7 126.1H350L350 121.1H353.3L353.3 115.9H356.7L356.7 109.7H360L360 104.2H363.3L363.3 100.9H366.7L366.7 98.2H370L370 97H373.3L373.3 98.5H376.7L376.7 101.3H380L380 107H383.3L383.3 113.4H386.7L386.7 119.7H390L390 125.9H393.3L393.3 131.1H396.7L396.7 135.5H400L400 137.6H403.3L403.3 139.2H406.7L406.7 139.8H410L410 139.9H413.3L413.3 138H416.7L416.7 132.4H420L420 128.7H423.3L423.3 125.6H426.7L426.7 119.1H430L430 113.3H433.3L433.3 108.2H436.7L436.7 102.3H440L440 95.9H443.3L443.3 94.8H446.7L446.7 94.8H450L450 94.8H453.3L453.3 94.8H456.7L456.7 94.8H460L460 101H463.3L463.3 107.9H466.7L466.7 115.5H470L470 123.8H473.3L473.3 130H476.7L476.7 134.8H480L480 138.4H483.3L483.3 140.4H486.7L486.7 141.3H490L490 141H493.3L493.3 139H496.7L496.7 134.4H500L500 131.2H503.3L503.3 126.9H506.7L506.7 119.6H510L510 114.9H513.3L513.3 111.9H516.7L516.7 107H520L520 102.3H523.3L523.3 99.2H526.7L526.7 97.2H530L530 97.1H533.3L533.3 99.6H536.7L536.7 105.3H540L540 112.8H543.3L543.3 119H546.7L546.7 123.8H550L550 128.5H553.3L553.3 132.7H556.7L556.7 137.1H560L560 139.9H556.7L556.7 139.9H553.3L553.3 139.9H550L550 139.9H546.7L546.7 139.9H543.3L543.3 139.9H540L540 139.9H536.7L536.7 139.9H533.3L533.3 139.9H530L530 139.9H526.7L526.7 139.9H523.3L523.3 139.9H520L520 139.9H516.7L516.7 139.9H513.3L513.3 139.9H510L510 139.9H506.7L506.7 139.9H503.3L503.3 139.9H500L500 139.9H496.7L496.7 139.9H493.3L493.3 141H490L490 141.3H486.7L486.7 140.4H483.3L483.3 139.9H480L480 139.9H476.7L476.7 139.9H473.3L473.3 139.9H470L470 139.9H466.7L466.7 139.9H463.3L463.3 139.9H460L460 139.9H456.7L456.7 139.9H453.3L453.3 139.9H450L450 139.9H446.7L446.7 139.9H443.3L443.3 139.9H440L440 139.9H436.7L436.7 139.9H433.3L433.3 139.9H430L430 139.9H426.7L426.7 139.9H423.3L423.3 139.9H420L420 139.9H416.7L416.7 139.9H413.3L413.3 139.9H410L410 139.9H406.7L406.7 139.9H403.3L403.3 139.9H400L400 139.9H396.7L396.7 139.9H393.3L393.3 139.9H390L390 139.9H386.7L386.7 139.9H383.3L383.3 139.9H380L380 139.9H376.7L376.7 139.9H373.3L373.3 139.9H370L370 139.9H366.7L366.7 139.9H363.3L363.3 139.9H360L360 139.9H356.7L356.7 139.9H353.3L353.3 139.9H350L350 139.9H346.7L346.7 139.9H343.3L343.3 139.9H340L340 139.9H336.7L336.7 141H333.3L333.3 142.6H330L330 142.8H326.7L326.7 141.9H323.3L323.3 140.5H320L320 139.9H316.7L316.7 139.9H313.3L313.3 139.9H310L310 139.9H306.7L306.7 139.9H303.3L303.3 139.9H300L300 139.9H296.7L296.7 139.9H293.3L293.3 139.9H290L290 139.9H286.7L286.7 139.9H283.3L283.3 139.9H280L280 139.9H276.7L276.7 139.9H273.3L273.3 139.9H270L270 139.9H266.7L266.7 139.9H263.3L263.3 139.9H260L260 139.9H256.7L256.7 139.9H253.3L253.3 139.9H250L250 139.9H246.7L246.7 139.9H243.3L243.3 139.9H240L240 139.9H236.7L236.7 139.9H233.3L233.3 139.9H230L230 139.9H226.7L226.7 139.9H223.3L223.3 139.9H220L220 139.9H216.7L216.7 139.9H213.3L213.3 139.9H210L210 139.9H206.7L206.7 139.9H203.3L203.3 139.9H200L200 139.9H196.7L196.7 139.9H193.3L193.3 139.9H190L190 139.9H186.7L186.7 139.9H183.3L183.3 139.9H180L180 139.9H176.7L176.7 139.9H173.3L173.3 139.9H170L170 140.1H166.7L166.7 139.9H163.3L163.3 139.9H160L160 139.9H156.7L156.7 139.9H153.3L153.3 139.9H150L150 139.9H146.7L146.7 139.9H143.3L143.3 139.9H140L140 139.9H136.7L136.7 139.9H133.3L133.3 139.9H130L130 139.9H126.7L126.7 139.9H123.3L123.3 139.9H120L120 139.9H116.7L116.7 139.9H113.3L113.3 139.9H110L110 139.9H106.7L106.7 139.9H103.3L103.3 139.9H100L100 139.9H96.7L96.7 140.4H93.3L93.3 141.6H90L90 141.5H86.7L86.7 140.4H83.3L83.3 139.9H80L80 139.9H76.7L76.7 139.9H73.3L73.3 139.9H70L70 139.9H66.7L66.7 139.9H63.3L63.3 139.9H60L60 139.9H56.7L56.7 139.9H53.3L53.3 139.9H50L50 139.9H46.7L46.7 139.9H43.3L43.3 139.9H40L40 139.9H36.7L36.7 139.9H33.3L33.3 139.9H30L30 139.9H26.7L26.7 139.9H23.3L23.3 139.9H20L20 139.9H16.7L16.7 140.3H13.3L13.3 140.7H10L10 140.2H6.7L6.7 139.9H3.3L3.3 139.9H0Z"/><path class="peaker" d="M0 138.7H3.3L3.3 139.9H6.7L6.7 140.2H10L10 140.7H13.3L13.3 140.3H16.7L16.7 138.8H20L20 137.8H23.3L23.3 134.6H26.7L26.7 127H30L30 120.8H33.3L33.3 116.1H36.7L36.7 110.9H40L40 105.1H43.3L43.3 99.7H46.7L46.7 95.7H50L50 93.3H53.3L53.3 93.3H56.7L56.7 97.4H60L60 104.6H63.3L63.3 112H66.7L66.7 118.9H70L70 125.2H73.3L73.3 130.9H76.7L76.7 135.4H80L80 138.3H83.3L83.3 140.4H86.7L86.7 141.5H90L90 141.6H93.3L93.3 140.4H96.7L96.7 138.7H100L100 137.5H103.3L103.3 134.2H106.7L106.7 126.8H110L110 120.7H113.3L113.3 115.8H116.7L116.7 109.9H120L120 105H123.3L123.3 100.7H126.7L126.7 97.1H130L130 95H133.3L133.3 94.7H136.7L136.7 98.9H140L140 105.9H143.3L143.3 112.9H146.7L146.7 119.4H150L150 126.2H153.3L153.3 131.8H156.7L156.7 136.2H160L160 139H163.3L163.3 139.6H166.7L166.7 140.1H170L170 138.9H173.3L173.3 135.6H176.7L176.7 129.9H180L180 126.1H183.3L183.3 122.4H186.7L186.7 116.2H190L190 110.2H193.3L193.3 106H196.7L196.7 102.1H200L200 98.7H203.3L203.3 95.9H206.7L206.7 93.9H210L210 93.8H213.3L213.3 95.5H216.7L216.7 98.9H220L220 103.9H223.3L223.3 109.5H226.7L226.7 116H230L230 122.8H233.3L233.3 128.6H236.7L236.7 132H240L240 134.1H243.3L243.3 135.2H246.7L246.7 136H250L250 135.2H253.3L253.3 132.4H256.7L256.7 128.4H260L260 125.9H263.3L263.3 124.1H266.7L266.7 120.1H270L270 116H273.3L273.3 113H276.7L276.7 109.2H280L280 105.4H283.3L283.3 103H286.7L286.7 100.9H290L290 100.4H293.3L293.3 101.5H296.7L296.7 104.7H300L300 109H303.3L303.3 114.8H306.7L306.7 120.2H310L310 127H313.3L313.3 132.7H316.7L316.7 136.9H320L320 140.5H323.3L323.3 141.9H326.7L326.7 142.8H330L330 142.6H333.3L333.3 141H336.7L336.7 136.6H340L340 133.9H343.3L343.3 131.1H346.7L346.7 126.1H350L350 121.1H353.3L353.3 115.9H356.7L356.7 109.7H360L360 104.2H363.3L363.3 100.9H366.7L366.7 98.2H370L370 97H373.3L373.3 98.5H376.7L376.7 101.3H380L380 107H383.3L383.3 113.4H386.7L386.7 119.7H390L390 125.9H393.3L393.3 131.1H396.7L396.7 135.5H400L400 137.6H403.3L403.3 139.2H406.7L406.7 139.8H410L410 139.9H413.3L413.3 138H416.7L416.7 132.4H420L420 128.7H423.3L423.3 125.6H426.7L426.7 119.1H430L430 113.3H433.3L433.3 108.2H436.7L436.7 102.3H440L440 95.9H443.3L443.3 91H446.7L446.7 88H450L450 86.9H453.3L453.3 88.8H456.7L456.7 93.8H460L460 101H463.3L463.3 107.9H466.7L466.7 115.5H470L470 123.8H473.3L473.3 130H476.7L476.7 134.8H480L480 138.4H483.3L483.3 140.4H486.7L486.7 141.3H490L490 141H493.3L493.3 139H496.7L496.7 134.4H500L500 131.2H503.3L503.3 126.9H506.7L506.7 119.6H510L510 114.9H513.3L513.3 111.9H516.7L516.7 107H520L520 102.3H523.3L523.3 99.2H526.7L526.7 97.2H530L530 97.1H533.3L533.3 99.6H536.7L536.7 105.3H540L540 112.8H543.3L543.3 119H546.7L546.7 123.8H550L550 128.5H553.3L553.3 132.7H556.7L556.7 137.1H560L560 137.1H556.7L556.7 132.7H553.3L553.3 128.5H550L550 123.8H546.7L546.7 119H543.3L543.3 112.8H540L540 105.3H536.7L536.7 99.6H533.3L533.3 97.1H530L530 97.2H526.7L526.7 99.2H523.3L523.3 102.3H520L520 107H516.7L516.7 111.9H513.3L513.3 114.9H510L510 119.6H506.7L506.7 126.9H503.3L503.3 131.2H500L500 134.4H496.7L496.7 139H493.3L493.3 141H490L490 141.3H486.7L486.7 140.4H483.3L483.3 138.4H480L480 134.8H476.7L476.7 130H473.3L473.3 123.8H470L470 115.5H466.7L466.7 107.9H463.3L463.3 101H460L460 94.8H456.7L456.7 94.8H453.3L453.3 94.8H450L450 94.8H446.7L446.7 94.8H443.3L443.3 95.9H440L440 102.3H436.7L436.7 108.2H433.3L433.3 113.3H430L430 119.1H426.7L426.7 125.6H423.3L423.3 128.7H420L420 132.4H416.7L416.7 138H413.3L413.3 139.9H410L410 139.8H406.7L406.7 139.2H403.3L403.3 137.6H400L400 135.5H396.7L396.7 131.1H393.3L393.3 125.9H390L390 119.7H386.7L386.7 113.4H383.3L383.3 107H380L380 101.3H376.7L376.7 98.5H373.3L373.3 97H370L370 98.2H366.7L366.7 100.9H363.3L363.3 104.2H360L360 109.7H356.7L356.7 115.9H353.3L353.3 121.1H350L350 126.1H346.7L346.7 131.1H343.3L343.3 133.9H340L340 136.6H336.7L336.7 141H333.3L333.3 142.6H330L330 142.8H326.7L326.7 141.9H323.3L323.3 140.5H320L320 136.9H316.7L316.7 132.7H313.3L313.3 127H310L310 120.2H306.7L306.7 114.8H303.3L303.3 109H300L300 104.7H296.7L296.7 101.5H293.3L293.3 100.4H290L290 100.9H286.7L286.7 103H283.3L283.3 105.4H280L280 109.2H276.7L276.7 113H273.3L273.3 116H270L270 120.1H266.7L266.7 124.1H263.3L263.3 125.9H260L260 128.4H256.7L256.7 132.4H253.3L253.3 135.2H250L250 136H246.7L246.7 135.2H243.3L243.3 134.1H240L240 132H236.7L236.7 128.6H233.3L233.3 122.8H230L230 116H226.7L226.7 109.5H223.3L223.3 103.9H220L220 98.9H216.7L216.7 95.5H213.3L213.3 94.8H210L210 94.8H206.7L206.7 95.9H203.3L203.3 98.7H200L200 102.1H196.7L196.7 106H193.3L193.3 110.2H190L190 116.2H186.7L186.7 122.4H183.3L183.3 126.1H180L180 129.9H176.7L176.7 135.6H173.3L173.3 138.9H170L170 140.1H166.7L166.7 139.6H163.3L163.3 139H160L160 136.2H156.7L156.7 131.8H153.3L153.3 126.2H150L150 119.4H146.7L146.7 112.9H143.3L143.3 105.9H140L140 98.9H136.7L136.7 94.8H133.3L133.3 95H130L130 97.1H126.7L126.7 100.7H123.3L123.3 105H120L120 109.9H116.7L116.7 115.8H113.3L113.3 120.7H110L110 126.8H106.7L106.7 134.2H103.3L103.3 137.5H100L100 138.7H96.7L96.7 140.4H93.3L93.3 141.6H90L90 141.5H86.7L86.7 140.4H83.3L83.3 138.3H80L80 135.4H76.7L76.7 130.9H73.3L73.3 125.2H70L70 118.9H66.7L66.7 112H63.3L63.3 104.6H60L60 97.4H56.7L56.7 94.8H53.3L53.3 94.8H50L50 95.7H46.7L46.7 99.7H43.3L43.3 105.1H40L40 110.9H36.7L36.7 116.1H33.3L33.3 120.8H30L30 127H26.7L26.7 134.6H23.3L23.3 137.8H20L20 138.8H16.7L16.7 140.3H13.3L13.3 140.7H10L10 140.2H6.7L6.7 139.9H3.3L3.3 138.7H0Z"/><path class="wind" d="M0 123.1H3.3L3.3 125H6.7L6.7 126.5H10L10 127.1H13.3L13.3 127H16.7L16.7 125.8H20L20 124.9H23.3L23.3 122.2H26.7L26.7 118.6H30L30 114.4H33.3L33.3 109.7H36.7L36.7 104.7H40L40 99.8H43.3L43.3 95.3H46.7L46.7 91.8H50L50 89.7H53.3L53.3 89.9H56.7L56.7 93.3H60L60 98.4H63.3L63.3 102.9H66.7L66.7 107.4H70L70 112.4H73.3L73.3 117.2H76.7L76.7 121.1H80L80 124.1H83.3L83.3 126.2H86.7L86.7 127.6H90L90 128.3H93.3L93.3 128.2H96.7L96.7 127.1H100L100 126.2H103.3L103.3 123.2H106.7L106.7 119.2H110L110 114.5H113.3L113.3 109H116.7L116.7 103.1H120L120 97.8H123.3L123.3 93H126.7L126.7 89.6H130L130 87.5H133.3L133.3 87H136.7L136.7 90.5H140L140 94.7H143.3L143.3 98.7H146.7L146.7 104H150L150 110.2H153.3L153.3 115.7H156.7L156.7 120.2H160L160 123.1H163.3L163.3 124.9H166.7L166.7 125.8H170L170 125.3H173.3L173.3 123.4H176.7L176.7 118.6H180L180 115.4H183.3L183.3 113.2H186.7L186.7 110H190L190 105.3H193.3L193.3 100.5H196.7L196.7 95.9H200L200 91.5H203.3L203.3 88.4H206.7L206.7 86H210L210 85.5H213.3L213.3 87.2H216.7L216.7 90.6H220L220 94.1H223.3L223.3 97.4H226.7L226.7 102.2H230L230 108.5H233.3L233.3 114.4H236.7L236.7 118.4H240L240 121.3H243.3L243.3 123.1H246.7L246.7 124.3H250L250 124H253.3L253.3 121.6H256.7L256.7 117.1H260L260 114.4H263.3L263.3 113H266.7L266.7 110.9H270L270 107.1H273.3L273.3 102.9H276.7L276.7 98.4H280L280 94.5H283.3L283.3 91.7H286.7L286.7 89.7H290L290 89H293.3L293.3 89.6H296.7L296.7 92.1H300L300 94.8H303.3L303.3 98H306.7L306.7 102.9H310L310 108.8H313.3L313.3 114.4H316.7L316.7 118.7H320L320 121.6H323.3L323.3 123.4H326.7L326.7 124.3H330L330 124.1H333.3L333.3 122.3H336.7L336.7 117.7H340L340 115H343.3L343.3 113.3H346.7L346.7 110.5H350L350 106.1H353.3L353.3 101.1H356.7L356.7 95.9H360L360 90.6H363.3L363.3 86.7H366.7L366.7 83.9H370L370 82.7H373.3L373.3 83.7H376.7L376.7 87.2H380L380 91.4H383.3L383.3 95.3H386.7L386.7 100.5H390L390 106.5H393.3L393.3 112.6H396.7L396.7 116.9H400L400 119.9H403.3L403.3 122H406.7L406.7 123.1H410L410 123.1H413.3L413.3 120.8H416.7L416.7 115.9H420L420 112.9H423.3L423.3 111.4H426.7L426.7 108.5H430L430 103.7H433.3L433.3 98.3H436.7L436.7 92.6H440L440 86.9H443.3L443.3 82.7H446.7L446.7 79.7H450L450 78.3H453.3L453.3 79.7H456.7L456.7 83.7H460L460 87.9H463.3L463.3 91.7H466.7L466.7 96.9H470L470 103.2H473.3L473.3 109.4H476.7L476.7 114.2H480L480 117.4H483.3L483.3 119.6H486.7L486.7 121H490L490 121.1H493.3L493.3 119.3H496.7L496.7 115H500L500 112.1H503.3L503.3 110H506.7L506.7 106.4H510L510 101.3H513.3L513.3 95.6H516.7L516.7 90H520L520 84.9H523.3L523.3 81.5H526.7L526.7 79.1H530L530 78H533.3L533.3 79.8H536.7L536.7 84.6H540L540 89.9H543.3L543.3 94.2H546.7L546.7 98.6H550L550 103.4H553.3L553.3 108H556.7L556.7 113.3H560L560 137.1H556.7L556.7 132.7H553.3L553.3 128.5H550L550 123.8H546.7L546.7 119H543.3L543.3 112.8H540L540 105.3H536.7L536.7 99.6H533.3L533.3 97.1H530L530 97.2H526.7L526.7 99.2H523.3L523.3 102.3H520L520 107H516.7L516.7 111.9H513.3L513.3 114.9H510L510 119.6H506.7L506.7 126.9H503.3L503.3 131.2H500L500 134.4H496.7L496.7 139H493.3L493.3 141H490L490 141.3H486.7L486.7 140.4H483.3L483.3 138.4H480L480 134.8H476.7L476.7 130H473.3L473.3 123.8H470L470 115.5H466.7L466.7 107.9H463.3L463.3 101H460L460 93.8H456.7L456.7 88.8H453.3L453.3 86.9H450L450 88H446.7L446.7 91H443.3L443.3 95.9H440L440 102.3H436.7L436.7 108.2H433.3L433.3 113.3H430L430 119.1H426.7L426.7 125.6H423.3L423.3 128.7H420L420 132.4H416.7L416.7 138H413.3L413.3 139.9H410L410 139.8H406.7L406.7 139.2H403.3L403.3 137.6H400L400 135.5H396.7L396.7 131.1H393.3L393.3 125.9H390L390 119.7H386.7L386.7 113.4H383.3L383.3 107H380L380 101.3H376.7L376.7 98.5H373.3L373.3 97H370L370 98.2H366.7L366.7 100.9H363.3L363.3 104.2H360L360 109.7H356.7L356.7 115.9H353.3L353.3 121.1H350L350 126.1H346.7L346.7 131.1H343.3L343.3 133.9H340L340 136.6H336.7L336.7 141H333.3L333.3 142.6H330L330 142.8H326.7L326.7 141.9H323.3L323.3 140.5H320L320 136.9H316.7L316.7 132.7H313.3L313.3 127H310L310 120.2H306.7L306.7 114.8H303.3L303.3 109H300L300 104.7H296.7L296.7 101.5H293.3L293.3 100.4H290L290 100.9H286.7L286.7 103H283.3L283.3 105.4H280L280 109.2H276.7L276.7 113H273.3L273.3 116H270L270 120.1H266.7L266.7 124.1H263.3L263.3 125.9H260L260 128.4H256.7L256.7 132.4H253.3L253.3 135.2H250L250 136H246.7L246.7 135.2H243.3L243.3 134.1H240L240 132H236.7L236.7 128.6H233.3L233.3 122.8H230L230 116H226.7L226.7 109.5H223.3L223.3 103.9H220L220 98.9H216.7L216.7 95.5H213.3L213.3 93.8H210L210 93.9H206.7L206.7 95.9H203.3L203.3 98.7H200L200 102.1H196.7L196.7 106H193.3L193.3 110.2H190L190 116.2H186.7L186.7 122.4H183.3L183.3 126.1H180L180 129.9H176.7L176.7 135.6H173.3L173.3 138.9H170L170 140.1H166.7L166.7 139.6H163.3L163.3 139H160L160 136.2H156.7L156.7 131.8H153.3L153.3 126.2H150L150 119.4H146.7L146.7 112.9H143.3L143.3 105.9H140L140 98.9H136.7L136.7 94.7H133.3L133.3 95H130L130 97.1H126.7L126.7 100.7H123.3L123.3 105H120L120 109.9H116.7L116.7 115.8H113.3L113.3 120.7H110L110 126.8H106.7L106.7 134.2H103.3L103.3 137.5H100L100 138.7H96.7L96.7 140.4H93.3L93.3 141.6H90L90 141.5H86.7L86.7 140.4H83.3L83.3 138.3H80L80 135.4H76.7L76.7 130.9H73.3L73.3 125.2H70L70 118.9H66.7L66.7 112H63.3L63.3 104.6H60L60 97.4H56.7L56.7 93.3H53.3L53.3 93.3H50L50 95.7H46.7L46.7 99.7H43.3L43.3 105.1H40L40 110.9H36.7L36.7 116.1H33.3L33.3 120.8H30L30 127H26.7L26.7 134.6H23.3L23.3 137.8H20L20 138.8H16.7L16.7 140.3H13.3L13.3 140.7H10L10 140.2H6.7L6.7 139.9H3.3L3.3 138.7H0Z"/><path class="price" d="M0 42V42H3.3V57H16.7V42H50V12H56.7V42H83.3V57H96.7V42H133.3V12H136.7V42H166.7V57H170V42H206.7V12H213.3V42H320V57H336.7V42H443.3V12H460V42H483.3V57H493.3V42H560"/></svg></div><div class="sem-body"><p class="lv">Seniors and first-year graduate students</p><p>Turn an energy decision into a model, solve it with methods you understand, and defend what its numbers and prices mean.</p><p class="ft">28 classes of 75 minutes, 6 problem sets, a project and two exams. Needs linear algebra, calculus and basic Python.</p><p class="go"><a class="btn-solid" href="learn/courses/energy-optimization/index.html">Open the course</a> <a class="btn-outline" href="learn/courses/energy-optimization/syllabus.html">Syllabus</a></p></div></article>
+<article class="sem-card c2"><div class="sem-cover"><h3><a href="learn/courses/large-scale-optimization/index.html">Large-Scale Optimization for Energy Systems</a></h3><svg viewBox="0 0 560 200" aria-hidden="true"><rect x="65.5" y="38.2" width="157.5" height="45" class="block"/><rect x="223" y="83.2" width="157.5" height="45" class="block"/><rect x="380.5" y="128.2" width="157.5" height="45" class="block"/><path class="link" d="M73.8 24h6v6h-6zM81.2 24h6v6h-6zM126.2 24h6v6h-6zM133.8 24h6v6h-6zM178.8 24h6v6h-6zM186.2 24h6v6h-6zM231.2 24h6v6h-6zM238.8 24h6v6h-6zM283.8 24h6v6h-6zM291.2 24h6v6h-6zM336.2 24h6v6h-6zM343.8 24h6v6h-6zM388.8 24h6v6h-6zM396.2 24h6v6h-6zM441.2 24h6v6h-6zM448.8 24h6v6h-6zM493.8 24h6v6h-6zM501.2 24h6v6h-6zM88.8 31.5h6v6h-6zM141.2 31.5h6v6h-6zM193.8 31.5h6v6h-6zM246.2 31.5h6v6h-6zM298.8 31.5h6v6h-6zM351.2 31.5h6v6h-6zM403.8 31.5h6v6h-6zM456.2 31.5h6v6h-6zM508.8 31.5h6v6h-6zM21.2 39h6v6h-6zM28.8 54h6v6h-6zM36.2 69h6v6h-6zM21.2 84h6v6h-6zM43.8 84h6v6h-6zM28.8 99h6v6h-6zM51.2 99h6v6h-6zM36.2 114h6v6h-6zM58.8 114h6v6h-6zM43.8 129h6v6h-6zM51.2 144h6v6h-6zM58.8 159h6v6h-6z"/><path class="mark" d="M66.2 39h6v6h-6zM73.8 39h6v6h-6zM81.2 39h6v6h-6zM88.8 39h6v6h-6zM96.2 39h6v6h-6zM103.8 39h6v6h-6zM96.2 46.5h6v6h-6zM103.8 46.5h6v6h-6zM111.2 46.5h6v6h-6zM118.8 54h6v6h-6zM126.2 54h6v6h-6zM133.8 54h6v6h-6zM141.2 54h6v6h-6zM148.8 54h6v6h-6zM156.2 54h6v6h-6zM111.2 61.5h6v6h-6zM148.8 61.5h6v6h-6zM156.2 61.5h6v6h-6zM163.8 61.5h6v6h-6zM171.2 69h6v6h-6zM178.8 69h6v6h-6zM186.2 69h6v6h-6zM193.8 69h6v6h-6zM201.2 69h6v6h-6zM208.8 69h6v6h-6zM163.8 76.5h6v6h-6zM201.2 76.5h6v6h-6zM208.8 76.5h6v6h-6zM216.2 76.5h6v6h-6zM223.8 84h6v6h-6zM231.2 84h6v6h-6zM238.8 84h6v6h-6zM246.2 84h6v6h-6zM253.8 84h6v6h-6zM261.2 84h6v6h-6zM253.8 91.5h6v6h-6zM261.2 91.5h6v6h-6zM268.8 91.5h6v6h-6zM276.2 99h6v6h-6zM283.8 99h6v6h-6zM291.2 99h6v6h-6zM298.8 99h6v6h-6zM306.2 99h6v6h-6zM313.8 99h6v6h-6zM268.8 106.5h6v6h-6zM306.2 106.5h6v6h-6zM313.8 106.5h6v6h-6zM321.2 106.5h6v6h-6zM328.8 114h6v6h-6zM336.2 114h6v6h-6zM343.8 114h6v6h-6zM351.2 114h6v6h-6zM358.8 114h6v6h-6zM366.2 114h6v6h-6zM321.2 121.5h6v6h-6zM358.8 121.5h6v6h-6zM366.2 121.5h6v6h-6zM373.8 121.5h6v6h-6zM381.2 129h6v6h-6zM388.8 129h6v6h-6zM396.2 129h6v6h-6zM403.8 129h6v6h-6zM411.2 129h6v6h-6zM418.8 129h6v6h-6zM411.2 136.5h6v6h-6zM418.8 136.5h6v6h-6zM426.2 136.5h6v6h-6zM433.8 144h6v6h-6zM441.2 144h6v6h-6zM448.8 144h6v6h-6zM456.2 144h6v6h-6zM463.8 144h6v6h-6zM471.2 144h6v6h-6zM426.2 151.5h6v6h-6zM463.8 151.5h6v6h-6zM471.2 151.5h6v6h-6zM478.8 151.5h6v6h-6zM486.2 159h6v6h-6zM493.8 159h6v6h-6zM501.2 159h6v6h-6zM508.8 159h6v6h-6zM516.2 159h6v6h-6zM523.8 159h6v6h-6zM478.8 166.5h6v6h-6zM516.2 166.5h6v6h-6zM523.8 166.5h6v6h-6zM531.2 166.5h6v6h-6z"/></svg></div><div class="sem-body"><p class="lv">Graduate students</p><p>Take apart models that are too large, too uncertain or too nonconvex for a solver, and state what your answer guarantees.</p><p class="ft">28 classes of 75 minutes, 5 problem sets, a project and two exams. Needs a first course in optimization, linear algebra, probability and Python.</p><p class="go"><a class="btn-solid" href="learn/courses/large-scale-optimization/index.html">Open the course</a> <a class="btn-outline" href="learn/courses/large-scale-optimization/syllabus.html">Syllabus</a></p></div></article>
 </div>
 ```
 <!-- course:teaching:end -->
@@ -88,28 +35,134 @@ I have designed two courses that are ready to teach, each with a page for every 
 
 ::: {.fx-sec}
 ::: {.fx-head}
-## Free online course {#learn}
+## Learn: short lessons for anyone {#learn}
+
+For anyone who is curious about energy. Most lessons take 10 to 45 minutes, the first ones need no background, and you can stop wherever you like.
 :::
 
 ::: {.learn-card}
-::: {.lc-body}
-[Free, interactive, no account]{.label}
+::: {.lc-map}
+<!-- art:learn-map:start (generated by the teaching-art step from the lesson list; edit the list, not this block) -->
+```{=html}
+<svg class="lmap" viewBox="0 0 560 286" role="img" aria-label="A line map of the Learn lessons, one line for each of the 4 tiers. A starter path of 14 lessons climbs from the first tier to the third.">
+<g class="t-foundations"><path class="ln" d="M16 252H544"/><circle cx="239.5" cy="252" r="2.7"/><circle cx="260.5" cy="252" r="2.7"/><circle cx="281.5" cy="252" r="2.7"/><circle cx="302.5" cy="252" r="2.7"/><circle cx="323.5" cy="252" r="2.7"/><circle cx="344.5" cy="252" r="2.7"/><circle cx="365.5" cy="252" r="2.7"/><circle cx="386.5" cy="252" r="2.7"/><circle cx="407.5" cy="252" r="2.7"/><circle cx="428.5" cy="252" r="2.7"/><circle cx="449.5" cy="252" r="2.7"/><circle cx="470.5" cy="252" r="2.7"/><circle cx="491.5" cy="252" r="2.7"/><circle cx="512.5" cy="252" r="2.7"/><circle cx="533.5" cy="252" r="2.7"/><text x="16" y="235">Foundations</text></g>
+<g class="t-analyst"><path class="ln" d="M16 182H544"/><circle cx="20.4" cy="182" r="2.7"/><circle cx="29.3" cy="182" r="2.7"/><circle cx="38.1" cy="182" r="2.7"/><circle cx="46.9" cy="182" r="2.7"/><circle cx="55.8" cy="182" r="2.7"/><circle cx="64.6" cy="182" r="2.7"/><circle cx="73.4" cy="182" r="2.7"/><circle cx="82.3" cy="182" r="2.7"/><circle cx="91.1" cy="182" r="2.7"/><circle cx="100" cy="182" r="2.7"/><circle cx="108.8" cy="182" r="2.7"/><circle cx="117.6" cy="182" r="2.7"/><circle cx="126.5" cy="182" r="2.7"/><circle cx="135.3" cy="182" r="2.7"/><circle cx="144.1" cy="182" r="2.7"/><circle cx="153" cy="182" r="2.7"/><circle cx="161.8" cy="182" r="2.7"/><circle cx="170.7" cy="182" r="2.7"/><circle cx="179.5" cy="182" r="2.7"/><circle cx="188.3" cy="182" r="2.7"/><circle cx="197.2" cy="182" r="2.7"/><circle cx="206" cy="182" r="2.7"/><circle cx="214.8" cy="182" r="2.7"/><circle cx="223.7" cy="182" r="2.7"/><circle cx="232.5" cy="182" r="2.7"/><circle cx="241.3" cy="182" r="2.7"/><circle cx="372.2" cy="182" r="2.7"/><circle cx="381" cy="182" r="2.7"/><circle cx="389.9" cy="182" r="2.7"/><circle cx="398.7" cy="182" r="2.7"/><circle cx="407.5" cy="182" r="2.7"/><circle cx="416.4" cy="182" r="2.7"/><circle cx="425.2" cy="182" r="2.7"/><circle cx="434" cy="182" r="2.7"/><circle cx="468.9" cy="182" r="2.7"/><circle cx="477.7" cy="182" r="2.7"/><circle cx="486.6" cy="182" r="2.7"/><circle cx="495.4" cy="182" r="2.7"/><circle cx="504.2" cy="182" r="2.7"/><circle cx="513.1" cy="182" r="2.7"/><circle cx="521.9" cy="182" r="2.7"/><circle cx="530.7" cy="182" r="2.7"/><circle cx="539.6" cy="182" r="2.7"/><text x="16" y="165">Analyst</text></g>
+<g class="t-modeler"><path class="ln" d="M16 112H544"/><circle cx="28.5" cy="112" r="2.7"/><circle cx="53.6" cy="112" r="2.7"/><circle cx="78.6" cy="112" r="2.7"/><circle cx="103.7" cy="112" r="2.7"/><circle cx="128.7" cy="112" r="2.7"/><circle cx="153.8" cy="112" r="2.7"/><circle cx="178.8" cy="112" r="2.7"/><circle cx="203.9" cy="112" r="2.7"/><circle cx="228.9" cy="112" r="2.7"/><circle cx="254" cy="112" r="2.7"/><circle cx="279.1" cy="112" r="2.7"/><circle cx="304.1" cy="112" r="2.7"/><circle cx="329.2" cy="112" r="2.7"/><circle cx="354.2" cy="112" r="2.7"/><circle cx="379.3" cy="112" r="2.7"/><circle cx="430.3" cy="112" r="2.7"/><circle cx="455.4" cy="112" r="2.7"/><circle cx="480.4" cy="112" r="2.7"/><circle cx="531.5" cy="112" r="2.7"/><text x="16" y="95">Modeler</text></g>
+<g class="t-researcher"><path class="ln" d="M16 42H544"/><circle cx="36.3" cy="42" r="2.7"/><circle cx="76.9" cy="42" r="2.7"/><circle cx="117.5" cy="42" r="2.7"/><circle cx="158.2" cy="42" r="2.7"/><circle cx="198.8" cy="42" r="2.7"/><circle cx="239.4" cy="42" r="2.7"/><circle cx="280" cy="42" r="2.7"/><circle cx="320.6" cy="42" r="2.7"/><circle cx="361.2" cy="42" r="2.7"/><circle cx="401.8" cy="42" r="2.7"/><circle cx="442.5" cy="42" r="2.7"/><circle cx="483.1" cy="42" r="2.7"/><circle cx="523.7" cy="42" r="2.7"/><text x="16" y="25">Researcher</text></g>
+<path class="go t-foundations" d="M24 252L56 252"/>
+<path class="go t-foundations" d="M56 252L88 252"/>
+<path class="go t-foundations" d="M88 252L120 252"/>
+<path class="go t-foundations" d="M120 252L152 252"/>
+<path class="go t-foundations" d="M152 252L184 252"/>
+<path class="go t-foundations" d="M184 252L216 252"/>
+<path class="go t-analyst" d="M216 252L262 182"/>
+<path class="go t-analyst" d="M262 182L294 182"/>
+<path class="go t-analyst" d="M294 182L326 182"/>
+<path class="go t-analyst" d="M326 182L358 182"/>
+<path class="go t-modeler" d="M358 182L404 112"/>
+<path class="go t-analyst" d="M404 112L450 182"/>
+<path class="go t-modeler" d="M450 182L500 112"/>
+<circle class="st t-foundations" cx="24" cy="252" r="8"/>
+<circle class="st t-foundations" cx="56" cy="252" r="8"/>
+<circle class="st t-foundations" cx="88" cy="252" r="8"/>
+<circle class="st t-foundations" cx="120" cy="252" r="8"/>
+<circle class="st t-foundations" cx="152" cy="252" r="8"/>
+<circle class="st t-foundations" cx="184" cy="252" r="8"/>
+<circle class="st t-foundations" cx="216" cy="252" r="8"/>
+<circle class="st t-analyst" cx="262" cy="182" r="8"/>
+<circle class="st t-analyst" cx="294" cy="182" r="8"/>
+<circle class="st t-analyst" cx="326" cy="182" r="8"/>
+<circle class="st t-analyst" cx="358" cy="182" r="8"/>
+<circle class="st t-modeler" cx="404" cy="112" r="8"/>
+<circle class="st t-analyst" cx="450" cy="182" r="8"/>
+<circle class="st t-modeler" cx="500" cy="112" r="8"/>
+</svg>
+```
+<!-- art:learn-map:end -->
+:::
 
+::: {.lc-body}
 ### Energy Systems, Step by Step
 
-A course for high-school students, undergraduate and graduate students, and curious adults. It starts with running a small town's power grid for one real day and builds up to writing, solving and questioning the optimization models that grid operators and planners use, then to designing a study of your own.
+You start by running a small town's power grid for one real day. From there the lessons climb to what electricity costs, how storage and markets work, and how to build and question a model. The last tier, for graduate students, ends with a study of your own.
 
 ::: {.lc-facts}
 <!-- learn:teaching:start (generated by the course build step from learn/path.yml; edit the YAML, not this block) -->
 [<i class="bi bi-collection" aria-hidden="true"></i> 112 lessons live]{.lc-fact}
 [<i class="bi bi-bar-chart-steps" aria-hidden="true"></i> Four tiers: Foundations, Analyst, Modeler, Researcher]{.lc-fact}
 <!-- learn:teaching:end -->
-[<i class="bi bi-graph-up" aria-hidden="true"></i> Real 2025 hourly grid data (EIA-930)]{.lc-fact}
-[<i class="bi bi-cpu" aria-hidden="true"></i> An optimization solver that runs in the browser]{.lc-fact}
 :::
 
 ::: {.lc-actions}
-[Start with lesson 0](learn/00-grid-operator.qmd){.btn-solid} [Course map](learn/index.qmd){.btn-outline}
+[Start with lesson 0](learn/00-grid-operator.qmd){.btn-solid} [See the whole map](learn/index.qmd){.btn-outline}
+:::
+:::
+:::
+:::
+
+::: {.fx-sec}
+::: {.fx-head}
+## How I teach {#approach}
+:::
+
+::: {.how}
+::: {.how-story}
+In office hours at UT Dallas, a few students once showed me a program that would not work. It looked for the friction in a pipe by improving a first guess, step by step. After two steps it printed NaN, "not a number," and they were hunting for the bug.
+
+There wasn't one. Their first guess had sent the method to a place where the equation makes no sense. They knew how to run the method, but not when it would fail.
+
+That is the part I care about most: why a method works, when it breaks, and whether to believe its answer.
+
+<!-- art:newton:start (generated by the teaching-art step) -->
+```{=html}
+<figure class="how-fig"><svg viewBox="0 0 440 226" role="img" aria-label="A falling curve crosses zero near 0.018, the answer. A straight line that touches the curve at the first guess, 0.05, meets zero at a negative number, where the equation has no meaning.">
+<rect class="no" x="0" y="8" width="100" height="210"/>
+<path class="ax" d="M0 118H440M100 8V218"/>
+<path class="cv" d="M152.9 56.9L157.5 66.2L162 74.6L166.6 82L171.2 88.8L175.7 95L180.3 100.6L184.9 105.8L189.4 110.6L194 115.1L198.5 119.3L203.1 123.1L207.7 126.8L212.2 130.2L216.8 133.5L221.4 136.5L225.9 139.4L230.5 142.2L235.1 144.8L239.6 147.3L244.2 149.7L248.7 151.9L253.3 154.1L257.9 156.2L262.4 158.2L267 160.1L271.6 161.9L276.1 163.7L280.7 165.4L285.2 167.1L289.8 168.7L294.4 170.2L298.9 171.7L303.5 173.1L308.1 174.5L312.6 175.9L317.2 177.2L321.8 178.5L326.3 179.7L330.9 180.9L335.4 182.1L340 183.2L344.6 184.3L349.1 185.4L353.7 186.4L358.3 187.5L362.8 188.5L367.4 189.4L371.9 190.4L376.5 191.3L381.1 192.2L385.6 193.1L390.2 194L394.8 194.8L399.3 195.6L403.9 196.4L408.4 197.2L413 198L417.6 198.8L422.1 199.5L426.7 200.3"/>
+<path class="tg" d="M402.4 196.7L4.5 114.1"/>
+<circle class="ok" cx="197.1" cy="118" r="5"/>
+<path class="dr" d="M370 118V190"/>
+<circle class="gu" cx="370" cy="118" r="5"/><circle class="gu" cx="23.4" cy="118" r="5"/>
+<text x="203.1" y="106">the answer</text>
+<text x="370" y="106" text-anchor="middle">first guess</text>
+<text x="8" y="152">next guess</text>
+<text class="q" x="8" y="28">below zero</text>
+</svg><figcaption>The curve is the equation for one pipe. Newton’s method follows a straight line from the first guess to the next one, and here it lands below zero, where friction cannot be.</figcaption></figure>
+```
+<!-- art:newton:end -->
+:::
+
+::: {.how-list}
+::: {.how-item}
+### Guess first
+
+Can the price of electricity fall below zero when every power plant costs money to run? My class on shadow prices opens with a vote on that, before any math. (It can.) A proof is easier to follow once you want to know how it ends.
+
+[Session 8: How far can you trust a shadow price?](learn/courses/energy-optimization/08-shadow-prices.qmd)
+:::
+
+::: {.how-item}
+### Say it in words
+
+As a teaching assistant, I met students whose equations described a different problem from the one they had in mind. So we write the plain sentence first, "the machine runs eight hours a day," and the algebra second.
+
+[Session 4: From words to algebra](learn/courses/energy-optimization/04-words-to-algebra.qmd)
+:::
+
+::: {.how-item}
+### Help a little less each time
+
+We do one example together. The next one comes with fewer hints, and the one after that is yours. By the end of the project, another team is checking your model and you are the one explaining it.
+
+[The team project: a model that another team audits](learn/courses/energy-optimization/project.qmd)
+:::
+
+::: {.how-item}
+### Show me how you got there
+
+An AI tool can hand you an answer in seconds, so the answer alone does not tell me much. In the first course above, the points go to how you set a problem up and what you make of the result, and every problem set includes a flawed answer for you to correct.
+
+[Syllabus: how the grade is earned](learn/courses/energy-optimization/syllabus.qmd#grade)
 :::
 :::
 :::
@@ -153,7 +206,7 @@ A course for high-school students, undergraduate and graduate students, and curi
 ::: {.fx-head}
 ## Mentoring {#mentoring}
 
-Mentored undergraduate researchers at The University of Texas at Dallas, 2022–2025, including through the Research Experience for Undergraduates (REU) program. Their projects covered techno-economic analysis of renewable and hydrogen systems. In these projects, students moved from following a worked model to adapting it and defending their own assumptions.
+At UT Dallas, from 2022 to 2025, I worked with student researchers on the economics of energy systems, several of them through the Research Experience for Undergraduates (REU) program. They started from a model that worked, adapted it to a new case, and then had to defend their own assumptions.
 :::
 
 ::: {.tl .sch-utd}
@@ -213,7 +266,7 @@ A research project focused on techno-economic analysis of nuclear and hydrogen s
 ::: {.fx-head}
 ## Interactive explainers {#explainers}
 
-Each explainer is a small interactive model on a project page that shows one mechanism from my research: move a slider and see why the result changes. They are designed to double as teaching material for techno-economic analysis, optimization and uncertainty quantification. The numbers are illustrative, not study results.
+Each explainer is a small interactive model on a project page that shows one mechanism from my research: move a slider and see why the result changes. They also work in a classroom. The numbers are illustrative, not study results.
 :::
 
 ::: {.exp-grid}
@@ -230,5 +283,4 @@ Each explainer is a small interactive model on a project page that shows one mec
 [[Uncertainty quantification]{.exp-topic}[How a theoretical power curve and a few measurements narrow the uncertainty band]{.exp-title}[Wind power curves <i class="bi bi-arrow-right" aria-hidden="true"></i>]{.exp-go}](projects/uq-mfgpr.qmd#explainer){.exp .theme-wind}
 :::
 
-[For a full path from first principles to building models, see the free online course [Energy Systems, Step by Step](learn/index.qmd).]{.exp-more}
 :::
