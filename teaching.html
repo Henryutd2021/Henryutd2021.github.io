@@ -22,7 +22,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, ECE 685 Power Systems Design, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling.">
+<meta name="description" content="Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling.">
 
 <title>Teaching – Honglin Li</title>
 <style>
@@ -109,7 +109,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="assets/map.css">
 <link rel="stylesheet" href="assets/explainers.css">
 <meta property="og:title" content="Teaching – Honglin Li">
-<meta property="og:description" content="Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, ECE 685 Power Systems Design, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling.">
+<meta property="og:description" content="Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling.">
 <meta property="og:image" content="https://henryutd2021.github.io/images/profile-square.jpg">
 <meta property="og:site_name" content="Honglin Li">
 <meta property="og:url" content="https://henryutd2021.github.io/teaching.html">
@@ -369,10 +369,10 @@ ul.task-list li input[type="checkbox"] {
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-page">
       <h1 class="title">Teaching</h1>
-            <p class="subtitle lead">How I teach, semester courses, a free online course, instruction, mentoring and interactive teaching material</p>
+            <p class="subtitle lead">Teaching philosophy, semester courses, a free online course, teaching experience, mentoring and interactive teaching material</p>
                   <div>
         <div class="description">
-          Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, ECE 685 Power Systems Design, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling.
+          Teaching and mentoring of Honglin Li: two semester courses on optimization and economics of energy systems, a free interactive course, teaching assistantships, student mentoring and interactive explainers for energy-systems modeling.
         </div>
       </div>
                 </div>
@@ -404,27 +404,36 @@ ul.task-list li input[type="checkbox"] {
 
 <div class="fx-sec tc-first teach-approach">
 <section id="approach" class="level2 fx-head">
-<h2 class="anchored" data-anchor-id="approach">How I teach</h2>
+<h2 class="anchored" data-anchor-id="approach">Teaching philosophy</h2>
 </section>
 <div class="vignette">
 <p><span class="vg-icon"><i class="bi bi-chat-square-quote" aria-hidden="true"></i></span></p>
-<p>In office hours for Numerical Methods at UT Dallas, a few students showed me Python code for the Colebrook pipe-friction equation. After two Newton steps it returned NaN, and they were hunting for a bug. There wasn’t one. I asked them to plot the function and mark each step by hand, and the picture told the story: their starting guess had pushed the method to a negative friction factor, where the equation means nothing. They knew how to run Newton’s method. They did not yet know when it would fail. Much of my teaching is about closing that gap.</p>
+<p>In office hours for Numerical Methods at UT Dallas, a few students showed me Python code for the Colebrook pipe-friction equation. After two Newton steps it returned NaN, and they were hunting for a bug. There wasn’t one: their starting guess had pushed the method to a negative friction factor, where the equation means nothing. They could run the method, but they could not say when it would fail. I want my students to know why a method works, when it stops working, and what its answer is worth. The courses below are built on four habits.</p>
 </div>
 <div class="principles">
 <div class="principle">
 <p><span class="pr-num">1</span></p>
-<p><span class="pr-title">Say it in words first</span></p>
-<p>Before solving a model, students put each assumption into plain words and guess how a change will move the answer, then test the guess. “The machine runs eight hours a day” comes before the algebra, and the next question is what one more hour is worth.</p>
+<p><span class="pr-title">Predict before you compute</span></p>
+<p>A class on shadow prices opens with a vote: if every plant has a positive running cost, can the price of electricity still be negative? It can, and the derivation then has a question to answer.</p>
+<p><a href="./learn/courses/energy-optimization/08-shadow-prices.html">Session 8: How far can you trust a shadow price?</a></p>
 </div>
 <div class="principle">
 <p><span class="pr-num">2</span></p>
-<p><span class="pr-title">A little less help each time</span></p>
-<p>I explain an idea, work one example together, then hand over a similar problem with less support. Students in my research projects follow the same path: use a worked model, adapt it to a new case, then defend their own assumptions.</p>
+<p><span class="pr-title">Put the model into words</span></p>
+<p>In Engineering Optimization, I met students whose constraints did not describe the problem they meant to solve. So “the machine runs eight hours a day” comes before the algebra, and the next question is what one more hour is worth.</p>
+<p><a href="./learn/courses/energy-optimization/04-words-to-algebra.html">Session 4: From words to algebra</a></p>
 </div>
 <div class="principle">
 <p><span class="pr-num">3</span></p>
-<p><span class="pr-title">The reasoning, not only the answer</span></p>
-<p>An AI tool can explain the Colebrook failure in seconds, but following an explanation is not the same as being able to use it. So I give credit for how a problem is set up and what the result means, and students who use generated code show how they checked it.</p>
+<p><span class="pr-title">A little less help each time</span></p>
+<p>I work one example, then hand over a similar problem with less support. The students I have mentored moved the same way, from a worked model to a new case to defending their own assumptions.</p>
+<p><a href="./learn/courses/energy-optimization/project.html">The team project: a model that another team audits</a></p>
+</div>
+<div class="principle">
+<p><span class="pr-num">4</span></p>
+<p><span class="pr-title">Credit the reasoning</span></p>
+<p>An AI tool can explain an idea in seconds, but following an explanation is not the same as being able to use it. In the first course below, points go to the formulation and the interpretation, exams are closed-book, and every problem set includes a flawed answer to correct.</p>
+<p><a href="./learn/courses/energy-optimization/syllabus.html#grade">Syllabus: how the grade is earned</a></p>
 </div>
 </div>
 </div>
@@ -459,45 +468,18 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </section>
 </div>
-<div class="lc-principles">
-<p><span class="label">The three principles in the lessons</span></p>
-<ol type="1">
-<li><strong>Say it in words first:</strong> guess what will happen, then try it in a live model.</li>
-<li><strong>A little less help each time:</strong> practice goes from worked, to partly worked, to from scratch.</li>
-<li><strong>The reasoning, not only the answer:</strong> learners set up models and explain what the solution means.</li>
-</ol>
-</div>
 </div>
 </div>
 <div class="fx-sec">
-<section id="instruction" class="level2 fx-head">
-<h2 class="anchored" data-anchor-id="instruction">Instruction</h2>
-</section>
-<div class="course sch-ksu">
-<div class="course-code">
-<p><span class="cc-dept">ECE</span> <span class="cc-num">685</span></p>
-</div>
-<div class="course-body">
-<p><span class="label">Course</span></p>
-<section id="power-systems-design" class="level3">
-<h3 class="anchored" data-anchor-id="power-systems-design">Power Systems Design</h3>
-<div class="course-meta">
-<p><span class="cm"><i class="bi bi-building" aria-hidden="true"></i> Kansas State University</span> <span class="cm"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Electrical and Computer Engineering</span> <span class="cm"><i class="bi bi-calendar3" aria-hidden="true"></i> Fall 2026</span> <span class="cm"><i class="bi bi-person-video3" aria-hidden="true"></i> Instructor</span></p>
-</div>
-</section>
-</div>
-</div>
-</div>
-<div class="fx-sec">
-<section id="teaching-assistant" class="level2 fx-head">
-<h2 class="anchored" data-anchor-id="teaching-assistant">Teaching assistant</h2>
+<section id="experience" class="level2 fx-head">
+<h2 class="anchored" data-anchor-id="experience">Teaching experience</h2>
 </section>
 <div class="ta-grid">
 <div class="ta sch-utd">
 <p><span class="ta-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span></p>
 <section id="the-university-of-texas-at-dallas" class="level3 ta-body">
 <h3 class="anchored" data-anchor-id="the-university-of-texas-at-dallas">The University of Texas at Dallas</h3>
-<p><span class="ta-when">Fall 2022</span></p>
+<p><span class="ta-when">Teaching assistant, Fall 2022</span></p>
 <p><span class="chip">Engineering Optimization</span> <span class="chip">Numerical Methods</span></p>
 </section>
 </div>
@@ -505,11 +487,12 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="ta-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span></p>
 <section id="texas-state-university" class="level3 ta-body">
 <h3 class="anchored" data-anchor-id="texas-state-university">Texas State University</h3>
-<p><span class="ta-when">2019–2021</span></p>
+<p><span class="ta-when">Teaching assistant, 2019–2021</span></p>
 <p><span class="chip">Probability &amp; Statistics</span> <span class="chip">Operations Research</span></p>
 </section>
 </div>
 </div>
+<p><span class="ta-note">Also taught some class sessions of ECE 685 Power Systems Design at Kansas State University (Fall 2026), standing in for the course instructor.</span></p>
 </div>
 <div class="fx-sec">
 <section id="mentoring" class="level2 fx-head">
